@@ -48,7 +48,7 @@ export const LOCKBIT_SECTION_SCENES: Partial<
     ],
     accentHex: '#DC2626',
     secondaryHex: '#F59E0B',
-    durationSec: 20,
+    durationSec: 45,
     callouts: [
       {
         id: 'backup-reels',
@@ -77,7 +77,7 @@ export const LOCKBIT_SECTION_SCENES: Partial<
           'FS-CORP-01 (10.10.50.14) runs normally with intact Volume Shadow Copies and unlocked Finance, HR, and CAD file shares.',
         accentHex: '#10B981',
         startSec: 0,
-        endSec: 3.6,
+        endSec: 8.1,
       },
       {
         id: 1,
@@ -89,8 +89,8 @@ export const LOCKBIT_SECTION_SCENES: Partial<
         technicalParallel:
           'PsExec copies lb3_black.exe over SMB ADMIN$ (EID 5145) and installs PSEXESVC as NT AUTHORITY\\SYSTEM (EID 7045).',
         accentHex: '#F59E0B',
-        startSec: 3.6,
-        endSec: 7.2,
+        startSec: 8.1,
+        endSec: 16.2,
       },
       {
         id: 2,
@@ -102,8 +102,8 @@ export const LOCKBIT_SECTION_SCENES: Partial<
         technicalParallel:
           'vssadmin delete shadows /all /quiet, bcdedit recoveryenabled No (Sysmon EID 1), and VSS service stop (EID 7036).',
         accentHex: '#EA580C',
-        startSec: 7.2,
-        endSec: 12.0,
+        startSec: 16.2,
+        endSec: 27.0,
       },
       {
         id: 3,
@@ -115,8 +115,8 @@ export const LOCKBIT_SECTION_SCENES: Partial<
         technicalParallel:
           'CreateIoCompletionPort spawns parallel workers encrypting only the first 4 KB-64 KB per file and renaming 4,820 files to .lockbit.',
         accentHex: '#DC2626',
-        startSec: 12.0,
-        endSec: 16.8,
+        startSec: 27.0,
+        endSec: 37.8,
       },
       {
         id: 4,
@@ -128,15 +128,15 @@ export const LOCKBIT_SECTION_SCENES: Partial<
         technicalParallel:
           'Restore-My-Files.txt drop (EID 11), Desktop Wallpaper override (EID 13), and wevtutil cl Security triggering WinSec EID 1102.',
         accentHex: '#7C3AED',
-        startSec: 16.8,
-        endSec: 20.0,
+        startSec: 37.8,
+        endSec: 45.0,
       },
     ],
     cameraPresets: [
-      { id: 'DIRECTOR', label: 'Director', position: [0.2, 5.4, 14.2], target: [0.0, 2.2, 0.0] },
-      { id: 'VIEW_A', label: 'Shredder', position: [-3.8, 3.1, 6.4], target: [-2.9, 1.9, 0.1] },
-      { id: 'VIEW_B', label: 'Ledger Wall', position: [2.0, 3.0, 6.2], target: [2.0, 1.9, 0.1] },
-      { id: 'VIEW_C', label: 'Audit Finale', position: [5.6, 5.5, 11.8], target: [0.4, 2.3, -0.4] },
+      { id: 'DIRECTOR', label: 'Director', position: [0.2, 5.6, 17.6], target: [0.0, 2.3, 0.0] },
+      { id: 'VIEW_A', label: 'Shredder', position: [-4.2, 3.3, 7.6], target: [-3.1, 1.9, 0.1] },
+      { id: 'VIEW_B', label: 'Ledger Wall', position: [2.2, 3.2, 7.4], target: [2.0, 1.9, 0.1] },
+      { id: 'VIEW_C', label: 'Audit Finale', position: [6.4, 5.4, 13.0], target: [0.6, 2.4, -0.4] },
     ],
   },
   'step-1': {
@@ -158,7 +158,7 @@ export const LOCKBIT_SECTION_SCENES: Partial<
     ],
     accentHex: '#F59E0B',
     secondaryHex: '#DC2626',
-    durationSec: 12,
+    durationSec: 24,
     callouts: [
       { id: 'capsule', tag: 'REMOTE ENTRY', title: 'Brass Dispatch Capsule', subtitle: 'SMB ADMIN$ Transfer · lb3_black.exe', tone: 'amber' },
       { id: 'breaker', tag: 'FULL CONTROL', title: 'Master Breaker Lever', subtitle: 'PSEXESVC Service · LocalSystem (EID 7045)', tone: 'rose' },
@@ -173,7 +173,7 @@ export const LOCKBIT_SECTION_SCENES: Partial<
         technicalParallel: 'Breached jump-host 10.10.15.8 writes lb3_black.exe over SMB TCP 445 into ADMIN$ (WinSec EID 5145).',
         accentHex: '#38BDF8',
         startSec: 0,
-        endSec: 4,
+        endSec: 8,
       },
       {
         id: 1,
@@ -183,8 +183,8 @@ export const LOCKBIT_SECTION_SCENES: Partial<
         storyExcerpt: 'Once seated in the hatch, the mechanism throws the red-handled master breaker all the way down.',
         technicalParallel: 'Service Control Manager registers and starts PSEXESVC under NT AUTHORITY\\SYSTEM.',
         accentHex: '#F59E0B',
-        startSec: 4,
-        endSec: 8,
+        startSec: 8,
+        endSec: 16,
       },
       {
         id: 2,
@@ -194,8 +194,8 @@ export const LOCKBIT_SECTION_SCENES: Partial<
         storyExcerpt: 'The hatch lamp switches amber as the overhead archive ticker prints the unauthorized service activation.',
         technicalParallel: 'Windows System Event ID 7045 logs PSEXESVC launching lb3_black.exe -pass 8f91c2a0.',
         accentHex: '#DC2626',
-        startSec: 8,
-        endSec: 12,
+        startSec: 16,
+        endSec: 24,
       },
     ],
     cameraPresets: [
@@ -224,7 +224,7 @@ export const LOCKBIT_SECTION_SCENES: Partial<
     ],
     accentHex: '#EA580C',
     secondaryHex: '#DC2626',
-    durationSec: 14,
+    durationSec: 24,
     callouts: [
       { id: 'reels', tag: 'BACKUP SNAPSHOTS', title: 'Silver Backup Reels', subtitle: 'Destroyed via vssadmin delete shadows /all', tone: 'sky' },
       { id: 'shredder', tag: 'RECOVERY BLOCKED', title: 'Industrial Shredder', subtitle: 'Sysmon EID 1 + bcdedit recoveryenabled No', tone: 'rose' },
@@ -239,7 +239,7 @@ export const LOCKBIT_SECTION_SCENES: Partial<
         technicalParallel: 'lb3_black.exe (PID 6412) spawns vssadmin.exe delete shadows /all /quiet (PID 6504).',
         accentHex: '#38BDF8',
         startSec: 0,
-        endSec: 4.8,
+        endSec: 8,
       },
       {
         id: 1,
@@ -249,8 +249,8 @@ export const LOCKBIT_SECTION_SCENES: Partial<
         storyExcerpt: 'Twin toothed cutters devour every remaining reel as a gleaming silver heap overflows the shredder bin.',
         technicalParallel: 'IVssBackupComponents::DeleteSnapshots purges every shadow diff area; VSS service stops (EID 7036).',
         accentHex: '#EA580C',
-        startSec: 4.8,
-        endSec: 9.6,
+        startSec: 8,
+        endSec: 16,
       },
       {
         id: 2,
@@ -260,8 +260,8 @@ export const LOCKBIT_SECTION_SCENES: Partial<
         storyExcerpt: 'The green emergency handle fractures and clatters onto the tile floor, turning the archive lamp solid crimson.',
         technicalParallel: 'bcdedit.exe /set {default} recoveryenabled No & bootstatuspolicy ignoreallfailures disable WinRE.',
         accentHex: '#DC2626',
-        startSec: 9.6,
-        endSec: 14.0,
+        startSec: 16,
+        endSec: 24,
       },
     ],
     cameraPresets: [
@@ -290,7 +290,7 @@ export const LOCKBIT_SECTION_SCENES: Partial<
     ],
     accentHex: '#DC2626',
     secondaryHex: '#F59E0B',
-    durationSec: 14,
+    durationSec: 24,
     callouts: [
       { id: 'gantry', tag: 'PARALLEL SPEED', title: 'Four Stamping Arms', subtitle: 'CreateIoCompletionPort 8-Thread Burst', tone: 'amber' },
       { id: 'stripe', tag: 'HEAD-ONLY LOCK', title: 'Top Crimson Band Only', subtitle: 'First 4 KB-64 KB Encrypted · .lockbit Rename', tone: 'rose' },
@@ -305,7 +305,7 @@ export const LOCKBIT_SECTION_SCENES: Partial<
         technicalParallel: 'CreateIoCompletionPort feeds overlapped asynchronous I/O jobs to 8 parallel CPU worker threads.',
         accentHex: '#F59E0B',
         startSec: 0,
-        endSec: 4.8,
+        endSec: 8,
       },
       {
         id: 1,
@@ -315,8 +315,8 @@ export const LOCKBIT_SECTION_SCENES: Partial<
         storyExcerpt: 'Each stamp locks just the thin top edge of the paper stack crimson while the lower bulk stays crisp white—rendering every ledger useless in seconds.',
         technicalParallel: 'ChaCha20 encrypts only the opening 4 KB-64 KB header per file with an RSA-2048 wrapped key footer.',
         accentHex: '#DC2626',
-        startSec: 4.8,
-        endSec: 9.6,
+        startSec: 8,
+        endSec: 16,
       },
       {
         id: 2,
@@ -326,8 +326,8 @@ export const LOCKBIT_SECTION_SCENES: Partial<
         storyExcerpt: 'Four heavy iron padlocks drop onto the latches in rapid succession as the filing wall seals tight.',
         technicalParallel: 'MoveFileExW appends .lockbit to 4,820 documents across Finance, HR, and CAD shares (WinSec EID 4663).',
         accentHex: '#991B1B',
-        startSec: 9.6,
-        endSec: 14.0,
+        startSec: 16,
+        endSec: 24,
       },
     ],
     cameraPresets: [
@@ -356,7 +356,7 @@ export const LOCKBIT_SECTION_SCENES: Partial<
     ],
     accentHex: '#7C3AED',
     secondaryHex: '#DC2626',
-    durationSec: 12,
+    durationSec: 24,
     callouts: [
       { id: 'placard', tag: 'EXTORTION DEMAND', title: 'Bolted Door Placard', subtitle: 'Restore-My-Files.txt (EID 11) + Wallpaper (EID 13)', tone: 'rose' },
       { id: 'witness', tag: 'UN-ERASABLE TRAIL', title: 'Violet Audit Vault', subtitle: 'wevtutil cl Security -> WinSec EID 1102', tone: 'sky' },
@@ -371,7 +371,7 @@ export const LOCKBIT_SECTION_SCENES: Partial<
         technicalParallel: 'Worker threads write Restore-My-Files.txt inside every locked share directory (Sysmon EID 11).',
         accentHex: '#DC2626',
         startSec: 0,
-        endSec: 4,
+        endSec: 8,
       },
       {
         id: 1,
@@ -381,8 +381,8 @@ export const LOCKBIT_SECTION_SCENES: Partial<
         storyExcerpt: 'The welcome screen above the doorway switches instantly from calm blue status to a stark crimson lock screen.',
         technicalParallel: 'RegSetValueExW overwrites HKCU\\Control Panel\\Desktop\\Wallpaper with lb3_wall.bmp (Sysmon EID 13).',
         accentHex: '#F59E0B',
-        startSec: 4,
-        endSec: 8,
+        startSec: 8,
+        endSec: 16,
       },
       {
         id: 2,
@@ -392,8 +392,8 @@ export const LOCKBIT_SECTION_SCENES: Partial<
         storyExcerpt: 'Trying to silence the ceiling log vault backfires, igniting a bright violet witness beacon that outlives the wipe.',
         technicalParallel: 'wevtutil.exe cl Security triggers mandatory Windows Security Event ID 1102 in the remote SIEM.',
         accentHex: '#7C3AED',
-        startSec: 8,
-        endSec: 12,
+        startSec: 16,
+        endSec: 24,
       },
     ],
     cameraPresets: [

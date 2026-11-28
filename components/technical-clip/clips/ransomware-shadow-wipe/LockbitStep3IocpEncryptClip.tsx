@@ -12,46 +12,46 @@ const BEATS = [
   {
     id: 0,
     tag: '01',
-    title: 'CreateIoCompletionPort fans out 8 asynchronous worker threads',
+    title: 'CreateIoCompletionPort dispatches 8 parallel worker threads',
     story:
-      'Four overhead pneumatic stamping arms launch across every filing vault simultaneously instead of locking one drawer at a time.',
+      'An overhead mechanical rail splits into four synchronized stamping lanes, feeding every corporate ledger in parallel.',
     technical:
-      'lb3_black.exe binds CreateIoCompletionPort across logical CPU cores to queue overlapped ReadFile/WriteFile bursts.',
+      'LockBit builds a Windows IOCP thread pool (CreateIoCompletionPort) to saturate NVMe/SMB throughput without stalling.',
   },
   {
     id: 1,
     tag: '02',
-    title: 'Intermittent head-only cipher encrypts ONLY the first 4 KB-64 KB',
+    title: 'Head-only encryption seals only the first 4 KB–64 KB of each file',
     story:
-      'Each stamping arm scorches just the thin top header strip crimson while leaving the lower 85 percent white paper untouched—maximizing lockdown speed.',
+      'Crimson hydraulic presses slam down on just the top cover pages while the lower 85% of each thick volume stays untouched.',
     technical:
-      'Per-file ChaCha20 key encrypts bytes 0x0000..0xFFFF (breaking ZIP/PDF/DB headers) and appends a 256 B RSA-2048 wrapped key footer.',
+      'Intermittent ChaCha20 + RSA-2048 header encryption renders multi-gigabyte databases unusable in milliseconds.',
   },
   {
     id: 2,
     tag: '03',
-    title: 'MoveFileExW appends .lockbit across 4,820 corporate files in 11.4s',
+    title: 'Workers rename every locked ledger with the .lockbit extension',
     story:
-      'Four heavy cast-iron padlocks slam shut across every vault latch in one blistering volley before anyone can pull the plug.',
+      'Brass combination padlocks snap onto each stamped lane as the wall counter races past 4,820 files in two minutes.',
     technical:
-      'Finance, HR, and CAD documents rename to *.lockbit at ~420 files/sec, overwhelming manual incident response.',
+      'SetFileInformationByHandle / MoveFileExW appends .lockbit and leaves the encrypted file key footer appended.',
   },
   {
     id: 3,
     tag: '04',
-    title: 'High-entropy I/O burst triggers EDR canary & WinSec EID 4663',
+    title: 'EDR canary files & high-entropy I/O burst rate expose the storm',
     story:
-      'The sudden synchronized stamp rhythm across all four vaults lights up high-speed tamper alarms on the archive board.',
+      'Even at blistering speed, hundreds of rapid header rewrites and renames trip behavioral ransomware sensors.',
     technical:
-      'Automated EDR canary tripwires and WinSec EID 4663 velocity heuristics isolate FS-CORP-01 when header entropy spikes.',
+      'Trigger containment on >200 rapid file rewrites + extension renames per 10 seconds or canary modification.',
   },
 ];
 
 const CAMERAS = [
   { id: 'WIDE', transform: 'scale(1)' },
-  { id: 'IOCP POOL', transform: 'scale(1.26) translate(90px, -20px)' },
-  { id: 'HEAD STRIPE', transform: 'scale(1.3) translate(-120px, -20px)' },
-  { id: 'EDR BURST', transform: 'scale(1.25) translate(-20px, -115px)' },
+  { id: 'IOCP DISPATCH', transform: 'scale(1.24) translate(115px, -12px)' },
+  { id: 'HEADER PRESS', transform: 'scale(1.26) translate(-45px, -22px)' },
+  { id: 'EDR BURST', transform: 'scale(1.22) translate(-20px, -110px)' },
 ];
 
 export function LockbitStep3IocpEncryptClip() {
@@ -59,37 +59,37 @@ export function LockbitStep3IocpEncryptClip() {
     const q = (sel: string) => root.querySelectorAll(sel);
     const tl = gsap.timeline();
 
-    tl.set(q('.iocp-lane'), { strokeDasharray: 220, strokeDashoffset: 220 });
-    tl.set(q('.head-encrypted, .lockbit-ext, .burst-banner'), { autoAlpha: 0 });
+    tl.set(q('.lb3-lane-wire'), { strokeDasharray: 140, strokeDashoffset: 140 });
+    tl.set(q('.lb3-press-head'), { y: -24 });
+    tl.set(q('.lb3-hdr-block'), { scaleX: 0, transformOrigin: 'left center' });
+    tl.set(q('.lb3-ext-badge'), { autoAlpha: 0, scale: 0.75, transformOrigin: '50% 50%' });
+    tl.set(q('.lb3-burst-bar'), { opacity: 0.28, y: 10 });
 
-    tl.addLabel('beat0');
-    tl.call(() => setBeat(0), [], 'beat0');
-    tl.to(q('.iocp-lane'), { strokeDashoffset: 0, stagger: 0.12, duration: clipPace.travel, ease: 'none' }, 'beat0');
+    tl.addLabel('beat0').call(() => setBeat(0), [], 'beat0');
+    tl.to(q('.lb3-lane-wire'), { strokeDashoffset: 0, duration: clipPace.travel, stagger: 0.12, ease: 'none' }, 'beat0');
     tl.to({}, { duration: clipPace.hold });
 
-    tl.addLabel('beat1');
-    tl.call(() => setBeat(1), [], 'beat1');
-    tl.to(q('.head-encrypted'), { autoAlpha: 1, stagger: 0.14, duration: 0.55, ease: 'power2.out' }, 'beat1');
+    tl.addLabel('beat1').call(() => setBeat(1), [], 'beat1');
+    tl.to(q('.lb3-press-head'), { y: 0, duration: 0.48, stagger: 0.12, ease: 'power3.in' }, 'beat1');
+    tl.to(q('.lb3-hdr-block'), { scaleX: 1, duration: 0.55, stagger: 0.14, ease: 'power2.out' }, 'beat1+=0.25');
     tl.to({}, { duration: clipPace.hold });
 
-    tl.addLabel('beat2');
-    tl.call(() => setBeat(2), [], 'beat2');
-    tl.to(q('.lockbit-ext'), { autoAlpha: 1, stagger: 0.12, duration: 0.45, ease: 'back.out(1.4)' }, 'beat2');
+    tl.addLabel('beat2').call(() => setBeat(2), [], 'beat2');
+    tl.to(q('.lb3-ext-badge'), { autoAlpha: 1, scale: 1, duration: 0.5, stagger: 0.12, ease: 'back.out(1.6)' }, 'beat2');
     tl.to({}, { duration: clipPace.hold });
 
-    tl.addLabel('beat3');
-    tl.call(() => setBeat(3), [], 'beat3');
-    tl.to(q('.burst-banner'), { autoAlpha: 1, duration: clipPace.teach, ease: 'power2.out' }, 'beat3');
+    tl.addLabel('beat3').call(() => setBeat(3), [], 'beat3');
+    tl.to(q('.lb3-burst-bar'), { opacity: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'beat3');
     tl.to({}, { duration: clipPace.end });
 
     return tl;
   }, []);
 
   const files = [
-    { y: 112, name: 'Q4_General_Ledger.xlsx', size: '48 MB' },
-    { y: 204, name: 'Payroll_Master_2026.csv', size: '124 MB' },
-    { y: 296, name: 'Turbine_Housing_Rev8.dwg', size: '610 MB' },
-    { y: 388, name: 'ERP_Backup_Live.bak', size: '2.4 GB' },
+    { y: 108, name: 'Q4_General_Ledger.xlsx', size: '48 MB', hdr: '4 KB' },
+    { y: 204, name: 'Payroll_Master_2026.csv', size: '124 MB', hdr: '16 KB' },
+    { y: 300, name: 'Turbine_Housing_Rev8.dwg', size: '610 MB', hdr: '32 KB' },
+    { y: 396, name: 'ERP_Backup_Live.bak', size: '2.4 GB', hdr: '64 KB' },
   ];
 
   return (
@@ -105,100 +105,139 @@ export function LockbitStep3IocpEncryptClip() {
         viewBox="0 0 1200 640"
         className="block h-full w-full"
         role="img"
-        aria-label="CreateIoCompletionPort dispatches parallel workers encrypting only the first 4 KB to 64 KB header of each file and appending .lockbit"
+        aria-label="CreateIoCompletionPort dispatches four parallel stamping presses encrypting only the top 4 KB to 64 KB header of corporate files and renaming them .lockbit"
       >
+        <defs>
+          <linearGradient id="lb3-steel" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#334155" />
+            <stop offset="100%" stopColor="#0f172a" />
+          </linearGradient>
+          <linearGradient id="lb3-brass" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#f59e0b" />
+            <stop offset="100%" stopColor="#92400e" />
+          </linearGradient>
+          <linearGradient id="lb3-crimson" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#dc2626" />
+            <stop offset="100%" stopColor="#991b1b" />
+          </linearGradient>
+        </defs>
+
         <FilmBackdrop prefix="lb3" />
 
         <text x="28" y="30" fill="#94a3b8" fontSize="12" fontFamily={FONT} letterSpacing="0.12em">
-          CREATEIOCOMPLETIONPORT · INTERMITTENT HEAD-ONLY ENCRYPTION (FIRST 4 KB–64 KB)
+          CREATEIOCOMPLETIONPORT · 4-LANE INTERMITTENT HEAD-ONLY STAMPING WALL
         </text>
         <text x="1172" y="30" textAnchor="end" fill="#64748b" fontSize="12" fontFamily={FONT}>
-          4,820 FILES IN 11.4s · CHACHA20 + RSA-2048
+          CHACHA20 + RSA-2048 · 4,820 FILES IN 2 MIN
         </text>
 
-        {/* Left IOCP Dispatcher */}
-        <rect x="44" y="176" width="245" height="236" rx="14" fill="#1e293b" stroke="#f59e0b" strokeWidth="2.4" />
-        <text x="166" y="216" textAnchor="middle" fill="#fde68a" fontSize="14" fontWeight="700" fontFamily={FONT}>
-          IOCP Worker Pool
+        {/* Left IOCP Work Queue Gearbox */}
+        <rect x="38" y="106" width="234" height="366" rx="14" fill="url(#lb3-steel)" stroke="#ef4444" strokeWidth="2.4" />
+        <rect x="52" y="120" width="206" height="44" rx="8" fill="#450a0a" stroke="#f87171" strokeWidth="1.4" />
+        <text x="155" y="139" textAnchor="middle" fill="#fecaca" fontSize="12" fontWeight="700" fontFamily={FONT}>
+          IOCP THREAD POOL
         </text>
-        <text x="166" y="244" textAnchor="middle" fill="#cbd5e1" fontSize="12" fontFamily={FONT}>
+        <text x="155" y="156" textAnchor="middle" fill="#fde68a" fontSize="10" fontFamily={FONT}>
           CreateIoCompletionPort
         </text>
-        <text x="166" y="274" textAnchor="middle" fill="#f87171" fontSize="12" fontWeight="700" fontFamily={FONT}>
-          8 Async CPU Threads
+
+        {/* 8 Worker thread slots */}
+        {[0, 1, 2, 3].map((row) => (
+          <g key={row}>
+            <rect x="56" y={182 + row * 48} width="94" height="34" rx="6" fill="#0f172a" stroke="#f59e0b" strokeWidth="1.4" />
+            <text x="103" y={203 + row * 48} textAnchor="middle" fill="#fde68a" fontSize="10.5" fontWeight="700" fontFamily={FONT}>
+              W-{row * 2 + 1} BUSY
+            </text>
+            <rect x="160" y={182 + row * 48} width="94" height="34" rx="6" fill="#0f172a" stroke="#ef4444" strokeWidth="1.4" />
+            <text x="207" y={203 + row * 48} textAnchor="middle" fill="#fca5a5" fontSize="10.5" fontWeight="700" fontFamily={FONT}>
+              W-{row * 2 + 2} BUSY
+            </text>
+          </g>
+        ))}
+
+        <rect x="56" y="384" width="198" height="72" rx="8" fill="#1b050a" stroke="#dc2626" strokeWidth="1.6" />
+        <text x="155" y="410" textAnchor="middle" fill="#f87171" fontSize="11" fontWeight="700" fontFamily={FONT}>
+          COUNTER: 4,820 FILES
         </text>
-        <rect x="66" y="300" width="200" height="84" rx="8" fill="#0f172a" stroke="#475569" />
-        <text x="166" y="330" textAnchor="middle" fill="#fbbf24" fontSize="11" fontFamily={FONT}>
-          ChaCha20 File Key
-        </text>
-        <text x="166" y="356" textAnchor="middle" fill="#94a3b8" fontSize="11" fontFamily={FONT}>
-          Wrapped w/ RSA-2048 PubKey
+        <text x="155" y="434" textAnchor="middle" fill="#fde68a" fontSize="10.5" fontFamily={FONT}>
+          Elapsed: 01:58 · &gt;40 files/s
         </text>
 
-        {/* 4 Parallel File Lanes */}
-        {files.map((file, i) => (
-          <g key={file.name}>
-            <line
-              className="iocp-lane"
-              x1="292"
-              y1={220 + i * 48}
-              x2="454"
-              y2={file.y + 34}
+        {/* 4 Parallel File Byte Cutaway Lanes */}
+        {files.map((f, idx) => (
+          <g key={f.name}>
+            {/* Dispatch bus line from IOCP to lane */}
+            <path
+              className="lb3-lane-wire"
+              d={`M 272 ${198 + idx * 48} C 312 ${198 + idx * 48}, 312 ${f.y + 40}, 354 ${f.y + 40}`}
+              fill="none"
               stroke="#f59e0b"
               strokeWidth="3.2"
             />
-            {/* File container showing 15% header vs 85% untouched body */}
-            <rect x="460" y={file.y} width="540" height="68" rx="10" fill="#0f172a" stroke="#475569" strokeWidth="2" />
-            {/* Untouched 85% body */}
-            <rect x="572" y={file.y + 8} width="338" height="52" rx="6" fill="#1e293b" stroke="#64748b" strokeDasharray="5 4" />
-            <text x="741" y={file.y + 30} textAnchor="middle" fill="#cbd5e1" fontSize="12" fontFamily={FONT}>
-              {file.name} ({file.size})
+
+            {/* Lane Frame */}
+            <rect x="358" y={f.y} width="804" height="80" rx="10" fill="#0f172a" stroke="#475569" strokeWidth="1.8" />
+
+            {/* File name & total size */}
+            <text x="374" y={f.y + 24} fill="#f8fafc" fontSize="12" fontWeight="700" fontFamily={FONT}>
+              {f.name}
             </text>
-            <text x="741" y={file.y + 50} textAnchor="middle" fill="#94a3b8" fontSize="10" fontFamily={FONT}>
-              REMAINING 85% BODY UNTOUCHED (MAX SPEED)
+            <text x="640" y={f.y + 24} fill="#94a3b8" fontSize="11" fontFamily={FONT}>
+              Total: {f.size}
             </text>
 
-            {/* Opening 4 KB - 64 KB Header Slot */}
-            <rect x="468" y={file.y + 8} width="96" height="52" rx="6" fill="#0369a1" />
-            <text x="516" y={file.y + 38} textAnchor="middle" fill="#e0f2fe" fontSize="11" fontWeight="700" fontFamily={FONT}>
-              0..64 KB
-            </text>
-
-            {/* Crimson Encrypted Header Overlay */}
-            <g className="head-encrypted">
-              <rect x="468" y={file.y + 8} width="96" height="52" rx="6" fill="#dc2626" stroke="#fca5a5" strokeWidth="2" />
-              <text x="516" y={file.y + 31} textAnchor="middle" fill="#fef2f2" fontSize="11" fontWeight="700" fontFamily={FONT}>
-                LOCKED
-              </text>
-              <text x="516" y={file.y + 49} textAnchor="middle" fill="#fde68a" fontSize="10" fontFamily={FONT}>
-                HEAD ONLY
-              </text>
-              {/* RSA-2048 Footer Block */}
-              <rect x="918" y={file.y + 8} width="74" height="52" rx="6" fill="#7c2d12" stroke="#fbbf24" />
-              <text x="955" y={file.y + 38} textAnchor="middle" fill="#fde68a" fontSize="10" fontWeight="700" fontFamily={FONT}>
-                RSA KEY
-              </text>
+            {/* Hydraulic Press Head hovering over Header Zone */}
+            <g transform={`translate(374, ${f.y + 30})`}>
+              <g className="lb3-press-head">
+                <rect x="0" y="0" width="142" height="8" rx="2" fill="url(#lb3-brass)" />
+              </g>
             </g>
 
-            {/* .lockbit extension badge */}
-            <g className="lockbit-ext">
-              <rect x="1014" y={file.y + 12} width="140" height="44" rx="8" fill="#7f1d1d" stroke="#ef4444" strokeWidth="2" />
-              <text x="1084" y={file.y + 39} textAnchor="middle" fill="#fecaca" fontSize="13" fontWeight="700" fontFamily={FONT}>
-                .lockbit
+            {/* File Byte Strip Cutaway: Top 4-64KB Crimson Header + Lower 85% Clean Untouched White/Slate Tail */}
+            <rect x="374" y={f.y + 40} width="612" height="28" rx="6" fill="#1e293b" stroke="#64748b" strokeWidth="1.4" />
+            <g className="lb3-hdr-block">
+              <rect x="374" y={f.y + 40} width="142" height="28" rx="6" fill="url(#lb3-crimson)" />
+              <text x="445" y={f.y + 58} textAnchor="middle" fill="#ffffff" fontSize="10.5" fontWeight="700" fontFamily={FONT}>
+                HDR {f.hdr} LOCKED
               </text>
+            </g>
+            <text x="748" y={f.y + 58} textAnchor="middle" fill="#cbd5e1" fontSize="10.5" fontFamily={FONT}>
+              LOWER 85% FILE BODY UNTOUCHED (SKIPPED FOR MAXIMUM SPEED)
+            </text>
+
+            {/* .lockbit Padlock Rename Stamp */}
+            <g transform={`translate(1002, ${f.y + 18})`}>
+              <g className="lb3-ext-badge">
+                <rect x="0" y="0" width="144" height="46" rx="8" fill="#450a0a" stroke="#ef4444" strokeWidth="2" />
+                <text x="72" y="21" textAnchor="middle" fill="#fecaca" fontSize="11.5" fontWeight="700" fontFamily={FONT}>
+                  .lockbit
+                </text>
+                <text x="72" y="37" textAnchor="middle" fill="#fde68a" fontSize="9.5" fontFamily={FONT}>
+                  RSA-2048 FOOTER
+                </text>
+              </g>
             </g>
           </g>
         ))}
 
-        {/* Velocity Detection Bar */}
-        <g className="burst-banner">
-          <rect x="210" y="510" width="800" height="86" rx="12" fill="#2e1065" stroke="#a855f7" strokeWidth="2.4" />
-          <text x="610" y="544" textAnchor="middle" fill="#f5d0fe" fontSize="14" fontWeight="700" fontFamily={FONT}>
-            EDR CANARY & WINSEC EID 4663: 4,820 .lockbit Header Rewrites in 11.4 Seconds
-          </text>
-          <text x="610" y="572" textAnchor="middle" fill="#fde68a" fontSize="12" fontFamily={FONT}>
-            Header-only encryption corrupts multi-GB files instantly while leaving a sharp I/O entropy burst
-          </text>
+        {/* Bottom EDR Behavioral Burst Banner */}
+        <g transform="translate(88, 508)">
+          <g className="lb3-burst-bar">
+            <rect x="0" y="0" width="1024" height="88" rx="12" fill="#052e16" stroke="#22c55e" strokeWidth="2.4" />
+            <rect x="18" y="18" width="154" height="52" rx="8" fill="#14532d" stroke="#4ade80" strokeWidth="1.5" />
+            <text x="95" y="41" textAnchor="middle" fill="#dcfce7" fontSize="12" fontWeight="700" fontFamily={FONT}>
+              EDR CANARY
+            </text>
+            <text x="95" y="59" textAnchor="middle" fill="#fde68a" fontSize="10" fontFamily={FONT}>
+              HIGH ENTROPY
+            </text>
+            <text x="194" y="39" fill="#bbf7d0" fontSize="13.5" fontWeight="700" fontFamily={FONT}>
+              DETECTION SIGNATURE: Rapid High-Entropy Header Overwrites + Mass .lockbit Extension Renames
+            </text>
+            <text x="194" y="65" fill="#fde68a" fontSize="11.5" fontFamily={FONT}>
+              Canary file tripwires &amp; kernel minifilter I/O rate limits isolate the host before remaining shares lock
+            </text>
+          </g>
         </g>
       </svg>
     </AnimeClipStage>

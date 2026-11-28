@@ -53,7 +53,7 @@ export const WANNACRY_SECTION_SCENES: Partial<
     ],
     accentHex: '#F43F5E',
     secondaryHex: '#10B981',
-    durationSec: 20,
+    durationSec: 45,
     callouts: [
       {
         id: 'brass-tube',
@@ -82,7 +82,7 @@ export const WANNACRY_SECTION_SCENES: Partial<
           'EternalBlue overflows srv.sys non-paged pool over TCP/445 and installs DoublePulsar.',
         accentHex: '#E11D48',
         startSec: 0,
-        endSec: 4.2,
+        endSec: 9.45,
       },
       {
         id: 2,
@@ -94,8 +94,8 @@ export const WANNACRY_SECTION_SCENES: Partial<
         technicalParallel:
           'mssecsvc.exe probes the hardcoded kill-switch domain and gets NXDOMAIN.',
         accentHex: '#F59E0B',
-        startSec: 4.2,
-        endSec: 8.4,
+        startSec: 9.45,
+        endSec: 18.9,
       },
       {
         id: 3,
@@ -107,8 +107,8 @@ export const WANNACRY_SECTION_SCENES: Partial<
         technicalParallel:
           'tasksche.exe encrypts 176 extensions to .WNCRY and wipes Volume Shadow Copies.',
         accentHex: '#F43F5E',
-        startSec: 8.4,
-        endSec: 13.0,
+        startSec: 18.9,
+        endSec: 29.25,
       },
       {
         id: 4,
@@ -120,8 +120,8 @@ export const WANNACRY_SECTION_SCENES: Partial<
         technicalParallel:
           '128 mssecsvc.exe threads scan LAN /24 and WAN IPs on TCP/445 with EternalBlue.',
         accentHex: '#38BDF8',
-        startSec: 13.0,
-        endSec: 16.8,
+        startSec: 29.25,
+        endSec: 37.8,
       },
       {
         id: 5,
@@ -133,8 +133,8 @@ export const WANNACRY_SECTION_SCENES: Partial<
         technicalParallel:
           'Sinkhole HTTP 200 triggers ExitProcess(0) while MS17-010 and SMBv1 removal seal TCP/445.',
         accentHex: '#10B981',
-        startSec: 16.8,
-        endSec: 20.0,
+        startSec: 37.8,
+        endSec: 45.0,
       },
     ],
     cameraPresets: [
@@ -180,7 +180,7 @@ export const WANNACRY_SECTION_SCENES: Partial<
     ],
     accentHex: '#E11D48',
     secondaryHex: '#F59E0B',
-    durationSec: 14,
+    durationSec: 24,
     callouts: [
       {
         id: 'sorting-sleeve',
@@ -209,7 +209,7 @@ export const WANNACRY_SECTION_SCENES: Partial<
           'Infected peer sends anonymous IPC$ SMBv1 Trans2 FEA frames to TCP/445.',
         accentHex: '#F59E0B',
         startSec: 0,
-        endSec: 4.8,
+        endSec: 8,
       },
       {
         id: 2,
@@ -221,8 +221,8 @@ export const WANNACRY_SECTION_SCENES: Partial<
         technicalParallel:
           'WORD truncation overflows srv.sys non-paged pool over SRVNET_BUFFER_HDR.',
         accentHex: '#E11D48',
-        startSec: 4.8,
-        endSec: 9.5,
+        startSec: 8,
+        endSec: 16,
       },
       {
         id: 3,
@@ -234,8 +234,8 @@ export const WANNACRY_SECTION_SCENES: Partial<
         technicalParallel:
           'DoublePulsar implants Ring 0 hook (0x0052) and injects mssecsvc.exe as SYSTEM.',
         accentHex: '#38BDF8',
-        startSec: 9.5,
-        endSec: 14.0,
+        startSec: 16,
+        endSec: 24,
       },
     ],
     cameraPresets: [
@@ -281,7 +281,7 @@ export const WANNACRY_SECTION_SCENES: Partial<
     ],
     accentHex: '#F59E0B',
     secondaryHex: '#38BDF8',
-    durationSec: 14,
+    durationSec: 24,
     callouts: [
       {
         id: 'roof-spyglass',
@@ -310,7 +310,7 @@ export const WANNACRY_SECTION_SCENES: Partial<
           'mssecsvc.exe initiates InternetOpenUrlA toward iuqerfsodp9ifj...wea.com.',
         accentHex: '#38BDF8',
         startSec: 0,
-        endSec: 4.8,
+        endSec: 8,
       },
       {
         id: 2,
@@ -322,8 +322,8 @@ export const WANNACRY_SECTION_SCENES: Partial<
         technicalParallel:
           'Resolver returns DNS NXDOMAIN (status 9003), logged in Sysmon Event ID 22.',
         accentHex: '#F59E0B',
-        startSec: 4.8,
-        endSec: 9.5,
+        startSec: 8,
+        endSec: 16,
       },
       {
         id: 3,
@@ -335,8 +335,8 @@ export const WANNACRY_SECTION_SCENES: Partial<
         technicalParallel:
           'mssecsvc.exe registers service mssecsvc2.0, drops tasksche.exe, and spawns scanners.',
         accentHex: '#E11D48',
-        startSec: 9.5,
-        endSec: 14.0,
+        startSec: 16,
+        endSec: 24,
       },
     ],
     cameraPresets: [
@@ -382,7 +382,7 @@ export const WANNACRY_SECTION_SCENES: Partial<
     ],
     accentHex: '#F43F5E',
     secondaryHex: '#F59E0B',
-    durationSec: 14,
+    durationSec: 24,
     callouts: [
       {
         id: 'chart-padlocks',
@@ -411,7 +411,7 @@ export const WANNACRY_SECTION_SCENES: Partial<
           't.wnry encrypts 4,120 files with AES-128-CBC + RSA-2048 appending .WNCRY.',
         accentHex: '#E11D48',
         startSec: 0,
-        endSec: 4.8,
+        endSec: 8,
       },
       {
         id: 2,
@@ -423,8 +423,8 @@ export const WANNACRY_SECTION_SCENES: Partial<
         technicalParallel:
           'vssadmin delete shadows /all /quiet & wbadmin delete catalog execute (EID 1).',
         accentHex: '#F59E0B',
-        startSec: 4.8,
-        endSec: 9.5,
+        startSec: 8,
+        endSec: 16,
       },
       {
         id: 3,
@@ -436,8 +436,8 @@ export const WANNACRY_SECTION_SCENES: Partial<
         technicalParallel:
           '@WanaDecryptor@.exe opens Bitcoin countdown GUI and drops @Please_Read_Me@.txt.',
         accentHex: '#F43F5E',
-        startSec: 9.5,
-        endSec: 14.0,
+        startSec: 16,
+        endSec: 24,
       },
     ],
     cameraPresets: [
@@ -483,7 +483,7 @@ export const WANNACRY_SECTION_SCENES: Partial<
     ],
     accentHex: '#10B981',
     secondaryHex: '#38BDF8',
-    durationSec: 14,
+    durationSec: 24,
     callouts: [
       {
         id: 'emerald-beacon',
@@ -512,7 +512,7 @@ export const WANNACRY_SECTION_SCENES: Partial<
           'Kill-switch domain is registered and pointed at a sinkhole serving HTTP 200 OK.',
         accentHex: '#10B981',
         startSec: 0,
-        endSec: 4.8,
+        endSec: 8,
       },
       {
         id: 2,
@@ -524,8 +524,8 @@ export const WANNACRY_SECTION_SCENES: Partial<
         technicalParallel:
           'mssecsvc.exe receives HTTP 200 from InternetOpenUrlA and calls ExitProcess(0).',
         accentHex: '#38BDF8',
-        startSec: 4.8,
-        endSec: 9.5,
+        startSec: 8,
+        endSec: 16,
       },
       {
         id: 3,
@@ -537,8 +537,8 @@ export const WANNACRY_SECTION_SCENES: Partial<
         technicalParallel:
           'MS17-010 patch, SMBv1 removal, and VLAN TCP/445 segmentation lock down the fleet.',
         accentHex: '#10B981',
-        startSec: 9.5,
-        endSec: 14.0,
+        startSec: 16,
+        endSec: 24,
       },
     ],
     cameraPresets: [
@@ -584,7 +584,7 @@ export const WANNACRY_SECTION_SCENES: Partial<
     ],
     accentHex: '#F43F5E',
     secondaryHex: '#10B981',
-    durationSec: 14,
+    durationSec: 24,
     callouts: [
       {
         id: 'burst-valve',
@@ -613,7 +613,7 @@ export const WANNACRY_SECTION_SCENES: Partial<
           '16-bit WORD truncation overflows srv.sys non-paged pool and plants DoublePulsar.',
         accentHex: '#E11D48',
         startSec: 0,
-        endSec: 4.8,
+        endSec: 8,
       },
       {
         id: 2,
@@ -625,8 +625,8 @@ export const WANNACRY_SECTION_SCENES: Partial<
         technicalParallel:
           'Kernel memory audit flags hooked SMB dispatch pointers vs clean MS17-010 srv.sys.',
         accentHex: '#FACC15',
-        startSec: 4.8,
-        endSec: 9.5,
+        startSec: 8,
+        endSec: 16,
       },
       {
         id: 3,
@@ -638,8 +638,8 @@ export const WANNACRY_SECTION_SCENES: Partial<
         technicalParallel:
           'MS17-010 validates full 32-bit FEA length and returns STATUS_INVALID_PARAMETER.',
         accentHex: '#10B981',
-        startSec: 9.5,
-        endSec: 14.0,
+        startSec: 16,
+        endSec: 24,
       },
     ],
     cameraPresets: [

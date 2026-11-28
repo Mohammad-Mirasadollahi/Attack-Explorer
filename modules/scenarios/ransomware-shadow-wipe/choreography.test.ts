@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
+  LOCKBIT_STEP_DURATION_SEC,
   LOCKBIT_STORY_ACTS,
+  LOCKBIT_TIMELINE_DURATION_SEC,
   evaluateLockbitChoreography,
   evaluateLockbitStep1State,
   evaluateLockbitStep2State,
@@ -11,7 +13,10 @@ import {
 } from './choreography';
 
 describe('ransomware-shadow-wipe choreography state machine', () => {
-  it('covers 0.0 to 1.0 continuously across all 5 acts', () => {
+  it('covers 0.0 to 1.0 continuously across all 5 acts on a 45s MOD-19 timeline', () => {
+    assert.ok(LOCKBIT_TIMELINE_DURATION_SEC >= 40);
+    assert.equal(LOCKBIT_TIMELINE_DURATION_SEC, 45);
+    assert.equal(LOCKBIT_STEP_DURATION_SEC, 24);
     assert.equal(LOCKBIT_STORY_ACTS.length, 5);
     assert.equal(LOCKBIT_STORY_ACTS[0].startNorm, 0);
     assert.equal(LOCKBIT_STORY_ACTS[LOCKBIT_STORY_ACTS.length - 1].endNorm, 1);
@@ -78,25 +83,25 @@ describe('ransomware-shadow-wipe choreography state machine', () => {
     assert.equal(evaluateLockbitChoreography(0.5, 'SEALED').cutawayOpen, 0);
   });
 
-  it('MOD-18 standalone per-section engines drive Steps 1..4 deterministically with cutaway overrides', () => {
-    const s1Late = evaluateLockbitStep1State(10.5);
+  it('MOD-18 standalone per-section engines drive Steps 1..4 deterministically across 24s with cutaway overrides', () => {
+    const s1Late = evaluateLockbitStep1State(21.5);
     assert.equal(s1Late.phase, 2);
     assert.equal(s1Late.alarmAmber, true);
     assert.ok(s1Late.auditTickerExtend > 0.7);
-    assert.equal(evaluateLockbitStep1State(1, 'OPEN').cutawayOpen, 1);
-    assert.equal(evaluateLockbitStep1State(8, 'SEALED').cutawayOpen, 0);
+    assert.equal(evaluateLockbitStep1State(2, 'OPEN').cutawayOpen, 1);
+    assert.equal(evaluateLockbitStep1State(16, 'SEALED').cutawayOpen, 0);
 
-    const s2Late = evaluateLockbitStep2State(12.2);
+    const s2Late = evaluateLockbitStep2State(21.5);
     assert.equal(s2Late.phase, 2);
     assert.equal(s2Late.leverSnapped, true);
     assert.equal(s2Late.vssStopped, true);
 
-    const s3Late = evaluateLockbitStep3State(12.8);
+    const s3Late = evaluateLockbitStep3State(22.0);
     assert.equal(s3Late.phase, 2);
     assert.equal(s3Late.bodyUntouchedRatio, 0.85);
     assert.equal(s3Late.lockedFileCount, 4820);
 
-    const s4Late = evaluateLockbitStep4State(10.8);
+    const s4Late = evaluateLockbitStep4State(21.5);
     assert.equal(s4Late.phase, 2);
     assert.equal(s4Late.wallpaperFlipped, true);
     assert.equal(s4Late.eid1102Active, true);

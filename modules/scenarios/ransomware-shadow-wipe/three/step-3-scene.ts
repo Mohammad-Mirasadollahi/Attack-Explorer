@@ -1,225 +1,176 @@
 import * as THREE from 'three';
 import type { StandardCutawayMode } from '@/lib/section-3d-registry';
-import {
-  addAnimeInkEdges,
-  type AnimeMaterialLibrary,
-} from '@/components/three/anime-toon-materials';
-import {
-  buildStepRoomShell,
-  createContactDisc,
-  createPlaqueTexture,
-  disposeStepScene,
-  easeOutCubic,
-} from '@/components/three/step-stage-primitives';
+import type { AnimeMaterialLibrary } from '@/components/three/anime-toon-materials';
 import type { BespokeSection3DScene } from '@/modules/scenarios/process-hollowing/three/step-scene-builders';
+import { disposeStepScene } from '@/components/three/step-stage-primitives';
 import { evaluateLockbitStep3State } from '../choreography';
+import {
+  addArchiveContactShadow,
+  buildArchiveVaultArchitecture,
+  buildCrimsonCastPadlock,
+  buildHeadOnlyLedgerStack,
+  createArchivePbrPalette,
+  createArchivePlaqueTexture,
+  createArchiveTelemetryScreenTexture,
+} from './pbr-archive-assets';
 
-const CLEAN_HEADER = new THREE.Color(0xe0f2fe);
-const SCORCHED_HEADER = new THREE.Color(0xdc2626);
-const TEMP_COLOR = new THREE.Color();
+function easeOutCubic(x: number): number {
+  const c = Math.max(0, Math.min(1, x));
+  return 1 - Math.pow(1 - c, 3);
+}
+
+const CLEAN_HDR = new THREE.Color(0xe0f2fe);
+const LOCKED_HDR = new THREE.Color(0xdc2626);
+const TMP_CLR = new THREE.Color();
 
 /**
- * MOD-18 Standalone Diorama — LockBit Step #3 (`lockbit-step3-iocp`)
- * Room: Parallel High-Speed Filing Vault & 4-Arm Overhead Gantry Hall (Head-Only 15% Encryption).
+ * Standalone Photorealistic PBR 24s Step #3 Scene (`lockbit-step3-iocp`):
+ * Four-Lane Glass Filing Wall, Four Parallel Overhead Pneumatic IOCP Stamping Arms,
+ * Macro Top-Band Head-Only Ledger Stacks (15% Crimson Header vs 85% Untouched White Sheets),
+ * and Four Heavy Cast-Iron Crimson Padlocks (`.lockbit` Rename).
  */
 export function buildLockbitStep3Scene(
-  materials: AnimeMaterialLibrary
+  _materials: AnimeMaterialLibrary,
+  isSoftwareGl = false
 ): BespokeSection3DScene {
   const root = new THREE.Group();
   const textures: THREE.Texture[] = [];
+  const palette = createArchivePbrPalette(textures);
 
-  const shell = buildStepRoomShell(materials, {
-    floorColor: 0x2c2530,
-    floorTrimHex: 0xdc2626,
-    wallColor: 0x1e202c,
-    pillarColor: 0x111827,
-    signTitle: 'STEP 3 · PARALLEL HEADER LOCKING',
-    signSubtitle: 'CREATEIOCOMPLETIONPORT · FIRST 4KB-64KB .LOCKBIT',
-    signBgHex: '#18181B',
-    signBorderHex: '#DC2626',
-  });
-  textures.push(...shell.textures);
-  root.add(shell.group);
+  buildArchiveVaultArchitecture(root, palette, 17, 11.5, 6.0);
 
-  const steelMat = materials.createToonMaterial(0x475569);
-  const darkIronMat = materials.createToonMaterial(0x1e293b);
-  const brassMat = materials.createToonMaterial(0xd97706);
-  const whitePageMat = materials.createToonMaterial(0xf8fafc);
-  const crimsonMat = materials.createToonMaterial(0xdc2626);
+  const wallGroup = new THREE.Group();
+  wallGroup.position.set(-0.55, 0, 0.2);
+  addArchiveContactShadow(wallGroup, palette.contactShadowTex, 7.6, 2.5);
 
-  // Prop 1: Overhead 4-Lane Industrial I-Beam Gantry + 4 Synchronized Pneumatic Stamping Arms
-  const gantryBeam = new THREE.Mesh(new THREE.BoxGeometry(8.6, 0.36, 0.72), darkIronMat);
-  gantryBeam.position.set(0, 3.88, 0.15);
-  addAnimeInkEdges(gantryBeam, materials.inkLineMaterial, 24);
-  root.add(gantryBeam);
+  const plinth = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.36, 1.95), palette.darkIron);
+  plinth.position.y = 0.18;
+  wallGroup.add(plinth);
 
-  for (const gx of [-4.05, 4.05]) {
-    const col = new THREE.Mesh(new THREE.BoxGeometry(0.32, 3.9, 0.42), steelMat);
-    col.position.set(gx, 1.95, 0.15);
-    addAnimeInkEdges(col, materials.inkLineMaterial, 24);
-    root.add(col);
-    const disc = createContactDisc(materials, 0.45);
-    disc.position.set(gx, 0.018, 0.15);
-    root.add(disc);
+  // Heavy Overhead Pneumatic Gantry Bridge
+  const beam = new THREE.Mesh(new THREE.BoxGeometry(7.5, 0.32, 0.56), palette.agedBrass);
+  beam.position.set(0, 4.45, 0.16);
+  wallGroup.add(beam);
+  for (const gx of [-3.55, 3.55]) {
+    const col = new THREE.Mesh(new THREE.BoxGeometry(0.26, 4.4, 0.34), palette.darkIron);
+    col.position.set(gx, 2.22, -0.6);
+    wallGroup.add(col);
   }
 
-  const laneX = [-2.55, -0.85, 0.85, 2.55];
-  const shareLabels = ['FINANCE', 'HR-PAY', 'CAD-ENG', 'BACKUP'];
-  const gantryArms: THREE.Group[] = [];
-  const headerMats: THREE.MeshToonMaterial[] = [];
-  const glassDoorMats: THREE.MeshToonMaterial[] = [];
+  const arms: THREE.Group[] = [];
+  const headerMats: THREE.MeshStandardMaterial[] = [];
   const padlocks: THREE.Group[] = [];
+  const glassDoors: THREE.MeshPhysicalMaterial[] = [];
+  const labels = ['FINANCE', 'HR PAYROLL', 'CAD VAULT', 'LEGAL'];
 
   for (let i = 0; i < 4; i++) {
-    const x = laneX[i];
+    const x = -2.46 + i * 1.64;
+    const cab = new THREE.Mesh(new THREE.BoxGeometry(1.42, 2.55, 1.48), palette.brushedSteel);
+    cab.position.set(x, 1.64, -0.06);
+    cab.castShadow = !isSoftwareGl;
+    wallGroup.add(cab);
 
-    // Overhead Pneumatic Stamping Arm
+    const cavity = new THREE.Mesh(new THREE.BoxGeometry(1.18, 2.02, 0.24), palette.darkIron);
+    cavity.position.set(x, 1.66, 0.58);
+    wallGroup.add(cavity);
+
+    const ledger = buildHeadOnlyLedgerStack(palette, 0.98, 1.56, 0.62);
+    ledger.group.position.set(x, 0.72, 0.45);
+    wallGroup.add(ledger.group);
+    headerMats.push(ledger.headerMat);
+
+    const doorMat = palette.clearGlass.clone();
+    glassDoors.push(doorMat);
+    const door = new THREE.Mesh(new THREE.BoxGeometry(1.22, 2.04, 0.05), doorMat);
+    door.position.set(x, 1.66, 0.74);
+    wallGroup.add(door);
+
     const arm = new THREE.Group();
-    const pistonRod = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 1.25, 14), brassMat);
-    pistonRod.position.y = 0.55;
-    const stampHead = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.24, 0.72), crimsonMat);
-    stampHead.position.y = -0.05;
-    addAnimeInkEdges(stampHead, materials.inkLineMaterial, 22);
-    arm.add(pistonRod, stampHead);
-    arm.position.set(x, 3.52, 0.15);
-    root.add(arm);
-    gantryArms.push(arm);
+    arm.position.set(x, 4.02, 0.45);
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 1.02, 14), palette.brushedSteel);
+    arm.add(shaft);
+    const die = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.22, 0.56), palette.crimsonMetal);
+    die.position.y = -0.54;
+    arm.add(die);
+    wallGroup.add(arm);
+    arms.push(arm);
 
-    // Prop 2: Glass-Fronted Filing Vault Cabinet containing white ledger stack + 15% header band
-    const vault = new THREE.Group();
-    vault.position.set(x, 0, 0.15);
-    vault.add(createContactDisc(materials, 0.9));
+    const lock = buildCrimsonCastPadlock(palette);
+    lock.position.set(x, 1.5, 0.9);
+    wallGroup.add(lock);
+    padlocks.push(lock);
 
-    const plinth = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.42, 1.18), darkIronMat);
-    plinth.position.y = 0.21;
-    addAnimeInkEdges(plinth, materials.inkLineMaterial, 24);
-    vault.add(plinth);
-
-    // Side & rear steel frame
-    const backWall = new THREE.Mesh(new THREE.BoxGeometry(1.38, 2.05, 0.1), steelMat);
-    backWall.position.set(0, 1.44, -0.5);
-    vault.add(backWall);
-
-    // Thick lower 85% untouched crisp-white ledger pages (proving head-only encryption!)
-    const whiteBody = new THREE.Mesh(new THREE.BoxGeometry(0.96, 1.34, 0.76), whitePageMat);
-    whiteBody.position.set(0, 1.09, 0);
-    whiteBody.castShadow = true;
-    addAnimeInkEdges(whiteBody, materials.inkLineMaterial, 28);
-    vault.add(whiteBody);
-
-    // Top 15% header band that scorches from sky-white to crimson on impact
-    const headerMat = materials.createToonMaterial(0xe0f2fe);
-    const topBand = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.26, 0.78), headerMat);
-    topBand.position.set(0, 1.89, 0);
-    addAnimeInkEdges(topBand, materials.inkLineMaterial, 26);
-    vault.add(topBand);
-    headerMats.push(headerMat);
-
-    // Front glass vault door (responds to Cutaway)
-    const doorMat = new THREE.MeshToonMaterial({
-      color: 0xbae6fd,
-      transparent: true,
-      opacity: 0.36,
-      gradientMap: materials.gradientMap,
-    });
-    const glassDoor = new THREE.Mesh(new THREE.BoxGeometry(1.34, 1.98, 0.06), doorMat);
-    glassDoor.position.set(0, 1.42, 0.56);
-    addAnimeInkEdges(glassDoor, materials.inkLineMaterial, 28);
-    vault.add(glassDoor);
-    glassDoorMats.push(doorMat);
-
-    const laneTex = createPlaqueTexture(
-      shareLabels[i],
-      '85% TAIL WHITE',
-      '#0F172A',
-      '#F59E0B',
-      '#F8FAFC',
-      256,
-      128
+    const pTex = createArchivePlaqueTexture(labels[i], '.LOCKBIT LANE', textures);
+    const pMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.22, 0.34),
+      new THREE.MeshStandardMaterial({ map: pTex, roughness: 0.38, metalness: 0.4 })
     );
-    textures.push(laneTex);
-    const lanePlaque = new THREE.Mesh(
-      new THREE.PlaneGeometry(1.18, 0.34),
-      new THREE.MeshBasicMaterial({ map: laneTex })
-    );
-    lanePlaque.position.set(0, 0.22, 0.6);
-    vault.add(lanePlaque);
-
-    // Prop 3: Heavy Cast-Iron Crimson .lockbit Padlock slamming onto vault latch
-    const padlock = new THREE.Group();
-    const lockBody = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.52, 0.24), crimsonMat);
-    addAnimeInkEdges(lockBody, materials.inkLineMaterial, 22);
-    const shackle = new THREE.Mesh(
-      new THREE.TorusGeometry(0.18, 0.055, 8, 16, Math.PI),
-      brassMat
-    );
-    shackle.position.y = 0.25;
-    padlock.add(lockBody, shackle);
-    padlock.position.set(0, 1.35, 0.76);
-    padlock.scale.setScalar(0.01);
-    vault.add(padlock);
-    padlocks.push(padlock);
-
-    root.add(vault);
+    pMesh.position.set(x, 0.44, 0.8);
+    wallGroup.add(pMesh);
   }
 
-  // Rear telemetry board showing 4,820 files locked in 11.4s
-  const boardTex = createPlaqueTexture(
+  root.add(wallGroup);
+
+  // Far-Right Telemetry Screen explaining Intermittent Head-Only Encryption
+  const infoTex = createArchiveTelemetryScreenTexture(
     'IOCP 8-THREAD BURST',
-    '4,820 .LOCKBIT · 11.4s',
-    '#18181B',
-    '#DC2626',
-    '#FECACA'
+    [
+      { text: 'ENCRYPTED: TOP 4-64 KB HEADER', color: '#fb7185' },
+      { text: 'SKIPPED: LOWER 85% FILE TAIL', color: '#7dd3fc' },
+      { text: '4,820 FILES -> .LOCKBIT (11.4s)', color: '#fde68a' },
+    ],
+    'ROSE',
+    textures
   );
-  textures.push(boardTex);
-  const board = new THREE.Mesh(
-    new THREE.PlaneGeometry(3.8, 1.05),
-    new THREE.MeshBasicMaterial({ map: boardTex })
+  const monFrame = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.52, 0.22), palette.darkIron);
+  monFrame.position.set(4.95, 2.45, 0.05);
+  monFrame.rotation.y = -0.34;
+  root.add(monFrame);
+  const monScreen = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.38, 1.3),
+    new THREE.MeshStandardMaterial({ map: infoTex, roughness: 0.32 })
   );
-  board.position.set(0, 3.05, -3.25);
-  root.add(board);
+  monScreen.position.set(4.91, 2.45, 0.17);
+  monScreen.rotation.y = -0.34;
+  root.add(monScreen);
 
   const primaryAnchor = new THREE.Object3D();
-  primaryAnchor.position.set(-1.7, 3.9, 0.2);
+  primaryAnchor.position.set(-1.2, 4.9, 0.2);
   root.add(primaryAnchor);
 
   const secondaryAnchor = new THREE.Object3D();
-  secondaryAnchor.position.set(0.85, 2.35, 0.35);
+  secondaryAnchor.position.set(1.6, 3.05, 0.5);
   root.add(secondaryAnchor);
 
   return {
     root,
-    defaultCameraPos: new THREE.Vector3(0.0, 3.6, 8.8),
-    defaultCameraTarget: new THREE.Vector3(0.0, 2.0, 0.2),
+    defaultCameraPos: new THREE.Vector3(0.4, 4.0, 11.6),
+    defaultCameraTarget: new THREE.Vector3(0.3, 2.1, 0.2),
     primaryAnchor,
     secondaryAnchor,
-    particleCenter: new THREE.Vector3(0.0, 2.0, 0.25),
-    update: (timeSec, _phaseIndex, _isDark, cutawayMode: StandardCutawayMode = 'AUTO') => {
-      const s = evaluateLockbitStep3State(timeSec, cutawayMode);
-
+    particleCenter: new THREE.Vector3(0, 2.2, 0.3),
+    update: (timeSec, _p, _d, cutawayMode: StandardCutawayMode = 'AUTO') => {
+      const st = evaluateLockbitStep3State(timeSec, cutawayMode);
       for (let i = 0; i < 4; i++) {
-        gantryArms[i].position.y = 3.52 - s.armPlunge[i] * 1.32;
+        arms[i].position.y = 4.02 - st.armPlunge[i] * 1.18;
+        TMP_CLR.copy(CLEAN_HDR).lerp(LOCKED_HDR, st.headerScorched[i]);
+        headerMats[i].color.copy(TMP_CLR);
+        headerMats[i].emissive.setHex(st.headerScorched[i] > 0.35 ? 0x991b1b : 0x000000);
+        headerMats[i].emissiveIntensity = st.headerScorched[i] * 0.48;
+        glassDoors[i].opacity = 0.28 - st.cutawayOpen * 0.18;
 
-        TEMP_COLOR.copy(CLEAN_HEADER).lerp(SCORCHED_HEADER, s.headerScorched[i]);
-        headerMats[i].color.copy(TEMP_COLOR);
-
-        glassDoorMats[i].opacity = 0.38 - s.cutawayOpen * 0.26;
-
-        const p = easeOutCubic(s.padlockShut[i]);
-        padlocks[i].scale.setScalar(Math.max(0.01, p));
-        padlocks[i].position.y = 1.9 - p * 0.62;
+        const ps = Math.max(0.01, easeOutCubic(st.padlockShut[i]));
+        padlocks[i].scale.setScalar(ps);
+        padlocks[i].position.y = 2.05 - easeOutCubic(st.padlockShut[i]) * 0.62;
       }
 
-      const maxPlunge = Math.max(...s.armPlunge);
-      shell.accentStripMat.color.setHex(s.padlockShut[0] > 0.3 ? 0x991b1b : 0xdc2626);
-
       return {
-        glitchIntensity: maxPlunge * 0.24,
-        magicDustIntensity: maxPlunge * 0.5,
+        glitchIntensity: Math.max(...st.armPlunge) * 0.22,
+        magicDustIntensity: Math.max(...st.armPlunge) * 0.42,
         stasisIntensity: 0,
         brakeReleaseBoost: 0,
       };
     },
-    dispose: () => disposeStepScene(root, textures, materials),
+    dispose: () => disposeStepScene(root, textures),
   };
 }

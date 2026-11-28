@@ -11,7 +11,8 @@ export interface LockbitStoryAct {
   cameraTarget: [number, number, number];
 }
 
-export const LOCKBIT_TIMELINE_DURATION_SEC = 20.0;
+export const LOCKBIT_TIMELINE_DURATION_SEC = 45.0;
+export const LOCKBIT_STEP_DURATION_SEC = 24.0;
 
 /**
  * Pure deterministic 5-Act screenplay for #003 LockBit Ransomware:
@@ -243,7 +244,10 @@ export function evaluateLockbitStep1State(
   timeSec: number,
   cutawayMode: LockbitCutawayMode = 'AUTO'
 ): LockbitStep1State {
-  const t = clamp01((timeSec % 12) / 12);
+  const wrapped =
+    ((timeSec % LOCKBIT_STEP_DURATION_SEC) + LOCKBIT_STEP_DURATION_SEC) %
+    LOCKBIT_STEP_DURATION_SEC;
+  const t = clamp01(wrapped / LOCKBIT_STEP_DURATION_SEC);
   const phase: 0 | 1 | 2 = t < 1 / 3 ? 0 : t < 2 / 3 ? 1 : 2;
   const capsuleTravel = smoothstep(0.04, 0.34, t);
   const latchEngaged = smoothstep(0.3, 0.42, t);
@@ -279,8 +283,11 @@ export function evaluateLockbitStep2State(
   timeSec: number,
   cutawayMode: LockbitCutawayMode = 'AUTO'
 ): LockbitStep2State {
-  const t = clamp01((timeSec % 14) / 14);
-  const phase: 0 | 1 | 2 = t < 4.8 / 14 ? 0 : t < 9.6 / 14 ? 1 : 2;
+  const wrapped =
+    ((timeSec % LOCKBIT_STEP_DURATION_SEC) + LOCKBIT_STEP_DURATION_SEC) %
+    LOCKBIT_STEP_DURATION_SEC;
+  const t = clamp01(wrapped / LOCKBIT_STEP_DURATION_SEC);
+  const phase: 0 | 1 | 2 = t < 1 / 3 ? 0 : t < 2 / 3 ? 1 : 2;
   const reelProgress: [number, number, number, number] = [
     smoothstep(0.04, 0.24, t),
     smoothstep(0.14, 0.36, t),
@@ -325,8 +332,11 @@ export function evaluateLockbitStep3State(
   timeSec: number,
   cutawayMode: LockbitCutawayMode = 'AUTO'
 ): LockbitStep3State {
-  const t = clamp01((timeSec % 14) / 14);
-  const phase: 0 | 1 | 2 = t < 4.8 / 14 ? 0 : t < 9.6 / 14 ? 1 : 2;
+  const wrapped =
+    ((timeSec % LOCKBIT_STEP_DURATION_SEC) + LOCKBIT_STEP_DURATION_SEC) %
+    LOCKBIT_STEP_DURATION_SEC;
+  const t = clamp01(wrapped / LOCKBIT_STEP_DURATION_SEC);
+  const phase: 0 | 1 | 2 = t < 1 / 3 ? 0 : t < 2 / 3 ? 1 : 2;
   const wave = (s: number, p: number, e: number) =>
     t < s || t > e ? 0 : t <= p ? smoothstep(s, p, t) : 1 - smoothstep(p, e, t);
   const armPlunge: [number, number, number, number] = [
@@ -378,7 +388,10 @@ export function evaluateLockbitStep4State(
   timeSec: number,
   cutawayMode: LockbitCutawayMode = 'AUTO'
 ): LockbitStep4State {
-  const t = clamp01((timeSec % 12) / 12);
+  const wrapped =
+    ((timeSec % LOCKBIT_STEP_DURATION_SEC) + LOCKBIT_STEP_DURATION_SEC) %
+    LOCKBIT_STEP_DURATION_SEC;
+  const t = clamp01(wrapped / LOCKBIT_STEP_DURATION_SEC);
   const phase: 0 | 1 | 2 = t < 1 / 3 ? 0 : t < 2 / 3 ? 1 : 2;
   const pressArmSwing = smoothstep(0.05, 0.28, t) * (1 - smoothstep(0.34, 0.44, t) * 0.4);
   const placardBolted = smoothstep(0.12, 0.34, t);
