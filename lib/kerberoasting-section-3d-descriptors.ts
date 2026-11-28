@@ -1,8 +1,9 @@
 import type { Section3DDescriptor, Section3DKey } from './section-3d-registry';
 
 /**
- * Bespoke 3D Section Descriptors for Scenario #031 (`ad-kerberoasting`).
- * Universe: Grand Hotel Concierge Lobby, Mahogany VIP Bellboard, Brass Ticket Pneumatic Tube & Basement Safecracker Bench.
+ * Bespoke Photorealistic PBR 3D Section Descriptors for Scenario #031 (`ad-kerberoasting`).
+ * Universe: Grand European Hotel Lobby, Mahogany VIP Bellboard, Green-Marble & Brass Concierge Desk,
+ * Cutaway Basement Safecracker Workshop & Finance Penthouse Suite Door.
  * All story fields are 100% jargon-free (`findTechnicalJargonInStory() === []`).
  */
 export const KERBEROASTING_SECTION_SCENES: Partial<
@@ -53,7 +54,7 @@ export const KERBEROASTING_SECTION_SCENES: Partial<
     ],
     accentHex: '#F59E0B',
     secondaryHex: '#E11D48',
-    durationSec: 20,
+    durationSec: 45,
     callouts: [
       {
         id: 'kerb-desk',
@@ -77,12 +78,12 @@ export const KERBEROASTING_SECTION_SCENES: Partial<
         stageTag: 'ACT 01 · DISCOVERY',
         title: 'Guest Scans Public Mahogany VIP Suite Bellboard',
         storyExcerpt:
-          'Standing in the main lobby, an ordinary guest reads every private penthouse suite name posted on the mahogany bellboard.',
+          'Standing on the polished lobby marble, an ordinary guest walks up to the open mahogany bellboard and reads every private penthouse suite name posted in plain sight.',
         technicalParallel:
           'Standard domain user CORP\\j.miller runs LDAP SPN filter locating MSSQLSvc/FIN-SQL01.corp.local (svc_sql_prod).',
         accentHex: '#F59E0B',
         startSec: 0,
-        endSec: 4,
+        endSec: 9,
       },
       {
         id: 2,
@@ -90,12 +91,12 @@ export const KERBEROASTING_SECTION_SCENES: Partial<
         stageTag: 'ACT 02 · TGS 0x17',
         title: 'Concierge Stamps Soft-Bronze Sealed Suite Voucher',
         storyExcerpt:
-          'The brass pneumatic tube carries a request to the ticket desk, which stamps and returns a soft-bronze sealed voucher.',
+          'The guest steps to the green-marble concierge counter, fires a brass capsule through the glass pneumatic arch, and receives a voucher pressed with a soft-bronze wax seal.',
         technicalParallel:
           'CORP-DC01 issues an RC4-HMAC (0x17) Kerberos TGS ticket encrypted with svc_sql_prod NTLM hash (EID 4769).',
         accentHex: '#E11D48',
-        startSec: 4,
-        endSec: 8.4,
+        startSec: 9,
+        endSec: 18,
       },
       {
         id: 3,
@@ -103,12 +104,12 @@ export const KERBEROASTING_SECTION_SCENES: Partial<
         stageTag: 'ACT 03 · HASHCAT',
         title: 'Basement Safecracker Spins Weak Lock Tumblers Silently',
         storyExcerpt:
-          'In the cutaway basement workshop, spinning brass tumblers crack the weak bronze seal open without ringing a single hotel alarm.',
+          'Inside the cutaway soundproof basement workshop, three machined brass tumbler wheels spin relentlessly until the fragile bronze seal snaps open without tripping any lobby alarm.',
         technicalParallel:
           'Offline GPU rig runs hashcat -m 13100 at 1.42 GH/s, recovering Winter2024!SQL with zero EID 4625 lockouts.',
         accentHex: '#F43F5E',
-        startSec: 8.4,
-        endSec: 13,
+        startSec: 18,
+        endSec: 27,
       },
       {
         id: 4,
@@ -116,12 +117,12 @@ export const KERBEROASTING_SECTION_SCENES: Partial<
         stageTag: 'ACT 04 · PTH SMB',
         title: 'Freshly Cut Master Keycard Opens Restricted Finance Suite',
         storyExcerpt:
-          'A golden master keycard glides up from the basement bench and unlocks the restricted finance doorway.',
+          'A freshly forged golden master keycard glides upstairs from the basement workbench, flips the penthouse doorway lamp crimson, and swings the restricted finance suite open.',
         technicalParallel:
           'Pass-the-Hash over SMB/445 logs Security EID 4624 (LogonType 3 NTLM) and installs SqlHealthDiag (EID 7045).',
         accentHex: '#FACC15',
-        startSec: 13,
-        endSec: 16.8,
+        startSec: 27,
+        endSec: 36,
       },
       {
         id: 5,
@@ -129,19 +130,19 @@ export const KERBEROASTING_SECTION_SCENES: Partial<
         stageTag: 'ACT 05 · AES gMSA',
         title: 'Hotel Upgrades Suite Doors to Armored Emerald Seals',
         storyExcerpt:
-          'Security auditors flag the unusual voucher stamp and bolt an unbreakable glowing emerald shield across the penthouse door.',
+          'Lobby security auditors flag the abnormal bronze voucher stamp, swing the penthouse door shut, and lower a glowing armored emerald lock across the entrance.',
         technicalParallel:
           'SIEM correlates EID 4769 (0x17) + EID 4624, while GPO enforces AES-256 (0x12) and 120-character gMSAs.',
         accentHex: '#10B981',
-        startSec: 16.8,
-        endSec: 20,
+        startSec: 36,
+        endSec: 45,
       },
     ],
     cameraPresets: [
-      { id: 'DIRECTOR', label: 'Director', position: [0.0, 5.2, 16.4], target: [0.2, 2.55, 0.0] },
-      { id: 'VIEW_A', label: 'Bellboard', position: [-5.2, 3.2, 6.8], target: [-5.2, 1.9, 0.15] },
-      { id: 'VIEW_B', label: 'Ticket Desk', position: [-1.2, 3.4, 7.2], target: [-1.35, 1.9, 0.25] },
-      { id: 'VIEW_C', label: 'Safecracker', position: [3.2, 3.6, 7.4], target: [2.8, 1.9, 0.25] },
+      { id: 'DIRECTOR', label: 'Director', position: [0.0, 5.4, 17.6], target: [0.2, 2.3, 0.0] },
+      { id: 'VIEW_A', label: 'Bellboard', position: [-5.6, 3.1, 7.6], target: [-5.5, 2.0, 0.1] },
+      { id: 'VIEW_B', label: 'Ticket Desk', position: [-1.4, 3.2, 7.8], target: [-1.4, 1.9, 0.2] },
+      { id: 'VIEW_C', label: 'Safecracker', position: [3.2, 3.4, 8.2], target: [2.7, 1.85, 0.2] },
     ],
   },
 
@@ -164,21 +165,21 @@ export const KERBEROASTING_SECTION_SCENES: Partial<
     ],
     accentHex: '#F59E0B',
     secondaryHex: '#38BDF8',
-    durationSec: 15,
+    durationSec: 24,
     callouts: [
       { id: 'kerb-s1-board', tag: 'PUBLIC DIRECTORY', title: 'VIP Suite Bellboard', subtitle: 'LDAP TCP/389 · servicePrincipalName=*', tone: 'amber' },
       { id: 'kerb-s1-target', tag: 'HIGH-VALUE TARGET', title: 'Finance Suite Plaque', subtitle: 'MSSQLSvc/FIN-SQL01 -> svc_sql_prod', tone: 'rose' },
     ],
     phases: [
-      { id: 1, shortLabel: '1. Walk Lobby', stageTag: 'STEP 01 · ACCESS', title: 'Standard Guest Approaches Public Directory', storyExcerpt: 'With only a regular room badge, the visitor walks up to the open lobby bellboard.', technicalParallel: 'Any Authenticated User in Active Directory has default read access to SPN attributes.', accentHex: '#38BDF8', startSec: 0, endSec: 5 },
-      { id: 2, shortLabel: '2. Spot Suite', stageTag: 'STEP 01 · SPN', title: 'Highlight Human-Managed Financial Suite Account', storyExcerpt: 'Three private service plaques glow on the board, revealing the privileged financial suite.', technicalParallel: 'Rubeus / DirectorySearcher filters admincount=1 and returns svc_sql_prod.', accentHex: '#F59E0B', startSec: 5, endSec: 10 },
-      { id: 3, shortLabel: '3. Copy Target', stageTag: 'STEP 01 · AUDIT', title: 'Directory Lookup Sets Up Voucher Request', storyExcerpt: 'With the exact suite name copied down, the visitor heads straight for the ticket counter.', technicalParallel: 'Defenders detect broad SPN sweeps via LDAP Event ID 1644 and honey-SPN canary accounts.', accentHex: '#10B981', startSec: 10, endSec: 15 },
+      { id: 1, shortLabel: '1. Walk Lobby', stageTag: 'STEP 01 · ACCESS', title: 'Standard Guest Approaches Public Directory', storyExcerpt: 'With only a regular room badge, the visitor walks across the lobby marble up to the open mahogany bellboard.', technicalParallel: 'Any Authenticated User in Active Directory has default read access to SPN attributes.', accentHex: '#38BDF8', startSec: 0, endSec: 8 },
+      { id: 2, shortLabel: '2. Spot Suite', stageTag: 'STEP 01 · SPN', title: 'Highlight Human-Managed Financial Suite Account', storyExcerpt: 'An optical scanner sweeps down the brass suite plaques, illuminating the privileged financial suite entry.', technicalParallel: 'Rubeus / DirectorySearcher filters admincount=1 and returns svc_sql_prod.', accentHex: '#F59E0B', startSec: 8, endSec: 16 },
+      { id: 3, shortLabel: '3. Copy Target', stageTag: 'STEP 01 · AUDIT', title: 'Directory Lookup Sets Up Voucher Request', storyExcerpt: 'While the visitor copies the suite name, a quiet canary bell alerts the lobby directory watcher console.', technicalParallel: 'Defenders detect broad SPN sweeps via LDAP Event ID 1644 and honey-SPN canary accounts.', accentHex: '#10B981', startSec: 16, endSec: 24 },
     ],
     cameraPresets: [
-      { id: 'DIRECTOR', label: 'Director', position: [0.0, 4.3, 12.6], target: [0.0, 2.45, 0.0] },
-      { id: 'VIEW_A', label: 'Bellboard', position: [0.0, 2.6, 5.8], target: [0.0, 2.0, 0.2] },
-      { id: 'VIEW_B', label: 'Left Angle', position: [-3.8, 3.1, 6.4], target: [0.0, 2.0, 0.2] },
-      { id: 'VIEW_C', label: 'Overhead', position: [0.0, 6.4, 6.2], target: [0.0, 2.0, 0.2] },
+      { id: 'DIRECTOR', label: 'Director', position: [0.0, 4.3, 13.0], target: [0.0, 2.35, 0.0] },
+      { id: 'VIEW_A', label: 'Bellboard', position: [0.0, 2.7, 6.2], target: [0.0, 2.1, 0.2] },
+      { id: 'VIEW_B', label: 'Guest Badge', position: [-4.2, 3.0, 6.6], target: [-2.8, 1.8, 0.3] },
+      { id: 'VIEW_C', label: 'Audit Watch', position: [4.2, 3.0, 6.6], target: [3.2, 1.9, 0.3] },
     ],
   },
 
@@ -201,21 +202,21 @@ export const KERBEROASTING_SECTION_SCENES: Partial<
     ],
     accentHex: '#E11D48',
     secondaryHex: '#F59E0B',
-    durationSec: 15,
+    durationSec: 24,
     callouts: [
       { id: 'kerb-s2-tube', tag: 'PNEUMATIC REQUEST', title: 'Brass Pneumatic Tube', subtitle: 'Kerberos TGS-REQ · etype 23 (0x17)', tone: 'sky' },
       { id: 'kerb-s2-voucher', tag: 'WEAK SEAL TICKET', title: 'Soft-Bronze Voucher', subtitle: '$krb5tgs$23$ · Security EID 4769', tone: 'rose' },
     ],
     phases: [
-      { id: 1, shortLabel: '1. Send Tube', stageTag: 'STEP 02 · TGS-REQ', title: 'Pneumatic Capsule Delivers Suite Ticket Request', storyExcerpt: 'The golden capsule zips through the glass tube straight into the concierge counter.', technicalParallel: 'Client submits valid TGT and requests service ticket for MSSQLSvc/FIN-SQL01.corp.local.', accentHex: '#38BDF8', startSec: 0, endSec: 5 },
-      { id: 2, shortLabel: '2. Bronze Stamp', stageTag: 'STEP 02 · RC4 0x17', title: 'Desk Stamps Voucher With Soft-Bronze Wax Seal', storyExcerpt: 'The crimson mechanical stamp presses a weak bronze seal straight onto the voucher.', technicalParallel: 'KDC honors RC4-HMAC downgrade (0x17), sealing the ticket with svc_sql_prod raw NTLM hash.', accentHex: '#E11D48', startSec: 5, endSec: 10 },
-      { id: 3, shortLabel: '3. Log EID 4769', stageTag: 'STEP 02 · AUDIT', title: 'Concierge Ledger Records Unusual Bronze Ticket', storyExcerpt: 'Even as the voucher slides out, the hotel counter log records the soft-bronze request.', technicalParallel: 'Security Event ID 4769 logs TicketEncryptionType=0x17 against non-machine account svc_sql_prod.', accentHex: '#F59E0B', startSec: 10, endSec: 15 },
+      { id: 1, shortLabel: '1. Send Tube', stageTag: 'STEP 02 · TGS-REQ', title: 'Pneumatic Capsule Delivers Suite Ticket Request', storyExcerpt: 'The machined brass capsule glides through the curved glass pneumatic arch straight into the green-marble concierge counter.', technicalParallel: 'Client submits valid TGT and requests service ticket for MSSQLSvc/FIN-SQL01.corp.local.', accentHex: '#38BDF8', startSec: 0, endSec: 8 },
+      { id: 2, shortLabel: '2. Bronze Stamp', stageTag: 'STEP 02 · RC4 0x17', title: 'Desk Stamps Voucher With Soft-Bronze Wax Seal', storyExcerpt: 'The weighted mechanical brass press arm descends and stamps a fragile soft-bronze seal onto the suite voucher.', technicalParallel: 'KDC honors RC4-HMAC downgrade (0x17), sealing the ticket with svc_sql_prod raw NTLM hash.', accentHex: '#E11D48', startSec: 8, endSec: 16 },
+      { id: 3, shortLabel: '3. Log EID 4769', stageTag: 'STEP 02 · AUDIT', title: 'Concierge Ledger Records Unusual Bronze Ticket', storyExcerpt: 'As the stamped voucher slides down the brass tray, the concierge register flashes an audit log warning.', technicalParallel: 'Security Event ID 4769 logs TicketEncryptionType=0x17 against non-machine account svc_sql_prod.', accentHex: '#F59E0B', startSec: 16, endSec: 24 },
     ],
     cameraPresets: [
-      { id: 'DIRECTOR', label: 'Director', position: [0.2, 4.4, 13.4], target: [0.25, 2.55, 0.0] },
-      { id: 'VIEW_A', label: 'Pneumatic Tube', position: [-3.6, 3.0, 6.2], target: [-1.8, 2.1, 0.2] },
-      { id: 'VIEW_B', label: 'Stamp Press', position: [0.3, 3.2, 5.8], target: [0.3, 2.0, 0.25] },
-      { id: 'VIEW_C', label: 'Bronze Pass', position: [3.2, 2.9, 5.4], target: [1.2, 1.7, 0.35] },
+      { id: 'DIRECTOR', label: 'Director', position: [0.2, 4.4, 13.6], target: [0.2, 2.4, 0.0] },
+      { id: 'VIEW_A', label: 'Pneumatic Tube', position: [-3.8, 3.0, 6.4], target: [-2.0, 2.2, 0.2] },
+      { id: 'VIEW_B', label: 'Stamp Press', position: [0.2, 3.2, 6.0], target: [0.2, 2.0, 0.25] },
+      { id: 'VIEW_C', label: 'Audit Ledger', position: [3.8, 3.0, 6.2], target: [2.8, 1.9, 0.3] },
     ],
   },
 
@@ -238,21 +239,21 @@ export const KERBEROASTING_SECTION_SCENES: Partial<
     ],
     accentHex: '#F43F5E',
     secondaryHex: '#F59E0B',
-    durationSec: 15,
+    durationSec: 24,
     callouts: [
       { id: 'kerb-s3-wheels', tag: 'OFFLINE CRACKING', title: 'Spinning Tumbler Wheels', subtitle: 'hashcat -m 13100 · 1.42 GH/s RC4', tone: 'rose' },
       { id: 'kerb-s3-key', tag: 'RECOVERED SECRET', title: 'Golden Master Keycard', subtitle: 'svc_sql_prod · Zero DC Lockouts', tone: 'amber' },
     ],
     phases: [
-      { id: 1, shortLabel: '1. Load Voucher', stageTag: 'STEP 03 · EXPORT', title: 'Soft-Bronze Voucher Enters Soundproof Bench', storyExcerpt: 'Safely away from the lobby, the cutaway glass opens to reveal the offline cracking bench.', technicalParallel: 'Extracted $krb5tgs$23$ blob is copied to an off-network GPU host completely invisible to AD.', accentHex: '#38BDF8', startSec: 0, endSec: 5 },
-      { id: 2, shortLabel: '2. Spin Tumblers', stageTag: 'STEP 03 · 13100', title: 'High-Speed Tumblers Test Weak Seasonal Phrases', storyExcerpt: 'All three brass tumblers blur at high speed, testing dictionary patterns against the soft seal.', technicalParallel: 'Unsalted MD4/RC4-HMAC lets GPUs test 1.42 GH/s using best64 rules without touching CORP-DC01.', accentHex: '#F43F5E', startSec: 5, endSec: 10 },
-      { id: 3, shortLabel: '3. Mint Keycard', stageTag: 'STEP 03 · SECRET', title: 'Master Keycard Pops Out Ready for Penthouse Entry', storyExcerpt: 'The glowing golden master keycard rises cleanly from the bench, ready for upstairs use.', technicalParallel: 'Winter2024!SQL and NTLM hash 8846F7EAEE8FB117AD06BDD830B7586C recovered in 6 seconds.', accentHex: '#FACC15', startSec: 10, endSec: 15 },
+      { id: 1, shortLabel: '1. Load Voucher', stageTag: 'STEP 03 · EXPORT', title: 'Soft-Bronze Voucher Enters Soundproof Bench', storyExcerpt: 'Down inside the acoustic concrete basement, the glass cutaway cover lifts as the bronze voucher locks into the vice.', technicalParallel: 'Extracted $krb5tgs$23$ blob is copied to an off-network GPU host completely invisible to AD.', accentHex: '#38BDF8', startSec: 0, endSec: 8 },
+      { id: 2, shortLabel: '2. Spin Tumblers', stageTag: 'STEP 03 · 13100', title: 'High-Speed Tumblers Test Weak Seasonal Phrases', storyExcerpt: 'All three precision brass tumbler wheels spin at staggered speeds while the speed dial climbs without triggering any lobby bell.', technicalParallel: 'Unsalted MD4/RC4-HMAC lets GPUs test 1.42 GH/s using best64 rules without touching CORP-DC01.', accentHex: '#F43F5E', startSec: 8, endSec: 16 },
+      { id: 3, shortLabel: '3. Mint Keycard', stageTag: 'STEP 03 · SECRET', title: 'Master Keycard Pops Out Ready for Penthouse Entry', storyExcerpt: 'The soft wax seal splits cleanly in two and a forged golden master keycard rises from the cradle.', technicalParallel: 'Winter2024!SQL and NTLM hash 8846F7EAEE8FB117AD06BDD830B7586C recovered in 6 seconds.', accentHex: '#FACC15', startSec: 16, endSec: 24 },
     ],
     cameraPresets: [
-      { id: 'DIRECTOR', label: 'Director', position: [0.0, 4.4, 13.0], target: [0.0, 2.5, 0.0] },
-      { id: 'VIEW_A', label: 'Tumblers', position: [-2.6, 2.8, 5.4], target: [0.0, 1.7, 0.3] },
-      { id: 'VIEW_B', label: 'Master Key', position: [2.6, 3.6, 5.4], target: [0.0, 2.7, 0.4] },
-      { id: 'VIEW_C', label: 'Top Cutaway', position: [0.0, 6.8, 5.6], target: [0.0, 1.8, 0.25] },
+      { id: 'DIRECTOR', label: 'Director', position: [0.0, 4.4, 13.2], target: [0.0, 2.35, 0.0] },
+      { id: 'VIEW_A', label: 'Tumblers', position: [-2.8, 2.9, 5.8], target: [0.0, 1.8, 0.25] },
+      { id: 'VIEW_B', label: 'Master Key', position: [2.8, 3.5, 5.8], target: [0.0, 2.5, 0.35] },
+      { id: 'VIEW_C', label: 'Top Cutaway', position: [0.0, 7.0, 5.8], target: [0.0, 1.8, 0.2] },
     ],
   },
 
@@ -275,20 +276,20 @@ export const KERBEROASTING_SECTION_SCENES: Partial<
     ],
     accentHex: '#10B981',
     secondaryHex: '#E11D48',
-    durationSec: 15,
+    durationSec: 24,
     callouts: [
       { id: 'kerb-s4-key', tag: 'STOLEN HASH', title: 'Forged Master Keycard', subtitle: 'Pass-the-Hash · SMB/445 (EID 4624)', tone: 'amber' },
       { id: 'kerb-s4-door', tag: 'FINANCE SERVER', title: 'Finance Suite Door', subtitle: 'FIN-SQL01 · EID 7045 -> AES gMSA', tone: 'emerald' },
     ],
     phases: [
-      { id: 1, shortLabel: '1. Card Glide', stageTag: 'STEP 04 · PTH', title: 'Cracked Master Keycard Travels to Finance Suite', storyExcerpt: 'The golden keycard lifts from the basement bench and glides across the hall toward the suite.', technicalParallel: 'Attacker passes NTLM hash 8846F7EA...586C from WKS-OPS-12 to FIN-SQL01 over SMB TCP/445.', accentHex: '#F59E0B', startSec: 0, endSec: 5 },
-      { id: 2, shortLabel: '2. Door Breach', stageTag: 'STEP 04 · EID 4624', title: 'Finance Suite Door Lamp Flips Crimson on Entry', storyExcerpt: 'The restricted suite turnstile unlocks and flashes crimson as the impostor steps inside.', technicalParallel: 'FIN-SQL01 records Security EID 4624 (LogonType 3 NTLM) and System EID 7045 installing SqlHealthDiag.', accentHex: '#E11D48', startSec: 5, endSec: 10 },
-      { id: 3, shortLabel: '3. Emerald Lock', stageTag: 'STEP 04 · HARDEN', title: 'Auditors Bolt Unbreakable Emerald Shield Across Door', storyExcerpt: 'Guards revoke the bronze system and seal the suite behind a glowing emerald automatic lock.', technicalParallel: 'Enforcing AES-256 (0x12), rotating service credentials to gMSAs, and enabling Auth Policy Silos closes the path.', accentHex: '#10B981', startSec: 10, endSec: 15 },
+      { id: 1, shortLabel: '1. Card Glide', stageTag: 'STEP 04 · PTH', title: 'Cracked Master Keycard Travels to Finance Suite', storyExcerpt: 'The golden keycard lifts from the courier stand and glides down the penthouse corridor toward the finance suite reader.', technicalParallel: 'Attacker passes NTLM hash 8846F7EA...586C from WKS-OPS-12 to FIN-SQL01 over SMB TCP/445.', accentHex: '#F59E0B', startSec: 0, endSec: 8 },
+      { id: 2, shortLabel: '2. Door Breach', stageTag: 'STEP 04 · EID 4624', title: 'Finance Suite Door Lamp Flips Crimson on Entry', storyExcerpt: 'The brass deadbolt retracts, the oak suite door swings inward, and the hallway alarm lamp flips crimson.', technicalParallel: 'FIN-SQL01 records Security EID 4624 (LogonType 3 NTLM) and System EID 7045 installing SqlHealthDiag.', accentHex: '#E11D48', startSec: 8, endSec: 16 },
+      { id: 3, shortLabel: '3. Emerald Lock', stageTag: 'STEP 04 · HARDEN', title: 'Auditors Bolt Unbreakable Emerald Shield Across Door', storyExcerpt: 'Hotel engineers revoke the legacy bronze key system and lower a heavy armored emerald barrier across the doorway.', technicalParallel: 'Enforcing AES-256 (0x12), rotating service credentials to gMSAs, and enabling Auth Policy Silos closes the path.', accentHex: '#10B981', startSec: 16, endSec: 24 },
     ],
     cameraPresets: [
-      { id: 'DIRECTOR', label: 'Director', position: [0.0, 4.6, 13.6], target: [0.1, 2.55, 0.0] },
-      { id: 'VIEW_A', label: 'Keycard Path', position: [-3.4, 3.2, 6.2], target: [-1.2, 2.3, 0.25] },
-      { id: 'VIEW_B', label: 'Finance Door', position: [3.2, 3.2, 6.2], target: [2.8, 2.1, 0.2] },
+      { id: 'DIRECTOR', label: 'Director', position: [0.0, 4.5, 13.8], target: [0.1, 2.35, 0.0] },
+      { id: 'VIEW_A', label: 'Keycard Path', position: [-3.6, 3.1, 6.4], target: [-1.4, 2.1, 0.25] },
+      { id: 'VIEW_B', label: 'Finance Door', position: [3.2, 3.1, 6.4], target: [2.6, 2.1, 0.2] },
       { id: 'VIEW_C', label: 'Overhead', position: [0.0, 7.6, 6.8], target: [0.0, 2.1, 0.2] },
     ],
   },
@@ -312,21 +313,21 @@ export const KERBEROASTING_SECTION_SCENES: Partial<
     ],
     accentHex: '#38BDF8',
     secondaryHex: '#E11D48',
-    durationSec: 15,
+    durationSec: 24,
     callouts: [
       { id: 'kerb-mem-rc4', tag: 'WEAK SEAL (0x17)', title: 'Cracked Bronze Bench', subtitle: 'RC4-HMAC · 1.42 GH/s Offline Crack', tone: 'rose' },
       { id: 'kerb-mem-aes', tag: 'HARDENED SEAL (0x12)', title: 'Armored Emerald Lock', subtitle: 'AES-256 + 120-Char Auto-Rotated gMSA', tone: 'emerald' },
     ],
     phases: [
-      { id: 1, shortLabel: '1. RC4 Cache', stageTag: 'DIFF · 0x17', title: 'Soft-Bronze Ticket Exposed in Memory Cache', storyExcerpt: 'On the left, spinning tumblers chew right through the flimsy bronze voucher seal.', technicalParallel: '0x00007FF9B4100000 holds RC4-HMAC 0x17 ciphertext derived directly from svc_sql_prod NTLM hash.', accentHex: '#E11D48', startSec: 0, endSec: 5 },
-      { id: 2, shortLabel: '2. Audit Sweep', stageTag: 'DIFF · AUDIT', title: 'Golden Comparison Beam Inspects Both Encryption Seals', storyExcerpt: 'The golden audit bar glides across the lobby floor contrasting both seal strengths side by side.', technicalParallel: 'Blue team audits msDS-SupportedEncryptionTypes = 0x18 (AES128/AES256 only) across all SPNs.', accentHex: '#FACC15', startSec: 5, endSec: 10 },
-      { id: 3, shortLabel: '3. AES gMSA', stageTag: 'DIFF · 0x12', title: 'Emerald Auto-Rotating Vault Stops Offline Cracking Cold', storyExcerpt: 'On the right, the glowing emerald shield locks out every basement tumbler permanently.', technicalParallel: 'AES256-CTS-HMAC-SHA1-96 (0x12) + 120-char gMSA passwords render offline Hashcat -m 19700 infeasible.', accentHex: '#10B981', startSec: 10, endSec: 15 },
+      { id: 1, shortLabel: '1. RC4 Cache', stageTag: 'DIFF · 0x17', title: 'Soft-Bronze Ticket Exposed in Memory Cache', storyExcerpt: 'On the left, spinning brass tumblers fracture the flimsy bronze voucher seal in seconds.', technicalParallel: '0x00007FF9B4100000 holds RC4-HMAC 0x17 ciphertext derived directly from svc_sql_prod NTLM hash.', accentHex: '#E11D48', startSec: 0, endSec: 8 },
+      { id: 2, shortLabel: '2. Audit Sweep', stageTag: 'DIFF · AUDIT', title: 'Golden Comparison Beam Inspects Both Encryption Seals', storyExcerpt: 'The overhead brass audit gantry glides across both chambers, measuring seal durability side by side.', technicalParallel: 'Blue team audits msDS-SupportedEncryptionTypes = 0x18 (AES128/AES256 only) across all SPNs.', accentHex: '#FACC15', startSec: 8, endSec: 16 },
+      { id: 3, shortLabel: '3. AES gMSA', stageTag: 'DIFF · 0x12', title: 'Emerald Auto-Rotating Vault Stops Offline Cracking Cold', storyExcerpt: 'On the right, the solid emerald vault shield blocks every tumbler permanently with self-rotating keys.', technicalParallel: 'AES256-CTS-HMAC-SHA1-96 (0x12) + 120-char gMSA passwords render offline Hashcat -m 19700 infeasible.', accentHex: '#10B981', startSec: 16, endSec: 24 },
     ],
     cameraPresets: [
-      { id: 'DIRECTOR', label: 'Director', position: [0.0, 5.2, 15.2], target: [0.0, 2.55, 0.0] },
-      { id: 'VIEW_A', label: 'RC4 Bench', position: [-5.2, 3.6, 7.6], target: [-3.2, 2.1, 0.2] },
-      { id: 'VIEW_B', label: 'AES Vault', position: [5.2, 3.6, 7.6], target: [3.2, 2.1, 0.2] },
-      { id: 'VIEW_C', label: 'Top Audit', position: [0.0, 8.2, 7.4], target: [0.0, 2.1, 0.2] },
+      { id: 'DIRECTOR', label: 'Director', position: [0.0, 5.1, 15.6], target: [0.0, 2.35, 0.0] },
+      { id: 'VIEW_A', label: 'RC4 Bench', position: [-5.2, 3.4, 7.6], target: [-3.3, 2.0, 0.2] },
+      { id: 'VIEW_B', label: 'AES Vault', position: [5.2, 3.4, 7.6], target: [3.3, 2.0, 0.2] },
+      { id: 'VIEW_C', label: 'Top Audit', position: [0.0, 8.2, 7.4], target: [0.0, 2.0, 0.2] },
     ],
   },
 };

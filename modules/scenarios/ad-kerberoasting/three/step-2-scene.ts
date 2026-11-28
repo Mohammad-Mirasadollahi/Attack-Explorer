@@ -1,348 +1,257 @@
 import * as THREE from 'three';
-import {
-  addAnimeInkEdges,
-  type AnimeMaterialLibrary,
-} from '@/components/three/anime-toon-materials';
 import type { StandardCutawayMode } from '@/lib/section-3d-registry';
+import type { AnimeMaterialLibrary } from '@/components/three/anime-toon-materials';
 import type { BespokeSection3DScene } from '@/modules/scenarios/process-hollowing/three/step-scene-builders';
-import {
-  buildStepRoomShell,
-  createContactDisc,
-  createPlaqueTexture,
-  disposeStepScene,
-  easeOutCubic,
-} from '@/components/three/step-stage-primitives';
+import { disposeStepScene } from '@/components/three/step-stage-primitives';
 import {
   KERB_STEP_DURATION_SEC,
   evaluateKerbStep2State,
 } from '../choreography';
+import {
+  addContactShadow,
+  buildBronzeVoucher,
+  buildHotelRoomArchitecture,
+  createHotelBrassPlaqueTexture,
+  createHotelPbrPalette,
+  createHotelTelemetryScreenTexture,
+} from './pbr-hotel-assets';
 
 /**
- * MOD-18 Standalone Scene — Kerberoasting Step 2 (`kerb-step2-tgs`)
- * Exclusive Room: Concierge KDC Ticket Window (`CORP-DC01 · TCP/88`)
- * Exclusive Props:
- *   1. Brass Pneumatic Tube Dispatch Arch (`x=-2.7`) firing glowing `TGS-REQ 0x17` capsule
- *   2. Art-Deco Concierge KDC Stamp Press (`x=0.25`) with hinged cutaway brass shroud exposing NTLM-hash rollers & dropping crimson wax stamp
- *   3. Brittle Soft-Bronze `$krb5tgs$23$` Voucher gliding onto front-right velvet tray (`x=1.5`)
- *   4. Right-Side `Security EID 4769` Flash Ledger Pedestal (`x=4.35`)
+ * Standalone Photorealistic PBR 24s Step #2 Scene (`kerb-step2-tgs`):
+ * Green-Marble & Mahogany Concierge Counter, Curved Glass Pneumatic Request Tube,
+ * Weighted Brass Mechanical Wax-Seal Stamp Press (RC4 0x17), and EID 4769 Audit Register.
  */
 export function buildKerbStep2Scene(
-  materials: AnimeMaterialLibrary
+  _materials: AnimeMaterialLibrary,
+  isSoftwareGl = false
 ): BespokeSection3DScene {
   const root = new THREE.Group();
   const textures: THREE.Texture[] = [];
+  const palette = createHotelPbrPalette(textures);
 
-  const shell = buildStepRoomShell(materials, {
-    floorColor: 0x1e1b2e,
-    floorTrimHex: 0xe11d48,
-    wallColor: 0x262137,
-    pillarColor: 0x3b3355,
-    gridColor: 0x4c436b,
-    signTitle: 'STEP 2 · CONCIERGE KDC TICKET PRESS (TGS-REQ 0x17)',
-    signSubtitle: 'CORP-DC01 TCP/88 · SOFT-BRONZE RC4-HMAC VOUCHER · SECURITY EID 4769',
-    signBgHex: '#1F1124',
-    signBorderHex: '#E11D48',
-    signTitleHex: '#FFE4E6',
-    signSubHex: '#FDA4AF',
-    width: 15.0,
-    depth: 10.4,
-    wallZ: -3.5,
-  });
-  textures.push(...shell.textures);
-  root.add(shell.group);
+  buildHotelRoomArchitecture(root, palette, 16, 11, 5.8);
 
-  const brassMat = materials.createToonMaterial(0xd97706);
-  const darkWalnutMat = materials.createToonMaterial(0x451a03);
+  // ── LEFT STATION: PNEUMATIC DISPATCH PEDESTAL (CLIENT TGS-REQ) ──
+  const dispatchGroup = new THREE.Group();
+  dispatchGroup.position.set(-4.35, 0, 0.15);
+  addContactShadow(dispatchGroup, palette.contactShadowTex, 2.0, 1.5);
 
-  // --- PROP 1: Brass Pneumatic Tube Dispatch Arch (Left x = -3.6 -> -0.7) ---
-  const tubeGroup = new THREE.Group();
-  root.add(tubeGroup);
-  const dispatchBase = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.62, 0.78, 1.55, 16),
-    brassMat
+  const dispatchBase = new THREE.Mesh(new THREE.BoxGeometry(1.45, 1.55, 0.95), palette.mahogany);
+  dispatchBase.position.y = 0.775;
+  dispatchBase.castShadow = !isSoftwareGl;
+  dispatchGroup.add(dispatchBase);
+
+  const dispatchCap = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 0.36, 18), palette.brass);
+  dispatchCap.position.y = 1.72;
+  dispatchGroup.add(dispatchCap);
+
+  const dispatchPlaqueTex = createHotelBrassPlaqueTexture('GUEST DISPATCH', 'TGS-REQ · ETYPE 0x17', textures);
+  const dispatchPlaque = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.3, 0.42),
+    new THREE.MeshStandardMaterial({ map: dispatchPlaqueTex, roughness: 0.38, metalness: 0.42 })
   );
-  dispatchBase.position.set(-3.75, 0.775, 0.2);
-  addAnimeInkEdges(dispatchBase, materials.inkLineMaterial, 24);
-  tubeGroup.add(dispatchBase);
-  const disc1 = createContactDisc(materials, 1.1, 0.018);
-  disc1.position.set(-3.75, 0.018, 0.2);
-  root.add(disc1);
+  dispatchPlaque.position.set(0, 0.85, 0.49);
+  dispatchGroup.add(dispatchPlaque);
+  root.add(dispatchGroup);
 
-  const tubePipe = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.24, 0.24, 3.1, 16),
-    new THREE.MeshBasicMaterial({
-      color: 0x38bdf8,
-      transparent: true,
-      opacity: 0.26,
-      depthWrite: false,
-    })
+  // ── CURVED GLASS PNEUMATIC TUBE ARCH TO CONCIERGE COUNTER ──
+  const archCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-4.35, 1.88, 0.15),
+    new THREE.Vector3(-3.6, 3.85, 0.15),
+    new THREE.Vector3(-1.35, 3.85, 0.15),
+    new THREE.Vector3(-0.75, 1.62, 0.15),
+  ]);
+  const glassTube = new THREE.Mesh(
+    new THREE.TubeGeometry(archCurve, 34, 0.16, 16, false),
+    palette.clearGlass
   );
-  tubePipe.rotation.z = Math.PI / 2;
-  tubePipe.position.set(-2.2, 2.25, 0.2);
-  tubeGroup.add(tubePipe);
-
-  // Brass collar rings along tube
-  for (const rx of [-3.4, -2.2, -1.0]) {
-    const ring = new THREE.Mesh(
-      new THREE.TorusGeometry(0.27, 0.055, 8, 20),
-      brassMat
-    );
+  root.add(glassTube);
+  for (const t of [0.08, 0.34, 0.66, 0.92]) {
+    const pt = archCurve.getPoint(t);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.185, 0.036, 10, 18), palette.brass);
+    ring.position.copy(pt);
     ring.rotation.y = Math.PI / 2;
-    ring.position.set(rx, 2.25, 0.2);
-    tubeGroup.add(ring);
+    root.add(ring);
   }
+  const receiverCollar = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.26, 0.32, 0.18, 18),
+    palette.brass
+  );
+  receiverCollar.position.set(-0.75, 1.62, 0.15);
+  root.add(receiverCollar);
 
-  const reqCapsule = new THREE.Mesh(
-    new THREE.CapsuleGeometry(0.16, 0.36, 8, 14),
-    materials.createToonMaterial(0x38bdf8, {
-      emissive: 0x38bdf8,
-      emissiveIntensity: 0.9,
+  // Pneumatic brass request capsule
+  const capsule = new THREE.Mesh(
+    new THREE.CapsuleGeometry(0.11, 0.28, 8, 14),
+    new THREE.MeshStandardMaterial({
+      color: 0xeab308,
+      emissive: 0xd97706,
+      emissiveIntensity: 0.42,
+      roughness: 0.24,
+      metalness: 0.84,
     })
   );
-  reqCapsule.rotation.z = Math.PI / 2;
-  reqCapsule.position.set(-3.45, 2.25, 0.2);
-  addAnimeInkEdges(reqCapsule, materials.inkLineMaterial, 24);
-  tubeGroup.add(reqCapsule);
+  capsule.rotation.z = Math.PI / 2;
+  root.add(capsule);
 
-  // --- PROP 2: Art-Deco Concierge KDC Stamp Press (Center x = 0.25) ---
-  const pressGroup = new THREE.Group();
-  pressGroup.position.set(0.25, 0, 0.25);
-  root.add(pressGroup);
-  pressGroup.add(createContactDisc(materials, 2.15, 0.018));
+  // ── CENTER HERO: GREEN-MARBLE CONCIERGE DESK & MECHANICAL STAMP PRESS ──
+  const counterGroup = new THREE.Group();
+  counterGroup.position.set(0.1, 0, 0.15);
+  addContactShadow(counterGroup, palette.contactShadowTex, 4.6, 2.2);
 
-  const counterBody = new THREE.Mesh(
-    new THREE.BoxGeometry(3.2, 1.45, 1.65),
-    darkWalnutMat
+  const counterBody = new THREE.Mesh(new THREE.BoxGeometry(3.8, 1.38, 1.48), palette.mahogany);
+  counterBody.position.y = 0.69;
+  counterBody.castShadow = !isSoftwareGl;
+  counterBody.receiveShadow = true;
+  counterGroup.add(counterBody);
+
+  const counterTop = new THREE.Mesh(new THREE.BoxGeometry(4.06, 0.18, 1.68), palette.greenMarble);
+  counterTop.position.y = 1.47;
+  counterTop.castShadow = !isSoftwareGl;
+  counterGroup.add(counterTop);
+
+  const counterPlaqueTex = createHotelBrassPlaqueTexture('CONCIERGE KDC DESK', 'CORP-DC01 · TCP/88', textures);
+  const counterPlaque = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.3, 0.6),
+    new THREE.MeshStandardMaterial({ map: counterPlaqueTex, roughness: 0.36, metalness: 0.42 })
   );
-  counterBody.position.y = 0.725;
-  addAnimeInkEdges(counterBody, materials.inkLineMaterial, 24);
-  pressGroup.add(counterBody);
+  counterPlaque.position.set(0, 0.72, 0.76);
+  counterGroup.add(counterPlaque);
 
-  const marbleTop = new THREE.Mesh(
-    new THREE.BoxGeometry(3.45, 0.16, 1.85),
-    materials.createToonMaterial(0xe2e8f0)
-  );
-  marbleTop.position.y = 1.52;
-  addAnimeInkEdges(marbleTop, materials.inkLineMaterial, 24);
-  pressGroup.add(marbleTop);
+  // Brass mechanical press gantry
+  const columnLeft = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 1.8, 14), palette.darkBronze);
+  columnLeft.position.set(-0.55, 2.45, -0.2);
+  counterGroup.add(columnLeft);
+  const columnRight = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 1.8, 14), palette.darkBronze);
+  columnRight.position.set(0.75, 2.45, -0.2);
+  counterGroup.add(columnRight);
+  const crossbeam = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.24, 0.42), palette.brass);
+  crossbeam.position.set(0.1, 3.28, -0.04);
+  counterGroup.add(crossbeam);
 
-  // Twin brass gantry columns holding stamp arm
-  for (const cx of [-1.15, 1.15]) {
-    const col = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.14, 0.16, 2.1, 14),
-      brassMat
-    );
-    col.position.set(cx, 2.6, -0.15);
-    addAnimeInkEdges(col, materials.inkLineMaterial, 24);
-    pressGroup.add(col);
-  }
-  const bridgeBeam = new THREE.Mesh(
-    new THREE.BoxGeometry(2.65, 0.28, 0.52),
-    brassMat
-  );
-  bridgeBeam.position.set(0, 3.62, -0.15);
-  addAnimeInkEdges(bridgeBeam, materials.inkLineMaterial, 24);
-  pressGroup.add(bridgeBeam);
-
-  // Internal NTLM-Hash Encryption Rollers (exposed when cutaway opens)
-  const rollers: THREE.Mesh[] = [];
-  for (let i = 0; i < 2; i++) {
-    const r = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.22, 0.22, 1.3, 14),
-      materials.createToonMaterial(0xf59e0b, {
-        emissive: 0xd97706,
-        emissiveIntensity: 0.45,
-      })
-    );
-    r.rotation.z = Math.PI / 2;
-    r.position.set(0, 1.05 - i * 0.45, 0.1);
-    addAnimeInkEdges(r, materials.inkLineMaterial, 24);
-    pressGroup.add(r);
-    rollers.push(r);
-  }
-
-  // Hinged Cutaway Brass Front Shroud
-  const shroudPivot = new THREE.Group();
-  shroudPivot.position.set(0, 1.44, 0.84);
-  pressGroup.add(shroudPivot);
-
-  const deskPlaqueTex = createPlaqueTexture(
-    'KDC · CORP-DC01',
-    'ETYPE 0x17 · RC4',
-    '#2A1215',
-    '#F59E0B',
-    '#FDE68A'
-  );
-  textures.push(deskPlaqueTex);
-
-  const shroudDoor = new THREE.Mesh(
-    new THREE.BoxGeometry(2.55, 1.12, 0.08),
-    [
-      brassMat,
-      brassMat,
-      brassMat,
-      brassMat,
-      new THREE.MeshBasicMaterial({ map: deskPlaqueTex }),
-      brassMat,
-    ]
-  );
-  shroudDoor.position.set(0, -0.58, 0.02);
-  addAnimeInkEdges(shroudDoor, materials.inkLineMaterial, 24);
-  shroudPivot.add(shroudDoor);
-
-  // Articulated Crimson Wax Stamp Arm
+  // Articulated crimson wax-stamp press arm
   const stampArm = new THREE.Group();
-  stampArm.position.set(0, 2.95, 0.05);
-  pressGroup.add(stampArm);
-
-  const pistonRod = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.11, 0.11, 0.95, 12),
-    materials.createToonMaterial(0x94a3b8)
-  );
-  pistonRod.position.y = 0.25;
-  stampArm.add(pistonRod);
-
-  const crimsonDie = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.42, 0.48, 0.34, 18),
-    materials.createToonMaterial(0xe11d48, {
-      emissive: 0xf43f5e,
-      emissiveIntensity: 0.75,
-    })
-  );
-  crimsonDie.position.y = -0.32;
-  addAnimeInkEdges(crimsonDie, materials.inkLineMaterial, 24);
-  stampArm.add(crimsonDie);
-
-  // --- PROP 3: Soft-Bronze Sealed Voucher ($krb5tgs$23$) ---
-  const voucherTex = createPlaqueTexture(
-    '$krb5tgs$23$',
-    'RC4-HMAC · 0x17',
-    '#451A03',
-    '#F43F5E',
-    '#FDE68A'
-  );
-  textures.push(voucherTex);
-
-  const voucherGroup = new THREE.Group();
-  voucherGroup.position.set(0.25, 1.66, 0.42);
-  root.add(voucherGroup);
-
-  const voucherCard = new THREE.Mesh(
-    new THREE.BoxGeometry(1.32, 0.14, 0.78),
-    [
-      materials.createToonMaterial(0xb45309),
-      materials.createToonMaterial(0xb45309),
-      new THREE.MeshBasicMaterial({ map: voucherTex }),
-      materials.createToonMaterial(0x78350f),
-      materials.createToonMaterial(0xb45309),
-      materials.createToonMaterial(0xb45309),
-    ]
-  );
-  addAnimeInkEdges(voucherCard, materials.inkLineMaterial, 24);
-  voucherGroup.add(voucherCard);
-
-  const waxSeal = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.18, 0.2, 0.08, 16),
-    materials.createToonMaterial(0xe11d48, {
-      emissive: 0xf43f5e,
-      emissiveIntensity: 0.65,
-    })
-  );
-  waxSeal.position.set(0.36, 0.1, 0.15);
-  voucherGroup.add(waxSeal);
-
-  // --- PROP 4: Right-Side Security EID 4769 Flash Ledger Pedestal ---
-  const ledgerGroup = new THREE.Group();
-  ledgerGroup.position.set(4.35, 0, 0.2);
-  root.add(ledgerGroup);
-  ledgerGroup.add(createContactDisc(materials, 1.3, 0.018));
-
-  const ledgerPillar = new THREE.Mesh(
-    new THREE.BoxGeometry(2.15, 2.55, 1.1),
-    materials.createToonMaterial(0x1e293b)
-  );
-  ledgerPillar.position.y = 1.275;
-  addAnimeInkEdges(ledgerPillar, materials.inkLineMaterial, 24);
-  ledgerGroup.add(ledgerPillar);
-
-  const eidTex = createPlaqueTexture(
-    'SECURITY EID 4769',
-    'NON-$ · ETYPE 0x17',
-    '#2E1018',
-    '#F59E0B',
-    '#FEF08A'
-  );
-  textures.push(eidTex);
-
-  const eidScreen = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.85, 1.05),
-    new THREE.MeshBasicMaterial({ map: eidTex })
-  );
-  eidScreen.position.set(0, 1.75, 0.56);
-  ledgerGroup.add(eidScreen);
-
-  const flashLampMat = materials.createToonMaterial(0xf59e0b, {
-    emissive: 0xf59e0b,
-    emissiveIntensity: 0.25,
+  stampArm.position.set(0.1, 2.75, 0.12);
+  const piston = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.92, 14), palette.brushedSteel);
+  stampArm.add(piston);
+  const sealDieMat = new THREE.MeshStandardMaterial({
+    color: 0xb45309,
+    emissive: 0xe11d48,
+    emissiveIntensity: 0.24,
+    roughness: 0.28,
+    metalness: 0.74,
   });
-  const flashLamp = new THREE.Mesh(
-    new THREE.SphereGeometry(0.28, 16, 12),
-    flashLampMat
+  const sealDie = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 0.22, 20), sealDieMat);
+  sealDie.position.y = -0.52;
+  stampArm.add(sealDie);
+  counterGroup.add(stampArm);
+
+  // Protective glass sneeze-guard / cutaway panel
+  const guardPivot = new THREE.Group();
+  guardPivot.position.set(0.1, 3.28, 0.42);
+  const guardGlass = new THREE.Mesh(new THREE.BoxGeometry(1.68, 1.45, 0.05), palette.clearGlass);
+  guardGlass.position.set(0, -0.78, 0);
+  guardPivot.add(guardGlass);
+  counterGroup.add(guardPivot);
+
+  // Soft-bronze wax sealed voucher sliding out along brass rail
+  const voucher = buildBronzeVoucher(palette);
+  voucher.scale.setScalar(1.22);
+  voucher.position.set(0.1, 1.62, 0.24);
+  counterGroup.add(voucher);
+
+  root.add(counterGroup);
+
+  // ── RIGHT STATION: CONCIERGE AUDIT REGISTER (SECURITY EID 4769) ──
+  const ledgerGroup = new THREE.Group();
+  ledgerGroup.position.set(4.15, 0, 0.2);
+  addContactShadow(ledgerGroup, palette.contactShadowTex, 2.3, 1.6);
+
+  const ledgerPedestal = new THREE.Mesh(new THREE.BoxGeometry(1.75, 1.32, 0.96), palette.mahogany);
+  ledgerPedestal.position.y = 0.66;
+  ledgerPedestal.castShadow = !isSoftwareGl;
+  ledgerGroup.add(ledgerPedestal);
+
+  const consoleFrame = new THREE.Mesh(new THREE.BoxGeometry(2.25, 1.45, 0.22), palette.charcoalIron);
+  consoleFrame.position.set(0, 2.18, 0);
+  consoleFrame.rotation.y = -0.26;
+  ledgerGroup.add(consoleFrame);
+
+  const ledgerTex = createHotelTelemetryScreenTexture(
+    'SECURITY EID 4769 · ALERT',
+    [
+      { text: 'SERVICE: svc_sql_prod (NO $)', color: '#fde68a' },
+      { text: 'TICKET ENCRYPTION: 0x17 RC4', color: '#fb7185' },
+      { text: 'TICKET OPTIONS: 0x40810000', color: '#38bdf8' },
+    ],
+    'ROSE',
+    textures
   );
-  flashLamp.position.set(0, 2.8, 0);
-  addAnimeInkEdges(flashLamp, materials.inkLineMaterial, 24);
-  ledgerGroup.add(flashLamp);
+  const ledgerScreen = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.06, 1.24),
+    new THREE.MeshStandardMaterial({ map: ledgerTex, roughness: 0.34 })
+  );
+  ledgerScreen.position.set(-0.04, 2.18, 0.12);
+  ledgerScreen.rotation.y = -0.26;
+  ledgerGroup.add(ledgerScreen);
+
+  const alertLampMat = new THREE.MeshStandardMaterial({
+    color: 0xf59e0b,
+    emissive: 0xe11d48,
+    emissiveIntensity: 0.2,
+    roughness: 0.26,
+  });
+  const alertLamp = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 14), alertLampMat);
+  alertLamp.position.set(0, 3.12, 0);
+  ledgerGroup.add(alertLamp);
+
+  root.add(ledgerGroup);
 
   const primaryAnchor = new THREE.Object3D();
-  primaryAnchor.position.set(-2.1, 3.25, 0.25);
+  primaryAnchor.position.set(-2.3, 4.2, 0.15);
   root.add(primaryAnchor);
 
   const secondaryAnchor = new THREE.Object3D();
-  secondaryAnchor.position.set(1.65, 2.95, 0.35);
+  secondaryAnchor.position.set(4.15, 3.55, 0.2);
   root.add(secondaryAnchor);
 
   return {
     root,
-    defaultCameraPos: new THREE.Vector3(0.2, 4.4, 13.4),
-    defaultCameraTarget: new THREE.Vector3(0.25, 2.55, 0.0),
+    defaultCameraPos: new THREE.Vector3(0.2, 4.4, 13.6),
+    defaultCameraTarget: new THREE.Vector3(0.2, 2.4, 0.0),
     primaryAnchor,
     secondaryAnchor,
-    particleCenter: new THREE.Vector3(0.3, 2.1, 0.25),
-    update: (timeSec, _phaseIndex, _isDark, cutawayMode: StandardCutawayMode = 'AUTO') => {
+    particleCenter: new THREE.Vector3(0.1, 2.2, 0.15),
+    update: (timeSec, _p, _d, cutawayMode: StandardCutawayMode = 'AUTO') => {
       const tNorm =
         (((timeSec % KERB_STEP_DURATION_SEC) + KERB_STEP_DURATION_SEC) %
           KERB_STEP_DURATION_SEC) /
         KERB_STEP_DURATION_SEC;
       const frame = evaluateKerbStep2State(tNorm, cutawayMode);
 
-      // Capsule zips through brass pneumatic tube
-      reqCapsule.position.x = -3.45 + easeOutCubic(frame.capsuleTravel) * 2.75;
+      const pt = archCurve.getPoint(frame.capsuleTravel);
+      capsule.position.copy(pt);
+      capsule.visible = frame.capsuleTravel > 0.01 && frame.capsuleTravel < 0.99;
 
-      // Hinged brass shroud opens to expose internal NTLM encryption rollers
-      shroudPivot.rotation.x = frame.cutawayOpen * 1.32;
-      rollers.forEach((r, i) => {
-        r.rotation.x = timeSec * (i === 0 ? 3.2 : -3.2);
-      });
+      guardPivot.rotation.x = -frame.cutawayOpen * 1.15;
 
-      // Crimson stamp slams onto voucher
-      stampArm.position.y = 2.95 - frame.stampStrike * 0.88;
+      // Press strikes down onto wax voucher and recoils
+      stampArm.position.y = 2.75 - frame.stampStrike * 0.56;
+      sealDieMat.emissiveIntensity = 0.2 + frame.stampStrike * 0.9;
 
-      // Soft-bronze voucher slides out toward velvet tray
-      voucherGroup.position.x = 0.25 + easeOutCubic(frame.voucherSlide) * 1.75;
-      voucherGroup.position.y = 1.66 + Math.sin(frame.voucherSlide * Math.PI) * 0.12;
-      waxSeal.visible = frame.stampStrike > 0.3 || frame.voucherSlide > 0.1;
+      voucher.visible = frame.stampStrike > 0.25 || frame.voucherSlide > 0.05;
+      voucher.position.set(0.1 + frame.voucherSlide * 1.55, 1.62, 0.24 + frame.voucherSlide * 0.25);
 
-      // Security EID 4769 flash lamp lights up in Phase 3
-      flashLampMat.emissiveIntensity =
-        0.25 + frame.eid4769Flash * (1.2 + 0.4 * Math.sin(timeSec * 8));
+      alertLampMat.emissiveIntensity =
+        0.18 + frame.eid4769Flash * (0.78 + Math.sin(timeSec * 7.5) * 0.2);
 
       return {
-        glitchIntensity: frame.stampStrike * 0.48,
-        magicDustIntensity: 0.25 + frame.capsuleTravel * 0.35 + frame.voucherSlide * 0.3,
-        stasisIntensity: frame.eid4769Flash * 0.3,
-        brakeReleaseBoost: frame.stampStrike * 0.45,
+        glitchIntensity: frame.stampStrike * 0.45,
+        magicDustIntensity: frame.capsuleTravel * 0.35,
+        stasisIntensity: frame.eid4769Flash * 0.35,
+        brakeReleaseBoost: frame.voucherSlide * 0.35,
       };
     },
-    dispose: () => disposeStepScene(root, textures, materials),
+    dispose: () => disposeStepScene(root, textures),
   };
 }

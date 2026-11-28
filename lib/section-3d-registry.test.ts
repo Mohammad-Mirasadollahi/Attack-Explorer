@@ -439,7 +439,7 @@ describe('Section-to-3D Scene Registry & Canonical Overview Standard', () => {
           `MOD-18 violation: ${scenario.id}/three/${fileName} must NOT import ./scene-builders (Overview station slicing forbidden)`
         );
         assert.equal(
-          source.includes('buildStepRoomShell(') || source.includes('createMintPbrPalette('),
+          source.includes('buildStepRoomShell(') || /create[A-Za-z]+PbrPalette\(/.test(source),
           true,
           `MOD-18 violation: ${scenario.id}/three/${fileName} must construct its own bespoke standalone environment (buildStepRoomShell or bespoke PBR palette)`
         );

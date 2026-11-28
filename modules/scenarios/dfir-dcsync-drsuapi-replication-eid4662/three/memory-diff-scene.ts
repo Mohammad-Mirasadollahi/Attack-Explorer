@@ -349,9 +349,9 @@ export function buildDcsyncMemoryDiffScene(
     root.add(rail);
   }
 
-  // Motorized Golden Tier-0 ACL Audit Scanner Carriage
+  // Motorized Golden Tier-0 ACL Audit Scanner Carriage (starts centered clear of top-left HUD)
   const scannerCarriage = new THREE.Group();
-  scannerCarriage.position.set(-3.65, 6.62, 0.0);
+  scannerCarriage.position.set(0.0, 6.62, 0.0);
   root.add(scannerCarriage);
 
   const carriageChassis = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.36, 0.88), palette.brass);
@@ -431,12 +431,18 @@ export function buildDcsyncMemoryDiffScene(
         cap.visible = f.exposedRibbonPulse > 0.06;
       });
 
-      // Overhead Golden Tier-0 ACL Audit Scanner glides smoothly from Left (-3.65) to Right (+3.65)
-      const sweep = easeOutCubic(f.auditSweepProgress);
-      scannerCarriage.position.x = -3.65 + sweep * 7.3;
+      // Overhead Golden Tier-0 ACL Audit Scanner starts centered (0.0) clear of top-left HUD,
+      // then glides cleanly to Left Exposed Tower (-3.65) and sweeps across to Right Hardened Tower (+3.65)
+      let scannerX = 0.0;
+      if (f.auditSweepProgress <= 0.2) {
+        scannerX = -3.65 * easeOutCubic(f.auditSweepProgress / 0.2);
+      } else {
+        scannerX = -3.65 + easeOutCubic((f.auditSweepProgress - 0.2) / 0.8) * 7.3;
+      }
+      scannerCarriage.position.x = scannerX;
       const scanActive = f.auditSweepProgress > 0.02 && f.auditSweepProgress < 0.99;
-      scanCurtainMat.opacity = scanActive ? 0.16 + 0.05 * Math.sin(timeSec * 7) : 0.06;
-      scanBarMat.emissiveIntensity = scanActive ? 0.9 : 0.28;
+      scanCurtainMat.opacity = scanActive ? 0.16 + 0.05 * Math.sin(timeSec * 7) : 0.05;
+      scanBarMat.emissiveIntensity = scanActive ? 0.9 : 0.25;
 
       // Right Hardened Tower: serene rotation & luminous emerald Peer-DC-Only shield rings
       cleanCrown.rotation.y = timeSec * 0.65;

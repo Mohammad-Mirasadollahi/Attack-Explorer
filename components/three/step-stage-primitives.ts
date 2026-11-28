@@ -319,7 +319,7 @@ export function buildStepRoomShell(
 export function disposeStepScene(
   root: THREE.Object3D,
   textures: THREE.Texture[],
-  materials: AnimeMaterialLibrary
+  materials?: AnimeMaterialLibrary
 ): void {
   const disposedGeos = new Set<THREE.BufferGeometry>();
   const disposedMats = new Set<THREE.Material>();
@@ -334,8 +334,8 @@ export function disposeStepScene(
       for (const m of mats) {
         if (
           m &&
-          m !== materials.inkLineMaterial &&
-          m !== materials.inkOutlineMaterial &&
+          m !== materials?.inkLineMaterial &&
+          m !== materials?.inkOutlineMaterial &&
           !disposedMats.has(m)
         ) {
           m.dispose();

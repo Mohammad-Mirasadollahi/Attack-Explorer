@@ -167,7 +167,7 @@ export function buildDcsyncStep1Scene(
     new THREE.PlaneGeometry(3.4, 0.62),
     new THREE.MeshStandardMaterial({ map: gatePlaqueTex, roughness: 0.36, metalness: 0.45 })
   );
-  gatePlaque.position.set(0, 3.35, 1.88);
+  gatePlaque.position.set(0, 3.35, 1.98);
   mintGroup.add(gatePlaque);
 
   // Recessed Bronze Registry Bulletin Cabinet on the front facade (y = 0.75 .. 2.85, z = 1.54)

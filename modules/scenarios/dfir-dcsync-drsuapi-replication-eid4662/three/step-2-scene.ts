@@ -327,7 +327,7 @@ export function buildDcsyncStep2Scene(
   let wireAlertShown = false;
 
   const primaryAnchor = new THREE.Object3D();
-  primaryAnchor.position.set(-1.6, 5.95, 0.3);
+  primaryAnchor.position.set(-3.2, 6.25, 0.3);
   root.add(primaryAnchor);
 
   const secondaryAnchor = new THREE.Object3D();

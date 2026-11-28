@@ -124,8 +124,8 @@ export function buildDcsyncStep4Scene(
   gatehouse.add(gatePlaque);
 
   // Recessed armored doorway with sliding Emerald Peer-Mint-Only Blast Doors
-  const doorRecess = new THREE.Mesh(new THREE.BoxGeometry(2.05, 2.55, 0.35), palette.iron);
-  doorRecess.position.set(0, 1.85, 1.24);
+  const doorRecess = new THREE.Mesh(new THREE.BoxGeometry(2.05, 2.04, 0.35), palette.iron);
+  doorRecess.position.set(0, 1.58, 1.24);
   gatehouse.add(doorRecess);
 
   const blastDoorMat = new THREE.MeshStandardMaterial({
@@ -135,12 +135,12 @@ export function buildDcsyncStep4Scene(
     roughness: 0.34,
     metalness: 0.72,
   });
-  const leftBlastDoor = new THREE.Mesh(new THREE.BoxGeometry(0.98, 2.42, 0.16), blastDoorMat);
-  leftBlastDoor.position.set(-1.12, 1.85, 1.4);
+  const leftBlastDoor = new THREE.Mesh(new THREE.BoxGeometry(0.98, 1.94, 0.16), blastDoorMat);
+  leftBlastDoor.position.set(-1.12, 1.58, 1.4);
   gatehouse.add(leftBlastDoor);
 
-  const rightBlastDoor = new THREE.Mesh(new THREE.BoxGeometry(0.98, 2.42, 0.16), blastDoorMat);
-  rightBlastDoor.position.set(1.12, 1.85, 1.4);
+  const rightBlastDoor = new THREE.Mesh(new THREE.BoxGeometry(0.98, 1.94, 0.16), blastDoorMat);
+  rightBlastDoor.position.set(1.12, 1.58, 1.4);
   gatehouse.add(rightBlastDoor);
 
   const lockSealMat = new THREE.MeshStandardMaterial({
@@ -150,17 +150,17 @@ export function buildDcsyncStep4Scene(
     roughness: 0.22,
     metalness: 0.6,
   });
-  const centerLockSeal = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.08, 20), lockSealMat);
+  const centerLockSeal = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.08, 20), lockSealMat);
   centerLockSeal.rotation.x = Math.PI / 2;
-  centerLockSeal.position.set(0, 1.85, 1.52);
+  centerLockSeal.position.set(0, 1.58, 1.52);
   gatehouse.add(centerLockSeal);
 
-  // Hinged glass ribbon housing on upper-right gatehouse facade
+  // Hinged glass ribbon housing on upper-right gatehouse frieze (cleanly above doorway)
   const ribbonHousingPivot = new THREE.Group();
-  ribbonHousingPivot.position.set(1.18, 3.12, 1.52);
+  ribbonHousingPivot.position.set(1.18, 3.32, 1.52);
   gatehouse.add(ribbonHousingPivot);
-  const housingGlass = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.25, 0.06), palette.galleryGlass);
-  housingGlass.position.set(-0.56, 0, 0);
+  const housingGlass = new THREE.Mesh(new THREE.BoxGeometry(1.02, 1.12, 0.06), palette.galleryGlass);
+  housingGlass.position.set(-0.5, 0, 0);
   ribbonHousingPivot.add(housingGlass);
 
   // Detached Crimson Service Ribbon (unhooks and falls into steel quarantine bin)
@@ -171,8 +171,8 @@ export function buildDcsyncStep4Scene(
     roughness: 0.5,
     metalness: 0.1,
   });
-  const rogueRibbon = new THREE.Mesh(new THREE.BoxGeometry(0.54, 1.05, 0.045), ribbonMat);
-  rogueRibbon.position.set(0.62, 3.12, 1.44);
+  const rogueRibbon = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.96, 0.045), ribbonMat);
+  rogueRibbon.position.set(0.68, 3.32, 1.44);
   gatehouse.add(rogueRibbon);
 
   // Steel quarantine bin at foot of gatehouse to catch dropped crimson ribbon
@@ -412,11 +412,11 @@ export function buildDcsyncStep4Scene(
   const tmpColor = new THREE.Color();
 
   const primaryAnchor = new THREE.Object3D();
-  primaryAnchor.position.set(-3.65, 4.7, 0.3);
+  primaryAnchor.position.set(-2.2, 6.2, 0.3);
   root.add(primaryAnchor);
 
   const secondaryAnchor = new THREE.Object3D();
-  secondaryAnchor.position.set(3.85, 4.7, 0.3);
+  secondaryAnchor.position.set(3.85, 5.65, 0.3);
   root.add(secondaryAnchor);
 
   return {
@@ -438,8 +438,8 @@ export function buildDcsyncStep4Scene(
 
       const strip = easeOutCubic(f.ribbonStripProgress);
       rogueRibbon.position.set(
-        0.62 + strip * 0.1,
-        3.12 - strip * 2.15,
+        0.68 + strip * 0.04,
+        3.32 - strip * 2.32,
         1.44 + strip * 0.26
       );
       rogueRibbon.rotation.z = strip * 0.65;

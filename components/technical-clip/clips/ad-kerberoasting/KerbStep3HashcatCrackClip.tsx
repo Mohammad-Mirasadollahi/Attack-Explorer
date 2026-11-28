@@ -2,73 +2,66 @@
 
 import { useCallback } from 'react';
 import gsap from 'gsap';
-import { AnimeClipStage, type ClipTimelineApi } from '../../AnimeClipStage';
+import {
+  AnimeClipStage,
+  type ClipBeat,
+  type ClipCamera,
+  type ClipTimelineApi,
+} from '../../AnimeClipStage';
 import { FilmBackdrop } from '../../FilmBackdrop';
 import { clipPace } from '../../clipPace';
 
-const FONT = 'ui-monospace, monospace';
-
-const BEATS = [
+const BEATS: ClipBeat[] = [
   {
     id: 0,
     tag: '01',
-    title: 'Attacker moves $krb5tgs$23$ ciphertext off-network to GPU rig',
-    story: 'Carrying the bronze-sealed voucher into a soundproof basement workshop, the safecracker leaves every hotel guard behind.',
-    technical: 'hashes.txt is copied to external host 198.51.100.77; zero further packets touch CORP-DC01 during password cracking.',
+    title: 'Export the RC4 ticket blob to an air-gapped GPU cracking rig',
+    story: 'The attacker carries the sealed bronze ticket out of the network into a soundproof basement where domain lockouts cannot reach.',
+    technical: 'Exported $krb5tgs$23$ blob loaded into offline Hashcat mode -m 13100 on 198.51.100.77.',
   },
   {
     id: 1,
     tag: '02',
-    title: 'Hashcat mode 13100 tests 1.42 billion RC4-HMAC guesses per second',
-    story: 'Three brass tumbler wheels spin at blinding speed against the thin bronze seal, testing common seasonal phrases.',
-    technical: 'hashcat -m 13100 derives MD4(UTF16LE(candidate)) and verifies HMAC-MD5 checksum locally with zero EID 4625 lockouts.',
+    title: 'Saturate parallel MD4/RC4 GPU lanes at 1.42 GH/s',
+    story: 'Four GPU lanes spin through millions of wordlists and mutation rules per second because RC4 has zero key-stretching cost.',
+    technical: 'hashcat -m 13100 tgs.txt rockyou.txt -r best64.rule tests 1.42 billion candidates/sec offline.',
   },
   {
     id: 2,
     tag: '03',
-    title: 'Weak static service password cracks in 6 seconds',
-    story: 'The bronze seal snaps open cleanly, revealing the suite master keycard without ringing a single upstairs bell.',
-    technical: 'Recovers Winter2024!SQL and NTLM hash 8846F7EAEE8FB117AD06BDD830B7586C for privileged account CORP\\svc_sql_prod.',
-  },
-  {
-    id: 3,
-    tag: '04',
-    title: '120-character auto-rotated gMSAs make offline cracking impossible',
-    story: 'Replacing soft seasonal locks with automatically changing emerald safes keeps basement tumblers spinning forever.',
-    technical: 'Group Managed Service Accounts rotate 120-character random passwords every 30 days automatically via Active Directory.',
+    title: 'Recover the plaintext secret while DC failed-logon counters stay at zero',
+    story: 'The service password snaps open cleanly while the corporate Domain Controller shows zero bad password attempts.',
+    technical: 'Plaintext secret cracked offline; CORP-DC01 Security EID 4625 (Failed Logon) count remains 0.',
   },
 ];
 
-const CAMERAS = [
+const CAMERAS: ClipCamera[] = [
   { id: 'WIDE', transform: 'scale(1)' },
-  { id: 'OFFLINE', transform: 'scale(1.24) translate(110px, -20px)' },
-  { id: 'HASHCAT', transform: 'scale(1.28) translate(-10px, -24px)' },
-  { id: 'GMSA FIX', transform: 'scale(1.24) translate(-40px, -110px)' },
+  { id: 'GPU LANES', transform: 'scale(1.38) translate(14%, 6%)' },
+  { id: 'CRACKED', transform: 'scale(1.4) translate(12%, -14%)' },
+  { id: 'ZERO 4625', transform: 'scale(1.38) translate(-18%, 2%)' },
 ];
 
 export function KerbStep3HashcatCrackClip() {
-  const build = useCallback(({ root, setBeat }: ClipTimelineApi) => {
-    const q = (sel: string) => root.querySelectorAll(sel);
-    const tl = gsap.timeline();
-    tl.set(q('.k3-w1, .k3-w2'), { strokeDasharray: 280, strokeDashoffset: 280 });
-    tl.set(q('.k3-gpu, .k3-pw, .k3-fix'), { autoAlpha: 0, y: 12 });
+  const build = useCallback(({ q, setBeat }: ClipTimelineApi) => {
+    const tl = gsap.timeline({ defaults: { ease: 'power2.inOut' } });
 
-    tl.addLabel('b0').call(() => setBeat(0), [], 'b0');
-    tl.to(q('.k3-w1'), { strokeDashoffset: 0, duration: clipPace.travel, ease: 'none' }, 'b0');
-    tl.to({}, { duration: clipPace.hold });
+    gsap.set(q('.k3-lane-fill'), { scaleX: 0.08, transformOrigin: 'left center' });
+    gsap.set(q('.k3-cracked-box'), { opacity: 0, scale: 0.92 });
+    gsap.set(q('.k3-dc-zero'), { opacity: 0.4 });
 
-    tl.addLabel('b1').call(() => setBeat(1), [], 'b1');
-    tl.to(q('.k3-gpu'), { autoAlpha: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'b1');
-    tl.to({}, { duration: clipPace.hold });
+    tl.addLabel('beat0', 0)
+      .call(() => setBeat(0), [], 'beat0')
+      .to(q('.k3-lane-fill'), { scaleX: 0.45, duration: clipPace.travel, stagger: 0.15, ease: 'power2.out' }, 'beat0+=0.3')
+      .addLabel('beat1', '+=0.1')
+      .call(() => setBeat(1), [], 'beat1')
+      .to(q('.k3-lane-fill'), { scaleX: 1, duration: clipPace.teach, stagger: 0.2, ease: 'power2.out' }, 'beat1')
+      .addLabel('beat2', '+=0.15')
+      .call(() => setBeat(2), [], 'beat2')
+      .to(q('.k3-cracked-box'), { opacity: 1, scale: 1, duration: clipPace.teach, transformOrigin: 'center center' }, 'beat2')
+      .to(q('.k3-dc-zero'), { opacity: 1, duration: clipPace.repeat }, 'beat2+=0.3')
+      .to({}, { duration: clipPace.end });
 
-    tl.addLabel('b2').call(() => setBeat(2), [], 'b2');
-    tl.to(q('.k3-w2'), { strokeDashoffset: 0, duration: 0.7, ease: 'none' }, 'b2');
-    tl.to(q('.k3-pw'), { autoAlpha: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'b2+=0.35');
-    tl.to({}, { duration: clipPace.hold });
-
-    tl.addLabel('b3').call(() => setBeat(3), [], 'b3');
-    tl.to(q('.k3-fix'), { autoAlpha: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'b3');
-    tl.to({}, { duration: clipPace.end });
     return tl;
   }, []);
 
@@ -81,63 +74,118 @@ export function KerbStep3HashcatCrackClip() {
       cameras={CAMERAS}
       build={build}
     >
-      <svg viewBox="0 0 1200 640" className="block h-full w-full" role="img" aria-label="Offline GPU Hashcat -m 13100 cracking with zero DC lockouts">
+      <svg viewBox="0 0 1200 640" className="h-full w-full select-none">
         <FilmBackdrop prefix="k3" />
-        <text x="28" y="30" fill="#94a3b8" fontSize="12" fontFamily={FONT} letterSpacing="0.12em">
-          OFFLINE GPU PASSWORD RECOVERY · HASHCAT MODE 13100 (ZERO ACCOUNT LOCKOUTS)
-        </text>
-        <text x="1172" y="30" textAnchor="end" fill="#64748b" fontSize="12" fontFamily={FONT}>
-          198.51.100.77 · ZERO DC LOGS
-        </text>
+        <defs>
+          <linearGradient id="k3-gpu" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#1e293b" />
+            <stop offset="100%" stopColor="#090d16" />
+          </linearGradient>
+          <linearGradient id="k3-heat" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#d97706" />
+            <stop offset="55%" stopColor="#e11d48" />
+            <stop offset="100%" stopColor="#fb7185" />
+          </linearGradient>
+        </defs>
 
-        <rect x="40" y="138" width="295" height="314" rx="14" fill="#1e293b" stroke="#f59e0b" strokeWidth="2.4" />
-        <text x="187" y="172" textAnchor="middle" fill="#fde68a" fontSize="13" fontWeight="700" fontFamily={FONT}>STOLEN TICKET BLOB</text>
-        <text x="187" y="196" textAnchor="middle" fill="#f8fafc" fontSize="12" fontWeight="700" fontFamily={FONT}>hashes.txt ($krb5tgs$23$)</text>
-        <rect x="62" y="218" width="251" height="104" rx="10" fill="#0f172a" stroke="#f59e0b" strokeWidth="1.8" />
-        <text x="187" y="248" textAnchor="middle" fill="#fde68a" fontSize="11.5" fontWeight="700" fontFamily={FONT}>Self-Contained Target</text>
-        <text x="187" y="274" textAnchor="middle" fill="#cbd5e1" fontSize="10.5" fontFamily={FONT}>Ciphertext + Checksum</text>
-        <text x="187" y="298" textAnchor="middle" fill="#fca5a5" fontSize="10.5" fontFamily={FONT}>100% Off-Network</text>
-        <rect x="62" y="338" width="251" height="90" rx="10" fill="#052e16" stroke="#22c55e" strokeWidth="1.6" />
-        <text x="187" y="368" textAnchor="middle" fill="#86efac" fontSize="11.5" fontWeight="700" fontFamily={FONT}>DC Failed Logons: 0</text>
-        <text x="187" y="394" textAnchor="middle" fill="#cbd5e1" fontSize="10.5" fontFamily={FONT}>Security EID 4625 never fires</text>
-
-        <line className="k3-w1" x1="339" y1="295" x2="412" y2="295" stroke="#f59e0b" strokeWidth="4" />
-
-        <g className="k3-gpu">
-          <rect x="416" y="138" width="346" height="314" rx="16" fill="#0f172a" stroke="#f43f5e" strokeWidth="2.4" />
-          <text x="589" y="172" textAnchor="middle" fill="#fda4af" fontSize="13" fontWeight="700" fontFamily={FONT}>HASHCAT -m 13100 GPU</text>
-          <text x="589" y="196" textAnchor="middle" fill="#e2e8f0" fontSize="11.5" fontFamily={FONT}>Kerberos 5, etype 23, TGS-REP</text>
-          <rect x="438" y="220" width="302" height="106" rx="10" fill="#450a0a" stroke="#ef4444" strokeWidth="2" />
-          <text x="589" y="248" textAnchor="middle" fill="#fecaca" fontSize="12.5" fontWeight="700" fontFamily={FONT}>Speed: 1,420.6 MH/s</text>
-          <text x="589" y="276" textAnchor="middle" fill="#fde68a" fontSize="11" fontFamily={FONT}>MD4(UTF16LE(word)) -&gt; HMAC-MD5</text>
-          <text x="589" y="302" textAnchor="middle" fill="#fca5a5" fontSize="10.5" fontFamily={FONT}>Wordlist + best64.rule</text>
-          <rect x="438" y="342" width="302" height="86" rx="10" fill="#1e293b" stroke="#64748b" strokeWidth="1.6" />
-          <text x="589" y="370" textAnchor="middle" fill="#cbd5e1" fontSize="11.5" fontWeight="700" fontFamily={FONT}>Time to Crack: 6 Seconds</text>
-          <text x="589" y="396" textAnchor="middle" fill="#94a3b8" fontSize="10.5" fontFamily={FONT}>Static seasonal passwords fail fast</text>
-        </g>
-
-        <line className="k3-w2" x1="766" y1="295" x2="836" y2="295" stroke="#f43f5e" strokeWidth="4" />
-
-        <g className="k3-pw">
-          <rect x="840" y="138" width="320" height="314" rx="16" fill="#1e293b" stroke="#ef4444" strokeWidth="2.4" />
-          <text x="1000" y="172" textAnchor="middle" fill="#fca5a5" fontSize="13" fontWeight="700" fontFamily={FONT}>RECOVERED CREDENTIAL</text>
-          <text x="1000" y="196" textAnchor="middle" fill="#f8fafc" fontSize="12" fontWeight="700" fontFamily={FONT}>CORP\svc_sql_prod</text>
-          <rect x="862" y="220" width="276" height="106" rx="10" fill="#451a03" stroke="#f59e0b" strokeWidth="2" />
-          <text x="1000" y="250" textAnchor="middle" fill="#fef08a" fontSize="13" fontWeight="700" fontFamily={FONT}>Winter2024!SQL</text>
-          <text x="1000" y="278" textAnchor="middle" fill="#fde68a" fontSize="10.5" fontFamily={FONT}>NTLM: 8846F7EAEE8FB117...</text>
-          <text x="1000" y="302" textAnchor="middle" fill="#fca5a5" fontSize="10.5" fontFamily={FONT}>Local Admin on FIN-SQL01</text>
-          <rect x="862" y="342" width="276" height="86" rx="10" fill="#0f172a" stroke="#38bdf8" strokeWidth="1.8" />
-          <text x="1000" y="370" textAnchor="middle" fill="#7dd3fc" fontSize="11.5" fontWeight="700" fontFamily={FONT}>NEXT: PASS-THE-HASH</text>
-          <text x="1000" y="396" textAnchor="middle" fill="#cbd5e1" fontSize="10.5" fontFamily={FONT}>SMB/445 Pivot -&gt; EID 4624/7045</text>
-        </g>
-
-        <g className="k3-fix">
-          <rect x="110" y="504" width="980" height="88" rx="12" fill="#052e16" stroke="#22c55e" strokeWidth="2.4" />
-          <text x="600" y="538" textAnchor="middle" fill="#dcfce7" fontSize="14" fontWeight="700" fontFamily={FONT}>
-            PREVENTIVE FIX: Migrate SPN Accounts to 120-Char Auto-Rotated gMSAs + Enforce AES-256 (0x12)
+        {/* Left 62% Chassis: Off-Network GPU Cracking Rig (198.51.100.77) */}
+        <g>
+          <rect x="44" y="64" width="712" height="422" rx="16" fill="url(#k3-gpu)" stroke="#f43f5e" strokeWidth="2" />
+          <rect x="64" y="84" width="672" height="44" rx="8" fill="#4c0519" stroke="#fb7185" />
+          <text x="84" y="111" fill="#fff1f2" fontSize="14" fontWeight="800" fontFamily="ui-monospace, monospace">
+            OFF-NETWORK GPU RIG (198.51.100.77) · hashcat -m 13100
           </text>
-          <text x="600" y="566" textAnchor="middle" fill="#86efac" fontSize="12" fontFamily={FONT}>
-            25+ char random passwords or gMSAs neutralize offline GPU cracking even if a TGS ticket is harvested
+          <text x="716" y="111" textAnchor="end" fill="#fde047" fontSize="13" fontWeight="800" fontFamily="ui-monospace, monospace">
+            1.42 GH/s
+          </text>
+
+          {/* 3 Parallel Hardware MD4/RC4 Compute Lanes */}
+          {[
+            { y: 148, label: 'GPU LANE 0 · rockyou.txt + best64.rule', stat: '480 MH/s · Seasonal Patterns' },
+            { y: 214, label: 'GPU LANE 1 · Unsalted MD4 -> RC4-HMAC', stat: '475 MH/s · Zero Slowdown' },
+            { y: 280, label: 'GPU LANE 2 · Checksum Verify EncTicketPart', stat: '465 MH/s · MATCH FOUND @ 6s' },
+          ].map((lane, idx) => (
+            <g key={idx}>
+              <rect x="64" y={lane.y} width="672" height="52" rx="10" fill="#0d1424" stroke="#334155" />
+              <rect className="k3-lane-fill" x="68" y={lane.y + 4} width="664" height="44" rx="8" fill="url(#k3-heat)" fillOpacity="0.34" />
+              <text x="84" y={lane.y + 24} fill="#f8fafc" fontSize="12.5" fontWeight="800" fontFamily="ui-monospace, monospace">
+                {lane.label}
+              </text>
+              <text x="84" y={lane.y + 42} fill="#fde68a" fontSize="11.5" fontFamily="ui-monospace, monospace">
+                {lane.stat}
+              </text>
+            </g>
+          ))}
+
+          {/* Recovered Plaintext & Raw NTLM Hash Plate */}
+          <g className="k3-cracked-box">
+            <rect x="64" y="356" width="672" height="108" rx="12" fill="#231407" stroke="#fbbf24" strokeWidth="2.2" />
+            <text x="86" y="388" fill="#fde047" fontSize="14.5" fontWeight="900" fontFamily="ui-monospace, monospace">
+              CRACKED SECRET: Winter2024!SQL  (Elapsed: 6.0 seconds)
+            </text>
+            <text x="86" y="416" fill="#fff1f2" fontSize="13" fontWeight="700" fontFamily="ui-monospace, monospace" className="log-line">
+              NTLM HASH: 8846F7EAEE8FB117AD06BDD830B7586C
+            </text>
+            <text x="86" y="444" fill="#94a3b8" fontSize="11.5" fontFamily="ui-monospace, monospace" className="cutaway-guts">
+              Because RC4-HMAC uses unsalted MD4 directly, offline cracking scales linearly on commodity GPUs.
+            </text>
+          </g>
+        </g>
+
+        {/* Air-Gap Firewall Divider */}
+        <g>
+          <line x1="788" y1="68" x2="788" y2="484" stroke="#64748b" strokeWidth="3" strokeDasharray="10 8" />
+          <rect x="760" y="220" width="56" height="122" rx="8" fill="#0f172a" stroke="#94a3b8" />
+          <text x="788" y="274" textAnchor="middle" fill="#cbd5e1" fontSize="11" fontWeight="800" fontFamily="ui-monospace, monospace">
+            AIR
+          </text>
+          <text x="788" y="294" textAnchor="middle" fill="#cbd5e1" fontSize="11" fontWeight="800" fontFamily="ui-monospace, monospace">
+            GAP
+          </text>
+          <text x="788" y="314" textAnchor="middle" fill="#38bdf8" fontSize="10" fontWeight="700" fontFamily="ui-monospace, monospace">
+            0 PKT
+          </text>
+        </g>
+
+        {/* Right 30% Chassis: Completely Silent Domain Controller Monitor */}
+        <g className="k3-dc-zero">
+          <rect x="824" y="64" width="332" height="422" rx="16" fill="url(#k3-gpu)" stroke="#38bdf8" strokeWidth="2" />
+          <rect x="842" y="84" width="296" height="44" rx="8" fill="#082f49" stroke="#38bdf8" />
+          <text x="990" y="111" textAnchor="middle" fill="#e0f2fe" fontSize="13.5" fontWeight="800" fontFamily="ui-monospace, monospace">
+            CORP-DC01 TELEMETRY
+          </text>
+
+          <rect x="842" y="152" width="296" height="128" rx="12" fill="#071525" stroke="#0284c7" strokeWidth="1.6" />
+          <text x="990" y="184" textAnchor="middle" fill="#7dd3fc" fontSize="12.5" fontWeight="800" fontFamily="ui-monospace, monospace">
+            SECURITY EID 4625 (FAILED LOGON)
+          </text>
+          <text x="990" y="246" textAnchor="middle" fill="#38bdf8" fontSize="54" fontWeight="900" fontFamily="ui-monospace, monospace">
+            0
+          </text>
+
+          <rect x="842" y="300" width="296" height="164" rx="12" fill="#0b1322" stroke="#334155" />
+          <text x="860" y="330" fill="#fde68a" fontSize="12" fontWeight="800" fontFamily="ui-monospace, monospace">
+            WHY LOCKOUT RULES MISS THIS:
+          </text>
+          <text x="860" y="358" fill="#cbd5e1" fontSize="11.5" fontFamily="ui-monospace, monospace">
+            • 0 network auth packets to DC
+          </text>
+          <text x="860" y="384" fill="#cbd5e1" fontSize="11.5" fontFamily="ui-monospace, monospace">
+            • 0 EID 4740 account lockouts
+          </text>
+          <text x="860" y="410" fill="#cbd5e1" fontSize="11.5" fontFamily="ui-monospace, monospace">
+            • Brute-force thresholds never fire
+          </text>
+          <text x="860" y="442" fill="#34d399" fontSize="11.5" fontWeight="700" fontFamily="ui-monospace, monospace">
+            Fix: 120-char gMSA + AES-256
+          </text>
+        </g>
+
+        {/* Bottom Footplate */}
+        <g className="clip-label">
+          <rect x="44" y="512" width="1112" height="74" rx="14" fill="#0b1322" stroke="#334155" strokeWidth="1.5" />
+          <text x="600" y="555" textAnchor="middle" fill="#e2e8f0" fontSize="13.5" fontWeight="700" fontFamily="ui-monospace, monospace">
+            SILENT CRACKING: Every guess runs offline on attacker GPUs — EID 4769 (Step 2) was the last alert before lateral movement.
           </text>
         </g>
       </svg>

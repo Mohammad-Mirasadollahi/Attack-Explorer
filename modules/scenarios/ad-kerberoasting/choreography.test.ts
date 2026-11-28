@@ -12,31 +12,44 @@ import {
   evaluateKerbStep4State,
 } from './choreography';
 
-test('Kerberoasting choreography covers 5 acts across 20s timeline', () => {
-  assert.equal(KERB_TIMELINE_DURATION_SEC, 20);
+test('Kerberoasting choreography covers 5 acts across 45s MOD-19 timeline', () => {
+  assert.equal(KERB_TIMELINE_DURATION_SEC, 45);
+  assert.ok(KERB_TIMELINE_DURATION_SEC >= 40);
   assert.equal(KERB_STORY_ACTS.length, 5);
 
   const act1 = evaluateKerbChoreography(0.1);
   assert.equal(act1.actIndex, 0);
+  assert.ok(act1.guestWalkToBoard > 0.8);
   assert.ok(act1.bellboardGlow > 0.3);
 
-  const act3 = evaluateKerbChoreography(0.55);
+  const act2 = evaluateKerbChoreography(0.33);
+  assert.equal(act2.actIndex, 1);
+  assert.ok(act2.tubePacketProgress > 0.9);
+  assert.ok(act2.stampArmStrike > 0.4);
+
+  const act3 = evaluateKerbChoreography(0.52);
   assert.equal(act3.actIndex, 2);
   assert.equal(act3.cutawayOpen, 1);
   assert.ok(act3.tumblerSpin > 0.4);
 
+  const act4 = evaluateKerbChoreography(0.75);
+  assert.equal(act4.actIndex, 3);
+  assert.ok(act4.keycardPivot > 0.85);
+  assert.ok(act4.doorBreachOpen > 0.3);
+
   const act5 = evaluateKerbChoreography(0.95);
   assert.equal(act5.actIndex, 4);
-  assert.ok(act5.auditLanternBeam > 0.8);
+  assert.ok(act5.auditLanternBeam > 0.85);
 });
 
 test('Kerberoasting cutawayMode overrides AUTO behavior cleanly', () => {
   assert.equal(evaluateKerbChoreography(0.1, 'OPEN').cutawayOpen, 1);
-  assert.equal(evaluateKerbChoreography(0.6, 'SEALED').cutawayOpen, 0);
+  assert.equal(evaluateKerbChoreography(0.55, 'SEALED').cutawayOpen, 0);
 });
 
-test('Kerberoasting standalone step & memory evaluators progress deterministically across 3 phases', () => {
-  assert.equal(KERB_STEP_DURATION_SEC, 15);
+test('Kerberoasting standalone step & memory evaluators progress deterministically across 24s (3 phases)', () => {
+  assert.equal(KERB_STEP_DURATION_SEC, 24);
+  assert.ok(KERB_STEP_DURATION_SEC >= 20);
 
   const s1Early = evaluateKerbStep1State(0.12, 'AUTO');
   const s1Late = evaluateKerbStep1State(0.88, 'AUTO');

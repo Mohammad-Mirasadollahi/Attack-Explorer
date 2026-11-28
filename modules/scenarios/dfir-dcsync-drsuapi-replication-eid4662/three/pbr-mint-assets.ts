@@ -250,12 +250,12 @@ export function createBrassPlaqueTexture(
   ctx.fillStyle = '#f5dc9b';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.font = '700 32px Georgia, serif';
-  ctx.fillText(title, 256, 54);
+  ctx.font = '700 30px Georgia, serif';
+  ctx.fillText(title, 256, 54, 464);
 
   ctx.fillStyle = '#cfb06e';
-  ctx.font = '600 20px ui-monospace, SFMono-Regular, Menlo, monospace';
-  ctx.fillText(subtitle, 256, 102);
+  ctx.font = '600 19px ui-monospace, SFMono-Regular, Menlo, monospace';
+  ctx.fillText(subtitle, 256, 102, 464);
 
   const tex = configureTexture(new THREE.CanvasTexture(canvas), true, 1, 1);
   track.push(tex);

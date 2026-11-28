@@ -118,38 +118,41 @@ export function buildDcsyncStep3Scene(
   stolenCrown.position.set(0.05, 1.56, 0);
   vanHandle.group.add(stolenCrown);
 
-  // EID 4624 Street Traffic License-Plate Gantry spanning over the parked van
+  // Rear-supported cantilevered EID 4624 Street Traffic License-Plate Gantry (zero foreground occlusion!)
   const gantry = new THREE.Group();
   gantry.position.set(-2.8, 0.02, 0.65);
   root.add(gantry);
 
-  for (const gz of [-1.95, 1.95]) {
-    const footing = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.36, 0.54), palette.granitePlinth);
-    footing.position.set(0, 0.18, gz);
-    gantry.add(footing);
+  const rearFooting = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.42, 0.68), palette.granitePlinth);
+  rearFooting.position.set(0, 0.21, -2.05);
+  gantry.add(rearFooting);
 
-    const mast = new THREE.Mesh(new THREE.BoxGeometry(0.24, 3.85, 0.24), palette.steel);
-    mast.position.set(0, 2.24, gz);
-    mast.castShadow = !isSoftwareGl;
-    gantry.add(mast);
-  }
+  const rearMast = new THREE.Mesh(new THREE.BoxGeometry(0.32, 4.0, 0.32), palette.steel);
+  rearMast.position.set(0, 2.38, -2.05);
+  rearMast.castShadow = !isSoftwareGl;
+  gantry.add(rearMast);
 
-  const gantryBeam = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.34, 4.35), palette.darkBronze);
-  gantryBeam.position.set(0, 4.18, 0);
+  const gussetBrace = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.95, 0.18), palette.darkBronze);
+  gussetBrace.position.set(0, 3.82, -1.55);
+  gussetBrace.rotation.x = Math.PI / 4;
+  gantry.add(gussetBrace);
+
+  const gantryBeam = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.34, 3.05), palette.darkBronze);
+  gantryBeam.position.set(0, 4.24, -0.68);
   gantryBeam.castShadow = !isSoftwareGl;
   gantry.add(gantryBeam);
 
-  // Brass gantry header plaque
+  // Brass gantry header plaque mounted cleanly on the front face of the overhead cantilever
   const gantryPlaqueTex = createBrassPlaqueTexture(
     'EID 4624 · STREET PLATE GATE',
     'IP 10.20.14.88 · WKS-ADMIN-07',
     textures
   );
   const gantryPlaque = new THREE.Mesh(
-    new THREE.PlaneGeometry(2.15, 0.58),
+    new THREE.PlaneGeometry(2.35, 0.6),
     new THREE.MeshStandardMaterial({ map: gantryPlaqueTex, roughness: 0.42, metalness: 0.24 })
   );
-  gantryPlaque.position.set(0, 4.18, 2.2);
+  gantryPlaque.position.set(0, 4.24, 0.88);
   gantry.add(gantryPlaque);
 
   // Optical plate-reader camera pod hanging under beam

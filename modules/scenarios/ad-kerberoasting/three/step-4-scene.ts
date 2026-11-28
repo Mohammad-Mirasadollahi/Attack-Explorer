@@ -1,315 +1,251 @@
 import * as THREE from 'three';
-import {
-  addAnimeInkEdges,
-  type AnimeMaterialLibrary,
-} from '@/components/three/anime-toon-materials';
 import type { StandardCutawayMode } from '@/lib/section-3d-registry';
+import type { AnimeMaterialLibrary } from '@/components/three/anime-toon-materials';
 import type { BespokeSection3DScene } from '@/modules/scenarios/process-hollowing/three/step-scene-builders';
-import {
-  buildStepRoomShell,
-  createContactDisc,
-  createPlaqueTexture,
-  disposeStepScene,
-  easeOutCubic,
-} from '@/components/three/step-stage-primitives';
+import { disposeStepScene } from '@/components/three/step-stage-primitives';
 import {
   KERB_STEP_DURATION_SEC,
   evaluateKerbStep4State,
 } from '../choreography';
+import {
+  addContactShadow,
+  buildHotelRoomArchitecture,
+  buildMasterKeycard,
+  createHotelBrassPlaqueTexture,
+  createHotelPbrPalette,
+  createHotelTelemetryScreenTexture,
+} from './pbr-hotel-assets';
 
 /**
- * MOD-18 Standalone Scene — Kerberoasting Step 4 (`kerb-step4-pth`)
- * Exclusive Room: Restricted Finance Suite Corridor (`FIN-SQL01 · SMB/445`)
- * Exclusive Props:
- *   1. Left Launch Pedestal & Gliding Golden Pass-the-Hash Keycard (`8846F7EA...586C` on brass SMB/445 rail)
- *   2. Restricted Finance Suite Vault Door (`FIN-SQL01`, `x=2.75`) with flipping status beacon (`EID 4624 Type 3`), cutaway lockbox exposing `SqlHealthDiag` (`EID 7045`), and descending Armored Emerald `AES-256 + gMSA` Shield
- *   3. Overhead SIEM Anomaly Sentinel Arch (`WKS-OPS-12 -> FIN-SQL01 NTLM Alert`)
+ * Standalone Photorealistic PBR 24s Step #4 Scene (`kerb-step4-pth`):
+ * Penthouse Corridor with Courier Keycard Pedestal, Gliding Golden Master Keycard (Pass-the-Hash),
+ * Swinging Mahogany Finance Suite Door (FIN-SQL01), EID 4624/7045 Alarm Lamp,
+ * and Descending Armored Emerald AES-256 gMSA Vault Shield.
  */
 export function buildKerbStep4Scene(
-  materials: AnimeMaterialLibrary
+  _materials: AnimeMaterialLibrary,
+  isSoftwareGl = false
 ): BespokeSection3DScene {
   const root = new THREE.Group();
   const textures: THREE.Texture[] = [];
+  const palette = createHotelPbrPalette(textures);
 
-  const shell = buildStepRoomShell(materials, {
-    floorColor: 0x0f172a,
-    floorTrimHex: 0x10b981,
-    wallColor: 0x1e293b,
-    pillarColor: 0x334155,
-    gridColor: 0x334155,
-    signTitle: 'STEP 4 · FINANCE SUITE PIVOT VS. AES-256 gMSA SHIELD',
-    signSubtitle: 'PASS-THE-HASH SMB/445 (EID 4624 / 7045) -> EMERALD AES-256 + 120-CHAR gMSA',
-    signBgHex: '#062019',
-    signBorderHex: '#10B981',
-    signTitleHex: '#D1FAE5',
-    signSubHex: '#6EE7B7',
-    width: 15.2,
-    depth: 10.4,
-    wallZ: -3.5,
-  });
-  textures.push(...shell.textures);
-  root.add(shell.group);
+  buildHotelRoomArchitecture(root, palette, 16, 11, 5.8);
 
-  // --- PROP 1: Left Launch Pedestal & Brass SMB/445 Rail (x = -3.8 -> +1.5) ---
-  const launchGroup = new THREE.Group();
-  launchGroup.position.set(-3.8, 0, 0.25);
-  root.add(launchGroup);
-  launchGroup.add(createContactDisc(materials, 1.35, 0.018));
+  // ── LEFT STATION: STOLEN HASH ORIGIN PEDESTAL (WKS-OPS-12) ──
+  const originGroup = new THREE.Group();
+  originGroup.position.set(-4.1, 0, 0.25);
+  addContactShadow(originGroup, palette.contactShadowTex, 2.2, 1.6);
 
-  const wksDesk = new THREE.Mesh(
-    new THREE.BoxGeometry(2.1, 1.5, 1.25),
-    materials.createToonMaterial(0x334155)
+  const originStand = new THREE.Mesh(new THREE.BoxGeometry(1.65, 1.5, 1.05), palette.mahogany);
+  originStand.position.y = 0.75;
+  originStand.castShadow = !isSoftwareGl;
+  originGroup.add(originStand);
+
+  const originTop = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.14, 1.22), palette.greenMarble);
+  originTop.position.y = 1.56;
+  originGroup.add(originTop);
+
+  const originPlaqueTex = createHotelBrassPlaqueTexture('WKS-OPS-12', 'PASS-THE-HASH · SMB/445', textures);
+  const originPlaque = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.48, 0.44),
+    new THREE.MeshStandardMaterial({ map: originPlaqueTex, roughness: 0.38, metalness: 0.42 })
   );
-  wksDesk.position.y = 0.75;
-  addAnimeInkEdges(wksDesk, materials.inkLineMaterial, 24);
-  launchGroup.add(wksDesk);
+  originPlaque.position.set(0, 0.82, 0.54);
+  originGroup.add(originPlaque);
 
-  const wksTex = createPlaqueTexture(
-    'WKS-OPS-12 · PTH',
-    'NTLM 8846...586C',
-    '#2E1018',
-    '#F59E0B',
-    '#FEF3C7'
-  );
-  textures.push(wksTex);
+  root.add(originGroup);
 
-  const wksScreen = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.78, 0.9),
-    new THREE.MeshBasicMaterial({ map: wksTex })
-  );
-  wksScreen.position.set(0, 1.0, 0.64);
-  launchGroup.add(wksScreen);
-
-  // Brass SMB/445 elevated transport rail
-  const railBar = new THREE.Mesh(
-    new THREE.BoxGeometry(5.8, 0.12, 0.26),
-    materials.createToonMaterial(0xd97706)
-  );
-  railBar.position.set(-0.6, 1.95, 0.25);
-  addAnimeInkEdges(railBar, materials.inkLineMaterial, 24);
-  root.add(railBar);
+  // Brass travel guide rail showing keycard corridor path
+  const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 5.6, 10), palette.brass);
+  rail.rotation.z = Math.PI / 2;
+  rail.position.set(-1.15, 2.15, 0.35);
+  root.add(rail);
 
   // Gliding Golden Master Keycard
-  const cardTex = createPlaqueTexture(
-    'PASS-THE-HASH',
-    'SMB TCP/445',
-    '#422006',
-    '#FACC15',
-    '#FEF9C3'
-  );
-  textures.push(cardTex);
-
-  const keycard = new THREE.Mesh(
-    new THREE.BoxGeometry(1.38, 0.78, 0.09),
-    [
-      materials.createToonMaterial(0xfacc15),
-      materials.createToonMaterial(0xfacc15),
-      materials.createToonMaterial(0xfacc15),
-      materials.createToonMaterial(0xfacc15),
-      new THREE.MeshBasicMaterial({ map: cardTex }),
-      materials.createToonMaterial(0x78350f),
-    ]
-  );
-  keycard.position.set(-3.3, 2.38, 0.35);
-  addAnimeInkEdges(keycard, materials.inkLineMaterial, 24);
+  const keycard = buildMasterKeycard(palette);
+  keycard.scale.setScalar(1.32);
+  keycard.position.set(-4.1, 2.15, 0.35);
   root.add(keycard);
 
-  // --- PROP 2: Restricted Finance Suite Vault Door (`FIN-SQL01`, Right x = 2.8) ---
-  const suiteGroup = new THREE.Group();
-  suiteGroup.position.set(2.8, 0, 0.2);
-  root.add(suiteGroup);
-  suiteGroup.add(createContactDisc(materials, 2.0, 0.018));
+  // ── RIGHT-CENTER HERO: RESTRICTED FINANCE PENTHOUSE SUITE DOOR (FIN-SQL01) ──
+  const doorGroup = new THREE.Group();
+  doorGroup.position.set(2.35, 0, -0.1);
+  addContactShadow(doorGroup, palette.contactShadowTex, 3.6, 2.0);
 
-  const doorFrame = new THREE.Mesh(
-    new THREE.BoxGeometry(3.2, 3.65, 1.35),
-    materials.createToonMaterial(0x1e293b)
+  const jambL = new THREE.Mesh(new THREE.BoxGeometry(0.36, 4.1, 0.56), palette.mahogany);
+  jambL.position.set(-1.26, 2.05, 0);
+  doorGroup.add(jambL);
+  const jambR = new THREE.Mesh(new THREE.BoxGeometry(0.36, 4.1, 0.56), palette.mahogany);
+  jambR.position.set(1.26, 2.05, 0);
+  doorGroup.add(jambR);
+  const header = new THREE.Mesh(new THREE.BoxGeometry(3.02, 0.48, 0.68), palette.mahogany);
+  header.position.set(0, 4.2, 0.04);
+  doorGroup.add(header);
+  const crown = new THREE.Mesh(new THREE.BoxGeometry(3.18, 0.14, 0.74), palette.brass);
+  crown.position.set(0, 4.48, 0.06);
+  doorGroup.add(crown);
+
+  const suitePlaqueTex = createHotelBrassPlaqueTexture('FINANCE SUITE', 'FIN-SQL01 · RESTRICTED', textures);
+  const suitePlaque = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.2, 0.48),
+    new THREE.MeshStandardMaterial({ map: suitePlaqueTex, roughness: 0.36, metalness: 0.42 })
   );
-  doorFrame.position.y = 1.825;
-  addAnimeInkEdges(doorFrame, materials.inkLineMaterial, 24);
-  suiteGroup.add(doorFrame);
+  suitePlaque.position.set(0, 4.2, 0.4);
+  doorGroup.add(suitePlaque);
 
-  const suiteTex = createPlaqueTexture(
-    'FIN-SQL01 · SUITE',
-    'EID 4624 TYPE 3',
-    '#0F172A',
-    '#38BDF8',
-    '#E0F2FE'
-  );
-  textures.push(suiteTex);
+  // Hinged oak-and-brass door leaf
+  const leafPivot = new THREE.Group();
+  leafPivot.position.set(-1.08, 0, 0);
+  const leaf = new THREE.Mesh(new THREE.BoxGeometry(2.14, 3.92, 0.18), palette.mahogany);
+  leaf.position.set(1.07, 1.96, 0);
+  leaf.castShadow = !isSoftwareGl;
+  leafPivot.add(leaf);
+  const panelInset = new THREE.Mesh(new THREE.BoxGeometry(1.68, 3.12, 0.21), palette.darkBronze);
+  panelInset.position.set(1.07, 1.96, 0);
+  leafPivot.add(panelInset);
+  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.36, 12), palette.brass);
+  handle.position.set(1.88, 1.78, 0.18);
+  leafPivot.add(handle);
+  doorGroup.add(leafPivot);
 
-  const suiteHeader = new THREE.Mesh(
-    new THREE.PlaneGeometry(2.5, 0.72),
-    new THREE.MeshBasicMaterial({ map: suiteTex })
-  );
-  suiteHeader.position.set(0, 3.15, 0.69);
-  suiteGroup.add(suiteHeader);
-
-  // Status beacon lamp atop Finance Suite Door
-  const beaconMat = materials.createToonMaterial(0x10b981, {
-    emissive: 0x10b981,
-    emissiveIntensity: 0.6,
+  // Interior service module glowing crimson when SqlHealthDiag (EID 7045) installs
+  const serviceMat = new THREE.MeshStandardMaterial({
+    color: 0xe11d48,
+    emissive: 0xbe123c,
+    emissiveIntensity: 0.15,
+    roughness: 0.32,
   });
-  const beaconLamp = new THREE.Mesh(
-    new THREE.SphereGeometry(0.3, 16, 12),
-    beaconMat
-  );
-  beaconLamp.position.set(0, 3.92, 0.1);
-  addAnimeInkEdges(beaconLamp, materials.inkLineMaterial, 24);
-  suiteGroup.add(beaconLamp);
+  const serviceBox = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.35, 0.65), serviceMat);
+  serviceBox.position.set(0.25, 1.3, -1.15);
+  doorGroup.add(serviceBox);
 
-  // Internal SqlHealthDiag (EID 7045) Service Module behind cutaway door plate
-  const svcTex = createPlaqueTexture(
-    'EID 7045 · SERVICE',
-    'SqlHealthDiag',
-    '#3B0A18',
-    '#E11D48',
-    '#FFE4E6'
-  );
-  textures.push(svcTex);
+  // Wall-mounted keycard reader & crimson/emerald status lamp
+  const readerBox = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.56, 0.16), palette.charcoalIron);
+  readerBox.position.set(-1.28, 2.08, 0.34);
+  doorGroup.add(readerBox);
 
-  const svcModule = new THREE.Mesh(
-    new THREE.BoxGeometry(1.75, 1.05, 0.45),
-    [
-      materials.createToonMaterial(0x9f1239),
-      materials.createToonMaterial(0x9f1239),
-      materials.createToonMaterial(0x9f1239),
-      materials.createToonMaterial(0x9f1239),
-      new THREE.MeshBasicMaterial({ map: svcTex }),
-      materials.createToonMaterial(0x4c0519),
-    ]
-  );
-  svcModule.position.set(0, 1.6, 0.42);
-  addAnimeInkEdges(svcModule, materials.inkLineMaterial, 24);
-  suiteGroup.add(svcModule);
+  const statusLampMat = new THREE.MeshStandardMaterial({
+    color: 0x10b981,
+    emissive: 0x059669,
+    emissiveIntensity: 0.4,
+    roughness: 0.25,
+  });
+  const statusLamp = new THREE.Mesh(new THREE.SphereGeometry(0.2, 16, 14), statusLampMat);
+  statusLamp.position.set(-1.28, 3.1, 0.36);
+  doorGroup.add(statusLamp);
 
-  // Hinged Steel Cutaway Door Leaf
-  const doorPivot = new THREE.Group();
-  doorPivot.position.set(-1.12, 1.6, 0.7);
-  suiteGroup.add(doorPivot);
-
-  const doorLeaf = new THREE.Mesh(
-    new THREE.BoxGeometry(2.24, 2.25, 0.14),
-    materials.createToonMaterial(0x475569)
-  );
-  doorLeaf.position.set(1.12, 0, 0);
-  addAnimeInkEdges(doorLeaf, materials.inkLineMaterial, 24);
-  doorPivot.add(doorLeaf);
-
-  // Descending Armored Emerald AES-256 + 120-Char gMSA Shield
-  const shieldTex = createPlaqueTexture(
-    'HARDENED · 0x12',
-    'AES-256 + gMSA',
-    '#052E16',
-    '#10B981',
-    '#D1FAE5'
-  );
-  textures.push(shieldTex);
-
+  // Hydraulic Armored Emerald AES-256 gMSA Shield descending across doorway
   const emeraldShield = new THREE.Group();
-  emeraldShield.position.set(0, 4.9, 0.95);
-  suiteGroup.add(emeraldShield);
-
-  const shieldMat = materials.createToonMaterial(0x10b981, {
-    emissive: 0x10b981,
-    emissiveIntensity: 0.7,
-    transparent: true,
-    opacity: 0.9,
-  });
-  const shieldSlab = new THREE.Mesh(
-    new THREE.BoxGeometry(2.85, 2.65, 0.16),
+  emeraldShield.position.set(0, 5.5, 0.44);
+  const shieldFrame = new THREE.Mesh(new THREE.BoxGeometry(2.38, 3.78, 0.16), palette.brushedSteel);
+  emeraldShield.add(shieldFrame);
+  const shieldPane = new THREE.Mesh(new THREE.BoxGeometry(2.14, 3.52, 0.2), palette.emeraldShieldGlass);
+  emeraldShield.add(shieldPane);
+  const shieldTex = createHotelTelemetryScreenTexture(
+    'AES-256 gMSA VAULT LOCK',
     [
-      shieldMat,
-      shieldMat,
-      shieldMat,
-      shieldMat,
-      new THREE.MeshBasicMaterial({ map: shieldTex }),
-      shieldMat,
-    ]
+      { text: 'ETYPE: 0x12 AES-256 ONLY', color: '#34d399' },
+      { text: 'SECRET: 120-CHAR gMSA', color: '#a7f3d0' },
+      { text: 'NTLM PTH: BLOCKED', color: '#fde68a' },
+    ],
+    'EMERALD',
+    textures
   );
-  addAnimeInkEdges(shieldSlab, materials.inkLineMaterial, 24);
-  emeraldShield.add(shieldSlab);
-
-  // --- PROP 3: Overhead SIEM Anomaly Arch (Center x = -0.5) ---
-  const archGroup = new THREE.Group();
-  archGroup.position.set(-0.5, 0, -1.25);
-  root.add(archGroup);
-
-  for (const ax of [-1.45, 1.45]) {
-    const post = new THREE.Mesh(
-      new THREE.BoxGeometry(0.24, 3.6, 0.24),
-      materials.createToonMaterial(0x334155)
-    );
-    post.position.set(ax, 1.8, 0);
-    addAnimeInkEdges(post, materials.inkLineMaterial, 24);
-    archGroup.add(post);
-  }
-  const archBeam = new THREE.Mesh(
-    new THREE.BoxGeometry(3.25, 0.32, 0.34),
-    materials.createToonMaterial(0x0ea5e9, {
-      emissive: 0x38bdf8,
-      emissiveIntensity: 0.55,
-    })
+  const shieldBadge = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.86, 0.96),
+    new THREE.MeshStandardMaterial({ map: shieldTex, roughness: 0.34 })
   );
-  archBeam.position.set(0, 3.65, 0);
-  addAnimeInkEdges(archBeam, materials.inkLineMaterial, 24);
-  archGroup.add(archBeam);
+  shieldBadge.position.set(0, 0.08, 0.14);
+  emeraldShield.add(shieldBadge);
+  doorGroup.add(emeraldShield);
+
+  root.add(doorGroup);
+
+  // ── FAR-RIGHT TELEMETRY CONSOLE: EID 4624 + 7045 ALARM ──
+  const siemStand = new THREE.Group();
+  siemStand.position.set(5.35, 0, 0.45);
+  addContactShadow(siemStand, palette.contactShadowTex, 2.0, 1.4);
+  const siemBase = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.2, 0.78), palette.charcoalIron);
+  siemBase.position.y = 0.6;
+  siemStand.add(siemBase);
+  const siemTex = createHotelTelemetryScreenTexture(
+    'FIN-SQL01 · EID 4624/7045',
+    [
+      { text: 'LOGON TYPE 3 · NTLM PTH', color: '#fb7185' },
+      { text: 'SERVICE: SqlHealthDiag', color: '#fde68a' },
+      { text: 'FIX: AES-256 + AUTH SILO', color: '#34d399' },
+    ],
+    'AMBER',
+    textures
+  );
+  const siemScreen = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.05, 1.22),
+    new THREE.MeshStandardMaterial({ map: siemTex, roughness: 0.34 })
+  );
+  siemScreen.position.set(0, 2.05, 0.08);
+  siemScreen.rotation.y = -0.32;
+  siemStand.add(siemScreen);
+  root.add(siemStand);
 
   const primaryAnchor = new THREE.Object3D();
-  primaryAnchor.position.set(-1.3, 3.1, 0.35);
+  primaryAnchor.position.set(-2.3, 3.65, 0.3);
   root.add(primaryAnchor);
 
   const secondaryAnchor = new THREE.Object3D();
-  secondaryAnchor.position.set(2.8, 4.1, 0.25);
+  secondaryAnchor.position.set(2.35, 4.8, 0.2);
   root.add(secondaryAnchor);
 
   return {
     root,
-    defaultCameraPos: new THREE.Vector3(0.0, 4.6, 13.6),
-    defaultCameraTarget: new THREE.Vector3(0.1, 2.55, 0.0),
+    defaultCameraPos: new THREE.Vector3(0.0, 4.5, 13.8),
+    defaultCameraTarget: new THREE.Vector3(0.1, 2.35, 0.0),
     primaryAnchor,
     secondaryAnchor,
-    particleCenter: new THREE.Vector3(0.4, 2.2, 0.25),
-    update: (timeSec, _phaseIndex, _isDark, cutawayMode: StandardCutawayMode = 'AUTO') => {
+    particleCenter: new THREE.Vector3(0.3, 2.2, 0.2),
+    update: (timeSec, _p, _d, cutawayMode: StandardCutawayMode = 'AUTO') => {
       const tNorm =
         (((timeSec % KERB_STEP_DURATION_SEC) + KERB_STEP_DURATION_SEC) %
           KERB_STEP_DURATION_SEC) /
         KERB_STEP_DURATION_SEC;
       const frame = evaluateKerbStep4State(tNorm, cutawayMode);
 
-      // Golden Keycard glides along SMB/445 rail toward FIN-SQL01
-      const glide = easeOutCubic(frame.keycardGlide);
-      keycard.position.x = -3.3 + glide * 4.7;
-      keycard.position.y = 2.38 + Math.sin(glide * Math.PI) * 0.25;
+      // Master keycard glides smoothly along corridor to card reader
+      keycard.visible = frame.emeraldShieldDrop < 0.45;
+      keycard.position.set(
+        -4.1 + frame.keycardGlide * 5.05,
+        2.15 + Math.sin(frame.keycardGlide * Math.PI) * 0.65,
+        0.35
+      );
+      keycard.rotation.y = frame.keycardGlide * Math.PI * 0.4;
 
-      // Cutaway vault door swings open to reveal SqlHealthDiag (EID 7045)
-      doorPivot.rotation.y = -frame.cutawayOpen * 1.25;
-      svcModule.visible = frame.serviceInstall > 0.1 || frame.cutawayOpen > 0.2;
-      svcModule.position.z = 0.42 + frame.serviceInstall * 0.18;
+      // Door swings open during breach, then closes cleanly as emerald shield lowers
+      const openAngle = frame.doorBreach * (1 - frame.emeraldShieldDrop * 0.95);
+      leafPivot.rotation.y = -openAngle * 1.15;
+      serviceMat.emissiveIntensity =
+        0.15 + frame.serviceInstall * (1 - frame.emeraldShieldDrop * 0.7) * 0.95;
 
-      // Status beacon turns crimson on breach, then restores to emerald when AES shield locks
-      if (frame.doorBreach > 0.25 && frame.emeraldShieldDrop < 0.5) {
-        beaconMat.color.setHex(0xe11d48);
-        beaconMat.emissive.setHex(0xf43f5e);
-        beaconMat.emissiveIntensity = 1.25;
+      // Lamp turns crimson during breach, then solid emerald under AES-256 gMSA defense
+      if (frame.doorBreach > 0.2 && frame.emeraldShieldDrop < 0.45) {
+        statusLampMat.color.setHex(0xe11d48);
+        statusLampMat.emissive.setHex(0xf43f5e);
+        statusLampMat.emissiveIntensity = 0.95 + Math.sin(timeSec * 8) * 0.15;
       } else {
-        beaconMat.color.setHex(0x10b981);
-        beaconMat.emissive.setHex(0x10b981);
-        beaconMat.emissiveIntensity = 0.65 + frame.emeraldShieldDrop * 0.7;
+        statusLampMat.color.setHex(0x10b981);
+        statusLampMat.emissive.setHex(0x10b981);
+        statusLampMat.emissiveIntensity = 0.4 + frame.emeraldShieldDrop * 0.55;
       }
 
-      // Armored Emerald AES-256 + gMSA shield descends cleanly across FIN-SQL01
-      const shieldDrop = easeOutCubic(frame.emeraldShieldDrop);
-      emeraldShield.visible = shieldDrop > 0.02;
-      emeraldShield.position.y = 4.9 - shieldDrop * 3.15;
+      emeraldShield.visible = frame.emeraldShieldDrop > 0.04;
+      emeraldShield.position.y = 5.45 - frame.emeraldShieldDrop * 3.45;
 
       return {
-        glitchIntensity:
-          frame.doorBreach * (1 - frame.emeraldShieldDrop) * 0.6,
-        magicDustIntensity: 0.25 + frame.keycardGlide * 0.4,
-        stasisIntensity: frame.emeraldShieldDrop * 0.55,
-        brakeReleaseBoost: frame.doorBreach * 0.35,
+        glitchIntensity: frame.doorBreach * (1 - frame.emeraldShieldDrop) * 0.45,
+        magicDustIntensity: frame.keycardGlide * 0.35,
+        stasisIntensity: frame.emeraldShieldDrop * 0.45,
+        brakeReleaseBoost: frame.keycardGlide * 0.35,
       };
     },
-    dispose: () => disposeStepScene(root, textures, materials),
+    dispose: () => disposeStepScene(root, textures),
   };
 }

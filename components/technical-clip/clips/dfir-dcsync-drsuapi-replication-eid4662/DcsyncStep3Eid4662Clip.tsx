@@ -2,73 +2,69 @@
 
 import { useCallback } from 'react';
 import gsap from 'gsap';
-import { AnimeClipStage, type ClipTimelineApi } from '../../AnimeClipStage';
+import {
+  AnimeClipStage,
+  type ClipBeat,
+  type ClipCamera,
+  type ClipTimelineApi,
+} from '../../AnimeClipStage';
 import { FilmBackdrop } from '../../FilmBackdrop';
 import { clipPace } from '../../clipPace';
 
-const FONT = 'ui-monospace, monospace';
-
-const BEATS = [
+const BEATS: ClipBeat[] = [
   {
     id: 0,
     tag: '01',
-    title: 'CORP-DC01 records Security Event ID 4662 with AccessMask 0x100',
-    story: 'The elevated bridge audit console stamps an indelible transfer line bearing the non-mint courier badge.',
-    technical: 'Event ID 4662 logs SubjectUserName=svc_dir_sync, Properties={1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}.',
+    title: 'Ingest Security EID 4662 replication telemetry without a source IP',
+    story: 'The domain controller records the unauthorized directory replication event, showing the account name and session ID but no source address.',
+    technical: 'Security EID 4662 logs SubjectUserName = svc_helpdesk_adm, Properties = 1131f6ad, SubjectLogonId = 0x39e4c2a.',
   },
   {
     id: 1,
     tag: '02',
-    title: 'Filter out legitimate machine accounts ending with $ to isolate anomaly',
-    story: 'Official peer mint towers always carry a tower badge ending in a sovereign mark; this street courier does not.',
-    technical: 'Excluding SubjectUserName endswith "$" and known MSOL sync accounts yields near-zero false positives.',
+    title: 'Clamp EID 4662 and EID 4624 together on SubjectLogonId',
+    story: 'A dual-track SIEM correlator locks the replication record to the network logon record sharing the exact same session identifier.',
+    technical: 'KQL inner join: SecurityEvent(4662).SubjectLogonId == SecurityEvent(4624).TargetLogonId (0x39e4c2a).',
   },
   {
     id: 2,
     tag: '03',
-    title: 'Join SubjectLogonId 0x39e4c2a with Security Event ID 4624 for Source IP',
-    story: 'Matching the session badge against the city traffic roster points straight at the red van outside.',
-    technical: 'Correlating SubjectLogonId 0x39e4c2a to EID 4624 TargetLogonId attributes IpAddress=10.20.14.88.',
-  },
-  {
-    id: 3,
-    tag: '04',
-    title: 'Combined EID 4662 + EID 4624 + Zeek telemetry proves DCSync definitively',
-    story: 'Both the bridge stamp and street radar agree on the exact rogue vehicle, triggering immediate P1 lockdown.',
-    technical: 'Deploy Sigma/KQL rule joining EID 4662 (1131f6ad-...) + EID 4624 for automated P1 SOC escalation.',
+    title: 'Pinpoint the rogue non-DC workstation IP for instant containment',
+    story: 'The joined record reveals the exact side-street workstation IP, proving it is not on the approved Domain Controller roster.',
+    technical: 'Correlated IpAddress = 10.20.14.88 (WKS-ADM-09 ∉ Approved DC Roster) → P1 DCSync containment.',
   },
 ];
 
-const CAMERAS = [
+const CAMERAS: ClipCamera[] = [
   { id: 'WIDE', transform: 'scale(1)' },
-  { id: 'EID 4662', transform: 'scale(1.24) translate(105px, -20px)' },
-  { id: 'JOIN 4624', transform: 'scale(1.26) translate(-10px, -20px)' },
-  { id: 'SIGMA', transform: 'scale(1.24) translate(-40px, -110px)' },
+  { id: 'EID 4662', transform: 'scale(1.36) translate(0%, 14%)' },
+  { id: 'LOGON JOIN', transform: 'scale(1.42) translate(0%, 0%)' },
+  { id: 'VERDICT', transform: 'scale(1.38) translate(0%, -16%)' },
 ];
 
 export function DcsyncStep3Eid4662Clip() {
-  const build = useCallback(({ root, setBeat }: ClipTimelineApi) => {
-    const q = (sel: string) => root.querySelectorAll(sel);
-    const tl = gsap.timeline();
-    tl.set(q('.dc3-w1, .dc3-w2'), { strokeDasharray: 280, strokeDashoffset: 280 });
-    tl.set(q('.dc3-join, .dc3-attr, .dc3-def'), { autoAlpha: 0, y: 12 });
+  const build = useCallback(({ q, setBeat }: ClipTimelineApi) => {
+    const tl = gsap.timeline({ defaults: { ease: 'power2.inOut' } });
 
-    tl.addLabel('b0').call(() => setBeat(0), [], 'b0');
-    tl.to(q('.dc3-w1'), { strokeDashoffset: 0, duration: clipPace.travel, ease: 'none' }, 'b0');
-    tl.to({}, { duration: clipPace.hold });
+    gsap.set(q('.dc3-track-top'), { x: -40, opacity: 0.25 });
+    gsap.set(q('.dc3-track-bot'), { x: 40, opacity: 0.25 });
+    gsap.set(q('.dc3-clamp-top'), { y: -38, opacity: 0 });
+    gsap.set(q('.dc3-clamp-bot'), { y: 38, opacity: 0 });
+    gsap.set(q('.dc3-verdict'), { opacity: 0, scale: 0.94 });
 
-    tl.addLabel('b1').call(() => setBeat(1), [], 'b1');
-    tl.to(q('.dc3-join'), { autoAlpha: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'b1');
-    tl.to({}, { duration: clipPace.hold });
+    tl.addLabel('beat0', 0)
+      .call(() => setBeat(0), [], 'beat0')
+      .to(q('.dc3-track-top'), { x: 0, opacity: 1, duration: clipPace.travel }, 'beat0+=0.3')
+      .to(q('.dc3-track-bot'), { x: 0, opacity: 1, duration: clipPace.travel }, 'beat0+=0.65')
+      .addLabel('beat1', '+=0.2')
+      .call(() => setBeat(1), [], 'beat1')
+      .to(q('.dc3-clamp-top'), { y: 0, opacity: 1, duration: clipPace.teach, ease: 'power3.out' }, 'beat1')
+      .to(q('.dc3-clamp-bot'), { y: 0, opacity: 1, duration: clipPace.teach, ease: 'power3.out' }, 'beat1')
+      .addLabel('beat2', '+=0.25')
+      .call(() => setBeat(2), [], 'beat2')
+      .to(q('.dc3-verdict'), { opacity: 1, scale: 1, duration: clipPace.teach, transformOrigin: 'center center' }, 'beat2')
+      .to({}, { duration: clipPace.end });
 
-    tl.addLabel('b2').call(() => setBeat(2), [], 'b2');
-    tl.to(q('.dc3-w2'), { strokeDashoffset: 0, duration: 0.7, ease: 'none' }, 'b2');
-    tl.to(q('.dc3-attr'), { autoAlpha: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'b2+=0.35');
-    tl.to({}, { duration: clipPace.hold });
-
-    tl.addLabel('b3').call(() => setBeat(3), [], 'b3');
-    tl.to(q('.dc3-def'), { autoAlpha: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'b3');
-    tl.to({}, { duration: clipPace.end });
     return tl;
   }, []);
 
@@ -81,63 +77,119 @@ export function DcsyncStep3Eid4662Clip() {
       cameras={CAMERAS}
       build={build}
     >
-      <svg viewBox="0 0 1200 640" className="block h-full w-full" role="img" aria-label="Windows Security Event ID 4662 and 4624 DCSync correlation">
+      <svg viewBox="0 0 1200 640" className="h-full w-full select-none">
         <FilmBackdrop prefix="dc3" />
-        <text x="28" y="30" fill="#94a3b8" fontSize="12" fontFamily={FONT} letterSpacing="0.12em">
-          WINDOWS SECURITY LOG CORRELATION · EVENT ID 4662 JOIN EVENT ID 4624
-        </text>
-        <text x="1172" y="30" textAnchor="end" fill="#64748b" fontSize="12" fontFamily={FONT}>
-          LOGON ID: 0x39e4c2a
-        </text>
+        <defs>
+          <linearGradient id="dc3-slate" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#1e293b" />
+            <stop offset="100%" stopColor="#090e18" />
+          </linearGradient>
+          <linearGradient id="dc3-clamp-gold" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#b45309" />
+            <stop offset="50%" stopColor="#f59e0b" />
+            <stop offset="100%" stopColor="#b45309" />
+          </linearGradient>
+        </defs>
 
-        <rect x="40" y="138" width="300" height="314" rx="14" fill="#1e293b" stroke="#38bdf8" strokeWidth="2.4" />
-        <text x="190" y="172" textAnchor="middle" fill="#7dd3fc" fontSize="13" fontWeight="700" fontFamily={FONT}>SECURITY EVENT ID 4662</text>
-        <text x="190" y="198" textAnchor="middle" fill="#f8fafc" fontSize="12" fontWeight="700" fontFamily={FONT}>Directory Service Access</text>
-        <rect x="62" y="222" width="256" height="98" rx="10" fill="#450a0a" stroke="#f43f5e" strokeWidth="1.8" />
-        <text x="190" y="250" textAnchor="middle" fill="#fecaca" fontSize="11.5" fontWeight="700" fontFamily={FONT}>Subject: svc_dir_sync</text>
-        <text x="190" y="276" textAnchor="middle" fill="#fde68a" fontSize="10.5" fontFamily={FONT}>AccessMask: 0x100</text>
-        <text x="190" y="300" textAnchor="middle" fill="#fca5a5" fontSize="10" fontFamily={FONT}>GUID: 1131f6ad-9c07-11d1-...</text>
-        <rect x="62" y="336" width="256" height="92" rx="10" fill="#0f172a" stroke="#38bdf8" strokeWidth="1.6" />
-        <text x="190" y="366" textAnchor="middle" fill="#7dd3fc" fontSize="11.5" fontWeight="700" fontFamily={FONT}>Join Key Field</text>
-        <text x="190" y="394" textAnchor="middle" fill="#fde68a" fontSize="11" fontFamily={FONT}>SubjectLogonId = 0x39e4c2a</text>
+        {/* Top Stream Ribbon: Windows Security Event ID 4662 */}
+        <g transform="translate(52, 62)">
+          <g className="dc3-track-top">
+            <rect x="0" y="0" width="1096" height="148" rx="16" fill="url(#dc3-slate)" stroke="#f43f5e" strokeWidth="2" />
+            <rect x="18" y="18" width="236" height="36" rx="8" fill="#881337" stroke="#fb7185" />
+            <text x="136" y="41" textAnchor="middle" fill="#fff1f2" fontSize="13.5" fontWeight="800" fontFamily="ui-monospace, monospace">
+              SECURITY EID 4662
+            </text>
+            <text x="274" y="41" fill="#fda4af" fontSize="13" fontWeight="700" fontFamily="ui-monospace, monospace" className="log-line">
+              Operation Performed on AD Object · NO SOURCE IP FIELD PRESENT
+            </text>
 
-        <line className="dc3-w1" x1="344" y1="295" x2="416" y2="295" stroke="#38bdf8" strokeWidth="4" />
+            <rect x="18" y="70" width="286" height="58" rx="8" fill="#130a12" stroke="#475569" />
+            <text x="32" y="94" fill="#94a3b8" fontSize="11" fontFamily="ui-monospace, monospace">SubjectUserName</text>
+            <text x="32" y="116" fill="#fde047" fontSize="13.5" fontWeight="800" fontFamily="ui-monospace, monospace">svc_dir_sync  (non-$)</text>
 
-        <g className="dc3-join">
-          <rect x="420" y="138" width="340" height="314" rx="16" fill="#0f172a" stroke="#f59e0b" strokeWidth="2.4" />
-          <text x="590" y="172" textAnchor="middle" fill="#fde68a" fontSize="13" fontWeight="700" fontFamily={FONT}>SECURITY EVENT ID 4624</text>
-          <text x="590" y="196" textAnchor="middle" fill="#e2e8f0" fontSize="11.5" fontFamily={FONT}>Network Logon Attribution</text>
-          <rect x="442" y="218" width="296" height="106" rx="10" fill="#451a03" stroke="#f59e0b" strokeWidth="2" />
-          <text x="590" y="246" textAnchor="middle" fill="#fef08a" fontSize="12" fontWeight="700" fontFamily={FONT}>TargetLogonId: 0x39e4c2a</text>
-          <text x="590" y="274" textAnchor="middle" fill="#fcd34d" fontSize="11.5" fontWeight="700" fontFamily={FONT}>IpAddress: 10.20.14.88</text>
-          <text x="590" y="300" textAnchor="middle" fill="#fde68a" fontSize="10.5" fontFamily={FONT}>Workstation: WKS-ADMIN-07</text>
-          <rect x="442" y="340" width="296" height="88" rx="10" fill="#1e293b" stroke="#64748b" strokeWidth="1.6" />
-          <text x="590" y="368" textAnchor="middle" fill="#cbd5e1" fontSize="11.5" fontWeight="700" fontFamily={FONT}>Filter: Non-Machine (!endswith $)</text>
-          <text x="590" y="394" textAnchor="middle" fill="#94a3b8" fontSize="10.5" fontFamily={FONT}>Eliminates routine peer DC noise</text>
+            <rect x="320" y="70" width="268" height="58" rx="8" fill="#231708" stroke="#f59e0b" strokeWidth="1.8" />
+            <text x="334" y="94" fill="#fbbf24" fontSize="11" fontWeight="700" fontFamily="ui-monospace, monospace">JOIN KEY · SubjectLogonId</text>
+            <text x="334" y="116" fill="#fef08a" fontSize="14.5" fontWeight="800" fontFamily="ui-monospace, monospace">0x39e4c2a</text>
+
+            <rect x="604" y="70" width="474" height="58" rx="8" fill="#130a12" stroke="#be123c" />
+            <text x="618" y="94" fill="#fda4af" fontSize="11" fontFamily="ui-monospace, monospace">AccessMask + Properties GUIDs</text>
+            <text x="618" y="116" fill="#fff1f2" fontSize="12.5" fontWeight="700" fontFamily="ui-monospace, monospace">
+              0x100 · 1131f6aa + 1131f6ad
+            </text>
+          </g>
         </g>
 
-        <line className="dc3-w2" x1="764" y1="295" x2="836" y2="295" stroke="#f59e0b" strokeWidth="4" />
-
-        <g className="dc3-attr">
-          <rect x="840" y="138" width="320" height="314" rx="16" fill="#1e293b" stroke="#ef4444" strokeWidth="2.4" />
-          <text x="1000" y="172" textAnchor="middle" fill="#fca5a5" fontSize="13" fontWeight="700" fontFamily={FONT}>P1 DCSYNC VERDICT</text>
-          <text x="1000" y="198" textAnchor="middle" fill="#f8fafc" fontSize="12" fontWeight="700" fontFamily={FONT}>Full Host + User Attribution</text>
-          <rect x="862" y="224" width="276" height="106" rx="10" fill="#450a0a" stroke="#f43f5e" strokeWidth="2" />
-          <text x="1000" y="254" textAnchor="middle" fill="#fecaca" fontSize="11.5" fontWeight="700" fontFamily={FONT}>Confirmed Non-DC Source</text>
-          <text x="1000" y="282" textAnchor="middle" fill="#fde68a" fontSize="10.5" fontFamily={FONT}>Account: CORP\svc_dir_sync</text>
-          <text x="1000" y="306" textAnchor="middle" fill="#fca5a5" fontSize="10.5" fontFamily={FONT}>Origin: 10.20.14.88 (WKS-ADMIN-07)</text>
-          <rect x="862" y="346" width="276" height="82" rx="10" fill="#052e16" stroke="#22c55e" strokeWidth="1.8" />
-          <text x="1000" y="376" textAnchor="middle" fill="#86efac" fontSize="11.5" fontWeight="700" fontFamily={FONT}>IMMEDIATE TRIAGE</text>
-          <text x="1000" y="402" textAnchor="middle" fill="#cbd5e1" fontSize="10.5" fontFamily={FONT}>Assume krbtgt hash exposed</text>
+        {/* Center Magnetic Join Clamp (Snapping 4662 & 4624 on SubjectLogonId 0x39e4c2a) */}
+        <g transform="translate(372, 214)">
+          <g className="dc3-clamp-top">
+            <rect x="62" y="0" width="144" height="46" rx="8" fill="url(#dc3-clamp-gold)" stroke="#fef08a" strokeWidth="1.6" />
+            <text x="134" y="28" textAnchor="middle" fill="#0f172a" fontSize="13" fontWeight="900" fontFamily="ui-monospace, monospace">
+              JOIN 0x39e4c2a
+            </text>
+          </g>
+          <g className="dc3-clamp-bot">
+            <line x1="134" y1="46" x2="134" y2="112" stroke="#fbbf24" strokeWidth="4" strokeDasharray="6 4" />
+            <circle cx="134" cy="79" r="16" fill="#1e1406" stroke="#fbbf24" strokeWidth="2.5" />
+            <text x="134" y="84" textAnchor="middle" fill="#fef08a" fontSize="14" fontWeight="900" fontFamily="ui-monospace, monospace">
+              =
+            </text>
+          </g>
         </g>
 
-        <g className="dc3-def">
-          <rect x="110" y="504" width="980" height="88" rx="12" fill="#1e1b4b" stroke="#818cf8" strokeWidth="2.4" />
-          <text x="600" y="538" textAnchor="middle" fill="#e0e7ff" fontSize="14" fontWeight="700" fontFamily={FONT}>
-            SIGMA + KQL: EventID == 4662 (1131f6ad-...) AND SubjectUserName !endswith &quot;$&quot; JOIN EventID == 4624 on LogonId
+        {/* KQL Cutaway Callout beside Join Clamp */}
+        <g className="cutaway-guts">
+          <rect x="646" y="226" width="502" height="84" rx="12" fill="#0b1322" stroke="#38bdf8" strokeDasharray="5 4" />
+          <text x="666" y="254" fill="#38bdf8" fontSize="12" fontWeight="800" fontFamily="ui-monospace, monospace">
+            KQL CORRELATION RULE:
           </text>
-          <text x="600" y="566" textAnchor="middle" fill="#fde68a" fontSize="12" fontFamily={FONT}>
-            Enable Audit Directory Service Access on every Domain Controller to guarantee Event ID 4662 visibility
+          <text x="666" y="278" fill="#cbd5e1" fontSize="11.5" fontFamily="ui-monospace, monospace">
+            SecurityEvent | where EventID == 4662 and SubjectUserName !endswith &quot;$&quot;
+          </text>
+          <text x="666" y="298" fill="#fbbf24" fontSize="11.5" fontFamily="ui-monospace, monospace">
+            | join kind=inner (EventID == 4624) on $left.SubjectLogonId == $right.TargetLogonId
+          </text>
+        </g>
+
+        {/* Bottom Stream Ribbon: Windows Security Event ID 4624 */}
+        <g transform="translate(52, 326)">
+          <g className="dc3-track-bot">
+            <rect x="0" y="0" width="1096" height="148" rx="16" fill="url(#dc3-slate)" stroke="#38bdf8" strokeWidth="2" />
+            <rect x="18" y="18" width="236" height="36" rx="8" fill="#075985" stroke="#7dd3fc" />
+            <text x="136" y="41" textAnchor="middle" fill="#f0f9ff" fontSize="13.5" fontWeight="800" fontFamily="ui-monospace, monospace">
+              SECURITY EID 4624
+            </text>
+            <text x="274" y="41" fill="#7dd3fc" fontSize="13" fontWeight="700" fontFamily="ui-monospace, monospace" className="log-line">
+              Network Logon (LogonType 3) · EXPOSES EXACT ROGUE SOURCE IP
+            </text>
+
+            <rect x="18" y="70" width="286" height="58" rx="8" fill="#0a1628" stroke="#475569" />
+            <text x="32" y="94" fill="#94a3b8" fontSize="11" fontFamily="ui-monospace, monospace">LogonType + AuthPackage</text>
+            <text x="32" y="116" fill="#e2e8f0" fontSize="13.5" fontWeight="700" fontFamily="ui-monospace, monospace">Type 3 · Kerberos</text>
+
+            <rect x="320" y="70" width="268" height="58" rx="8" fill="#231708" stroke="#f59e0b" strokeWidth="1.8" />
+            <text x="334" y="94" fill="#fbbf24" fontSize="11" fontWeight="700" fontFamily="ui-monospace, monospace">JOIN KEY · TargetLogonId</text>
+            <text x="334" y="116" fill="#fef08a" fontSize="14.5" fontWeight="800" fontFamily="ui-monospace, monospace">0x39e4c2a</text>
+
+            <rect x="604" y="70" width="474" height="58" rx="8" fill="#210811" stroke="#fb7185" strokeWidth="1.8" />
+            <text x="618" y="94" fill="#fda4af" fontSize="11" fontWeight="700" fontFamily="ui-monospace, monospace">IpAddress + WorkstationName</text>
+            <text x="618" y="116" fill="#fff1f2" fontSize="14" fontWeight="800" fontFamily="ui-monospace, monospace">
+              10.20.14.88 · WKS-FIN-09  (NOT A DC!)
+            </text>
+          </g>
+        </g>
+
+        {/* Bottom High-Confidence Containment Verdict Plate */}
+        <g className="dc3-verdict">
+          <rect x="52" y="504" width="1096" height="86" rx="14" fill="#06221a" stroke="#10b981" strokeWidth="2" />
+          <rect x="70" y="523" width="190" height="48" rx="8" fill="#047857" stroke="#6ee7b7" />
+          <text x="165" y="553" textAnchor="middle" fill="#ecfdf5" fontSize="14" fontWeight="900" fontFamily="ui-monospace, monospace">
+            P1 VERIFIED
+          </text>
+          <text x="284" y="542" fill="#ecfdf5" fontSize="14.5" fontWeight="800" fontFamily="ui-monospace, monospace">
+            CONTAINMENT TARGET: ISOLATE 10.20.14.88 &amp; DISABLE CORP\svc_dir_sync
+          </text>
+          <text x="284" y="568" fill="#a7f3d0" fontSize="12.5" fontFamily="ui-monospace, monospace" className="clip-label">
+            Correlating 4662 + 4624 on 0x39e4c2a turns an anonymous DC audit into an immediate host containment order.
           </text>
         </g>
       </svg>

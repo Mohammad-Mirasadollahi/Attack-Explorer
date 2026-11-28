@@ -7,24 +7,29 @@ export interface KerbStoryAct {
   label: string;
 }
 
-export const KERB_TIMELINE_DURATION_SEC = 20;
+export const KERB_TIMELINE_DURATION_SEC = 45;
 
 export const KERB_STORY_ACTS: readonly KerbStoryAct[] = [
   { id: 1, startNorm: 0.0, endNorm: 0.2, label: 'Act 1 · Bellboard SPN Scan' },
-  { id: 2, startNorm: 0.2, endNorm: 0.42, label: 'Act 2 · Bronze RC4 Voucher' },
-  { id: 3, startNorm: 0.42, endNorm: 0.65, label: 'Act 3 · Basement Safecracker' },
-  { id: 4, startNorm: 0.65, endNorm: 0.84, label: 'Act 4 · Master Keycard Pivot' },
-  { id: 5, startNorm: 0.84, endNorm: 1.0, label: 'Act 5 · Lobby Audit & AES Shield' },
+  { id: 2, startNorm: 0.2, endNorm: 0.4, label: 'Act 2 · Bronze RC4 Voucher' },
+  { id: 3, startNorm: 0.4, endNorm: 0.6, label: 'Act 3 · Basement Safecracker' },
+  { id: 4, startNorm: 0.6, endNorm: 0.8, label: 'Act 4 · Master Keycard Pivot' },
+  { id: 5, startNorm: 0.8, endNorm: 1.0, label: 'Act 5 · Lobby Audit & AES Shield' },
 ];
 
 export interface KerbChoreographyFrame {
   actIndex: number;
+  guestWalkToBoard: number;
   bellboardGlow: number;
+  bellboardScanY: number;
+  guestWalkToDesk: number;
   tubePacketProgress: number;
+  stampArmStrike: number;
   voucherIssued: number;
   cutawayOpen: number;
   tumblerSpin: number;
   keycardPivot: number;
+  doorBreachOpen: number;
   auditLanternBeam: number;
 }
 
@@ -46,29 +51,50 @@ export function evaluateKerbChoreography(
   const actIndex = KERB_STORY_ACTS.findIndex((a) => t >= a.startNorm && t < a.endNorm);
   const resolvedAct = actIndex === -1 ? KERB_STORY_ACTS.length - 1 : actIndex;
 
-  const bellboardGlow = smooth(t, 0.02, 0.18);
-  const tubePacketProgress = smooth(t, 0.2, 0.36);
-  const voucherIssued = smooth(t, 0.32, 0.42);
-  const autoCutaway = smooth(t, 0.41, 0.49);
+  // Act 1 (0.00 - 0.20): Guest walks up to mahogany VIP bellboard and scans private suite plaques
+  const guestWalkToBoard = smooth(t, 0.01, 0.09);
+  const bellboardGlow = smooth(t, 0.05, 0.18);
+  const bellboardScanY = smooth(t, 0.06, 0.19);
+
+  // Act 2 (0.20 - 0.40): Guest steps to concierge pneumatic station, fires brass capsule, press stamps soft-bronze voucher
+  const guestWalkToDesk = smooth(t, 0.19, 0.26);
+  const tubePacketProgress = smooth(t, 0.22, 0.31);
+  const stampDown = smooth(t, 0.30, 0.34);
+  const stampUp = smooth(t, 0.34, 0.38);
+  const stampArmStrike = clamp01(stampDown - stampUp * 0.92);
+  const voucherIssued = smooth(t, 0.32, 0.40);
+
+  // Act 3 (0.40 - 0.60): Cutaway basement workshop opens; three brass tumblers spin relentlessly until seal fractures
+  const autoCutaway = smooth(t, 0.39, 0.46);
   const cutawayOpen =
     cutawayMode === 'OPEN' ? 1 : cutawayMode === 'SEALED' ? 0 : autoCutaway;
-  const tumblerSpin = smooth(t, 0.44, 0.64);
-  const keycardPivot = smooth(t, 0.65, 0.83);
-  const auditLanternBeam = smooth(t, 0.84, 0.96);
+  const tumblerSpin = smooth(t, 0.42, 0.59);
+
+  // Act 4 (0.60 - 0.80): Golden master keycard rises & glides upstairs to open the restricted finance suite door
+  const keycardPivot = smooth(t, 0.60, 0.76);
+  const doorBreachOpen = smooth(t, 0.71, 0.80) * (1 - smooth(t, 0.83, 0.90));
+
+  // Act 5 (0.80 - 1.00): Lobby security auditors activate emerald verification beam & lower armored AES-256 gMSA shield
+  const auditLanternBeam = smooth(t, 0.81, 0.96);
 
   return {
     actIndex: resolvedAct,
+    guestWalkToBoard,
     bellboardGlow,
+    bellboardScanY,
+    guestWalkToDesk,
     tubePacketProgress,
+    stampArmStrike,
     voucherIssued,
     cutawayOpen,
     tumblerSpin,
     keycardPivot,
+    doorBreachOpen,
     auditLanternBeam,
   };
 }
 
-export const KERB_STEP_DURATION_SEC = 15;
+export const KERB_STEP_DURATION_SEC = 24;
 
 export interface KerbStep1Frame {
   phaseIndex: number;
@@ -86,8 +112,8 @@ export function evaluateKerbStep1State(
   const t = clamp01(tNormRaw);
   const phaseIndex = t < 1 / 3 ? 0 : t < 2 / 3 ? 1 : 2;
   const badgeApproach = smooth(t, 0.03, 0.30);
-  const ldapScanSweep = smooth(t, 0.25, 0.68);
-  const targetHighlight = smooth(t, 0.38, 0.66);
+  const ldapScanSweep = smooth(t, 0.26, 0.66);
+  const targetHighlight = smooth(t, 0.36, 0.65);
   const canaryAuditPulse = smooth(t, 0.68, 0.94);
   const autoCut = smooth(t, 0.28, 0.42);
   const cutawayOpen =
@@ -117,12 +143,12 @@ export function evaluateKerbStep2State(
 ): KerbStep2Frame {
   const t = clamp01(tNormRaw);
   const phaseIndex = t < 1 / 3 ? 0 : t < 2 / 3 ? 1 : 2;
-  const capsuleTravel = smooth(t, 0.04, 0.34);
+  const capsuleTravel = smooth(t, 0.04, 0.33);
   const stampDown = smooth(t, 0.36, 0.50);
   const stampUp = smooth(t, 0.54, 0.66);
   const stampStrike = clamp01(stampDown - stampUp * 0.85);
   const voucherSlide = smooth(t, 0.48, 0.78);
-  const eid4769Flash = smooth(t, 0.66, 0.94);
+  const eid4769Flash = smooth(t, 0.67, 0.94);
   const autoCut = smooth(t, 0.32, 0.46);
   const cutawayOpen =
     cutawayMode === 'OPEN' ? 1 : cutawayMode === 'SEALED' ? 0 : autoCut;
@@ -228,4 +254,3 @@ export function evaluateKerbMemoryDiffState(
     cutawayOpen,
   };
 }
-

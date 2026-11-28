@@ -574,6 +574,7 @@ export function AnimeSection3DStage({
       if (gl && typeof gl.fenceSync === 'function') {
         const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
         gl.flush();
+        const deadline = performance.now() + 180;
         const poll = () => {
           if (disposed) {
             if (sync) gl.deleteSync(sync);
@@ -582,16 +583,16 @@ export function AnimeSection3DStage({
           const state = sync
             ? gl.getSyncParameter(sync, gl.SYNC_STATUS)
             : gl.SIGNALED;
-          if (state === gl.UNSIGNALED) {
+          if (state === gl.UNSIGNALED && performance.now() < deadline) {
             frameId = window.setTimeout(poll, 8);
           } else {
             if (sync) gl.deleteSync(sync);
-            frameId = window.setTimeout(cb, 90);
+            frameId = window.setTimeout(cb, 60);
           }
         };
         frameId = window.setTimeout(poll, 8);
       } else {
-        frameId = window.setTimeout(cb, 100);
+        frameId = window.setTimeout(cb, 80);
       }
     }
 
