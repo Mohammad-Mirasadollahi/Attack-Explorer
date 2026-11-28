@@ -1,194 +1,152 @@
 import * as THREE from 'three';
-import type { StandardCutawayMode } from '@/lib/section-3d-registry';
-import {
-  addAnimeInkEdges,
-  type AnimeMaterialLibrary,
-} from '@/components/three/anime-toon-materials';
-import {
-  buildStepRoomShell,
-  createContactDisc,
-  createPlaqueTexture,
-  disposeStepScene,
-  easeOutCubic,
-} from '@/components/three/step-stage-primitives';
 import type { BespokeSection3DScene } from '@/modules/scenarios/process-hollowing/three/step-scene-builders';
-import { evaluateLsassStep3State } from '../choreography';
+import {
+  evaluateLsassStep3State,
+  type LsassCutawayMode,
+} from '../choreography';
+import {
+  buildPhotographerCart,
+  buildSafeDepositVault,
+  buildVaultHallEnvironment,
+  createContactShadow,
+  createVaultPbrPalette,
+  createVaultPlaque,
+  disposeStepScene,
+} from './pbr-vault-assets';
 
-/**
- * MOD-18 Standalone Diorama — LSASS Step #3 (`lsass-step3-minidump`)
- * Room: Memory-to-Disk Serialization Press & Corridor Packing Table (MiniDumpWriteDump -> 48.2 MB MDMP -> Kraft Sleeve).
- */
-export function buildLsassStep3Scene(
-  materials: AnimeMaterialLibrary
-): BespokeSection3DScene {
+export function buildLsassStep3Scene(): BespokeSection3DScene {
   const root = new THREE.Group();
   const textures: THREE.Texture[] = [];
+  const palette = createVaultPbrPalette(textures);
 
-  const shell = buildStepRoomShell(materials, {
-    floorColor: 0x332d36,
-    floorTrimHex: 0xf43f5e,
-    wallColor: 0x1e202c,
-    pillarColor: 0x0f172a,
-    signTitle: 'STEP 3 · MINIDUMPWRITEDUMP SERIALIZATION',
-    signSubtitle: 'DBGCORE.DLL -> 48.2 MB DEBUG.DMP ("MDMP" HEADER · EID 11)',
-    signBgHex: '#18181B',
-    signBorderHex: '#F43F5E',
-  });
-  textures.push(...shell.textures);
-  root.add(shell.group);
-
-  const darkMat = materials.createToonMaterial(0x1e293b);
-  const woodMat = materials.createToonMaterial(0x78350f);
-  const kraftMat = materials.createToonMaterial(0xd97706);
-  const whiteMat = materials.createToonMaterial(0xf8fafc);
-  const crimsonMat = materials.createToonMaterial(0xf43f5e);
-  const goldMat = materials.createToonMaterial(0xfacc15);
-
-  // Prop 1: Center Serialization Printer Press & Overhead Crimson X-Ray Flash Head (x = 0.4, z = 0.2)
-  const pressGroup = new THREE.Group();
-  pressGroup.position.set(0.4, 0, 0.2);
-  pressGroup.add(createContactDisc(materials, 1.55));
-
-  const pressBase = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.35, 1.55), darkMat);
-  pressBase.position.y = 0.675;
-  addAnimeInkEdges(pressBase, materials.inkLineMaterial, 24);
-  pressGroup.add(pressBase);
-
-  // Cutaway glass hood showing internal dbgcore serialization rollers
-  const hoodMat = new THREE.MeshToonMaterial({
-    color: 0xfecdd3,
-    transparent: true,
-    opacity: 0.48,
-    gradientMap: materials.gradientMap,
-  });
-  const pressHood = new THREE.Mesh(new THREE.BoxGeometry(2.05, 1.05, 1.4), hoodMat);
-  pressHood.position.set(0, 1.88, 0);
-  pressGroup.add(pressHood);
-
-  // Flash lamp head mounted on top
-  const flashMat = new THREE.MeshBasicMaterial({ color: 0xf43f5e, toneMapped: false });
-  const flashBulb = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 12), flashMat);
-  flashBulb.position.set(0, 2.65, 0);
-  pressGroup.add(flashBulb);
-
-  const pressTex = createPlaqueTexture(
-    'DBGCORE.DLL WRITER',
-    'MINIDUMPWITHFULLMEMORY',
-    '#4C0519',
-    '#F43F5E',
-    '#FFE4E6'
+  root.add(
+    buildVaultHallEnvironment(
+      palette,
+      textures,
+      16.5,
+      10.5,
+      'STEP 03 · INSTANT X-RAY NEGATIVE & MDMP STAGING',
+      'MINIDUMPWRITEDUMP -> 48.2 MB DEBUG.DMP (4D 44 4D 50)'
+    )
   );
-  textures.push(pressTex);
-  const pressPlaque = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.95, 0.56),
-    new THREE.MeshBasicMaterial({ map: pressTex })
+
+  // Left: Corridor Packing Table + Kraft Envelope + Ejecting MDMP Negative
+  const table = new THREE.Mesh(
+    new THREE.BoxGeometry(3.4, 1.2, 2.0),
+    palette.mahoganyWoodMat
   );
-  pressPlaque.position.set(0, 0.68, 0.8);
-  pressGroup.add(pressPlaque);
-  root.add(pressGroup);
+  table.position.set(-4.2, 0.6, 0.2);
+  table.castShadow = true;
+  table.receiveShadow = true;
+  root.add(table);
 
-  // Prop 2: Left Corridor Packing Table, Ejected Instant MDMP Negative & Kraft Courier Sleeve (x = -2.4, z = 0.25)
-  const tableGroup = new THREE.Group();
-  tableGroup.position.set(-2.4, 0, 0.25);
-  tableGroup.add(createContactDisc(materials, 1.7));
+  const tableShadow = createContactShadow(2.0, 1.35, textures, 0.42);
+  tableShadow.position.set(-4.2, 0.022, 0.2);
+  root.add(tableShadow);
 
-  const tableTop = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.22, 1.8), woodMat);
-  tableTop.position.y = 1.25;
-  addAnimeInkEdges(tableTop, materials.inkLineMaterial, 24);
-  tableGroup.add(tableTop);
-  for (const lx of [-1.15, 1.15]) {
-    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.15, 1.45), darkMat);
-    leg.position.set(lx, 0.575, 0);
-    tableGroup.add(leg);
-  }
-
-  // Unlabeled Kraft Courier Sleeve waiting on left edge of table
-  const sleeve = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.16, 1.15), kraftMat);
-  sleeve.position.set(-0.65, 1.44, 0);
-  addAnimeInkEdges(sleeve, materials.inkLineMaterial, 24);
-  tableGroup.add(sleeve);
-
-  // Instant 48.2 MB X-Ray Photo Negative (4D 44 4D 50 "MDMP") sliding out of press into sleeve
-  const mdmpTex = createPlaqueTexture(
-    '4D 44 4D 50 ("MDMP")',
-    'DEBUG.DMP · 48.2 MB',
-    '#0F172A',
-    '#F43F5E',
-    '#FECDD3'
+  const kraftSleeve = new THREE.Mesh(
+    new THREE.BoxGeometry(1.55, 0.16, 1.15),
+    palette.kraftSleeveMat
   );
-  textures.push(mdmpTex);
-  const negativeCard = new THREE.Group();
-  const cardBorder = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.08, 1.05), whiteMat);
-  const cardFace = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.92, 0.92),
-    new THREE.MeshBasicMaterial({ map: mdmpTex })
-  );
-  cardFace.rotation.x = -Math.PI / 2;
-  cardFace.position.y = 0.045;
-  negativeCard.add(cardBorder, cardFace);
-  negativeCard.position.set(2.4, 1.65, 0);
-  tableGroup.add(negativeCard);
-  root.add(tableGroup);
+  kraftSleeve.position.set(-4.85, 1.28, 0.2);
+  root.add(kraftSleeve);
 
-  // Prop 3: Right Source Vault Memory Drawers (LogonSessionList being serialized)
-  const sourceVault = new THREE.Group();
-  sourceVault.position.set(3.4, 0, 0.2);
-  sourceVault.add(createContactDisc(materials, 1.3));
-  const vaultRack = new THREE.Mesh(new THREE.BoxGeometry(1.8, 2.75, 1.5), darkMat);
-  vaultRack.position.y = 1.375;
-  addAnimeInkEdges(vaultRack, materials.inkLineMaterial, 24);
-  sourceVault.add(vaultRack);
-  for (let i = 0; i < 3; i++) {
-    const drawer = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.45, 0.2), goldMat);
-    drawer.position.set(0, 0.72 + i * 0.72, 0.72);
-    sourceVault.add(drawer);
-  }
-  const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 1.5, 12), crimsonMat);
-  pipe.rotation.z = Math.PI / 2;
-  pipe.position.set(-1.5, 1.85, 0);
-  sourceVault.add(pipe);
-  root.add(sourceVault);
+  const negativeMat = palette.paperNegativeMat.clone();
+  const negative = new THREE.Mesh(
+    new THREE.BoxGeometry(1.25, 0.07, 0.9),
+    negativeMat
+  );
+  negative.position.set(-1.3, 2.0, 0.2);
+  root.add(negative);
+
+  const mdmpStamp = new THREE.Mesh(
+    new THREE.BoxGeometry(0.65, 0.09, 0.24),
+    palette.crimsonXrayMat
+  );
+  mdmpStamp.position.set(0, 0.03, 0);
+  negative.add(mdmpStamp);
+
+  // Center: Brass X-Ray Camera Cart flashing into open vault
+  const cartRig = buildPhotographerCart(palette);
+  cartRig.group.position.set(-0.2, 0, 0.2);
+  root.add(cartRig.group);
+
+  const cartShadow = createContactShadow(1.15, 0.9, textures, 0.42);
+  cartShadow.position.set(-0.2, 0.022, 0.2);
+  root.add(cartShadow);
+
+  const flashLampMat = palette.crimsonXrayMat.clone();
+  const flashHead = new THREE.Mesh(
+    new THREE.SphereGeometry(0.28, 16, 12),
+    flashLampMat
+  );
+  flashHead.position.set(-0.2, 3.0, 0.2);
+  root.add(flashHead);
+
+  // Right: Safe-Deposit Vault
+  const vaultRig = buildSafeDepositVault(palette);
+  vaultRig.group.position.set(4.2, 0, 0.2);
+  vaultRig.group.rotation.y = -Math.PI / 2;
+  root.add(vaultRig.group);
+
+  const vaultShadow = createContactShadow(2.1, 2.2, textures, 0.46);
+  vaultShadow.position.set(4.2, 0.022, 0.2);
+  root.add(vaultShadow);
+
+  const negPlaque = createVaultPlaque(
+    'SYSMON EID 11 · DEBUG.DMP',
+    'MAGIC BYTES 4D 44 4D 50 (MDMP)',
+    '#f43f5e',
+    textures,
+    3.0,
+    0.72
+  );
+  negPlaque.position.set(-4.0, 3.55, -2.4);
+  root.add(negPlaque);
 
   const primaryAnchor = new THREE.Object3D();
-  primaryAnchor.position.set(-1.6, 2.35, 0.3);
+  primaryAnchor.position.set(-0.2, 2.0, 0.2);
   root.add(primaryAnchor);
 
   const secondaryAnchor = new THREE.Object3D();
-  secondaryAnchor.position.set(3.4, 3.1, 0.25);
+  secondaryAnchor.position.set(-4.2, 1.5, 0.2);
   root.add(secondaryAnchor);
 
   return {
     root,
-    defaultCameraPos: new THREE.Vector3(0.0, 4.4, 13.2),
-    defaultCameraTarget: new THREE.Vector3(0.3, 2.5, 0.0),
+    defaultCameraPos: new THREE.Vector3(0.0, 4.6, 11.4),
+    defaultCameraTarget: new THREE.Vector3(0.0, 1.9, 0.2),
     primaryAnchor,
     secondaryAnchor,
-    particleCenter: new THREE.Vector3(0.4, 2.2, 0.2),
-    update: (timeSec, _phaseIndex, _isDark, cutawayMode: StandardCutawayMode = 'AUTO') => {
-      const s = evaluateLsassStep3State(timeSec, cutawayMode);
+    particleCenter: new THREE.Vector3(-0.6, 1.9, 0.2),
+    update(timeSec, _phaseIndex, _isDark, cutawayMode) {
+      const mode: LsassCutawayMode =
+        cutawayMode === 'OPEN' || cutawayMode === 'SEALED' ? cutawayMode : 'AUTO';
+      const st = evaluateLsassStep3State(timeSec, mode);
 
-      flashBulb.scale.setScalar(0.85 + s.flashIntensity * 0.6);
-      hoodMat.opacity = 0.5 - s.cutawayOpen * 0.38;
+      vaultRig.cutawayCover.rotation.x = -st.cutawayOpen * 1.25;
+      vaultRig.drawerMat.emissiveIntensity = 0.25 + st.flashIntensity * 1.1;
 
-      // Negative ejects from press (local x=2.4) onto table (x=0.55), then slips into kraft sleeve (x=-0.65)
-      const ejectX = 2.4 - easeOutCubic(s.negativeEject) * 1.85;
-      const sleeveX = ejectX - easeOutCubic(s.sleeveInsert) * 1.2;
-      negativeCard.position.set(
-        sleeveX,
-        1.65 - easeOutCubic(s.negativeEject) * 0.16,
-        0
-      );
-      negativeCard.visible = s.negativeEject > 0.03;
+      flashLampMat.emissiveIntensity = 0.3 + st.flashIntensity * 1.6;
+      cartRig.xrayConeMat.opacity = st.flashIntensity * 0.45;
+      cartRig.xrayCone.visible = st.flashIntensity > 0.05;
 
-      shell.accentStripMat.color.setHex(s.mdmpStamped ? 0xf43f5e : 0xd97706);
+      // Eject negative from camera back onto table, then slide into kraft envelope
+      negative.visible = st.negativeEject > 0.02;
+      const ejectX = -1.2 - st.negativeEject * 1.95 - st.sleeveInsert * 1.7;
+      const ejectY = 2.0 - st.negativeEject * 0.65 - st.sleeveInsert * 0.06;
+      negative.position.set(ejectX, ejectY, 0.2);
+      mdmpStamp.visible = st.mdmpStamped;
 
       return {
-        glitchIntensity: s.flashIntensity * 0.35,
-        magicDustIntensity: s.negativeEject * 0.45,
-        stasisIntensity: 0,
-        brakeReleaseBoost: 0,
+        glitchIntensity: st.flashIntensity * 0.42,
+        magicDustIntensity: 0.22 + st.negativeEject * 0.36,
+        stasisIntensity: st.sleeveInsert * 0.38,
+        brakeReleaseBoost: st.mdmpStamped ? 0.32 : 0.08,
       };
     },
-    dispose: () => disposeStepScene(root, textures, materials),
+    dispose() {
+      disposeStepScene(root, textures);
+    },
   };
 }

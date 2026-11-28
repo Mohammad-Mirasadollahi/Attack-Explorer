@@ -50,24 +50,35 @@ export function ImdsStep3S3SyncClip() {
   const build = useCallback(({ root, setBeat }: ClipTimelineApi) => {
     const q = (sel: string) => root.querySelectorAll(sel);
     const tl = gsap.timeline();
-    tl.set(q('.imds3-w1, .imds3-w2'), { strokeDasharray: 280, strokeDashoffset: 280 });
-    tl.set(q('.imds3-mid, .imds3-right, .imds3-bar'), { autoAlpha: 0, y: 12 });
+
+    tl.set(q('.imds3-swipe-card'), { x: -42, opacity: 0.9 });
+    tl.set(q('.imds3-w1, .imds3-w2'), { strokeDasharray: 220, strokeDashoffset: 220 });
+    tl.set(q('.imds3-mid'), { opacity: 0.3 });
+    tl.set(q('.imds3-drawer'), { x: 0 });
+    tl.set(q('.imds3-crate'), { y: 12, opacity: 0 });
+    tl.set(q('.imds3-right'), { opacity: 0.28 });
+    tl.set(q('.imds3-log-row'), { opacity: 0, x: -12 });
+    tl.set(q('.imds3-bar'), { opacity: 0.25, y: 12 });
 
     tl.addLabel('b0').call(() => setBeat(0), [], 'b0');
+    tl.to(q('.imds3-swipe-card'), { x: 0, duration: clipPace.travel, ease: 'power2.out' }, 'b0');
     tl.to(q('.imds3-w1'), { strokeDashoffset: 0, duration: clipPace.travel, ease: 'none' }, 'b0');
     tl.to({}, { duration: clipPace.hold });
 
     tl.addLabel('b1').call(() => setBeat(1), [], 'b1');
-    tl.to(q('.imds3-mid'), { autoAlpha: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'b1');
+    tl.to(q('.imds3-mid'), { opacity: 1, duration: 0.45, ease: 'power2.out' }, 'b1');
+    tl.to(q('.imds3-drawer'), { x: 18, duration: 0.6, stagger: 0.14, ease: 'power2.out' }, 'b1+=0.15');
+    tl.to(q('.imds3-crate'), { y: 0, opacity: 1, duration: 0.55, stagger: 0.14, ease: 'back.out(1.4)' }, 'b1+=0.3');
     tl.to({}, { duration: clipPace.hold });
 
     tl.addLabel('b2').call(() => setBeat(2), [], 'b2');
-    tl.to(q('.imds3-w2'), { strokeDashoffset: 0, duration: 0.7, ease: 'none' }, 'b2');
-    tl.to(q('.imds3-right'), { autoAlpha: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'b2+=0.35');
+    tl.to(q('.imds3-w2'), { strokeDashoffset: 0, duration: 0.75, ease: 'none' }, 'b2');
+    tl.to(q('.imds3-right'), { opacity: 1, duration: 0.45, ease: 'power2.out' }, 'b2+=0.2');
+    tl.to(q('.imds3-log-row'), { opacity: 1, x: 0, duration: 0.45, stagger: 0.16, ease: 'power2.out' }, 'b2+=0.3');
     tl.to({}, { duration: clipPace.hold });
 
     tl.addLabel('b3').call(() => setBeat(3), [], 'b3');
-    tl.to(q('.imds3-bar'), { autoAlpha: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'b3');
+    tl.to(q('.imds3-bar'), { opacity: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'b3');
     tl.to({}, { duration: clipPace.end });
     return tl;
   }, []);
@@ -81,8 +92,34 @@ export function ImdsStep3S3SyncClip() {
       cameras={CAMERAS}
       build={build}
     >
-      <svg viewBox="0 0 1200 640" className="block h-full w-full" role="img" aria-label="Bulk AWS S3 bucket enumeration and exfiltration using stolen EC2 IAM role credentials">
+      <svg
+        viewBox="0 0 1200 640"
+        className="block h-full w-full"
+        role="img"
+        aria-label="Bulk AWS S3 bucket enumeration and exfiltration using stolen EC2 IAM role credentials"
+      >
+        <defs>
+          <linearGradient id="imds3-slate" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#1e293b" />
+            <stop offset="100%" stopColor="#0b1220" />
+          </linearGradient>
+          <linearGradient id="imds3-brass" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#fef08a" />
+            <stop offset="50%" stopColor="#d97706" />
+            <stop offset="100%" stopColor="#78350f" />
+          </linearGradient>
+          <linearGradient id="imds3-vault" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#334155" />
+            <stop offset="100%" stopColor="#1e293b" />
+          </linearGradient>
+          <linearGradient id="imds3-crate" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#fb7185" />
+            <stop offset="100%" stopColor="#9f1239" />
+          </linearGradient>
+        </defs>
+
         <FilmBackdrop prefix="imds3" />
+
         <text x="28" y="30" fill="#94a3b8" fontSize="12" fontFamily={FONT} letterSpacing="0.12em">
           DATA FROM CLOUD STORAGE · BULK S3 SYNC &amp; CLOUDTRAIL DATA EVENT AUDIT
         </text>
@@ -90,56 +127,175 @@ export function ImdsStep3S3SyncClip() {
           S3://CORP-CREDIT-APPS · T1530
         </text>
 
-        <rect x="40" y="138" width="300" height="314" rx="14" fill="#1e293b" stroke="#f43f5e" strokeWidth="2.4" />
-        <text x="190" y="172" textAnchor="middle" fill="#fda4af" fontSize="13" fontWeight="700" fontFamily={FONT}>EXTERNAL AWS CLI</text>
-        <text x="190" y="198" textAnchor="middle" fill="#f8fafc" fontSize="12" fontWeight="700" fontFamily={FONT}>Stolen Role Imported</text>
-        <rect x="62" y="222" width="256" height="98" rx="10" fill="#450a0a" stroke="#f43f5e" strokeWidth="1.8" />
-        <text x="190" y="250" textAnchor="middle" fill="#fecaca" fontSize="11.5" fontWeight="700" fontFamily={FONT}>aws s3 ls &amp; s3 sync</text>
-        <text x="190" y="276" textAnchor="middle" fill="#fde68a" fontSize="10.5" fontFamily={FONT}>Source IP: 185.220.101.47</text>
-        <text x="190" y="298" textAnchor="middle" fill="#fca5a5" fontSize="10.5" fontFamily={FONT}>SigV4 Signed with ASIA Key</text>
-        <rect x="62" y="336" width="256" height="92" rx="10" fill="#0f172a" stroke="#64748b" strokeWidth="1.6" />
-        <text x="190" y="366" textAnchor="middle" fill="#cbd5e1" fontSize="11.5" fontWeight="700" fontFamily={FONT}>Blast Radius Cause</text>
-        <text x="190" y="394" textAnchor="middle" fill="#94a3b8" fontSize="10.5" fontFamily={FONT}>Wildcard s3:GetObject on *</text>
-        <text x="190" y="414" textAnchor="middle" fill="#94a3b8" fontSize="10.5" fontFamily={FONT}>attached to public WAF host</text>
+        {/* Left Bay: Off-VPC Sidewalk Reader & Stolen Keycard Swipe */}
+        <rect x="38" y="102" width="292" height="368" rx="16" fill="url(#imds3-slate)" stroke="#f43f5e" strokeWidth="2.4" />
+        <rect x="54" y="114" width="260" height="34" rx="6" fill="#450a0a" stroke="#f43f5e" strokeWidth="1.2" />
+        <text x="184" y="136" textAnchor="middle" fill="#fda4af" fontSize="12" fontWeight="700" fontFamily={FONT}>
+          EXTERNAL AWS CLI · OFF-VPC
+        </text>
 
-        <line className="imds3-w1" x1="344" y1="295" x2="416" y2="295" stroke="#f43f5e" strokeWidth="4" />
-
-        <g className="imds3-mid">
-          <rect x="420" y="138" width="340" height="314" rx="16" fill="#0f172a" stroke="#f59e0b" strokeWidth="2.4" />
-          <text x="590" y="172" textAnchor="middle" fill="#fde68a" fontSize="13" fontWeight="700" fontFamily={FONT}>SENSITIVE S3 BUCKET</text>
-          <text x="590" y="196" textAnchor="middle" fill="#e2e8f0" fontSize="11.5" fontFamily={FONT}>corp-credit-apps-prod</text>
-          <rect x="442" y="218" width="296" height="106" rx="10" fill="#451a03" stroke="#f59e0b" strokeWidth="2" />
-          <text x="590" y="246" textAnchor="middle" fill="#fef08a" fontSize="11.5" fontWeight="700" fontFamily={FONT}>700+ Buckets Enumerated</text>
-          <text x="590" y="274" textAnchor="middle" fill="#fcd34d" fontSize="10.5" fontFamily={FONT}>Bulk GetObject Stream</text>
-          <text x="590" y="298" textAnchor="middle" fill="#fde68a" fontSize="10.5" fontFamily={FONT}>No aws:SourceVpce Check</text>
-          <rect x="442" y="340" width="296" height="88" rx="10" fill="#1e293b" stroke="#64748b" strokeWidth="1.6" />
-          <text x="590" y="368" textAnchor="middle" fill="#cbd5e1" fontSize="11.5" fontWeight="700" fontFamily={FONT}>Data Exfiltration Impact</text>
-          <text x="590" y="394" textAnchor="middle" fill="#94a3b8" fontSize="10.5" fontFamily={FONT}>High-volume off-VPC reads</text>
+        {/* Card Reader Housing */}
+        <rect x="56" y="168" width="256" height="114" rx="10" fill="#090f1a" stroke="#f43f5e" strokeWidth="2" />
+        <rect x="234" y="182" width="12" height="86" rx="4" fill="#334155" stroke="#94a3b8" />
+        <g transform="translate(74, 188)">
+          <g className="imds3-swipe-card">
+            <rect x="0" y="0" width="148" height="74" rx="8" fill="url(#imds3-brass)" stroke="#fef9c3" strokeWidth="1.8" />
+            <rect x="8" y="8" width="132" height="58" rx="5" fill="#1c1917" />
+            <text x="74" y="30" textAnchor="middle" fill="#fde68a" fontSize="10.2" fontWeight="700" fontFamily={FONT}>
+              ASIA5LAB...KEY
+            </text>
+            <text x="74" y="50" textAnchor="middle" fill="#fb7185" fontSize="9.5" fontFamily={FONT}>
+              SigV4 · 198.51.100.88
+            </text>
+          </g>
         </g>
 
-        <line className="imds3-w2" x1="764" y1="295" x2="836" y2="295" stroke="#38bdf8" strokeWidth="4" />
+        <rect x="56" y="300" width="256" height="150" rx="10" fill="#0f172a" stroke="#475569" strokeWidth="1.6" />
+        <text x="184" y="328" textAnchor="middle" fill="#fecaca" fontSize="11.2" fontWeight="700" fontFamily={FONT}>
+          $ aws s3 sync
+        </text>
+        <text x="184" y="352" textAnchor="middle" fill="#fde68a" fontSize="10.2" fontFamily={FONT}>
+          s3://corp-credit-apps-prod
+        </text>
+        <text x="184" y="378" textAnchor="middle" fill="#94a3b8" fontSize="10" fontFamily={FONT}>
+          Wildcard s3:GetObject on *
+        </text>
+        <text x="184" y="402" textAnchor="middle" fill="#94a3b8" fontSize="10" fontFamily={FONT}>
+          No SourceVpce bucket check
+        </text>
+        <text x="184" y="428" textAnchor="middle" fill="#fca5a5" fontSize="10" fontWeight="700" fontFamily={FONT}>
+          TLS 1.3 Bulk Transfer Stream
+        </text>
 
-        <g className="imds3-right">
-          <rect x="840" y="138" width="320" height="314" rx="16" fill="#1e293b" stroke="#38bdf8" strokeWidth="2.4" />
-          <text x="1000" y="172" textAnchor="middle" fill="#7dd3fc" fontSize="13" fontWeight="700" fontFamily={FONT}>CLOUDTRAIL S3 DATA LOGS</text>
-          <text x="1000" y="198" textAnchor="middle" fill="#f8fafc" fontSize="12" fontWeight="700" fontFamily={FONT}>Exact Object Attribution</text>
-          <rect x="862" y="224" width="276" height="106" rx="10" fill="#082f49" stroke="#38bdf8" strokeWidth="2" />
-          <text x="1000" y="254" textAnchor="middle" fill="#bae6fd" fontSize="11.5" fontWeight="700" fontFamily={FONT}>eventName: GetObject</text>
-          <text x="1000" y="282" textAnchor="middle" fill="#fde68a" fontSize="10.5" fontFamily={FONT}>userAgent: aws-cli/2.x</text>
-          <text x="1000" y="306" textAnchor="middle" fill="#7dd3fc" fontSize="10.5" fontFamily={FONT}>Role: ISRM-WAF-Role</text>
-          <rect x="862" y="346" width="276" height="82" rx="10" fill="#052e16" stroke="#22c55e" strokeWidth="1.8" />
-          <text x="1000" y="376" textAnchor="middle" fill="#86efac" fontSize="11.5" fontWeight="700" fontFamily={FONT}>HARDENING CONTROL</text>
-          <text x="1000" y="402" textAnchor="middle" fill="#cbd5e1" fontSize="10.5" fontFamily={FONT}>Enforce VPCE + Least Privilege</text>
+        {/* Connector Tube 1 */}
+        <line x1="332" y1="226" x2="396" y2="226" stroke="#334155" strokeWidth="10" strokeLinecap="round" />
+        <line className="imds3-w1" x1="334" y1="226" x2="394" y2="226" stroke="#f43f5e" strokeWidth="4.5" strokeDasharray="10 6" />
+
+        {/* Center Bay: Rooftop Safe-Deposit Locker Bank (S3 Buckets) */}
+        <g transform="translate(398, 102)">
+          <g className="imds3-mid">
+            <rect x="0" y="0" width="388" height="368" rx="16" fill="url(#imds3-slate)" stroke="#f59e0b" strokeWidth="2.4" />
+            <rect x="16" y="12" width="356" height="34" rx="6" fill="#451a03" stroke="#f59e0b" strokeWidth="1.2" />
+            <text x="194" y="34" textAnchor="middle" fill="#fde68a" fontSize="12" fontWeight="700" fontFamily={FONT}>
+              S3 VAULT · CORP-CREDIT-APPS-PROD
+            </text>
+
+            {/* 3 Sliding Safe-Deposit Drawers */}
+            {[
+              { y: 66, label: '2025-q1-applicants.parquet', tag: '420 MB' },
+              { y: 152, label: 'kyc-identity-scans-prod/', tag: '1.8 GB' },
+              { y: 238, label: 'scoring-models-archive.tar', tag: '910 MB' },
+            ].map((row, idx) => (
+              <g key={row.label} transform={`translate(24, ${row.y})`}>
+                <rect x="0" y="0" width="340" height="72" rx="10" fill="#090f1a" stroke="#475569" strokeWidth="1.6" />
+                <g className="imds3-drawer">
+                  <rect x="8" y="8" width="214" height="56" rx="7" fill="url(#imds3-vault)" stroke="#f59e0b" strokeWidth="1.6" />
+                  <circle cx="24" cy="36" r="5" fill="#fbbf24" />
+                  <text x="40" y="31" fill="#f8fafc" fontSize="10.2" fontWeight="700" fontFamily={FONT}>
+                    {row.label}
+                  </text>
+                  <text x="40" y="50" fill="#fde68a" fontSize="9.5" fontFamily={FONT}>
+                    Locker #{idx + 1} · UNLOCKED
+                  </text>
+                </g>
+                <g transform="translate(246, 12)">
+                  <g className="imds3-crate">
+                    <rect x="0" y="0" width="84" height="48" rx="6" fill="url(#imds3-crate)" stroke="#fecdd3" strokeWidth="1.4" />
+                    <text x="42" y="22" textAnchor="middle" fill="#ffffff" fontSize="9.5" fontWeight="700" fontFamily={FONT}>
+                      SYNCED
+                    </text>
+                    <text x="42" y="38" textAnchor="middle" fill="#fef08a" fontSize="9.2" fontFamily={FONT}>
+                      {row.tag}
+                    </text>
+                  </g>
+                </g>
+              </g>
+            ))}
+
+            <rect x="24" y="320" width="340" height="34" rx="8" fill="#180710" stroke="#e11d48" />
+            <text x="194" y="341" textAnchor="middle" fill="#fda4af" fontSize="10.2" fontWeight="700" fontFamily={FONT}>
+              700+ Buckets Enumerated · High-Rate GetObject Drain
+            </text>
+          </g>
         </g>
 
-        <g className="imds3-bar">
-          <rect x="110" y="504" width="980" height="88" rx="12" fill="#1e1b4b" stroke="#818cf8" strokeWidth="2.4" />
-          <text x="600" y="538" textAnchor="middle" fill="#e0e7ff" fontSize="14" fontWeight="700" fontFamily={FONT}>
-            DFIR AUDIT: Enable CloudTrail S3 Data Events to enumerate every object accessed by a compromised role
-          </text>
-          <text x="600" y="566" textAnchor="middle" fill="#fde68a" fontSize="12" fontFamily={FONT}>
-            Pair least-privilege IAM policies with bucket-level aws:SourceVpce restrictions to prevent off-VPC downloads
-          </text>
+        {/* Connector Tube 2 */}
+        <line x1="788" y1="226" x2="852" y2="226" stroke="#334155" strokeWidth="10" strokeLinecap="round" />
+        <line className="imds3-w2" x1="790" y1="226" x2="850" y2="226" stroke="#38bdf8" strokeWidth="4.5" strokeDasharray="10 6" />
+
+        {/* Right Bay: CloudTrail S3 Data Event Ledger */}
+        <g transform="translate(854, 102)">
+          <g className="imds3-right">
+            <rect x="0" y="0" width="308" height="368" rx="16" fill="url(#imds3-slate)" stroke="#38bdf8" strokeWidth="2.4" />
+            <rect x="16" y="12" width="276" height="34" rx="6" fill="#082f49" stroke="#38bdf8" strokeWidth="1.2" />
+            <text x="154" y="34" textAnchor="middle" fill="#7dd3fc" fontSize="12" fontWeight="700" fontFamily={FONT}>
+              CLOUDTRAIL S3 DATA EVENTS
+            </text>
+
+            <g transform="translate(22, 66)">
+              <g className="imds3-log-row">
+                <rect x="0" y="0" width="264" height="58" rx="8" fill="#051322" stroke="#38bdf8" strokeWidth="1.5" />
+                <text x="14" y="24" fill="#bae6fd" fontSize="10.5" fontWeight="700" fontFamily={FONT}>
+                  eventName: ListBuckets
+                </text>
+                <text x="14" y="44" fill="#fde68a" fontSize="9.8" fontFamily={FONT}>
+                  srcIP: 198.51.100.88 · vpce: NULL
+                </text>
+              </g>
+            </g>
+
+            <g transform="translate(22, 134)">
+              <g className="imds3-log-row">
+                <rect x="0" y="0" width="264" height="58" rx="8" fill="#051322" stroke="#f59e0b" strokeWidth="1.5" />
+                <text x="14" y="24" fill="#fef08a" fontSize="10.5" fontWeight="700" fontFamily={FONT}>
+                  eventName: GetObject (x4,120)
+                </text>
+                <text x="14" y="44" fill="#fda4af" fontSize="9.8" fontFamily={FONT}>
+                  arn: assumed-role/ISRM-WAF-Role
+                </text>
+              </g>
+            </g>
+
+            <g transform="translate(22, 202)">
+              <g className="imds3-log-row">
+                <rect x="0" y="0" width="264" height="58" rx="8" fill="#051322" stroke="#f43f5e" strokeWidth="1.5" />
+                <text x="14" y="24" fill="#fecaca" fontSize="10.5" fontWeight="700" fontFamily={FONT}>
+                  userAgent: aws-cli/2.15.x
+                </text>
+                <text x="14" y="44" fill="#cbd5e1" fontSize="9.8" fontFamily={FONT}>
+                  Exact object keys attributed
+                </text>
+              </g>
+            </g>
+
+            <rect x="22" y="276" width="264" height="74" rx="10" fill="#052e16" stroke="#22c55e" strokeWidth="1.8" />
+            <text x="154" y="304" textAnchor="middle" fill="#86efac" fontSize="11.5" fontWeight="700" fontFamily={FONT}>
+              VPCE BUCKET POLICY LOCK
+            </text>
+            <text x="154" y="330" textAnchor="middle" fill="#cbd5e1" fontSize="10" fontFamily={FONT}>
+              Deny GetObject if aws:SourceVpce != VPC
+            </text>
+          </g>
+        </g>
+
+        {/* Bottom Telemetry Bar */}
+        <g transform="translate(88, 506)">
+          <g className="imds3-bar">
+            <rect x="0" y="0" width="1024" height="90" rx="12" fill="#1e1b4b" stroke="#818cf8" strokeWidth="2.4" />
+            <rect x="18" y="18" width="154" height="54" rx="8" fill="#312e81" stroke="#a5b4fc" strokeWidth="1.6" />
+            <text x="95" y="42" textAnchor="middle" fill="#e0e7ff" fontSize="12" fontWeight="700" fontFamily={FONT}>
+              CLOUDTRAIL
+            </text>
+            <text x="95" y="60" textAnchor="middle" fill="#fde68a" fontSize="10" fontFamily={FONT}>
+              MITRE T1530
+            </text>
+            <text x="194" y="40" fill="#e0e7ff" fontSize="13.5" fontWeight="700" fontFamily={FONT}>
+              DFIR AUDIT: Enable CloudTrail S3 Data Events to enumerate every object accessed by a compromised role
+            </text>
+            <text x="194" y="66" fill="#fde68a" fontSize="11.5" fontFamily={FONT}>
+              Pair least-privilege IAM policies with bucket-level aws:SourceVpce restrictions to prevent off-VPC downloads
+            </text>
+          </g>
         </g>
       </svg>
     </AnimeClipStage>

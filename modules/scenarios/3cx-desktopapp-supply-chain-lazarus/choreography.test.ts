@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
+  THREECX_STEP_DURATION_SEC,
   THREECX_STORY_ACTS,
+  THREECX_TIMELINE_DURATION_SEC,
   evaluateThreeCxChoreography,
   evaluateThreeCxMemoryDiffState,
   evaluateThreeCxStep1State,
@@ -12,7 +14,9 @@ import {
 } from './choreography';
 
 describe('3cx-desktopapp-supply-chain-lazarus choreography state machine', () => {
-  it('covers 0.0 to 1.0 continuously across all 5 acts', () => {
+  it('enforces MOD-19 45s briefing and 24s step durations across 5 continuous acts', () => {
+    assert.equal(THREECX_TIMELINE_DURATION_SEC, 45);
+    assert.equal(THREECX_STEP_DURATION_SEC, 24);
     assert.equal(THREECX_STORY_ACTS.length, 5);
     assert.equal(THREECX_STORY_ACTS[0].startNorm, 0);
     assert.equal(THREECX_STORY_ACTS[THREECX_STORY_ACTS.length - 1].endNorm, 1);
@@ -74,29 +78,31 @@ describe('3cx-desktopapp-supply-chain-lazarus choreography state machine', () =>
     assert.equal(evaluateThreeCxChoreography(0.55, 'SEALED').cutawayOpen, 0);
   });
 
-  it('MOD-18 standalone per-section engines drive Steps 1..4 & Memory Diff deterministically', () => {
-    const s1 = evaluateThreeCxStep1State(12.2);
+  it('MOD-18/MOD-19 24s standalone per-section engines drive Steps 1..4 & Memory Diff deterministically', () => {
+    const s1 = evaluateThreeCxStep1State(21.6);
     assert.equal(s1.phase, 2);
     assert.equal(s1.hologramAuthentic, true);
     assert.ok(s1.inspectorGreenPass > 0.7);
 
-    const s2 = evaluateThreeCxStep2State(12.8);
+    const s2 = evaluateThreeCxStep2State(22.0);
     assert.equal(s2.phase, 2);
     assert.equal(s2.rwxAllocated, true);
     assert.equal(evaluateThreeCxStep2State(0.2, 'OPEN').cutawayOpen, 1);
-    assert.equal(evaluateThreeCxStep2State(10, 'SEALED').cutawayOpen, 0);
+    assert.equal(evaluateThreeCxStep2State(18, 'SEALED').cutawayOpen, 0);
 
-    const s3 = evaluateThreeCxStep3State(10.8);
+    const s3 = evaluateThreeCxStep3State(21.6);
     assert.equal(s3.phase, 2);
     assert.equal(s3.stripPeeled, 1);
     assert.ok(s3.c2DishLocked > 0.7);
 
-    const s4 = evaluateThreeCxStep4State(10.8);
+    const s4 = evaluateThreeCxStep4State(21.6);
     assert.equal(s4.phase, 2);
     assert.equal(s4.containmentActive, true);
 
-    const mem = evaluateThreeCxMemoryDiffState(10.8);
-    assert.equal(mem.phase, 2);
-    assert.ok(mem.floatingCoreLift > 0.8);
+    const memStart = evaluateThreeCxMemoryDiffState(0.5);
+    assert.equal(memStart.laserSweepX, 0);
+    const memEnd = evaluateThreeCxMemoryDiffState(21.6);
+    assert.equal(memEnd.phase, 2);
+    assert.ok(memEnd.floatingCoreLift > 0.8);
   });
 });

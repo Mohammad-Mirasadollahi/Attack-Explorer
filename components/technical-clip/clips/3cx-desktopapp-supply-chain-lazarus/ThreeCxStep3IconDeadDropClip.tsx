@@ -59,30 +59,27 @@ export function ThreeCxStep3IconDeadDropClip() {
     const q = (sel: string) => root.querySelectorAll(sel);
     const tl = gsap.timeline();
 
-    tl.set(q('.gh-wire, .c2-wire'), { strokeDasharray: 280, strokeDashoffset: 280 });
-    tl.set(q('.ico-eof, .c2-card, .dns-bar'), { autoAlpha: 0, y: 12 });
+    tl.set(q('.cx3-w1, .cx3-w2'), { strokeDasharray: 220, strokeDashoffset: 220 });
+    tl.set(q('.cx3-strip'), { y: -22, opacity: 0.15 });
+    tl.set(q('.cx3-c2'), { opacity: 0.25, scale: 0.94, transformOrigin: '162px 184px' });
+    tl.set(q('.cx3-bar'), { opacity: 0.25, y: 12 });
 
-    tl.addLabel('beat0');
-    tl.call(() => setBeat(0), [], 'beat0');
-    tl.to(q('.gh-wire'), { strokeDashoffset: 0, duration: clipPace.travel, ease: 'none' }, 'beat0');
+    tl.addLabel('b0').call(() => setBeat(0), [], 'b0');
+    tl.to(q('.cx3-w1'), { strokeDashoffset: 0, duration: clipPace.travel, ease: 'none' }, 'b0');
     tl.to({}, { duration: clipPace.hold });
 
-    tl.addLabel('beat1');
-    tl.call(() => setBeat(1), [], 'beat1');
-    tl.to(q('.ico-eof'), { autoAlpha: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'beat1');
+    tl.addLabel('b1').call(() => setBeat(1), [], 'b1');
+    tl.to(q('.cx3-strip'), { y: 0, opacity: 1, duration: clipPace.teach, ease: 'back.out(1.6)' }, 'b1');
     tl.to({}, { duration: clipPace.hold });
 
-    tl.addLabel('beat2');
-    tl.call(() => setBeat(2), [], 'beat2');
-    tl.to(q('.c2-wire'), { strokeDashoffset: 0, duration: 0.75, ease: 'none' }, 'beat2');
-    tl.to(q('.c2-card'), { autoAlpha: 1, y: 0, duration: 0.65, ease: 'back.out(1.3)' }, 'beat2+=0.4');
+    tl.addLabel('b2').call(() => setBeat(2), [], 'b2');
+    tl.to(q('.cx3-w2'), { strokeDashoffset: 0, duration: 0.75, ease: 'none' }, 'b2');
+    tl.to(q('.cx3-c2'), { opacity: 1, scale: 1, duration: clipPace.teach, ease: 'back.out(1.4)' }, 'b2+=0.25');
     tl.to({}, { duration: clipPace.hold });
 
-    tl.addLabel('beat3');
-    tl.call(() => setBeat(3), [], 'beat3');
-    tl.to(q('.dns-bar'), { autoAlpha: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'beat3');
+    tl.addLabel('b3').call(() => setBeat(3), [], 'b3');
+    tl.to(q('.cx3-bar'), { opacity: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'b3');
     tl.to({}, { duration: clipPace.end });
-
     return tl;
   }, []);
 
@@ -101,6 +98,21 @@ export function ThreeCxStep3IconDeadDropClip() {
         role="img"
         aria-label="3CXDesktopApp.exe downloads icon12.ico from GitHub IconStorages, extracts trailing Base64 past EOF, and beacons to akamaitechcloudservices.com"
       >
+        <defs>
+          <linearGradient id="cx3-steel" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#1e293b" />
+            <stop offset="100%" stopColor="#0b1220" />
+          </linearGradient>
+          <linearGradient id="cx3-frame" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#fbbf24" />
+            <stop offset="100%" stopColor="#78350f" />
+          </linearGradient>
+          <linearGradient id="cx3-peel" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#f59e0b" />
+            <stop offset="100%" stopColor="#e11d48" />
+          </linearGradient>
+        </defs>
+
         <FilmBackdrop prefix="cx3" />
 
         <text x="28" y="30" fill="#94a3b8" fontSize="12" fontFamily={FONT} letterSpacing="0.12em">
@@ -110,100 +122,143 @@ export function ThreeCxStep3IconDeadDropClip() {
           Sysmon EID 22 (DNS) + EID 3 (TLS 443)
         </text>
 
-        {/* Implant Process */}
-        <rect x="40" y="170" width="250" height="240" rx="14" fill="#1e293b" stroke="#38bdf8" strokeWidth="2.4" />
-        <text x="165" y="206" textAnchor="middle" fill="#7dd3fc" fontSize="14" fontWeight="700" fontFamily={FONT}>
-          3CXDesktopApp.exe
+        {/* Left Bay: 3CXDesktopApp.exe Dormant Timer Wakeup */}
+        <rect x="38" y="102" width="276" height="368" rx="16" fill="url(#cx3-steel)" stroke="#38bdf8" strokeWidth="2.4" />
+        <rect x="54" y="114" width="244" height="34" rx="6" fill="#082f49" stroke="#38bdf8" strokeWidth="1.2" />
+        <text x="176" y="136" textAnchor="middle" fill="#7dd3fc" fontSize="12" fontWeight="700" fontFamily={FONT}>
+          3CXDesktopApp.exe · PID 7120
         </text>
-        <text x="165" y="232" textAnchor="middle" fill="#94a3b8" fontSize="11" fontFamily={FONT}>
-          PID 7120 · In-Memory Loader
+
+        <rect x="56" y="170" width="240" height="122" rx="10" fill="#090f1a" stroke="#38bdf8" strokeWidth="1.8" />
+        <text x="176" y="200" textAnchor="middle" fill="#fde68a" fontSize="11.5" fontWeight="700" fontFamily={FONT}>
+          7-DAY SLEEP TIMER EXPIRED
         </text>
-        <rect x="60" y="256" width="210" height="128" rx="10" fill="#0f172a" stroke="#475569" />
-        <text x="165" y="286" textAnchor="middle" fill="#fde68a" fontSize="11" fontWeight="700" fontFamily={FONT}>
-          7-Day Sleep Timer Done
-        </text>
-        <text x="165" y="316" textAnchor="middle" fill="#cbd5e1" fontSize="11" fontFamily={FONT}>
+        <text x="176" y="226" textAnchor="middle" fill="#f8fafc" fontSize="10.8" fontFamily={FONT}>
           HTTPS GET icon12.ico
         </text>
-        <text x="165" y="344" textAnchor="middle" fill="#38bdf8" fontSize="11" fontFamily={FONT}>
+        <text x="176" y="252" textAnchor="middle" fill="#38bdf8" fontSize="10.2" fontFamily={FONT}>
           raw.githubusercontent.com
         </text>
-        <text x="165" y="370" textAnchor="middle" fill="#94a3b8" fontSize="10" fontFamily={FONT}>
+        <text x="176" y="274" textAnchor="middle" fill="#94a3b8" fontSize="9.6" fontFamily={FONT}>
           /IconStorages/images/main/
         </text>
 
-        <line className="gh-wire" x1="294" y1="290" x2="394" y2="290" stroke="#38bdf8" strokeWidth="4" />
-
-        {/* GitHub IconStorages Frame */}
-        <rect x="398" y="130" width="336" height="330" rx="16" fill="#0f172a" stroke="#38bdf8" strokeWidth="2.2" />
-        <text x="566" y="162" textAnchor="middle" fill="#7dd3fc" fontSize="13" fontWeight="700" fontFamily={FONT}>
-          GITHUB · IconStorages/images
+        <rect x="56" y="310" width="240" height="140" rx="10" fill="#0f172a" stroke="#475569" />
+        <text x="176" y="340" textAnchor="middle" fill="#cbd5e1" fontSize="11" fontWeight="700" fontFamily={FONT}>
+          DEAD-DROP ADVANTAGE
         </text>
-        <text x="566" y="184" textAnchor="middle" fill="#94a3b8" fontSize="11" fontFamily={FONT}>
-          icon1.ico … icon12.ico … icon16.ico
+        <text x="176" y="368" textAnchor="middle" fill="#94a3b8" fontSize="10" fontFamily={FONT}>
+          Zero hardcoded C2 domain inside
         </text>
-
-        {/* Valid ICO pixels */}
-        <rect x="424" y="206" width="284" height="92" rx="10" fill="#1e293b" stroke="#22c55e" strokeWidth="2" />
-        <text x="566" y="238" textAnchor="middle" fill="#86efac" fontSize="13" fontWeight="700" fontFamily={FONT}>
-          icon12.ico · Valid ICO Pixels
+        <text x="176" y="392" textAnchor="middle" fill="#94a3b8" fontSize="10" fontFamily={FONT}>
+          initial MSI installer; blends into
         </text>
-        <text x="566" y="264" textAnchor="middle" fill="#94a3b8" fontSize="11" fontFamily={FONT}>
-          00 00 01 00 header + normal bitmap
-        </text>
-        <text x="566" y="286" textAnchor="middle" fill="#64748b" fontSize="10" fontFamily={FONT}>
-          --- Standard Image EOF Boundary ---
+        <text x="176" y="416" textAnchor="middle" fill="#86efac" fontSize="10.2" fontFamily={FONT}>
+          trusted GitHub TLS 443 traffic
         </text>
 
-        {/* Hidden Trailing Base64 */}
-        <g className="ico-eof">
-          <rect x="424" y="314" width="284" height="122" rx="10" fill="#451a03" stroke="#f59e0b" strokeWidth="2.4" />
-          <text x="566" y="346" textAnchor="middle" fill="#fde68a" fontSize="13" fontWeight="700" fontFamily={FONT}>
-            PAST-EOF BASE64 DEAD DROP
-          </text>
-          <text x="566" y="376" textAnchor="middle" fill="#fed7aa" fontSize="12" fontFamily={FONT}>
-            $3aHR0cHM6Ly9ha2FtYWl0ZWNo...
-          </text>
-          <text x="566" y="406" textAnchor="middle" fill="#fca5a5" fontSize="11" fontFamily={FONT}>
-            Decoded in RAM → Encrypted C2 URL
-          </text>
+        {/* Connector Tube 1 */}
+        <line x1="316" y1="226" x2="380" y2="226" stroke="#334155" strokeWidth="10" strokeLinecap="round" />
+        <line className="cx3-w1" x1="318" y1="226" x2="378" y2="226" stroke="#38bdf8" strokeWidth="4.5" strokeDasharray="10 6" />
+
+        {/* Center Bay: Framed icon12.ico & Peeling Past-EOF Crimson Strip */}
+        <rect x="382" y="102" width="388" height="368" rx="16" fill="url(#cx3-steel)" stroke="#38bdf8" strokeWidth="2.4" />
+        <rect x="398" y="114" width="356" height="34" rx="6" fill="#082f49" stroke="#38bdf8" strokeWidth="1.2" />
+        <text x="576" y="136" textAnchor="middle" fill="#7dd3fc" fontSize="12" fontWeight="700" fontFamily={FONT}>
+          GITHUB · IconStorages/images/icon12.ico
+        </text>
+
+        {/* Framed Portrait Tile */}
+        <rect x="424" y="166" width="304" height="122" rx="10" fill="url(#cx3-frame)" stroke="#fef08a" strokeWidth="2" />
+        <rect x="436" y="178" width="280" height="98" rx="6" fill="#0f172a" />
+        <text x="576" y="206" textAnchor="middle" fill="#86efac" fontSize="12.5" fontWeight="700" fontFamily={FONT}>
+          VALID .ICO BITMAP PIXELS
+        </text>
+        <text x="576" y="232" textAnchor="middle" fill="#cbd5e1" fontSize="10.5" fontFamily={FONT}>
+          00 00 01 00 Header · Normal Icon
+        </text>
+        <text x="576" y="258" textAnchor="middle" fill="#64748b" fontSize="9.8" fontFamily={FONT}>
+          ─── Standard Image EOF Boundary ───
+        </text>
+
+        {/* Peeling Hidden Crimson Base64 Strip */}
+        <g transform="translate(424, 304)">
+          <g className="cx3-strip">
+            <rect x="0" y="0" width="304" height="142" rx="10" fill="#450a0a" stroke="url(#cx3-peel)" strokeWidth="2.6" />
+            <rect x="0" y="0" width="304" height="28" rx="6" fill="url(#cx3-peel)" />
+            <text x="152" y="19" textAnchor="middle" fill="#ffffff" fontSize="10.5" fontWeight="800" fontFamily={FONT}>
+              PEELED PAST-EOF BASE64 STRIP
+            </text>
+            <text x="152" y="60" textAnchor="middle" fill="#fef08a" fontSize="11.5" fontWeight="700" fontFamily={FONT}>
+              $3aHR0cHM6Ly9ha2FtYWl0ZWNo...
+            </text>
+            <text x="152" y="90" textAnchor="middle" fill="#fda4af" fontSize="10.2" fontFamily={FONT}>
+              Appended strictly past image EOF
+            </text>
+            <text x="152" y="118" textAnchor="middle" fill="#cbd5e1" fontSize="10" fontFamily={FONT}>
+              Decoded in RAM → Encrypted C2 URL
+            </text>
+          </g>
         </g>
 
-        <line className="c2-wire" x1="738" y1="350" x2="824" y2="350" stroke="#ef4444" strokeWidth="4" />
+        {/* Connector Tube 2 */}
+        <line x1="772" y1="350" x2="836" y2="350" stroke="#334155" strokeWidth="10" strokeLinecap="round" />
+        <line className="cx3-w2" x1="774" y1="350" x2="834" y2="350" stroke="#ef4444" strokeWidth="4.5" strokeDasharray="10 6" />
 
-        {/* C2 Relay */}
-        <g className="c2-card">
-          <rect x="828" y="170" width="332" height="250" rx="16" fill="#450a0a" stroke="#ef4444" strokeWidth="2.6" />
-          <text x="994" y="206" textAnchor="middle" fill="#fecaca" fontSize="14" fontWeight="700" fontFamily={FONT}>
-            LAZARUS C2 SERVER
-          </text>
-          <text x="994" y="236" textAnchor="middle" fill="#fde68a" fontSize="13" fontWeight="700" fontFamily={FONT}>
-            akamaitechcloudservices[.]com
-          </text>
-          <rect x="850" y="258" width="288" height="138" rx="10" fill="#1f0a0a" stroke="#f87171" />
-          <text x="994" y="290" textAnchor="middle" fill="#f87171" fontSize="12" fontWeight="700" fontFamily={FONT}>
-            TLS 443 · Lookalike CDN Domain
-          </text>
-          <text x="994" y="320" textAnchor="middle" fill="#cbd5e1" fontSize="11" fontFamily={FONT}>
-            Receives host fingerprint & UUID
-          </text>
-          <text x="994" y="348" textAnchor="middle" fill="#fde68a" fontSize="11" fontFamily={FONT}>
-            Delivers Stage-2 Stealer / Backdoor
-          </text>
-          <text x="994" y="376" textAnchor="middle" fill="#94a3b8" fontSize="10" fontFamily={FONT}>
-            No hardcoded C2 inside initial MSI
-          </text>
+        {/* Right Bay: Lookalike CDN Lazarus C2 */}
+        <g transform="translate(838, 102)">
+          <g className="cx3-c2">
+            <rect x="0" y="0" width="324" height="368" rx="16" fill="#450a0a" stroke="#ef4444" strokeWidth="2.6" />
+            <rect x="16" y="12" width="292" height="34" rx="6" fill="#7f1d1d" stroke="#f87171" strokeWidth="1.2" />
+            <text x="162" y="34" textAnchor="middle" fill="#fecaca" fontSize="12" fontWeight="700" fontFamily={FONT}>
+              LAZARUS C2 SERVER · TLS 443
+            </text>
+
+            <rect x="22" y="68" width="280" height="144" rx="10" fill="#18050a" stroke="#fb7185" strokeWidth="2" />
+            <text x="162" y="100" textAnchor="middle" fill="#fde68a" fontSize="12" fontWeight="800" fontFamily={FONT}>
+              akamaitechcloudservices[.]com
+            </text>
+            <text x="162" y="130" textAnchor="middle" fill="#fda4af" fontSize="10.5" fontFamily={FONT}>
+              Lookalike CDN Infrastructure
+            </text>
+            <text x="162" y="160" textAnchor="middle" fill="#cbd5e1" fontSize="10.2" fontFamily={FONT}>
+              Receives Host UUID &amp; Domain Info
+            </text>
+            <text x="162" y="188" textAnchor="middle" fill="#f87171" fontSize="10.2" fontWeight="700" fontFamily={FONT}>
+              Stages ICONICSTEALER / Gopuram
+            </text>
+
+            <rect x="22" y="232" width="280" height="116" rx="10" fill="#0f172a" stroke="#38bdf8" strokeWidth="1.8" />
+            <text x="162" y="262" textAnchor="middle" fill="#7dd3fc" fontSize="11.5" fontWeight="700" fontFamily={FONT}>
+              DNS + PROXY CORRELATION
+            </text>
+            <text x="162" y="290" textAnchor="middle" fill="#f8fafc" fontSize="10.2" fontFamily={FONT}>
+              1. Sysmon EID 22: GitHub raw .ico
+            </text>
+            <text x="162" y="316" textAnchor="middle" fill="#fde68a" fontSize="10.2" fontFamily={FONT}>
+              2. Sysmon EID 3: CDN lookalike IP
+            </text>
+          </g>
         </g>
 
-        {/* DNS + TLS Witness Bar */}
-        <g className="dns-bar">
-          <rect x="190" y="506" width="820" height="90" rx="12" fill="#2e1065" stroke="#a855f7" strokeWidth="2.4" />
-          <text x="600" y="540" textAnchor="middle" fill="#f5d0fe" fontSize="14" fontWeight="700" fontFamily={FONT}>
-            NETWORK WITNESS: Sysmon EID 22 (raw.githubusercontent.com) → akamaitechcloudservices[.]com
-          </text>
-          <text x="600" y="568" textAnchor="middle" fill="#fde68a" fontSize="12" fontFamily={FONT}>
-            A VoIP desktop client downloading raw GitHub icon files before connecting to a newly registered CDN lookalike
-          </text>
+        {/* Bottom Witness Bar */}
+        <g transform="translate(88, 506)">
+          <g className="cx3-bar">
+            <rect x="0" y="0" width="1024" height="90" rx="12" fill="#2e1065" stroke="#a855f7" strokeWidth="2.4" />
+            <rect x="18" y="18" width="154" height="54" rx="8" fill="#581c87" stroke="#e9d5ff" strokeWidth="1.6" />
+            <text x="95" y="42" textAnchor="middle" fill="#f5d0fe" fontSize="12" fontWeight="700" fontFamily={FONT}>
+              EID 22 + 3
+            </text>
+            <text x="95" y="60" textAnchor="middle" fill="#fde68a" fontSize="10" fontFamily={FONT}>
+              T1102.001
+            </text>
+            <text x="194" y="40" fill="#f5d0fe" fontSize="13.5" fontWeight="700" fontFamily={FONT}>
+              NETWORK WITNESS: Sysmon EID 22 (raw.githubusercontent.com) → akamaitechcloudservices[.]com
+            </text>
+            <text x="194" y="66" fill="#fde68a" fontSize="11.5" fontFamily={FONT}>
+              A VoIP desktop client downloading raw GitHub icon files before connecting to a newly registered CDN lookalike
+            </text>
+          </g>
         </g>
       </svg>
     </AnimeClipStage>

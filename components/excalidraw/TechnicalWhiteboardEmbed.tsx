@@ -6,6 +6,7 @@ import { PenLine } from 'lucide-react';
 import type { Section3DKey } from '@/lib/section-3d-registry';
 import { getTechnicalWhiteboard } from '@/lib/section-excalidraw-registry';
 import { useHeavyMediaSlot } from '@/components/media/useHeavyMediaSlot';
+import { ChunkSafeErrorBoundary } from '@/components/ChunkSafeErrorBoundary';
 
 function BoardLoading() {
   return (
@@ -72,11 +73,16 @@ export function TechnicalWhiteboardEmbed({
       >
         <div className="h-[500px] sm:h-[620px] w-full relative">
           {active ? (
-            <ExcalidrawBoard
-              key={targetKey}
-              skeletons={resolvedBoard.skeletons}
-              tooltips={resolvedBoard.tooltips}
-            />
+            <ChunkSafeErrorBoundary
+              label="Technical Whiteboard"
+              minHeightClass="h-full"
+            >
+              <ExcalidrawBoard
+                key={targetKey}
+                skeletons={resolvedBoard.skeletons}
+                tooltips={resolvedBoard.tooltips}
+              />
+            </ChunkSafeErrorBoundary>
           ) : (
             <button
               type="button"

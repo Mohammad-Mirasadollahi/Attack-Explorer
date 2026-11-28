@@ -1,190 +1,179 @@
 import * as THREE from 'three';
-import type { StandardCutawayMode } from '@/lib/section-3d-registry';
-import {
-  addAnimeInkEdges,
-  type AnimeMaterialLibrary,
-} from '@/components/three/anime-toon-materials';
-import {
-  buildStepRoomShell,
-  createContactDisc,
-  createPlaqueTexture,
-  disposeStepScene,
-} from '@/components/three/step-stage-primitives';
 import type { BespokeSection3DScene } from '@/modules/scenarios/process-hollowing/three/step-scene-builders';
-import { evaluateLsassMemoryPplDiffState } from '../choreography';
+import {
+  evaluateLsassMemoryPplDiffState,
+  type LsassCutawayMode,
+} from '../choreography';
+import {
+  buildSafeDepositVault,
+  buildVaultHallEnvironment,
+  createContactShadow,
+  createVaultPbrPalette,
+  createVaultPlaque,
+  disposeStepScene,
+} from './pbr-vault-assets';
 
-/**
- * MOD-18 Standalone Diorama — LSASS Memory Forensics (`lsass-memory-ppldiff`)
- * Room: Dual LSASS Protection Vault Comparator (Unshielded PPL=0 vs RunAsPPL + Credential Guard Blast Shield).
- */
-export function buildLsassMemoryDiffScene(
-  materials: AnimeMaterialLibrary
-): BespokeSection3DScene {
+export function buildLsassMemoryDiffScene(): BespokeSection3DScene {
   const root = new THREE.Group();
   const textures: THREE.Texture[] = [];
+  const palette = createVaultPbrPalette(textures);
 
-  const shell = buildStepRoomShell(materials, {
-    floorColor: 0x262c3a,
-    floorTrimHex: 0x38bdf8,
-    wallColor: 0x1a1e2e,
-    pillarColor: 0x0f172a,
-    signTitle: 'MEMORY FORENSICS · PPL=0 VS. RUNASPPL VAULT',
-    signSubtitle: 'OPENPROCESS 0x1010 READ VS. STATUS_ACCESS_DENIED (VBS)',
-    signBgHex: '#0F172A',
-    signBorderHex: '#38BDF8',
-  });
-  textures.push(...shell.textures);
-  root.add(shell.group);
+  root.add(
+    buildVaultHallEnvironment(
+      palette,
+      textures,
+      17.5,
+      11.0,
+      'MEMORY FORENSICS · PPL=0 EXPOSED VS. RUNASPPL HARDENED',
+      '0x00007FF7A8100000 LOGONSESSIONLIST ACCESS COMPARISON'
+    )
+  );
 
-  const darkMat = materials.createToonMaterial(0x1e293b);
-  const steelMat = materials.createToonMaterial(0x64748b);
-  const goldMat = materials.createToonMaterial(0xfacc15);
-  const crimsonMat = materials.createToonMaterial(0xe11d48);
-  const skyMat = materials.createToonMaterial(0x38bdf8);
+  // Left: Unshielded Vault (PPL=0) penetrated by crimson X-ray beam
+  const leftVault = buildSafeDepositVault(palette);
+  leftVault.group.position.set(-3.6, 0, 0.2);
+  root.add(leftVault.group);
 
-  // Prop 1: Left Unshielded LSASS Vault (PPL=0) Pierced by Crimson 0x1010 Cone
-  const leftVault = new THREE.Group();
-  leftVault.position.set(-3.15, 0, 0.2);
-  leftVault.add(createContactDisc(materials, 2.0));
+  const leftShadow = createContactShadow(2.1, 1.8, textures, 0.44);
+  leftShadow.position.set(-3.6, 0.022, 0.2);
+  root.add(leftShadow);
 
-  const leftPlinth = new THREE.Mesh(new THREE.BoxGeometry(3.6, 1.0, 2.2), darkMat);
-  leftPlinth.position.y = 0.5;
-  addAnimeInkEdges(leftPlinth, materials.inkLineMaterial, 24);
-  leftVault.add(leftPlinth);
-
-  const leftGlassMat = new THREE.MeshToonMaterial({
-    color: 0xfecdd3,
+  const exposedBeamMat = new THREE.MeshStandardMaterial({
+    color: 0xe11d48,
+    emissive: 0xe11d48,
+    emissiveIntensity: 0.9,
     transparent: true,
-    opacity: 0.44,
-    gradientMap: materials.gradientMap,
+    opacity: 0.34,
+    roughness: 0.2,
   });
-  const leftCasing = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.2, 1.8), leftGlassMat);
-  leftCasing.position.y = 2.1;
-  leftVault.add(leftCasing);
-
-  for (let i = 0; i < 3; i++) {
-    const drawer = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.42, 0.9), goldMat);
-    drawer.position.set(0, 1.45 + i * 0.62, 0);
-    addAnimeInkEdges(drawer, materials.inkLineMaterial, 24);
-    leftVault.add(drawer);
-  }
-
-  const crimsonBeam = new THREE.Mesh(
-    new THREE.ConeGeometry(0.95, 2.6, 18, 1, true),
-    new THREE.MeshBasicMaterial({ color: 0xe11d48, transparent: true, opacity: 0.36, side: THREE.DoubleSide })
+  const exposedCone = new THREE.Mesh(
+    new THREE.ConeGeometry(1.1, 2.2, 20, 1, true),
+    exposedBeamMat
   );
-  crimsonBeam.rotation.z = -Math.PI / 2;
-  crimsonBeam.position.set(0.3, 2.1, 0);
-  leftVault.add(crimsonBeam);
+  exposedCone.rotation.x = -Math.PI / 2;
+  exposedCone.position.set(-3.6, 1.9, 2.35);
+  root.add(exposedCone);
 
-  const leftTex = createPlaqueTexture(
-    'PPL = 0 · EXPOSED',
-    '0x1010 READS NTLM RAM',
-    '#4C0519',
-    '#E11D48',
-    '#FFE4E6'
+  const leftPlaque = createVaultPlaque(
+    'UNSHIELDED · PPL = 0',
+    '0x1010 READS LOGONSESSIONLIST',
+    '#e11d48',
+    textures,
+    3.2,
+    0.72
   );
-  textures.push(leftTex);
-  const leftPlaque = new THREE.Mesh(
-    new THREE.PlaneGeometry(3.2, 0.66),
-    new THREE.MeshBasicMaterial({ map: leftTex })
+  leftPlaque.position.set(-3.6, 4.35, -1.8);
+  root.add(leftPlaque);
+
+  // Right: Hardened Vault (RunAsPPL = 1 + Credential Guard) with cyan blast shield
+  const rightVault = buildSafeDepositVault(palette);
+  rightVault.group.position.set(3.6, 0, 0.2);
+  root.add(rightVault.group);
+
+  const rightShadow = createContactShadow(2.1, 1.8, textures, 0.44);
+  rightShadow.position.set(3.6, 0.022, 0.2);
+  root.add(rightShadow);
+
+  const shieldMat = palette.cyanPplMat.clone();
+  shieldMat.transparent = true;
+  shieldMat.opacity = 0.72;
+  const pplBarrier = new THREE.Mesh(
+    new THREE.BoxGeometry(3.6, 3.8, 0.24),
+    shieldMat
   );
-  leftPlaque.position.set(0, 0.52, 1.12);
-  leftVault.add(leftPlaque);
-  root.add(leftVault);
+  pplBarrier.position.set(3.6, 1.9, 1.68);
+  root.add(pplBarrier);
 
-  // Prop 2: Right Hardened RunAsPPL + Credential Guard Blast-Shielded Vault
-  const rightVault = new THREE.Group();
-  rightVault.position.set(3.25, 0, 0.2);
-  rightVault.add(createContactDisc(materials, 2.0));
+  const repelRingMat = palette.emeraldSecureMat.clone();
+  const repelRing = new THREE.Mesh(
+    new THREE.TorusGeometry(1.15, 0.07, 12, 30),
+    repelRingMat
+  );
+  repelRing.position.set(3.6, 1.9, 1.86);
+  root.add(repelRing);
 
-  const rightPlinth = new THREE.Mesh(new THREE.BoxGeometry(3.6, 1.0, 2.2), darkMat);
-  rightPlinth.position.y = 0.5;
-  addAnimeInkEdges(rightPlinth, materials.inkLineMaterial, 24);
-  rightVault.add(rightPlinth);
+  const rightPlaque = createVaultPlaque(
+    'HARDENED · RUNASPPL = 1',
+    'STATUS_ACCESS_DENIED + VBS',
+    '#38bdf8',
+    textures,
+    3.2,
+    0.72
+  );
+  rightPlaque.position.set(3.6, 4.35, -1.8);
+  root.add(rightPlaque);
 
-  const rightArmor = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.2, 1.8), steelMat);
-  rightArmor.position.y = 2.1;
-  addAnimeInkEdges(rightArmor, materials.inkLineMaterial, 24);
-  rightVault.add(rightArmor);
+  // Rear-mounted Golden Audit Gantry (starts centered at x=0)
+  const gantry = new THREE.Group();
+  const rearPost = new THREE.Mesh(
+    new THREE.BoxGeometry(0.28, 4.5, 0.34),
+    palette.brushedBrassMat
+  );
+  rearPost.position.set(0, 2.25, -2.2);
+  gantry.add(rearPost);
 
-  // Glowing Cyan RunAsPPL Energy Blast Shield rebounding incoming probe
-  const shieldMat = new THREE.MeshToonMaterial({
-    color: 0x38bdf8,
+  const boom = new THREE.Mesh(
+    new THREE.BoxGeometry(0.3, 0.24, 4.0),
+    palette.brushedBrassMat
+  );
+  boom.position.set(0, 4.35, -0.3);
+  gantry.add(boom);
+
+  const sweepMat = new THREE.MeshStandardMaterial({
+    color: 0xfacc15,
+    emissive: 0xfacc15,
+    emissiveIntensity: 0.75,
     transparent: true,
-    opacity: 0.62,
-    gradientMap: materials.gradientMap,
+    opacity: 0.26,
+    roughness: 0.2,
   });
-  const blastShield = new THREE.Mesh(new THREE.BoxGeometry(0.24, 2.35, 2.0), shieldMat);
-  blastShield.position.set(-1.55, 2.1, 0);
-  addAnimeInkEdges(blastShield, materials.inkLineMaterial, 22);
-  rightVault.add(blastShield);
-
-  const blockedProbe = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.9, 12), crimsonMat);
-  blockedProbe.rotation.z = Math.PI / 2;
-  blockedProbe.position.set(-2.1, 2.1, 0);
-  rightVault.add(blockedProbe);
-
-  const rightTex = createPlaqueTexture(
-    'RUNASPPL = 1 + VBS',
-    'STATUS_ACCESS_DENIED',
-    '#0C4A6E',
-    '#38BDF8',
-    '#E0F2FE'
+  const sweepPlane = new THREE.Mesh(
+    new THREE.BoxGeometry(0.16, 3.8, 3.2),
+    sweepMat
   );
-  textures.push(rightTex);
-  const rightPlaque = new THREE.Mesh(
-    new THREE.PlaneGeometry(3.2, 0.66),
-    new THREE.MeshBasicMaterial({ map: rightTex })
-  );
-  rightPlaque.position.set(0, 0.52, 1.12);
-  rightVault.add(rightPlaque);
-  root.add(rightVault);
-
-  // Prop 3: Sweeping Golden Forensic Audit Beam
-  const auditBar = new THREE.Mesh(
-    new THREE.BoxGeometry(0.16, 3.6, 2.9),
-    new THREE.MeshBasicMaterial({
-      color: 0xfacc15,
-      transparent: true,
-      opacity: 0.3,
-      toneMapped: false,
-    })
-  );
-  auditBar.position.set(-4.2, 2.1, 0.2);
-  root.add(auditBar);
+  sweepPlane.position.set(0, 2.3, 0.2);
+  gantry.add(sweepPlane);
+  root.add(gantry);
 
   const primaryAnchor = new THREE.Object3D();
-  primaryAnchor.position.set(-3.15, 3.45, 0.25);
+  primaryAnchor.position.set(-3.6, 2.0, 0.2);
   root.add(primaryAnchor);
 
   const secondaryAnchor = new THREE.Object3D();
-  secondaryAnchor.position.set(3.25, 3.45, 0.25);
+  secondaryAnchor.position.set(3.6, 2.0, 0.2);
   root.add(secondaryAnchor);
 
   return {
     root,
-    defaultCameraPos: new THREE.Vector3(0.0, 5.2, 15.2),
-    defaultCameraTarget: new THREE.Vector3(0.0, 2.55, 0.0),
+    defaultCameraPos: new THREE.Vector3(0.0, 5.0, 12.2),
+    defaultCameraTarget: new THREE.Vector3(0.0, 2.0, 0.2),
     primaryAnchor,
     secondaryAnchor,
-    particleCenter: new THREE.Vector3(0.0, 2.2, 0.2),
-    update: (timeSec, _phaseIndex, _isDark, cutawayMode: StandardCutawayMode = 'AUTO') => {
-      const s = evaluateLsassMemoryPplDiffState(timeSec, cutawayMode);
+    particleCenter: new THREE.Vector3(0.0, 2.1, 0.2),
+    update(timeSec, _phaseIndex, _isDark, cutawayMode) {
+      const mode: LsassCutawayMode =
+        cutawayMode === 'OPEN' || cutawayMode === 'SEALED' ? cutawayMode : 'AUTO';
+      const st = evaluateLsassMemoryPplDiffState(timeSec, mode);
 
-      auditBar.position.x = s.auditSweepX;
-      leftGlassMat.opacity = 0.46 - s.cutawayOpen * 0.36;
-      shieldMat.opacity = 0.55 + s.shieldRepelPulse * 0.35 - s.cutawayOpen * 0.2;
-      blockedProbe.position.x = -2.1 - Math.sin(timeSec * 6) * 0.14 * s.shieldRepelPulse;
-      shell.accentStripMat.color.setHex(s.shieldRepelPulse > 0.3 ? 0x38bdf8 : 0xe11d48);
+      gantry.position.x = st.auditSweepX;
+      leftVault.cutawayCover.rotation.x = -st.cutawayOpen * 1.25;
+      rightVault.cutawayCover.rotation.x = -st.cutawayOpen * 0.4;
+      leftVault.drawerMat.emissiveIntensity = 0.65;
+      rightVault.drawerMat.emissiveIntensity = 0.15;
+
+      shieldMat.emissiveIntensity = 0.45 + st.shieldRepelPulse * 0.85;
+      repelRing.scale.setScalar(0.85 + st.shieldRepelPulse * 0.4);
+      repelRingMat.emissiveIntensity = 0.35 + st.shieldRepelPulse * 0.95;
 
       return {
-        glitchIntensity: 0.14,
-        magicDustIntensity: 0.32 + s.shieldRepelPulse * 0.3,
-        stasisIntensity: s.shieldRepelPulse * 0.35,
-        brakeReleaseBoost: 0,
+        glitchIntensity: 0.22 + (1 - st.shieldRepelPulse) * 0.16,
+        magicDustIntensity: 0.22 + st.shieldRepelPulse * 0.38,
+        stasisIntensity: st.shieldRepelPulse * 0.42,
+        brakeReleaseBoost: st.shieldRepelPulse * 0.32,
       };
     },
-    dispose: () => disposeStepScene(root, textures, materials),
+    dispose() {
+      disposeStepScene(root, textures);
+    },
   };
 }

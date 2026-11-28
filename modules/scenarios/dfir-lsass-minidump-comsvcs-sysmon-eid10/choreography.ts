@@ -1,6 +1,7 @@
 export type LsassCutawayMode = 'AUTO' | 'OPEN' | 'SEALED';
 
-export const LSASS_TIMELINE_DURATION_SEC = 20.0;
+export const LSASS_TIMELINE_DURATION_SEC = 45.0;
+export const LSASS_STEP_DURATION_SEC = 24.0;
 
 export interface LsassChoreographyFrame {
   actIndex: 0 | 1 | 2 | 3 | 4;
@@ -42,6 +43,7 @@ function segment(t: number, start: number, end: number): number {
 /**
  * Pure deterministic 5-act choreography evaluator for Scenario #020
  * (Bank Safe-Deposit Vault Hall + Brass X-Ray Photographer Cart + Glass Sysmon Booth).
+ * MOD-19 calibrated: 45.0s briefing cycle, 24.0s per-section cycles.
  */
 export function evaluateLsassChoreography(
   tNormRaw: number,
@@ -55,13 +57,9 @@ export function evaluateLsassChoreography(
   else if (t >= 0.4) actIndex = 2;
   else if (t >= 0.2) actIndex = 1;
 
-  // Act 1 (0.00–0.20): Golden Inspector Badge glows & pins PID 684 plaque
   const badgeGlow = segment(t, 0.02, 0.16);
-
-  // Act 2 (0.20–0.40): Certified photographer cart (rundll32 + comsvcs.dll) glides to vault
   const photographerAdvance = segment(t, 0.2, 0.38);
 
-  // Act 3 (0.40–0.64): Vault cutaway glass lifts, X-ray lens widens (0x1010), crimson scan cone fires
   const autoCutaway = segment(t, 0.38, 0.46);
   const cutawayOpen =
     cutawayMode === 'OPEN' ? 1 : cutawayMode === 'SEALED' ? 0 : autoCutaway;
@@ -73,11 +71,9 @@ export function evaluateLsassChoreography(
         ? segment(t, 0.48, 0.56)
         : Math.max(0.2, 1 - segment(t, 0.66, 0.78) * 0.8);
 
-  // Act 4 (0.64–0.84): Instant MDMP Polaroid negative ejects onto packing table & slips into sleeve
   const polaroidEject = segment(t, 0.64, 0.74);
   const envelopeSealed = segment(t, 0.74, 0.83);
 
-  // Act 5 (0.84–1.00): Elevated glass guard booth triggers Sysmon EID 10 alert & CallTrace beam
   const boothAlarmActive = segment(t, 0.84, 0.9);
   const callTraceBeam = segment(t, 0.86, 0.96);
 
@@ -98,10 +94,6 @@ export function evaluateLsassChoreography(
   };
 }
 
-// ---------------------------------------------------------------------------
-// MOD-18 Standalone Per-Section Engines (Steps 1..4 + Memory Diff)
-// ---------------------------------------------------------------------------
-
 export interface LsassStep1State {
   phase: 0 | 1 | 2;
   badgeRise: number;
@@ -114,7 +106,11 @@ export function evaluateLsassStep1State(
   timeSec: number,
   cutawayMode: LsassCutawayMode = 'AUTO'
 ): LsassStep1State {
-  const t = clamp01((((timeSec % 15) + 15) % 15) / 15);
+  const t = clamp01(
+    (((timeSec % LSASS_STEP_DURATION_SEC) + LSASS_STEP_DURATION_SEC) %
+      LSASS_STEP_DURATION_SEC) /
+      LSASS_STEP_DURATION_SEC
+  );
   const phase: 0 | 1 | 2 = t < 1 / 3 ? 0 : t < 2 / 3 ? 1 : 2;
   const badgeRise = segment(t, 0.04, 0.34);
   const directoryScan = segment(t, 0.34, 0.68);
@@ -137,8 +133,12 @@ export function evaluateLsassStep2State(
   timeSec: number,
   cutawayMode: LsassCutawayMode = 'AUTO'
 ): LsassStep2State {
-  const t = clamp01((((timeSec % 15) + 15) % 15) / 15);
-  const phase: 0 | 1 | 2 = t < 4.8 / 15 ? 0 : t < 9.8 / 15 ? 1 : 2;
+  const t = clamp01(
+    (((timeSec % LSASS_STEP_DURATION_SEC) + LSASS_STEP_DURATION_SEC) %
+      LSASS_STEP_DURATION_SEC) /
+      LSASS_STEP_DURATION_SEC
+  );
+  const phase: 0 | 1 | 2 = t < 1 / 3 ? 0 : t < 2 / 3 ? 1 : 2;
   const cartRoll = segment(t, 0.04, 0.32);
   const apertureOpen = segment(t, 0.32, 0.62);
   const xrayConeActive = segment(t, 0.62, 0.92);
@@ -161,8 +161,12 @@ export function evaluateLsassStep3State(
   timeSec: number,
   cutawayMode: LsassCutawayMode = 'AUTO'
 ): LsassStep3State {
-  const t = clamp01((((timeSec % 15) + 15) % 15) / 15);
-  const phase: 0 | 1 | 2 = t < 4.5 / 15 ? 0 : t < 9.8 / 15 ? 1 : 2;
+  const t = clamp01(
+    (((timeSec % LSASS_STEP_DURATION_SEC) + LSASS_STEP_DURATION_SEC) %
+      LSASS_STEP_DURATION_SEC) /
+      LSASS_STEP_DURATION_SEC
+  );
+  const phase: 0 | 1 | 2 = t < 1 / 3 ? 0 : t < 2 / 3 ? 1 : 2;
   const flashIntensity =
     t < 0.36 ? segment(t, 0.04, 0.2) * (1 - segment(t, 0.24, 0.36) * 0.6) : 0.2;
   const negativeEject = segment(t, 0.3, 0.66);
@@ -193,8 +197,12 @@ export function evaluateLsassStep4State(
   timeSec: number,
   cutawayMode: LsassCutawayMode = 'AUTO'
 ): LsassStep4State {
-  const t = clamp01((((timeSec % 15) + 15) % 15) / 15);
-  const phase: 0 | 1 | 2 = t < 4.8 / 15 ? 0 : t < 10 / 15 ? 1 : 2;
+  const t = clamp01(
+    (((timeSec % LSASS_STEP_DURATION_SEC) + LSASS_STEP_DURATION_SEC) %
+      LSASS_STEP_DURATION_SEC) /
+      LSASS_STEP_DURATION_SEC
+  );
+  const phase: 0 | 1 | 2 = t < 1 / 3 ? 0 : t < 2 / 3 ? 1 : 2;
   const boothAlarm = segment(t, 0.04, 0.3);
   const callTraceBeam = segment(t, 0.32, 0.65);
   const pplShieldDrop = segment(t, 0.66, 0.94);
@@ -222,13 +230,17 @@ export function evaluateLsassMemoryPplDiffState(
   timeSec: number,
   cutawayMode: LsassCutawayMode = 'AUTO'
 ): LsassMemoryPplDiffState {
-  const t = clamp01((((timeSec % 15) + 15) % 15) / 15);
+  const t = clamp01(
+    (((timeSec % LSASS_STEP_DURATION_SEC) + LSASS_STEP_DURATION_SEC) %
+      LSASS_STEP_DURATION_SEC) /
+      LSASS_STEP_DURATION_SEC
+  );
   const phase: 0 | 1 | 2 = t < 1 / 3 ? 0 : t < 2 / 3 ? 1 : 2;
-  const auditSweepX = -4.2 + segment(t, 0.06, 0.92) * 8.4;
+  // Centered start at x=0 to keep Storyboard HUD clear at t=0
+  const auditSweepX = Math.sin(segment(t, 0.06, 0.94) * Math.PI * 1.5) * 3.4;
   const shieldRepelPulse = segment(t, 0.64, 0.94);
   const autoCut = segment(t, 0.16, 0.38);
   const cutawayOpen =
     cutawayMode === 'OPEN' ? 1 : cutawayMode === 'SEALED' ? 0 : autoCut;
   return { phase, auditSweepX, shieldRepelPulse, cutawayOpen };
 }
-

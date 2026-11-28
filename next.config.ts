@@ -41,7 +41,7 @@ const nextConfig: NextConfig = {
     // keep script/style/connect working when the document is framed or proxied.
     const csp = [
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://*.run.app https://*.us-east1.run.app",
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://*.run.app https://*.us-east1.run.app",
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://*.run.app https://*.us-east1.run.app",
       "font-src 'self' https://fonts.gstatic.com data: https://*.run.app https://*.us-east1.run.app",
       "img-src 'self' data: blob: https://picsum.photos https://*.run.app https://*.us-east1.run.app",

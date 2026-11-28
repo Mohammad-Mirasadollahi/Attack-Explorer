@@ -4,7 +4,7 @@
  * Pure, deterministic, side-effect-free math — unit tested via `node:test`.
  */
 
-export const DNSTUN_BRIEFING_DURATION_SEC = 20;
+export const DNSTUN_BRIEFING_DURATION_SEC = 45;
 
 export type DnsTunnelCutawayMode =
   | 'LEDGER_SLICING'
@@ -43,8 +43,8 @@ export function evaluateDnsTunnelChoreography(
     ((elapsedSec % DNSTUN_BRIEFING_DURATION_SEC) + DNSTUN_BRIEFING_DURATION_SEC) %
     DNSTUN_BRIEFING_DURATION_SEC;
 
-  if (t < 4.2) {
-    const p = seg(t, 0, 4.2);
+  if (t < 9.45) {
+    const p = seg(t, 0, 9.45);
     return {
       actIndex: 1,
       cutawayMode: 'LEDGER_SLICING',
@@ -58,8 +58,8 @@ export function evaluateDnsTunnelChoreography(
     };
   }
 
-  if (t < 8.8) {
-    const p = seg(t, 4.2, 8.8);
+  if (t < 19.8) {
+    const p = seg(t, 9.45, 19.8);
     return {
       actIndex: 2,
       cutawayMode: 'DESK_ATTRIBUTION',
@@ -73,8 +73,8 @@ export function evaluateDnsTunnelChoreography(
     };
   }
 
-  if (t < 13.8) {
-    const p = seg(t, 8.8, 13.8);
+  if (t < 31.05) {
+    const p = seg(t, 19.8, 31.05);
     return {
       actIndex: 3,
       cutawayMode: 'LIGHTHOUSE_RELAY',
@@ -88,8 +88,8 @@ export function evaluateDnsTunnelChoreography(
     };
   }
 
-  if (t < 17.0) {
-    const p = seg(t, 13.8, 17.0);
+  if (t < 38.25) {
+    const p = seg(t, 31.05, 38.25);
     return {
       actIndex: 4,
       cutawayMode: 'ENTROPY_ALARM',
@@ -103,7 +103,7 @@ export function evaluateDnsTunnelChoreography(
     };
   }
 
-  const p = seg(t, 17.0, 20.0);
+  const p = seg(t, 38.25, 45.0);
   return {
     actIndex: 5,
     cutawayMode: 'SINKHOLE_NET',
@@ -117,7 +117,7 @@ export function evaluateDnsTunnelChoreography(
   };
 }
 
-export const DNSTUN_STEP_DURATION_SEC = 15;
+export const DNSTUN_STEP_DURATION_SEC = 24;
 export type DnsTunnelStepCutawayMode = 'AUTO' | 'OPEN' | 'SEALED';
 
 function smooth(t: number, start: number, end: number): number {
@@ -171,7 +171,7 @@ export function evaluateDnstunStep2State(
   const pigeonArcProgress = smooth(t, 0.04, 0.56);
   const lanternReplyPulse = smooth(t, 0.38, 0.74);
   const zeekHubMonitor = smooth(t, 0.68, 0.94);
-  const autoCut = smooth(t, 0.16, 0.30);
+  const autoCut = smooth(t, 0.16, 0.3);
   const cutawayOpen =
     cutawayMode === 'OPEN' ? 1 : cutawayMode === 'SEALED' ? 0 : autoCut;
   return {
@@ -200,7 +200,7 @@ export function evaluateDnstunStep3State(
   const baselineCalmLevel = smooth(t, 0.04, 0.32);
   const entropySpikeHeight = smooth(t, 0.32, 0.68);
   const nodAlarmFlare = smooth(t, 0.66, 0.94);
-  const autoCut = smooth(t, 0.16, 0.30);
+  const autoCut = smooth(t, 0.16, 0.3);
   const cutawayOpen =
     cutawayMode === 'OPEN' ? 1 : cutawayMode === 'SEALED' ? 0 : autoCut;
   return {
@@ -256,7 +256,7 @@ export function evaluateDnstunMemoryDiffState(
   const t = clamp01(tNormRaw);
   const phaseIndex = t < 1 / 3 ? 0 : t < 2 / 3 ? 1 : 2;
   const stagingChurnPulse = smooth(t, 0.04, 0.34);
-  const forensicBeamSweep = smooth(t, 0.30, 0.72);
+  const forensicBeamSweep = smooth(t, 0.3, 0.72);
   const rpzSinkholeGlow = smooth(t, 0.68, 0.94);
   const autoCut = smooth(t, 0.12, 0.26);
   const cutawayOpen =
@@ -269,4 +269,3 @@ export function evaluateDnstunMemoryDiffState(
     cutawayOpen,
   };
 }
-

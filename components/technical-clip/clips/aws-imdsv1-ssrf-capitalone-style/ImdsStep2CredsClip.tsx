@@ -50,24 +50,33 @@ export function ImdsStep2CredsClip() {
   const build = useCallback(({ root, setBeat }: ClipTimelineApi) => {
     const q = (sel: string) => root.querySelectorAll(sel);
     const tl = gsap.timeline();
-    tl.set(q('.imds2-w1, .imds2-w2'), { strokeDasharray: 280, strokeDashoffset: 280 });
-    tl.set(q('.imds2-mid, .imds2-right, .imds2-bar'), { autoAlpha: 0, y: 12 });
+
+    tl.set(q('.imds2-lever'), { rotation: -26, transformOrigin: '10px 64px' });
+    tl.set(q('.imds2-w1, .imds2-w2'), { strokeDasharray: 220, strokeDashoffset: 220 });
+    tl.set(q('.imds2-mid'), { opacity: 0.3 });
+    tl.set(q('.imds2-keycard'), { y: -44, opacity: 0 });
+    tl.set(q('.imds2-right'), { opacity: 0.28 });
+    tl.set(q('.imds2-radar-sweep'), { rotation: -45, transformOrigin: '60px 60px' });
+    tl.set(q('.imds2-bar'), { opacity: 0.25, y: 12 });
 
     tl.addLabel('b0').call(() => setBeat(0), [], 'b0');
+    tl.to(q('.imds2-lever'), { rotation: 24, duration: clipPace.travel, ease: 'power2.inOut' }, 'b0');
     tl.to(q('.imds2-w1'), { strokeDashoffset: 0, duration: clipPace.travel, ease: 'none' }, 'b0');
     tl.to({}, { duration: clipPace.hold });
 
     tl.addLabel('b1').call(() => setBeat(1), [], 'b1');
-    tl.to(q('.imds2-mid'), { autoAlpha: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'b1');
+    tl.to(q('.imds2-mid'), { opacity: 1, duration: 0.45, ease: 'power2.out' }, 'b1');
+    tl.to(q('.imds2-keycard'), { y: 0, opacity: 1, duration: clipPace.teach, ease: 'back.out(1.6)' }, 'b1+=0.15');
     tl.to({}, { duration: clipPace.hold });
 
     tl.addLabel('b2').call(() => setBeat(2), [], 'b2');
-    tl.to(q('.imds2-w2'), { strokeDashoffset: 0, duration: 0.7, ease: 'none' }, 'b2');
-    tl.to(q('.imds2-right'), { autoAlpha: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'b2+=0.35');
+    tl.to(q('.imds2-w2'), { strokeDashoffset: 0, duration: 0.75, ease: 'none' }, 'b2');
+    tl.to(q('.imds2-right'), { opacity: 1, duration: 0.45, ease: 'power2.out' }, 'b2+=0.2');
+    tl.to(q('.imds2-radar-sweep'), { rotation: 240, duration: clipPace.teach, ease: 'power2.inOut' }, 'b2+=0.25');
     tl.to({}, { duration: clipPace.hold });
 
     tl.addLabel('b3').call(() => setBeat(3), [], 'b3');
-    tl.to(q('.imds2-bar'), { autoAlpha: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'b3');
+    tl.to(q('.imds2-bar'), { opacity: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'b3');
     tl.to({}, { duration: clipPace.end });
     return tl;
   }, []);
@@ -81,8 +90,30 @@ export function ImdsStep2CredsClip() {
       cameras={CAMERAS}
       build={build}
     >
-      <svg viewBox="0 0 1200 640" className="block h-full w-full" role="img" aria-label="Temporary AWS STS credentials returned by IMDSv1 and reused outside AWS">
+      <svg
+        viewBox="0 0 1200 640"
+        className="block h-full w-full"
+        role="img"
+        aria-label="Temporary AWS STS credentials dispensed by IMDSv1 and detected by GuardDuty outside AWS"
+      >
+        <defs>
+          <linearGradient id="imds2-slate" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#1e293b" />
+            <stop offset="100%" stopColor="#0b1220" />
+          </linearGradient>
+          <linearGradient id="imds2-gold" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#fef08a" />
+            <stop offset="48%" stopColor="#f59e0b" />
+            <stop offset="100%" stopColor="#92400e" />
+          </linearGradient>
+          <radialGradient id="imds2-radar" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#f43f5e" stopOpacity="0.45" />
+            <stop offset="100%" stopColor="#0f172a" stopOpacity="0.05" />
+          </radialGradient>
+        </defs>
+
         <FilmBackdrop prefix="imds2" />
+
         <text x="28" y="30" fill="#94a3b8" fontSize="12" fontFamily={FONT} letterSpacing="0.12em">
           IMDSV1 CREDENTIAL HARVEST · TEMPORARY STS TOKEN EXFILTRATION
         </text>
@@ -90,56 +121,170 @@ export function ImdsStep2CredsClip() {
           ISRM-WAF-ROLE · ASIA...
         </text>
 
-        <rect x="40" y="138" width="300" height="314" rx="14" fill="#1e293b" stroke="#f59e0b" strokeWidth="2.4" />
-        <text x="190" y="172" textAnchor="middle" fill="#fde68a" fontSize="13" fontWeight="700" fontFamily={FONT}>ROLE METADATA QUERY</text>
-        <text x="190" y="198" textAnchor="middle" fill="#f8fafc" fontSize="12" fontWeight="700" fontFamily={FONT}>Second SSRF GET Call</text>
-        <rect x="62" y="222" width="256" height="98" rx="10" fill="#451a03" stroke="#f59e0b" strokeWidth="1.8" />
-        <text x="190" y="250" textAnchor="middle" fill="#fef08a" fontSize="11.5" fontWeight="700" fontFamily={FONT}>GET .../ISRM-WAF-Role</text>
-        <text x="190" y="276" textAnchor="middle" fill="#fcd34d" fontSize="10.5" fontFamily={FONT}>Link-Local 169.254.169.254</text>
-        <text x="190" y="298" textAnchor="middle" fill="#fde68a" fontSize="10.5" fontFamily={FONT}>No PUT Token Check</text>
-        <rect x="62" y="336" width="256" height="92" rx="10" fill="#0f172a" stroke="#64748b" strokeWidth="1.6" />
-        <text x="190" y="366" textAnchor="middle" fill="#cbd5e1" fontSize="11.5" fontWeight="700" fontFamily={FONT}>Over-Privileged Role</text>
-        <text x="190" y="394" textAnchor="middle" fill="#94a3b8" fontSize="10.5" fontFamily={FONT}>WAF role holds broad s3:*</text>
-        <text x="190" y="414" textAnchor="middle" fill="#94a3b8" fontSize="10.5" fontFamily={FONT}>read permissions across buckets</text>
+        {/* Left Bay: Unlatched Brass Lever Dispenser */}
+        <rect x="38" y="102" width="292" height="368" rx="16" fill="url(#imds2-slate)" stroke="#f59e0b" strokeWidth="2.4" />
+        <rect x="54" y="114" width="260" height="34" rx="6" fill="#451a03" stroke="#f59e0b" strokeWidth="1.2" />
+        <text x="184" y="136" textAnchor="middle" fill="#fde68a" fontSize="12" fontWeight="700" fontFamily={FONT}>
+          ROLE METADATA QUERY · GET #2
+        </text>
 
-        <line className="imds2-w1" x1="344" y1="295" x2="416" y2="295" stroke="#f59e0b" strokeWidth="4" />
+        <rect x="56" y="168" width="256" height="126" rx="10" fill="#090f1a" stroke="#d97706" strokeWidth="2" />
+        <text x="150" y="198" textAnchor="middle" fill="#fef08a" fontSize="11" fontWeight="700" fontFamily={FONT}>
+          GET .../ISRM-WAF-Role
+        </text>
+        <text x="150" y="224" textAnchor="middle" fill="#fcd34d" fontSize="10.2" fontFamily={FONT}>
+          169.254.169.254:80
+        </text>
+        <text x="150" y="248" textAnchor="middle" fill="#fda4af" fontSize="10" fontFamily={FONT}>
+          Unlatched Lever · Zero Token
+        </text>
+        <text x="150" y="272" textAnchor="middle" fill="#94a3b8" fontSize="9.8" fontFamily={FONT}>
+          No CloudTrail event logged
+        </text>
 
-        <g className="imds2-mid">
-          <rect x="420" y="138" width="340" height="314" rx="16" fill="#0f172a" stroke="#f43f5e" strokeWidth="2.4" />
-          <text x="590" y="172" textAnchor="middle" fill="#fda4af" fontSize="13" fontWeight="700" fontFamily={FONT}>STS JSON CREDENTIAL BLOB</text>
-          <text x="590" y="196" textAnchor="middle" fill="#e2e8f0" fontSize="11.5" fontFamily={FONT}>Returned Through Proxy Body</text>
-          <rect x="442" y="218" width="296" height="106" rx="10" fill="#450a0a" stroke="#f43f5e" strokeWidth="2" />
-          <text x="590" y="246" textAnchor="middle" fill="#fecaca" fontSize="11.5" fontWeight="700" fontFamily={FONT}>AccessKeyId: ASIAIOSFODNN7</text>
-          <text x="590" y="274" textAnchor="middle" fill="#fde68a" fontSize="10.5" fontFamily={FONT}>SecretAccessKey: wJalrXUtn...</text>
-          <text x="590" y="298" textAnchor="middle" fill="#fca5a5" fontSize="10.5" fontFamily={FONT}>Token: IQoJb3JpZ2luX2Vj...</text>
-          <rect x="442" y="340" width="296" height="88" rx="10" fill="#1e293b" stroke="#64748b" strokeWidth="1.6" />
-          <text x="590" y="368" textAnchor="middle" fill="#cbd5e1" fontSize="11.5" fontWeight="700" fontFamily={FONT}>6-Hour Portable Lease</text>
-          <text x="590" y="394" textAnchor="middle" fill="#94a3b8" fontSize="10.5" fontFamily={FONT}>Works from any external host</text>
+        {/* Mechanical Brass Dispenser Lever */}
+        <g transform="translate(262, 186)">
+          <rect x="0" y="54" width="24" height="30" rx="4" fill="#334155" stroke="#94a3b8" />
+          <g className="imds2-lever">
+            <rect x="7" y="10" width="8" height="58" rx="4" fill="url(#imds2-gold)" />
+            <circle cx="11" cy="10" r="10" fill="#ef4444" stroke="#fecaca" strokeWidth="1.8" />
+          </g>
         </g>
 
-        <line className="imds2-w2" x1="764" y1="295" x2="836" y2="295" stroke="#38bdf8" strokeWidth="4" />
+        <rect x="56" y="314" width="256" height="136" rx="10" fill="#0f172a" stroke="#475569" strokeWidth="1.6" />
+        <text x="184" y="344" textAnchor="middle" fill="#cbd5e1" fontSize="11.5" fontWeight="700" fontFamily={FONT}>
+          OVER-PRIVILEGED IAM ROLE
+        </text>
+        <text x="184" y="372" textAnchor="middle" fill="#fde68a" fontSize="10.2" fontFamily={FONT}>
+          s3:ListAllMyBuckets · s3:GetObject
+        </text>
+        <text x="184" y="396" textAnchor="middle" fill="#94a3b8" fontSize="10" fontFamily={FONT}>
+          Attached directly to public WAF EC2
+        </text>
+        <text x="184" y="420" textAnchor="middle" fill="#fca5a5" fontSize="10" fontFamily={FONT}>
+          No aws:SourceVpce policy restriction
+        </text>
 
-        <g className="imds2-right">
-          <rect x="840" y="138" width="320" height="314" rx="16" fill="#1e293b" stroke="#38bdf8" strokeWidth="2.4" />
-          <text x="1000" y="172" textAnchor="middle" fill="#7dd3fc" fontSize="13" fontWeight="700" fontFamily={FONT}>GUARDDUTY DETECTION</text>
-          <text x="1000" y="198" textAnchor="middle" fill="#f8fafc" fontSize="12" fontWeight="700" fontFamily={FONT}>Off-Instance Role Abuse</text>
-          <rect x="862" y="224" width="276" height="106" rx="10" fill="#082f49" stroke="#38bdf8" strokeWidth="2" />
-          <text x="1000" y="254" textAnchor="middle" fill="#bae6fd" fontSize="11.5" fontWeight="700" fontFamily={FONT}>InstanceCredentialExfiltration</text>
-          <text x="1000" y="282" textAnchor="middle" fill="#fde68a" fontSize="10.5" fontFamily={FONT}>OutsideAWS Finding Fired</text>
-          <text x="1000" y="306" textAnchor="middle" fill="#7dd3fc" fontSize="10.5" fontFamily={FONT}>IP != EC2 VPC Endpoint</text>
-          <rect x="862" y="346" width="276" height="82" rx="10" fill="#052e16" stroke="#22c55e" strokeWidth="1.8" />
-          <text x="1000" y="376" textAnchor="middle" fill="#86efac" fontSize="11.5" fontWeight="700" fontFamily={FONT}>IMMEDIATE RESPONSE</text>
-          <text x="1000" y="402" textAnchor="middle" fill="#cbd5e1" fontSize="10.5" fontFamily={FONT}>Attach RevokeOldSessions policy</text>
+        {/* Connector Tube 1 */}
+        <line x1="332" y1="226" x2="396" y2="226" stroke="#334155" strokeWidth="10" strokeLinecap="round" />
+        <line className="imds2-w1" x1="334" y1="226" x2="394" y2="226" stroke="#f59e0b" strokeWidth="4.5" strokeDasharray="10 6" />
+
+        {/* Center Bay: Minted Gold STS Master Keycard */}
+        <g transform="translate(398, 102)">
+          <g className="imds2-mid">
+            <rect x="0" y="0" width="388" height="368" rx="16" fill="url(#imds2-slate)" stroke="#f43f5e" strokeWidth="2.4" />
+            <rect x="16" y="12" width="356" height="34" rx="6" fill="#450a0a" stroke="#f43f5e" strokeWidth="1.2" />
+            <text x="194" y="34" textAnchor="middle" fill="#fda4af" fontSize="12" fontWeight="700" fontFamily={FONT}>
+              STS JSON CREDENTIAL PAYLOAD (1,342 B)
+            </text>
+
+            {/* Dispenser Chute Slot */}
+            <rect x="34" y="60" width="320" height="14" rx="5" fill="#020617" stroke="#64748b" />
+
+            {/* Ejected Golden Master Keycard */}
+            <g transform="translate(40, 82)">
+              <g className="imds2-keycard">
+                <rect x="0" y="0" width="308" height="162" rx="12" fill="url(#imds2-gold)" stroke="#fef9c3" strokeWidth="2.4" />
+                <rect x="12" y="12" width="284" height="138" rx="8" fill="#1c1917" />
+                {/* Chip Emblem */}
+                <rect x="26" y="26" width="42" height="32" rx="5" fill="url(#imds2-gold)" stroke="#fef08a" strokeWidth="1.2" />
+                <line x1="26" y1="42" x2="68" y2="42" stroke="#78350f" strokeWidth="1.5" />
+                <line x1="47" y1="26" x2="47" y2="58" stroke="#78350f" strokeWidth="1.5" />
+                <text x="82" y="39" fill="#fde68a" fontSize="11.5" fontWeight="800" fontFamily={FONT}>
+                  AWS STS MASTER PASS
+                </text>
+                <text x="82" y="55" fill="#fb7185" fontSize="9.8" fontWeight="700" fontFamily={FONT}>
+                  VALID 6 HOURS · PORTABLE
+                </text>
+                <text x="26" y="84" fill="#fef08a" fontSize="10.8" fontWeight="700" fontFamily={FONT}>
+                  AccessKeyId: ASIAIOSFODNN7
+                </text>
+                <text x="26" y="106" fill="#fcd34d" fontSize="10.2" fontFamily={FONT}>
+                  SecretAccessKey: wJalrXUtn...
+                </text>
+                <text x="26" y="128" fill="#fda4af" fontSize="10.2" fontFamily={FONT}>
+                  Token: IQoJb3JpZ2luX2Vj...
+                </text>
+              </g>
+            </g>
+
+            <rect x="26" y="266" width="336" height="84" rx="10" fill="#180710" stroke="#e11d48" strokeWidth="1.6" />
+            <text x="194" y="294" textAnchor="middle" fill="#fecaca" fontSize="11.5" fontWeight="700" fontFamily={FONT}>
+              ZERO IP BINDING BY DEFAULT
+            </text>
+            <text x="194" y="318" textAnchor="middle" fill="#cbd5e1" fontSize="10.2" fontFamily={FONT}>
+              Relayed through nginx body straight to 198.51.100.88
+            </text>
+            <text x="194" y="338" textAnchor="middle" fill="#fde68a" fontSize="10" fontFamily={FONT}>
+              Signs SigV4 API requests from any internet host
+            </text>
+          </g>
         </g>
 
-        <g className="imds2-bar">
-          <rect x="110" y="504" width="980" height="88" rx="12" fill="#1e1b4b" stroke="#818cf8" strokeWidth="2.4" />
-          <text x="600" y="538" textAnchor="middle" fill="#e0e7ff" fontSize="14" fontWeight="700" fontFamily={FONT}>
-            CLOUD TELEMETRY: GuardDuty spots EC2 role credentials invoked from external non-AWS IP addresses
-          </text>
-          <text x="600" y="566" textAnchor="middle" fill="#fde68a" fontSize="12" fontFamily={FONT}>
-            Bind IAM roles with aws:SourceVpce conditions so stolen tokens fail outside private VPC endpoints
-          </text>
+        {/* Connector Tube 2 */}
+        <line x1="788" y1="226" x2="852" y2="226" stroke="#334155" strokeWidth="10" strokeLinecap="round" />
+        <line className="imds2-w2" x1="790" y1="226" x2="850" y2="226" stroke="#38bdf8" strokeWidth="4.5" strokeDasharray="10 6" />
+
+        {/* Right Bay: GuardDuty Off-Property Radar */}
+        <g transform="translate(854, 102)">
+          <g className="imds2-right">
+            <rect x="0" y="0" width="308" height="368" rx="16" fill="url(#imds2-slate)" stroke="#38bdf8" strokeWidth="2.4" />
+            <rect x="16" y="12" width="276" height="34" rx="6" fill="#082f49" stroke="#38bdf8" strokeWidth="1.2" />
+            <text x="154" y="34" textAnchor="middle" fill="#7dd3fc" fontSize="12" fontWeight="700" fontFamily={FONT}>
+              GUARDDUTY PERIMETER RADAR
+            </text>
+
+            {/* Sweeping Radar Scope */}
+            <g transform="translate(94, 62)">
+              <circle cx="60" cy="60" r="54" fill="url(#imds2-radar)" stroke="#38bdf8" strokeWidth="2" />
+              <circle cx="60" cy="60" r="34" fill="none" stroke="#1e3a8a" strokeDasharray="4 4" />
+              <circle cx="60" cy="60" r="14" fill="none" stroke="#1e3a8a" />
+              <g className="imds2-radar-sweep">
+                <line x1="60" y1="60" x2="60" y2="10" stroke="#f43f5e" strokeWidth="3" strokeLinecap="round" />
+                <path d="M60 60 L60 10 A50 50 0 0 1 98 28 Z" fill="#f43f5e" opacity="0.28" />
+              </g>
+              <circle cx="92" cy="36" r="5" fill="#fb7185" stroke="#ffffff" strokeWidth="1.4" />
+            </g>
+
+            <rect x="24" y="186" width="260" height="84" rx="10" fill="#450a0a" stroke="#f43f5e" strokeWidth="1.8" />
+            <text x="154" y="212" textAnchor="middle" fill="#fecaca" fontSize="10.8" fontWeight="700" fontFamily={FONT}>
+              InstanceCredentialExfiltration
+            </text>
+            <text x="154" y="234" textAnchor="middle" fill="#fde68a" fontSize="10.5" fontWeight="700" fontFamily={FONT}>
+              .OutsideAWS ALERT FIRED
+            </text>
+            <text x="154" y="256" textAnchor="middle" fill="#fda4af" fontSize="9.8" fontFamily={FONT}>
+              Caller IP != EC2 VPC Endpoint
+            </text>
+
+            <rect x="24" y="284" width="260" height="66" rx="10" fill="#052e16" stroke="#22c55e" strokeWidth="1.8" />
+            <text x="154" y="310" textAnchor="middle" fill="#86efac" fontSize="11" fontWeight="700" fontFamily={FONT}>
+              CONTAINMENT ACTION
+            </text>
+            <text x="154" y="332" textAnchor="middle" fill="#cbd5e1" fontSize="10" fontFamily={FONT}>
+              Attach AWSRevokeOlderSessions
+            </text>
+          </g>
+        </g>
+
+        {/* Bottom Telemetry Bar */}
+        <g transform="translate(88, 506)">
+          <g className="imds2-bar">
+            <rect x="0" y="0" width="1024" height="90" rx="12" fill="#1e1b4b" stroke="#818cf8" strokeWidth="2.4" />
+            <rect x="18" y="18" width="154" height="54" rx="8" fill="#312e81" stroke="#a5b4fc" strokeWidth="1.6" />
+            <text x="95" y="42" textAnchor="middle" fill="#e0e7ff" fontSize="12" fontWeight="700" fontFamily={FONT}>
+              GUARDDUTY
+            </text>
+            <text x="95" y="60" textAnchor="middle" fill="#fde68a" fontSize="10" fontFamily={FONT}>
+              T1552.005
+            </text>
+            <text x="194" y="40" fill="#e0e7ff" fontSize="13.5" fontWeight="700" fontFamily={FONT}>
+              CLOUD TELEMETRY: GuardDuty spots EC2 role credentials invoked from external non-AWS IP addresses
+            </text>
+            <text x="194" y="66" fill="#fde68a" fontSize="11.5" fontFamily={FONT}>
+              Bind IAM roles with aws:SourceVpce conditions so stolen tokens fail outside private VPC endpoints
+            </text>
+          </g>
         </g>
       </svg>
     </AnimeClipStage>

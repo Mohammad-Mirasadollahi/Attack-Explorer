@@ -12,46 +12,38 @@ const BEATS = [
   {
     id: 0,
     tag: '01',
-    title: 'Signed amsi.dll code pages start locked as Read-Execute (0x20)',
-    story:
-      'The blue glass safety hatch over the six inspection fuses is bolted shut so no script can overwrite live scanner code.',
-    technical:
-      'amsi.dll!.text @ 0x7FF9C2142840 is mapped shared SEC_IMAGE with PAGE_EXECUTE_READ (0x20).',
+    title: 'The amsi.dll .text page starts locked as PAGE_EXECUTE_READ (0x20), preventing direct writes',
+    story: 'A heavy frosted glass shield bolts shut over the 6-pin alarm circuit so nobody can alter the wiring.',
+    technical: 'Attempting to write bytes directly to 0x7FFA841238A0 triggers STATUS_ACCESS_VIOLATION.',
   },
   {
     id: 1,
     tag: '02',
-    title: 'VirtualProtect crosses into Ring 0 via NtProtectVirtualMemory',
-    story:
-      'The technician fits the brass master wrench onto the hatch bolt and requests write access to that exact 4 KB slot.',
-    technical:
-      'kernel32!VirtualProtect(0x7FF9C2142840, 6, PAGE_EXECUTE_READWRITE [0x40], &oldProtect) -> ntdll!NtProtectVirtualMemory.',
+    title: 'The stager invokes VirtualProtect(addr, 6, PAGE_EXECUTE_READWRITE, &oldProtect)',
+    story: 'The intruder turns a heavy brass wrench on the glass hatch, swinging the protection dial to amber.',
+    technical: 'VirtualProtect calls NtProtectVirtualMemory to flip the page flags from 0x20 (RX) to 0x40 (RWX).',
   },
   {
     id: 2,
     tag: '03',
-    title: 'Copy-on-Write forks a private writable RWX page for PID 5412',
-    story:
-      'The blue seal fractures and the hatch swings open under an amber glow exclusively inside this workshop room without touching other rooms.',
-    technical:
-      'Page Table Entry flips 0x20 (RX) -> 0x40 (RWX) via Copy-on-Write; System32\\amsi.dll on disk stays untouched.',
+    title: 'Windows splits the shared clean page into a private Copy-on-Write RWX page for this process',
+    story: 'The workshop alarm board unlocks its glass cover and glows bright warning amber—wide open for rewiring.',
+    technical: 'Modifying an image-backed .text page breaks shared working-set mapping, leaving a permanent forensic flag.',
   },
   {
     id: 3,
     tag: '04',
-    title: 'Kernel ETW-Ti fires EtwTiLogProtectVM (tamper-resistant witness)',
-    story:
-      'The instant the glass seal breaks, a violet ultraviolet sensor mounted on the hatch hinge flashes straight up to the control room.',
-    technical:
-      'Microsoft-Windows-Threat-Intelligence emits EtwTiLogProtectVM (Target: amsi.dll, Old: 0x20, New: 0x40).',
+    title: 'ETW-Ti NtProtectVirtualMemory telemetry catches RX-to-RWX flips on amsi.dll in real time',
+    story: 'An infrared tripwire above the glass hatch instantly flags the moment anyone unlocks the security fuse box.',
+    technical: 'Alert on NtProtectVirtualMemory(0x40 PAGE_EXECUTE_READWRITE) targeting amsi.dll or ntdll.dll.',
   },
 ];
 
 const CAMERAS = [
   { id: 'WIDE', transform: 'scale(1)' },
-  { id: 'SYSCALL', transform: 'scale(1.22) translate(-60px, -25px)' },
-  { id: 'PTE FLIP', transform: 'scale(1.28) translate(-210px, -30px)' },
-  { id: 'ETW-TI RING 0', transform: 'scale(1.25) translate(-50px, -110px)' },
+  { id: 'RX LOCKED', transform: 'scale(1.24) translate(105px, -20px)' },
+  { id: 'RWX FLIP', transform: 'scale(1.26) translate(-10px, -20px)' },
+  { id: 'ETW-TI', transform: 'scale(1.24) translate(-40px, -110px)' },
 ];
 
 export function AmsiStep2VirtualProtectClip() {
@@ -59,35 +51,29 @@ export function AmsiStep2VirtualProtectClip() {
     const q = (sel: string) => root.querySelectorAll(sel);
     const tl = gsap.timeline();
 
-    tl.set(q('.vp-call-line'), { strokeDasharray: 280, strokeDashoffset: 280 });
-    tl.set(q('.rwx-state, .cow-badge, .etw-beacon'), { autoAlpha: 0, y: 10 });
-    tl.set(q('.rx-state'), { autoAlpha: 1 });
+    tl.set(q('.amsi2-w1, .amsi2-w2'), { strokeDasharray: 220, strokeDashoffset: 220 });
+    tl.set(q('.amsi2-rwx'), { opacity: 0, scale: 0.9, transformOrigin: '170px 60px' });
+    tl.set(q('.amsi2-right'), { opacity: 0.28 });
+    tl.set(q('.amsi2-cow'), { y: -20, opacity: 0 });
+    tl.set(q('.amsi2-bar'), { opacity: 0.25, y: 12 });
 
-    // Beat 0: Locked RX 0x20 baseline
-    tl.addLabel('beat0');
-    tl.call(() => setBeat(0), [], 'beat0');
+    tl.addLabel('b0').call(() => setBeat(0), [], 'b0');
+    tl.to(q('.amsi2-w1'), { strokeDashoffset: 0, duration: clipPace.travel, ease: 'none' }, 'b0');
     tl.to({}, { duration: clipPace.hold });
 
-    // Beat 1: VirtualProtect syscall across boundary
-    tl.addLabel('beat1');
-    tl.call(() => setBeat(1), [], 'beat1');
-    tl.to(q('.vp-call-line'), { strokeDashoffset: 0, duration: clipPace.travel, ease: 'none' }, 'beat1');
+    tl.addLabel('b1').call(() => setBeat(1), [], 'b1');
+    tl.to(q('.amsi2-rwx'), { opacity: 1, scale: 1, duration: clipPace.teach, ease: 'back.out(1.5)' }, 'b1');
     tl.to({}, { duration: clipPace.hold });
 
-    // Beat 2: Page protection flips 0x20 -> 0x40 + Copy-on-Write badge
-    tl.addLabel('beat2');
-    tl.call(() => setBeat(2), [], 'beat2');
-    tl.to(q('.rx-state'), { autoAlpha: 0.18, duration: 0.45 }, 'beat2');
-    tl.to(q('.rwx-state'), { autoAlpha: 1, y: 0, duration: clipPace.teach, ease: 'back.out(1.4)' }, 'beat2+=0.15');
-    tl.to(q('.cow-badge'), { autoAlpha: 1, y: 0, duration: 0.55 }, 'beat2+=0.55');
+    tl.addLabel('b2').call(() => setBeat(2), [], 'b2');
+    tl.to(q('.amsi2-w2'), { strokeDashoffset: 0, duration: 0.75, ease: 'none' }, 'b2');
+    tl.to(q('.amsi2-right'), { opacity: 1, duration: 0.45, ease: 'power2.out' }, 'b2+=0.15');
+    tl.to(q('.amsi2-cow'), { y: 0, opacity: 1, duration: clipPace.teach, ease: 'back.out(1.4)' }, 'b2+=0.3');
     tl.to({}, { duration: clipPace.hold });
 
-    // Beat 3: Violet Ring 0 EtwTiLogProtectVM pulse
-    tl.addLabel('beat3');
-    tl.call(() => setBeat(3), [], 'beat3');
-    tl.to(q('.etw-beacon'), { autoAlpha: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'beat3');
+    tl.addLabel('b3').call(() => setBeat(3), [], 'b3');
+    tl.to(q('.amsi2-bar'), { opacity: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'b3');
     tl.to({}, { duration: clipPace.end });
-
     return tl;
   }, []);
 
@@ -104,124 +90,156 @@ export function AmsiStep2VirtualProtectClip() {
         viewBox="0 0 1200 640"
         className="block h-full w-full"
         role="img"
-        aria-label="VirtualProtect crosses into kernel NtProtectVirtualMemory to flip amsi.dll at 0x7FF9C2142840 from PAGE_EXECUTE_READ 0x20 to PAGE_EXECUTE_READWRITE 0x40 while firing EtwTiLogProtectVM"
+        aria-label="VirtualProtect flipping amsi.dll .text page from PAGE_EXECUTE_READ 0x20 to PAGE_EXECUTE_READWRITE 0x40"
       >
+        <defs>
+          <linearGradient id="amsi2-slate" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#1e293b" />
+            <stop offset="100%" stopColor="#0b1220" />
+          </linearGradient>
+        </defs>
+
         <FilmBackdrop prefix="amsi2" />
 
         <text x="28" y="30" fill="#94a3b8" fontSize="12" fontFamily={FONT} letterSpacing="0.12em">
-          RING 3 → RING 0 · VirtualProtect(0x7FF9C2142840, 6, 0x40, &amp;old)
+          VIRTUALPROTECT PERMISSION FLIP · RX (0x20) → RWX (0x40) UNLOCK
         </text>
         <text x="1172" y="30" textAnchor="end" fill="#64748b" fontSize="12" fontFamily={FONT}>
-          Copy-on-Write · EtwTiLogProtectVM
+          NTPROTECTVIRTUALMEMORY · COW
         </text>
 
-        {/* User / Kernel Divider */}
-        <line x1="40" y1="365" x2="1160" y2="365" stroke="#475569" strokeWidth="2" strokeDasharray="10 8" />
-        <text x="52" y="352" fill="#38bdf8" fontSize="11.5" fontFamily={FONT} fontWeight="700">
-          USER MODE (RING 3 · powershell.exe PID 5412)
-        </text>
-        <text x="52" y="390" fill="#c084fc" fontSize="11.5" fontFamily={FONT} fontWeight="700">
-          KERNEL MODE (RING 0 · MEMORY MANAGER &amp; ETW THREAT INTELLIGENCE)
+        {/* Left Bay: Original RX Protected Page */}
+        <rect x="38" y="102" width="292" height="368" rx="16" fill="url(#amsi2-slate)" stroke="#38bdf8" strokeWidth="2.4" />
+        <rect x="54" y="114" width="260" height="34" rx="6" fill="#082f49" stroke="#38bdf8" strokeWidth="1.2" />
+        <text x="184" y="136" textAnchor="middle" fill="#7dd3fc" fontSize="12" fontWeight="700" fontFamily={FONT}>
+          INITIAL STATE · RX LOCKED
         </text>
 
-        {/* Left Caller Box */}
-        <g transform="translate(52, 104)">
-          <rect width="305" height="205" rx="14" fill="#172033" stroke="#6366f1" strokeWidth="2.5" />
-          <text x="20" y="34" fill="#a5b4fc" fontSize="12" fontFamily={FONT} fontWeight="700">
-            KERNEL32 P/INVOKE CALL
-          </text>
-          <text x="20" y="72" fill="#f8fafc" fontSize="20" fontFamily={FONT} fontWeight="800">
-            VirtualProtect()
-          </text>
-          <text x="20" y="106" fill="#cbd5e1" fontSize="13" fontFamily={FONT}>
-            lpAddress: 0x7FF9C2142840
-          </text>
-          <text x="20" y="132" fill="#cbd5e1" fontSize="13" fontFamily={FONT}>
-            dwSize: 6 bytes (4 KB page)
-          </text>
-          <text x="20" y="158" fill="#fbbf24" fontSize="13.5" fontFamily={FONT} fontWeight="700">
-            flNewProtect: 0x40 (RWX)
-          </text>
-          <text x="20" y="186" fill="#94a3b8" fontSize="12" fontFamily={FONT}>
-            &amp;lpflOldProtect -&gt; saves 0x20
-          </text>
-        </g>
-
-        {/* Syscall Path */}
-        <path
-          className="vp-call-line"
-          d="M 362 206 L 548 206"
-          fill="none"
-          stroke="#f59e0b"
-          strokeWidth="4.5"
-          strokeLinecap="round"
-        />
-        <text x="455" y="186" textAnchor="middle" fill="#fbbf24" fontSize="12" fontFamily={FONT} fontWeight="700">
-          NtProtectVirtualMemory
+        <rect x="58" y="174" width="252" height="122" rx="10" fill="#090f1a" stroke="#38bdf8" strokeWidth="2" />
+        <text x="184" y="206" textAnchor="middle" fill="#7dd3fc" fontSize="12" fontWeight="800" fontFamily={FONT}>
+          PAGE_EXECUTE_READ (0x20)
+        </text>
+        <text x="184" y="236" textAnchor="middle" fill="#86efac" fontSize="10.2" fontFamily={FONT}>
+          Shared clean image page on disk
+        </text>
+        <text x="184" y="264" textAnchor="middle" fill="#fda4af" fontSize="10" fontFamily={FONT}>
+          Direct write → Access Violation!
         </text>
 
-        {/* Right Page Table Box */}
-        <g transform="translate(558, 90)">
-          <rect width="585" height="232" rx="16" fill="#0f172a" stroke="#38bdf8" strokeWidth="2.5" />
-          <text x="22" y="32" fill="#94a3b8" fontSize="12" fontFamily={FONT} fontWeight="700">
-            4 KB PAGE TABLE ENTRY · amsi.dll!AmsiScanBuffer (0x7FF9C2142840)
+        <rect x="58" y="318" width="252" height="130" rx="10" fill="#0f172a" stroke="#475569" />
+        <text x="184" y="350" textAnchor="middle" fill="#fde68a" fontSize="11" fontWeight="700" fontFamily={FONT}>
+          WIN32 API CALL
+        </text>
+        <text x="184" y="378" textAnchor="middle" fill="#e2e8f0" fontSize="10" fontFamily={FONT}>
+          VirtualProtect(0x7FFA841238A0,
+        </text>
+        <text x="184" y="402" textAnchor="middle" fill="#fda4af" fontSize="10" fontFamily={FONT}>
+          6, 0x40 /* RWX */, &amp;oldProt)
+        </text>
+
+        {/* Connector 1 */}
+        <line x1="332" y1="228" x2="396" y2="228" stroke="#334155" strokeWidth="10" strokeLinecap="round" />
+        <line className="amsi2-w1" x1="334" y1="228" x2="394" y2="228" stroke="#f59e0b" strokeWidth="4.5" strokeDasharray="10 6" />
+
+        {/* Center Bay: Page Table Flip to RWX */}
+        <rect x="398" y="102" width="388" height="368" rx="16" fill="url(#amsi2-slate)" stroke="#f59e0b" strokeWidth="2.4" />
+        <rect x="414" y="114" width="356" height="34" rx="6" fill="#451a03" stroke="#f59e0b" strokeWidth="1.2" />
+        <text x="592" y="136" textAnchor="middle" fill="#fde68a" fontSize="12" fontWeight="700" fontFamily={FONT}>
+          PAGE TABLE TRANSITION · 0x20 → 0x40
+        </text>
+
+        <g transform="translate(422, 168)">
+          <rect x="0" y="0" width="340" height="122" rx="10" fill="#090f1a" stroke="#334155" strokeWidth="1.8" />
+          <text x="170" y="66" textAnchor="middle" fill="#64748b" fontSize="12" fontFamily={FONT}>
+            Waiting for NtProtectVirtualMemory...
           </text>
-
-          {/* Before: RX 0x20 */}
-          <g transform="translate(22, 54)">
-            <g className="rx-state">
-              <rect width="248" height="106" rx="12" fill="#0c263f" stroke="#38bdf8" strokeWidth="2" />
-              <text x="16" y="30" fill="#7dd3fc" fontSize="12" fontFamily={FONT} fontWeight="700">
-                BEFORE (LOCKED)
-              </text>
-              <text x="16" y="64" fill="#f8fafc" fontSize="20" fontFamily={FONT} fontWeight="800">
-                R - X (0x20)
-              </text>
-              <text x="16" y="90" fill="#93c5fd" fontSize="12" fontFamily={FONT}>
-                Write Attempt = Crash
-              </text>
-            </g>
-          </g>
-
-          {/* After: RWX 0x40 */}
-          <g transform="translate(296, 54)">
-            <g className="rwx-state">
-              <rect width="266" height="106" rx="12" fill="#422006" stroke="#f59e0b" strokeWidth="2.5" />
-              <text x="16" y="30" fill="#fde047" fontSize="12" fontFamily={FONT} fontWeight="700">
-                AFTER (UNLOCKED!)
-              </text>
-              <text x="16" y="64" fill="#fef08a" fontSize="20" fontFamily={FONT} fontWeight="800">
-                R W X (0x40)
-              </text>
-              <text x="16" y="90" fill="#fbbf24" fontSize="12" fontFamily={FONT}>
-                Writable + Executable
-              </text>
-            </g>
-          </g>
-
-          {/* Copy-on-Write Note */}
-          <g transform="translate(22, 174)">
-            <g className="cow-badge">
-              <rect width="540" height="42" rx="8" fill="#052e16" stroke="#10b981" strokeWidth="1.8" />
-              <text x="270" y="26" textAnchor="middle" fill="#6ee7b7" fontSize="13" fontFamily={FONT} fontWeight="700">
-                COPY-ON-WRITE FORKED PRIVATE PAGE FOR PID 5412 · DISK UNCHANGED
-              </text>
-            </g>
+          <g className="amsi2-rwx">
+            <rect x="0" y="0" width="340" height="122" rx="10" fill="#451a03" stroke="#f59e0b" strokeWidth="2.4" />
+            <text x="170" y="36" textAnchor="middle" fill="#fef08a" fontSize="13" fontWeight="800" fontFamily={FONT}>
+              PAGE_EXECUTE_READWRITE (0x40)
+            </text>
+            <text x="170" y="68" textAnchor="middle" fill="#fda4af" fontSize="10.5" fontFamily={FONT}>
+              amsi.dll .text is now WRITABLE in RAM!
+            </text>
+            <text x="170" y="96" textAnchor="middle" fill="#cbd5e1" fontSize="10" fontFamily={FONT}>
+              6-byte prologue exposed for Marshal.Copy
+            </text>
           </g>
         </g>
 
-        {/* Bottom Kernel Witness: EtwTiLogProtectVM */}
-        <g transform="translate(140, 434)">
-          <g className="etw-beacon">
-            <rect width="920" height="142" rx="16" fill="#220f3a" stroke="#a855f7" strokeWidth="2.8" />
-            <text x="26" y="36" fill="#d8b4fe" fontSize="13" fontFamily={FONT} fontWeight="800">
-              RING 0 KERNEL WITNESS · Microsoft-Windows-Threat-Intelligence :: EtwTiLogProtectVM
+        <rect x="422" y="314" width="340" height="134" rx="10" fill="#180710" stroke="#e11d48" />
+        <text x="592" y="344" textAnchor="middle" fill="#fda4af" fontSize="11.5" fontWeight="700" fontFamily={FONT}>
+          HIGH-FIDELITY KERNEL EVENT
+        </text>
+        <text x="592" y="372" textAnchor="middle" fill="#e2e8f0" fontSize="10.2" fontFamily={FONT}>
+          Legitimate scripts NEVER make amsi.dll writable
+        </text>
+        <text x="592" y="398" textAnchor="middle" fill="#fde68a" fontSize="10.2" fontFamily={FONT}>
+          ETW-Ti flags NtProtectVirtualMemory immediately
+        </text>
+        <text x="592" y="424" textAnchor="middle" fill="#cbd5e1" fontSize="10" fontFamily={FONT}>
+          Triggers even if caller later restores RX (0x20)
+        </text>
+
+        {/* Connector 2 */}
+        <line x1="788" y1="228" x2="852" y2="228" stroke="#334155" strokeWidth="10" strokeLinecap="round" />
+        <line className="amsi2-w2" x1="790" y1="228" x2="850" y2="228" stroke="#f43f5e" strokeWidth="4.5" strokeDasharray="10 6" />
+
+        {/* Right Bay: Copy-on-Write Private Page */}
+        <g transform="translate(854, 102)">
+          <g className="amsi2-right">
+            <rect x="0" y="0" width="308" height="368" rx="16" fill="url(#amsi2-slate)" stroke="#f43f5e" strokeWidth="2.4" />
+            <rect x="16" y="12" width="276" height="34" rx="6" fill="#450a0a" stroke="#f43f5e" strokeWidth="1.2" />
+            <text x="154" y="34" textAnchor="middle" fill="#fda4af" fontSize="12" fontWeight="700" fontFamily={FONT}>
+              PRIVATE COW PAGE SPLIT
             </text>
-            <text x="26" y="74" fill="#f3e8ff" fontSize="15.5" fontFamily={FONT} fontWeight="700">
-              TargetModule: C:\Windows\System32\amsi.dll   |   OldProtection: 0x20  →  NewProtection: 0x40
+
+            <rect x="24" y="68" width="260" height="148" rx="10" fill="#090f1a" stroke="#f43f5e" strokeWidth="2" />
+            <text x="154" y="96" textAnchor="middle" fill="#fda4af" fontSize="11" fontWeight="700" fontFamily={FONT}>
+              WORKING-SET SIDE EFFECT
             </text>
-            <text x="26" y="110" fill="#c084fc" fontSize="12.5" fontFamily={FONT}>
-              Emitted inside Kernel Mode the exact instant signed amsi.dll flips writable — user-mode AMSI bypass cannot mute it.
+
+            <g transform="translate(42, 112)">
+              <g className="amsi2-cow">
+                <rect x="0" y="0" width="224" height="84" rx="8" fill="#450a0a" stroke="#fb7185" strokeWidth="2" />
+                <text x="112" y="32" textAnchor="middle" fill="#fef08a" fontSize="11.5" fontWeight="800" fontFamily={FONT}>
+                  SHARED → PRIVATE COW
+                </text>
+                <text x="112" y="58" textAnchor="middle" fill="#cbd5e1" fontSize="10" fontFamily={FONT}>
+                  Other processes stay untouched
+                </text>
+              </g>
+            </g>
+
+            <rect x="24" y="236" width="260" height="114" rx="10" fill="#052e16" stroke="#22c55e" strokeWidth="1.8" />
+            <text x="154" y="264" textAnchor="middle" fill="#86efac" fontSize="11.5" fontWeight="700" fontFamily={FONT}>
+              MEMORY SCANNER PROOF
+            </text>
+            <text x="154" y="290" textAnchor="middle" fill="#f8fafc" fontSize="10" fontFamily={FONT}>
+              Moneta / Pe-sieve spots modified
+            </text>
+            <text x="154" y="314" textAnchor="middle" fill="#fde68a" fontSize="10" fontFamily={FONT}>
+              private code page inside amsi.dll
+            </text>
+          </g>
+        </g>
+
+        {/* Bottom Telemetry Bar */}
+        <g transform="translate(88, 506)">
+          <g className="amsi2-bar">
+            <rect x="0" y="0" width="1024" height="90" rx="12" fill="#1e1b4b" stroke="#818cf8" strokeWidth="2.4" />
+            <rect x="18" y="18" width="154" height="54" rx="8" fill="#312e81" stroke="#a5b4fc" strokeWidth="1.6" />
+            <text x="95" y="42" textAnchor="middle" fill="#e0e7ff" fontSize="12" fontWeight="700" fontFamily={FONT}>
+              RWX UNLOCK
+            </text>
+            <text x="95" y="60" textAnchor="middle" fill="#fde68a" fontSize="10" fontFamily={FONT}>
+              T1562.001
+            </text>
+            <text x="194" y="40" fill="#e0e7ff" fontSize="13.5" fontWeight="700" fontFamily={FONT}>
+              TELEMETRY: ETW-Ti NtProtectVirtualMemory catches RX-to-RWX flips on signed system DLLs instantly
+            </text>
+            <text x="194" y="66" fill="#fde68a" fontSize="11.5" fontFamily={FONT}>
+              Even after the attacker restores PAGE_EXECUTE_READ, the Copy-on-Write dirty flag persists for DFIR
             </text>
           </g>
         </g>

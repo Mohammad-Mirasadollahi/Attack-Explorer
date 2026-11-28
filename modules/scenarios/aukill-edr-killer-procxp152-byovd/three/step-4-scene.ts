@@ -1,100 +1,146 @@
 import * as THREE from 'three';
-import { addAnimeInkEdges, type AnimeMaterialLibrary } from '@/components/three/anime-toon-materials';
-import type { StandardCutawayMode } from '@/lib/section-3d-registry';
+import type { AnimeMaterialLibrary } from '@/components/three/anime-toon-materials';
 import type { BespokeSection3DScene } from '@/modules/scenarios/process-hollowing/three/step-scene-builders';
-import { buildStepRoomShell, createContactDisc, createPlaqueTexture, disposeStepScene } from '@/components/three/step-stage-primitives';
-import { AUKILL_STEP_DURATION_SEC, evaluateAukillStep4State } from '../choreography';
+import {
+  AUKILL_STEP_DURATION_SEC,
+  evaluateAukillStep4State,
+} from '../choreography';
+import {
+  buildBrassEmergencyWrench,
+  buildReactorEnvironment,
+  buildSapphireWatchtower,
+  createContactShadow,
+  createReactorPbrPalette,
+  createReactorPlaque,
+  disposeStepScene,
+} from './pbr-reactor-assets';
 
-export function buildAukillStep4Scene(materials: AnimeMaterialLibrary): BespokeSection3DScene {
+export function buildAukillStep4Scene(
+  _materials?: AnimeMaterialLibrary,
+  _isSoftwareGl = false
+): BespokeSection3DScene {
   const root = new THREE.Group();
   const textures: THREE.Texture[] = [];
+  const palette = createReactorPbrPalette(textures);
 
-  const shell = buildStepRoomShell(materials, {
-    floorColor: 0x091a16,
-    floorTrimHex: 0x10b981,
-    wallColor: 0x102922,
-    pillarColor: 0x1a4035,
-    gridColor: 0x204d40,
-    signTitle: 'STEP 4 · HVCI & MICROSOFT DRIVER BLOCKLIST PRE-LOAD DENIAL',
-    signSubtitle: 'CODEINTEGRITY EID 3077 · STATUS_INVALID_IMAGE_HASH (0xC0000428) · EDR ONLINE',
-    signBgHex: '#052E16',
-    signBorderHex: '#10B981',
-    signTitleHex: '#D1FAE5',
-    signSubHex: '#6EE7B7',
-    width: 15.0,
-    depth: 10.4,
-    wallZ: -3.5,
-  });
-  textures.push(...shell.textures);
-  root.add(shell.group);
-
-  const gate = new THREE.Group();
-  gate.position.set(0, 0, 0.25);
-  root.add(gate);
-  gate.add(createContactDisc(materials, 2.35, 0.018));
-
-  const frame = new THREE.Mesh(new THREE.BoxGeometry(3.6, 2.4, 1.5), materials.createToonMaterial(0x1e293b));
-  frame.position.y = 1.2;
-  addAnimeInkEdges(frame, materials.inkLineMaterial, 24);
-  gate.add(frame);
-
-  const shutter = new THREE.Mesh(
-    new THREE.BoxGeometry(4.0, 0.35, 1.8),
-    materials.createToonMaterial(0x10b981, { emissive: 0x34d399, emissiveIntensity: 0.9 })
+  root.add(
+    buildReactorEnvironment(
+      palette,
+      textures,
+      15.0,
+      10.5,
+      'STEP #4 · HVCI & DRIVER BLOCKLIST GATE',
+      'CI.DLL · 0xC0000428 · CODEINTEGRITY EID 3077'
+    )
   );
-  shutter.position.set(0, 4.3, 0);
-  addAnimeInkEdges(shutter, materials.inkLineMaterial, 24);
-  gate.add(shutter);
 
-  const mon = new THREE.Group();
-  mon.position.set(4.3, 0, 0.25);
-  root.add(mon);
-  mon.add(createContactDisc(materials, 1.25, 0.018));
-  const mBox = new THREE.Mesh(new THREE.BoxGeometry(2.0, 2.4, 1.0), materials.createToonMaterial(0x064e3b));
-  mBox.position.y = 1.2;
-  addAnimeInkEdges(mBox, materials.inkLineMaterial, 24);
-  mon.add(mBox);
-  const mTex = createPlaqueTexture('CI.DLL EID 3077', '0xC0000428 BLOCKED', '#052E16', '#10B981', '#D1FAE5');
-  textures.push(mTex);
-  const mFace = new THREE.Mesh(new THREE.PlaneGeometry(1.75, 0.9), new THREE.MeshBasicMaterial({ map: mTex }));
-  mFace.position.set(0, 1.55, 0.52);
-  mon.add(mFace);
+  // Left: Blocked Brass Emergency Wrench bouncing off HVCI gate
+  const wrench = buildBrassEmergencyWrench(palette);
+  wrench.scale.setScalar(1.2);
+  wrench.position.set(-3.4, 1.75, 0.2);
+  root.add(wrench);
 
-  const safeOrb = new THREE.Mesh(
-    new THREE.SphereGeometry(0.4, 16, 12),
-    materials.createToonMaterial(0x38bdf8, { emissive: 0x10b981, emissiveIntensity: 0.9 })
+  const rejectPlaque = createReactorPlaque(
+    'BANNED DRIVER HASH',
+    'STATUS_INVALID_IMAGE_HASH',
+    '#e11d48',
+    textures,
+    2.7,
+    0.54
   );
-  safeOrb.position.set(-4.0, 2.6, 0.25);
-  root.add(safeOrb);
+  rejectPlaque.position.set(-3.4, 3.45, -1.4);
+  root.add(rejectPlaque);
+
+  // Center: Heavy Emerald HVCI Recall Shutter Gate (rear columns)
+  const gateGroup = new THREE.Group();
+  gateGroup.position.set(0, 0, 0.2);
+  gateGroup.add(createContactShadow(1.8, 1.3, textures, 0.44));
+
+  for (const sx of [-1.4, 1.4]) {
+    const col = new THREE.Mesh(
+      new THREE.BoxGeometry(0.32, 3.5, 0.38),
+      palette.gunmetalMat
+    );
+    col.position.set(sx, 1.75, -0.58);
+    gateGroup.add(col);
+  }
+  const crown = new THREE.Mesh(
+    new THREE.BoxGeometry(3.2, 0.42, 1.25),
+    palette.gunmetalMat
+  );
+  crown.position.set(0, 3.48, -0.15);
+  gateGroup.add(crown);
+
+  const shutterDoor = new THREE.Mesh(
+    new THREE.BoxGeometry(2.55, 2.7, 0.24),
+    palette.emeraldShutterMat
+  );
+  shutterDoor.position.set(0, 3.4, 0.05);
+  gateGroup.add(shutterDoor);
+
+  const gatePlaque = createReactorPlaque(
+    'HVCI RECALL SHUTTER',
+    'DRIVERSIPOLICY.P7B · EID 3077',
+    '#10b981',
+    textures,
+    2.9,
+    0.52
+  );
+  gatePlaque.position.set(0, 3.48, 0.52);
+  gateGroup.add(gatePlaque);
+  root.add(gateGroup);
+
+  // Right: Fully Lit Sapphire Watchtower (Sensors Stay Armed)
+  const watchtower = buildSapphireWatchtower(palette, textures);
+  watchtower.group.position.set(3.5, 0, 0.2);
+  const safePlaque = createReactorPlaque(
+    'PPL EDR ARMED',
+    'RANSOMWARE BLOCKED',
+    '#38bdf8',
+    textures,
+    2.4,
+    0.54
+  );
+  safePlaque.position.set(0, 3.6, -1.4);
+  watchtower.group.add(safePlaque);
+  root.add(watchtower.group);
 
   const primaryAnchor = new THREE.Object3D();
-  primaryAnchor.position.set(0, 3.0, 0.4);
+  primaryAnchor.position.set(0, 1.9, 0.2);
   root.add(primaryAnchor);
+
   const secondaryAnchor = new THREE.Object3D();
-  secondaryAnchor.position.set(4.1, 2.6, 0.35);
+  secondaryAnchor.position.set(3.5, 2.1, 0.2);
   root.add(secondaryAnchor);
 
   return {
     root,
-    defaultCameraPos: new THREE.Vector3(0.0, 4.3, 12.6),
-    defaultCameraTarget: new THREE.Vector3(0.0, 2.35, 0.0),
+    defaultCameraPos: new THREE.Vector3(0, 4.6, 10.6),
+    defaultCameraTarget: new THREE.Vector3(0, 1.8, 0.2),
     primaryAnchor,
     secondaryAnchor,
-    particleCenter: new THREE.Vector3(0, 2.1, 0.25),
-    update: (timeSec, _phaseIndex, _isDark, cutawayMode: StandardCutawayMode = 'AUTO') => {
-      const tNorm =
-        (((timeSec % AUKILL_STEP_DURATION_SEC) + AUKILL_STEP_DURATION_SEC) % AUKILL_STEP_DURATION_SEC) /
+    particleCenter: new THREE.Vector3(0, 1.9, 0.2),
+    update: (elapsedSec, _phaseIndex, _isDark, cutawayMode) => {
+      const t =
+        (((elapsedSec % AUKILL_STEP_DURATION_SEC) + AUKILL_STEP_DURATION_SEC) %
+          AUKILL_STEP_DURATION_SEC) /
         AUKILL_STEP_DURATION_SEC;
-      const frame = evaluateAukillStep4State(tNorm, cutawayMode);
-      shutter.position.y = 4.3 - frame.shutterSlamDrop * 1.9;
-      safeOrb.scale.setScalar(0.9 + frame.watchtowerSafeGlow * 0.35);
+      const s = evaluateAukillStep4State(t, cutawayMode);
+
+      shutterDoor.position.y = 3.6 - s.shutterSlamDrop * 2.15;
+      wrench.position.x = -3.4 + s.hashCheckProgress * 2.1 - s.shutterSlamDrop * 1.45;
+      wrench.rotation.z = -s.shutterSlamDrop * 0.6;
+
+      watchtower.orbMat.emissiveIntensity = 0.65 + s.watchtowerSafeGlow * 0.65;
+      palette.emeraldShutterMat.emissiveIntensity = 0.35 + s.shutterSlamDrop * 0.85;
+
       return {
-        glitchIntensity: frame.hashCheckProgress * 0.2,
-        magicDustIntensity: 0.24 + frame.watchtowerSafeGlow * 0.4,
-        stasisIntensity: frame.shutterSlamDrop * 0.55,
-        brakeReleaseBoost: 0.14,
+        glitchIntensity: s.hashCheckProgress * (1 - s.shutterSlamDrop) * 0.28,
+        magicDustIntensity: 0.22 + s.watchtowerSafeGlow * 0.34,
+        stasisIntensity: 0.25 + s.shutterSlamDrop * 0.45 + s.cutawayOpen * 0.1,
+        brakeReleaseBoost: s.shutterSlamDrop * 0.28,
       };
     },
-    dispose: () => disposeStepScene(root, textures, materials),
+    dispose: () => disposeStepScene(root, textures),
   };
 }

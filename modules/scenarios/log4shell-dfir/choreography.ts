@@ -7,7 +7,7 @@ export interface Log4shellStoryAct {
   label: string;
 }
 
-export const LOG4SHELL_TIMELINE_DURATION_SEC = 20;
+export const LOG4SHELL_TIMELINE_DURATION_SEC = 45;
 
 export const LOG4SHELL_STORY_ACTS: readonly Log4shellStoryAct[] = [
   { id: 1, startNorm: 0.0, endNorm: 0.22, label: 'Act 1 · Inbound Labeled Parcel' },
@@ -62,7 +62,7 @@ export function evaluateLog4shellChoreography(
   };
 }
 
-export const LOG4SHELL_STEP_DURATION_SEC = 15;
+export const LOG4SHELL_STEP_DURATION_SEC = 24;
 
 export interface Log4shellStep1Frame {
   phaseIndex: number;
@@ -79,7 +79,7 @@ export function evaluateLog4shellStep1State(
   const t = clamp01(tNormRaw);
   const phaseIndex = t < 1 / 3 ? 0 : t < 2 / 3 ? 1 : 2;
   const parcelRollProgress = smooth(t, 0.04, 0.88);
-  const cameraFlashIntensity = smooth(t, 0.30, 0.62);
+  const cameraFlashIntensity = smooth(t, 0.3, 0.62);
   const obfuscationBypassGlow = smooth(t, 0.66, 0.94);
   const autoCut = smooth(t, 0.22, 0.36);
   const cutawayOpen =
@@ -137,7 +137,7 @@ export function evaluateLog4shellStep3State(
   const t = clamp01(tNormRaw);
   const phaseIndex = t < 1 / 3 ? 0 : t < 2 / 3 ? 1 : 2;
   const canisterTravel = smooth(t, 0.04, 0.42);
-  const execveSpawnProgress = smooth(t, 0.36, 0.70);
+  const execveSpawnProgress = smooth(t, 0.36, 0.7);
   const dualProofAlarm = smooth(t, 0.68, 0.94);
   const autoCut = smooth(t, 0.24, 0.38);
   const cutawayOpen =
@@ -195,7 +195,7 @@ export function evaluateLog4shellMemoryDiffState(
   const t = clamp01(tNormRaw);
   const phaseIndex = t < 1 / 3 ? 0 : t < 2 / 3 ? 1 : 2;
   const vulnLookupSpin = smooth(t, 0.04, 0.34);
-  const sbomBeamSweep = smooth(t, 0.30, 0.72);
+  const sbomBeamSweep = smooth(t, 0.3, 0.72);
   const patchedShieldPulse = smooth(t, 0.68, 0.94);
   const autoCut = smooth(t, 0.12, 0.26);
   const cutawayOpen =
@@ -208,4 +208,3 @@ export function evaluateLog4shellMemoryDiffState(
     cutawayOpen,
   };
 }
-

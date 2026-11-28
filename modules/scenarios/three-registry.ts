@@ -2,6 +2,7 @@ import type { ComponentType } from 'react';
 import type { Anime3DSceneKind } from '@/lib/section-3d-registry';
 import type { AnimeMaterialLibrary } from '@/components/three/anime-toon-materials';
 import type { BespokeSection3DScene } from './process-hollowing/three/step-scene-builders';
+import { loadWithRetry } from '@/lib/chunk-load-recovery';
 
 /**
  * Lazy 3D entry points for bespoke scenario packages (MOD-17).
@@ -109,5 +110,5 @@ export function loadBespokeSectionSceneFactory(
   const loader =
     (scenarioId && BESPOKE_SECTION_SCENE_LOADERS[scenarioId]) ||
     BESPOKE_SECTION_SCENE_LOADERS['process-hollowing'];
-  return loader();
+  return loadWithRetry(loader, { retries: 2, baseDelayMs: 350 });
 }

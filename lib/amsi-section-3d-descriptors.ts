@@ -59,7 +59,7 @@ export const AMSI_REFLECTIVE_DLL_SECTION_SCENES: Partial<
     ],
     accentHex: '#06B6D4',
     secondaryHex: '#A855F7',
-    durationSec: 20,
+    durationSec: 45,
     callouts: [
       {
         id: 'xray-chamber',
@@ -88,7 +88,7 @@ export const AMSI_REFLECTIVE_DLL_SECTION_SCENES: Partial<
           'Before tampering, PowerShell invokes amsi.dll!AmsiScanBuffer -> MpOav.dll, allowing Windows Defender to inspect and block malicious script blocks.',
         accentHex: '#06B6D4',
         startSec: 0,
-        endSec: 3.6,
+        endSec: 8.1,
       },
       {
         id: 2,
@@ -100,8 +100,8 @@ export const AMSI_REFLECTIVE_DLL_SECTION_SCENES: Partial<
         technicalParallel:
           'GetProcAddress resolves 0x7FF9C2142840 (logged in PowerShell EID 4104); VirtualProtect flips 0x20 RX -> 0x40 RWX and fires kernel EtwTiLogProtectVM.',
         accentHex: '#F59E0B',
-        startSec: 3.6,
-        endSec: 7.6,
+        startSec: 8.1,
+        endSec: 17.1,
       },
       {
         id: 3,
@@ -113,8 +113,8 @@ export const AMSI_REFLECTIVE_DLL_SECTION_SCENES: Partial<
         technicalParallel:
           'Marshal.Copy overwrites 4C 8B DC 49 89 5B with B8 57 00 07 80 C3 (mov eax, 0x80070057; ret) and VirtualProtect restores PAGE_EXECUTE_READ (0x20).',
         accentHex: '#E11D48',
-        startSec: 7.6,
-        endSec: 12.4,
+        startSec: 17.1,
+        endSec: 27.9,
       },
       {
         id: 4,
@@ -126,8 +126,8 @@ export const AMSI_REFLECTIVE_DLL_SECTION_SCENES: Partial<
         technicalParallel:
           'WebClient.DownloadData streams 184 KB into RAM (zero Sysmon EID 11); [Assembly]::Load maps an unbacked MEM_PRIVATE RWX PE at 0x000001E4A2100000.',
         accentHex: '#A855F7',
-        startSec: 12.4,
-        endSec: 16.8,
+        startSec: 27.9,
+        endSec: 37.8,
       },
       {
         id: 5,
@@ -139,8 +139,8 @@ export const AMSI_REFLECTIVE_DLL_SECTION_SCENES: Partial<
         technicalParallel:
           'Defender sees nothing via AMSI, but SOC correlation joins PowerShell EID 4104, kernel EtwTiLogProtectVM, Sysmon EID 3, and CLR ETW EID 152.',
         accentHex: '#10B981',
-        startSec: 16.8,
-        endSec: 20,
+        startSec: 37.8,
+        endSec: 45,
       },
     ],
     cameraPresets: [
@@ -170,7 +170,7 @@ export const AMSI_REFLECTIVE_DLL_SECTION_SCENES: Partial<
     ],
     accentHex: '#38BDF8',
     secondaryHex: '#F59E0B',
-    durationSec: 12,
+    durationSec: 24,
     callouts: [
       {
         id: 'step1-plaque',
@@ -199,7 +199,7 @@ export const AMSI_REFLECTIVE_DLL_SECTION_SCENES: Partial<
           'winword.exe (PID 3820) spawns powershell.exe -NoP -W Hidden -Enc (PID 5412), logged in Sysmon Event ID 1.',
         accentHex: '#38BDF8',
         startSec: 0,
-        endSec: 4,
+        endSec: 8,
       },
       {
         id: 2,
@@ -211,8 +211,8 @@ export const AMSI_REFLECTIVE_DLL_SECTION_SCENES: Partial<
         technicalParallel:
           'P/Invoke LoadLibrary("amsi.dll") + GetProcAddress(hAmsi, "AmsiScanBuffer") resolves 0x7FF9C2142840 inside PID 5412.',
         accentHex: '#F59E0B',
-        startSec: 4,
-        endSec: 8,
+        startSec: 8,
+        endSec: 16,
       },
       {
         id: 3,
@@ -224,8 +224,8 @@ export const AMSI_REFLECTIVE_DLL_SECTION_SCENES: Partial<
         technicalParallel:
           'PowerShell Operational EID 4104 logs the decoded script block containing amsi.dll, AmsiScanBuffer, and GetProcAddress.',
         accentHex: '#10B981',
-        startSec: 8,
-        endSec: 12,
+        startSec: 16,
+        endSec: 24,
       },
     ],
     cameraPresets: [
@@ -255,7 +255,7 @@ export const AMSI_REFLECTIVE_DLL_SECTION_SCENES: Partial<
     ],
     accentHex: '#F59E0B',
     secondaryHex: '#A855F7',
-    durationSec: 12,
+    durationSec: 24,
     callouts: [
       {
         id: 'step2-hatch',
@@ -284,7 +284,7 @@ export const AMSI_REFLECTIVE_DLL_SECTION_SCENES: Partial<
           'Signed amsi.dll!.text at 0x7FF9C2142840 is mapped shared SEC_IMAGE with PAGE_EXECUTE_READ (0x20).',
         accentHex: '#38BDF8',
         startSec: 0,
-        endSec: 4,
+        endSec: 8,
       },
       {
         id: 2,
@@ -296,8 +296,8 @@ export const AMSI_REFLECTIVE_DLL_SECTION_SCENES: Partial<
         technicalParallel:
           'VirtualProtect(0x7FF9C2142840, 6, 0x40, &old) creates a private writable Copy-on-Write 4 KB page for PID 5412.',
         accentHex: '#F59E0B',
-        startSec: 4,
-        endSec: 8,
+        startSec: 8,
+        endSec: 16,
       },
       {
         id: 3,
@@ -309,8 +309,8 @@ export const AMSI_REFLECTIVE_DLL_SECTION_SCENES: Partial<
         technicalParallel:
           'Ring 0 Microsoft-Windows-Threat-Intelligence logs EtwTiLogProtectVM (amsi.dll 0x20 -> 0x40), immune to user-mode bypass.',
         accentHex: '#A855F7',
-        startSec: 8,
-        endSec: 12,
+        startSec: 16,
+        endSec: 24,
       },
     ],
     cameraPresets: [
@@ -340,7 +340,7 @@ export const AMSI_REFLECTIVE_DLL_SECTION_SCENES: Partial<
     ],
     accentHex: '#E11D48',
     secondaryHex: '#FACC15',
-    durationSec: 12,
+    durationSec: 24,
     callouts: [
       {
         id: 'step3-jumper',
@@ -369,7 +369,7 @@ export const AMSI_REFLECTIVE_DLL_SECTION_SCENES: Partial<
           'Opening 6 bytes of AmsiScanBuffer (4C 8B DC 49 89 5B) are prepared for overwrite inside the unlocked 4 KB page.',
         accentHex: '#38BDF8',
         startSec: 0,
-        endSec: 4,
+        endSec: 8,
       },
       {
         id: 2,
@@ -381,8 +381,8 @@ export const AMSI_REFLECTIVE_DLL_SECTION_SCENES: Partial<
         technicalParallel:
           'Marshal.Copy writes B8 57 00 07 80 C3 so every scan returns E_INVALIDARG on instruction 1 without calling MpOav.dll.',
         accentHex: '#E11D48',
-        startSec: 4,
-        endSec: 8.5,
+        startSec: 8,
+        endSec: 16,
       },
       {
         id: 3,
@@ -394,8 +394,8 @@ export const AMSI_REFLECTIVE_DLL_SECTION_SCENES: Partial<
         technicalParallel:
           'VirtualProtect restores PAGE_EXECUTE_READ (0x20), leaving a dirty private Copy-on-Write page detectable by EDR integrity diff.',
         accentHex: '#10B981',
-        startSec: 8.5,
-        endSec: 12,
+        startSec: 16,
+        endSec: 24,
       },
     ],
     cameraPresets: [
@@ -425,7 +425,7 @@ export const AMSI_REFLECTIVE_DLL_SECTION_SCENES: Partial<
     ],
     accentHex: '#A855F7',
     secondaryHex: '#10B981',
-    durationSec: 12,
+    durationSec: 24,
     callouts: [
       {
         id: 'step4-drone',
@@ -454,7 +454,7 @@ export const AMSI_REFLECTIVE_DLL_SECTION_SCENES: Partial<
           'Sysmon Event ID 3 logs powershell.exe (PID 5412) fetching 184 KB from 198.51.100.74:443 directly into a byte[] array.',
         accentHex: '#A855F7',
         startSec: 0,
-        endSec: 4,
+        endSec: 8,
       },
       {
         id: 2,
@@ -466,8 +466,8 @@ export const AMSI_REFLECTIVE_DLL_SECTION_SCENES: Partial<
         technicalParallel:
           'ReflectiveLoader / CLR allocates unbacked MEM_PRIVATE RWX (0x40), parses MZ/PE headers, and resolves relocations + IAT in RAM.',
         accentHex: '#E11D48',
-        startSec: 4,
-        endSec: 8,
+        startSec: 8,
+        endSec: 16,
       },
       {
         id: 3,
@@ -479,8 +479,8 @@ export const AMSI_REFLECTIVE_DLL_SECTION_SCENES: Partial<
         technicalParallel:
           'Zero Sysmon EID 11 fires, yet .NET Runtime ETW Event ID 152 logs AssemblyLoad with FullyQualifiedPath = "" (memory-only).',
         accentHex: '#10B981',
-        startSec: 8,
-        endSec: 12,
+        startSec: 16,
+        endSec: 24,
       },
     ],
     cameraPresets: [
@@ -510,7 +510,7 @@ export const AMSI_REFLECTIVE_DLL_SECTION_SCENES: Partial<
     ],
     accentHex: '#10B981',
     secondaryHex: '#E11D48',
-    durationSec: 14,
+    durationSec: 24,
     callouts: [
       {
         id: 'mem-diff-amsi',
@@ -539,7 +539,7 @@ export const AMSI_REFLECTIVE_DLL_SECTION_SCENES: Partial<
           'C:\\Windows\\System32\\amsi.dll on NTFS remains untouched (4C 8B DC 49 89 5B) because Copy-on-Write forked only PID 5412.',
         accentHex: '#10B981',
         startSec: 0,
-        endSec: 4.6,
+        endSec: 8,
       },
       {
         id: 2,
@@ -551,8 +551,8 @@ export const AMSI_REFLECTIVE_DLL_SECTION_SCENES: Partial<
         technicalParallel:
           'Live amsi.dll!.text @ 0x7FF9C2142840 holds B8 57 00 07 80 C3 (E_INVALIDARG) in a private dirty page despite 0x20 RX restore.',
         accentHex: '#F59E0B',
-        startSec: 4.6,
-        endSec: 9.4,
+        startSec: 8,
+        endSec: 16,
       },
       {
         id: 3,
@@ -564,8 +564,8 @@ export const AMSI_REFLECTIVE_DLL_SECTION_SCENES: Partial<
         technicalParallel:
           '0x000001E4A2100000 (184 KB MEM_PRIVATE RWX, 4D 5A 90 00) + 0x000001E4A2150000 (96 KB CLR Heap) have FileObject = NULL.',
         accentHex: '#E11D48',
-        startSec: 9.4,
-        endSec: 14,
+        startSec: 16,
+        endSec: 24,
       },
     ],
     cameraPresets: [

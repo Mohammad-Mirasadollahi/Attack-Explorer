@@ -50,24 +50,33 @@ export function ImdsStep1SsrfClip() {
   const build = useCallback(({ root, setBeat }: ClipTimelineApi) => {
     const q = (sel: string) => root.querySelectorAll(sel);
     const tl = gsap.timeline();
-    tl.set(q('.imds1-w1, .imds1-w2'), { strokeDasharray: 280, strokeDashoffset: 280 });
-    tl.set(q('.imds1-mid, .imds1-right, .imds1-bar'), { autoAlpha: 0, y: 12 });
+
+    tl.set(q('.imds1-slip'), { x: -120, autoAlpha: 0.95 });
+    tl.set(q('.imds1-w1, .imds1-w2'), { strokeDasharray: 220, strokeDashoffset: 220 });
+    tl.set(q('.imds1-mid'), { opacity: 0.3 });
+    tl.set(q('.imds1-switch-arm'), { rotation: -28, transformOrigin: '16px 16px' });
+    tl.set(q('.imds1-right'), { opacity: 0.28 });
+    tl.set(q('.imds1-role-badge'), { y: -26, opacity: 0 });
+    tl.set(q('.imds1-bar'), { opacity: 0.25, y: 12 });
 
     tl.addLabel('b0').call(() => setBeat(0), [], 'b0');
+    tl.to(q('.imds1-slip'), { x: 0, duration: clipPace.travel, ease: 'power2.out' }, 'b0');
     tl.to(q('.imds1-w1'), { strokeDashoffset: 0, duration: clipPace.travel, ease: 'none' }, 'b0');
     tl.to({}, { duration: clipPace.hold });
 
     tl.addLabel('b1').call(() => setBeat(1), [], 'b1');
-    tl.to(q('.imds1-mid'), { autoAlpha: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'b1');
+    tl.to(q('.imds1-mid'), { opacity: 1, duration: 0.45, ease: 'power2.out' }, 'b1');
+    tl.to(q('.imds1-switch-arm'), { rotation: 24, duration: clipPace.teach, ease: 'back.out(1.6)' }, 'b1+=0.12');
     tl.to({}, { duration: clipPace.hold });
 
     tl.addLabel('b2').call(() => setBeat(2), [], 'b2');
-    tl.to(q('.imds1-w2'), { strokeDashoffset: 0, duration: 0.7, ease: 'none' }, 'b2');
-    tl.to(q('.imds1-right'), { autoAlpha: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'b2+=0.35');
+    tl.to(q('.imds1-w2'), { strokeDashoffset: 0, duration: 0.75, ease: 'none' }, 'b2');
+    tl.to(q('.imds1-right'), { opacity: 1, duration: 0.45, ease: 'power2.out' }, 'b2+=0.2');
+    tl.to(q('.imds1-role-badge'), { y: 0, opacity: 1, duration: clipPace.teach, ease: 'back.out(1.5)' }, 'b2+=0.35');
     tl.to({}, { duration: clipPace.hold });
 
     tl.addLabel('b3').call(() => setBeat(3), [], 'b3');
-    tl.to(q('.imds1-bar'), { autoAlpha: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'b3');
+    tl.to(q('.imds1-bar'), { opacity: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'b3');
     tl.to({}, { duration: clipPace.end });
     return tl;
   }, []);
@@ -81,8 +90,34 @@ export function ImdsStep1SsrfClip() {
       cameras={CAMERAS}
       build={build}
     >
-      <svg viewBox="0 0 1200 640" className="block h-full w-full" role="img" aria-label="Reverse proxy SSRF reaching AWS IMDSv1 link-local metadata endpoint">
+      <svg
+        viewBox="0 0 1200 640"
+        className="block h-full w-full"
+        role="img"
+        aria-label="Reverse proxy Host-header SSRF pivoting to AWS IMDSv1 169.254.169.254 and disclosing ISRM-WAF-Role"
+      >
+        <defs>
+          <linearGradient id="imds1-slate" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#1e293b" />
+            <stop offset="100%" stopColor="#0b1220" />
+          </linearGradient>
+          <linearGradient id="imds1-brass" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#fde68a" />
+            <stop offset="50%" stopColor="#d97706" />
+            <stop offset="100%" stopColor="#78350f" />
+          </linearGradient>
+          <linearGradient id="imds1-crimson" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#fb7185" />
+            <stop offset="100%" stopColor="#be123c" />
+          </linearGradient>
+          <linearGradient id="imds1-sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#0c4a6e" />
+            <stop offset="100%" stopColor="#082f49" />
+          </linearGradient>
+        </defs>
+
         <FilmBackdrop prefix="imds1" />
+
         <text x="28" y="30" fill="#94a3b8" fontSize="12" fontFamily={FONT} letterSpacing="0.12em">
           AWS EC2 REVERSE PROXY SSRF · LINK-LOCAL 169.254.169.254 PIVOT
         </text>
@@ -90,56 +125,167 @@ export function ImdsStep1SsrfClip() {
           WAF-EDGE-01 · IMDSv1
         </text>
 
-        <rect x="40" y="138" width="300" height="314" rx="14" fill="#1e293b" stroke="#f59e0b" strokeWidth="2.4" />
-        <text x="190" y="172" textAnchor="middle" fill="#fde68a" fontSize="13" fontWeight="700" fontFamily={FONT}>EXTERNAL CLIENT</text>
-        <text x="190" y="198" textAnchor="middle" fill="#f8fafc" fontSize="12" fontWeight="700" fontFamily={FONT}>Crafted Proxy Request</text>
-        <rect x="62" y="222" width="256" height="98" rx="10" fill="#451a03" stroke="#f59e0b" strokeWidth="1.8" />
-        <text x="190" y="250" textAnchor="middle" fill="#fef08a" fontSize="11.5" fontWeight="700" fontFamily={FONT}>GET /proxy?url=...</text>
-        <text x="190" y="276" textAnchor="middle" fill="#fcd34d" fontSize="10.5" fontFamily={FONT}>Host: 169.254.169.254</text>
-        <text x="190" y="298" textAnchor="middle" fill="#fde68a" fontSize="10.5" fontFamily={FONT}>No Custom Header Required</text>
-        <rect x="62" y="336" width="256" height="92" rx="10" fill="#0f172a" stroke="#64748b" strokeWidth="1.6" />
-        <text x="190" y="366" textAnchor="middle" fill="#cbd5e1" fontSize="11.5" fontWeight="700" fontFamily={FONT}>Boundary Failure</text>
-        <text x="190" y="394" textAnchor="middle" fill="#94a3b8" fontSize="10.5" fontFamily={FONT}>Untrusted Host header routed</text>
-        <text x="190" y="414" textAnchor="middle" fill="#94a3b8" fontSize="10.5" fontFamily={FONT}>straight to internal metadata</text>
+        {/* Left Bay: External Client & Sliding Forged Host Slip */}
+        <rect x="38" y="102" width="292" height="368" rx="16" fill="url(#imds1-slate)" stroke="#f59e0b" strokeWidth="2.4" />
+        <rect x="54" y="114" width="260" height="34" rx="6" fill="#451a03" stroke="#f59e0b" strokeWidth="1.2" />
+        <text x="184" y="136" textAnchor="middle" fill="#fde68a" fontSize="12" fontWeight="700" fontFamily={FONT}>
+          EXTERNAL COURIER · 198.51.100.88
+        </text>
 
-        <line className="imds1-w1" x1="344" y1="295" x2="416" y2="295" stroke="#f59e0b" strokeWidth="4" />
-
-        <g className="imds1-mid">
-          <rect x="420" y="138" width="340" height="314" rx="16" fill="#0f172a" stroke="#f43f5e" strokeWidth="2.4" />
-          <text x="590" y="172" textAnchor="middle" fill="#fda4af" fontSize="13" fontWeight="700" fontFamily={FONT}>WAF REVERSE PROXY (EC2)</text>
-          <text x="590" y="196" textAnchor="middle" fill="#e2e8f0" fontSize="11.5" fontFamily={FONT}>i-0a9f8c21e7 · ModSecurity</text>
-          <rect x="442" y="218" width="296" height="106" rx="10" fill="#450a0a" stroke="#f43f5e" strokeWidth="2" />
-          <text x="590" y="246" textAnchor="middle" fill="#fecaca" fontSize="11.5" fontWeight="700" fontFamily={FONT}>Forwards Internal GET</text>
-          <text x="590" y="274" textAnchor="middle" fill="#fde68a" fontSize="10.5" fontFamily={FONT}>/latest/meta-data/iam/</text>
-          <text x="590" y="298" textAnchor="middle" fill="#fca5a5" fontSize="10.5" fontFamily={FONT}>security-credentials/</text>
-          <rect x="442" y="340" width="296" height="88" rx="10" fill="#1e293b" stroke="#64748b" strokeWidth="1.6" />
-          <text x="590" y="368" textAnchor="middle" fill="#cbd5e1" fontSize="11.5" fontWeight="700" fontFamily={FONT}>Source IP Rewritten</text>
-          <text x="590" y="394" textAnchor="middle" fill="#94a3b8" fontSize="10.5" fontFamily={FONT}>Appears as local EC2 host</text>
+        {/* Brass Counter Intake Slot */}
+        <rect x="56" y="170" width="256" height="96" rx="10" fill="#090f1a" stroke="url(#imds1-brass)" strokeWidth="3" />
+        <g transform="translate(76, 184)">
+          <g className="imds1-slip">
+            <rect x="0" y="0" width="216" height="68" rx="8" fill="url(#imds1-crimson)" stroke="#fecdd3" strokeWidth="1.8" />
+            <rect x="10" y="8" width="196" height="52" rx="5" fill="#450a0a" />
+            <text x="108" y="27" textAnchor="middle" fill="#fef08a" fontSize="10.5" fontWeight="700" fontFamily={FONT}>
+              GET /latest/meta-data/iam/
+            </text>
+            <text x="108" y="45" textAnchor="middle" fill="#fda4af" fontSize="10.5" fontWeight="700" fontFamily={FONT}>
+              Host: 169.254.169.254
+            </text>
+          </g>
         </g>
 
-        <line className="imds1-w2" x1="764" y1="295" x2="836" y2="295" stroke="#38bdf8" strokeWidth="4" />
+        <rect x="56" y="286" width="256" height="82" rx="10" fill="#0f172a" stroke="#475569" strokeWidth="1.6" />
+        <text x="184" y="314" textAnchor="middle" fill="#cbd5e1" fontSize="11.5" fontWeight="700" fontFamily={FONT}>
+          UNVALIDATED HOST HEADER
+        </text>
+        <text x="184" y="338" textAnchor="middle" fill="#94a3b8" fontSize="10.2" fontFamily={FONT}>
+          No Egress Allowlist · No IMDSv2 Token
+        </text>
+        <text x="184" y="356" textAnchor="middle" fill="#fca5a5" fontSize="10" fontFamily={FONT}>
+          Single-step HTTP/1.1 GET probe
+        </text>
 
-        <g className="imds1-right">
-          <rect x="840" y="138" width="320" height="314" rx="16" fill="#1e293b" stroke="#38bdf8" strokeWidth="2.4" />
-          <text x="1000" y="172" textAnchor="middle" fill="#7dd3fc" fontSize="13" fontWeight="700" fontFamily={FONT}>IMDSv1 METADATA SERVICE</text>
-          <text x="1000" y="198" textAnchor="middle" fill="#f8fafc" fontSize="12" fontWeight="700" fontFamily={FONT}>169.254.169.254:80</text>
-          <rect x="862" y="224" width="276" height="106" rx="10" fill="#082f49" stroke="#38bdf8" strokeWidth="2" />
-          <text x="1000" y="254" textAnchor="middle" fill="#bae6fd" fontSize="11.5" fontWeight="700" fontFamily={FONT}>HTTP 200 OK (No Token)</text>
-          <text x="1000" y="282" textAnchor="middle" fill="#fde68a" fontSize="10.5" fontFamily={FONT}>Role: ISRM-WAF-Role</text>
-          <text x="1000" y="306" textAnchor="middle" fill="#7dd3fc" fontSize="10.5" fontFamily={FONT}>Returned verbatim to caller</text>
-          <rect x="862" y="346" width="276" height="82" rx="10" fill="#052e16" stroke="#22c55e" strokeWidth="1.8" />
-          <text x="1000" y="376" textAnchor="middle" fill="#86efac" fontSize="11.5" fontWeight="700" fontFamily={FONT}>DFIR SIGNAL</text>
-          <text x="1000" y="402" textAnchor="middle" fill="#cbd5e1" fontSize="10.5" fontFamily={FONT}>Proxy log hits 169.254.169.254</text>
+        <rect x="56" y="384" width="256" height="66" rx="8" fill="#1e293b" stroke="#64748b" />
+        <text x="184" y="410" textAnchor="middle" fill="#fde68a" fontSize="10.5" fontWeight="700" fontFamily={FONT}>
+          TCP/443 INGRESS → WAF EDGE
+        </text>
+        <text x="184" y="432" textAnchor="middle" fill="#cbd5e1" fontSize="10" fontFamily={FONT}>
+          Disguised as standard upstream host
+        </text>
+
+        {/* Connector Tube 1 */}
+        <line x1="332" y1="220" x2="396" y2="220" stroke="#334155" strokeWidth="10" strokeLinecap="round" />
+        <line className="imds1-w1" x1="334" y1="220" x2="394" y2="220" stroke="#f59e0b" strokeWidth="4.5" strokeDasharray="10 6" />
+
+        {/* Center Bay: Mechanical Reverse Proxy Switchboard */}
+        <g transform="translate(398, 102)">
+          <g className="imds1-mid">
+            <rect x="0" y="0" width="388" height="368" rx="16" fill="url(#imds1-slate)" stroke="#f43f5e" strokeWidth="2.4" />
+            <rect x="16" y="12" width="356" height="34" rx="6" fill="#450a0a" stroke="#f43f5e" strokeWidth="1.2" />
+            <text x="194" y="34" textAnchor="middle" fill="#fda4af" fontSize="12" fontWeight="700" fontFamily={FONT}>
+              WAF REVERSE PROXY · EC2-WAF-EDGE-01
+            </text>
+
+            {/* Mechanical Relay Switch Gauge */}
+            <rect x="22" y="64" width="344" height="142" rx="10" fill="#090f1a" stroke="#f43f5e" strokeWidth="1.8" />
+            <text x="194" y="88" textAnchor="middle" fill="#fecaca" fontSize="11" fontWeight="700" fontFamily={FONT}>
+              nginx proxy_pass http://$http_host;
+            </text>
+
+            {/* Left normal contact vs Right internal IMDS contact */}
+            <circle cx="72" cy="146" r="14" fill="#1e293b" stroke="#64748b" strokeWidth="2.5" />
+            <text x="72" y="182" textAnchor="middle" fill="#94a3b8" fontSize="9.5" fontFamily={FONT}>
+              APP POOL
+            </text>
+
+            <circle cx="316" cy="146" r="14" fill="#451a03" stroke="#f59e0b" strokeWidth="2.5" />
+            <text x="316" y="182" textAnchor="middle" fill="#fde68a" fontSize="9.5" fontWeight="700" fontFamily={FONT}>
+              169.254.169.254
+            </text>
+
+            {/* Pivoting Brass Switch Lever */}
+            <g transform="translate(178, 130)">
+              <g className="imds1-switch-arm">
+                <rect x="10" y="10" width="128" height="12" rx="6" fill="url(#imds1-brass)" stroke="#fef3c7" strokeWidth="1.4" />
+                <circle cx="16" cy="16" r="11" fill="#f43f5e" stroke="#fecdd3" strokeWidth="2" />
+              </g>
+            </g>
+
+            {/* Rewritten Source IP Readout */}
+            <rect x="22" y="224" width="344" height="62" rx="10" fill="#180710" stroke="#e11d48" strokeWidth="1.6" />
+            <text x="194" y="249" textAnchor="middle" fill="#fda4af" fontSize="11" fontWeight="700" fontFamily={FONT}>
+              SOURCE IP REWRITTEN TO LOCAL EC2 HOST
+            </text>
+            <text x="194" y="271" textAnchor="middle" fill="#fde68a" fontSize="10.2" fontFamily={FONT}>
+              i-0a9f21c84d7e301b2 → Link-Local TCP/80
+            </text>
+
+            <rect x="22" y="300" width="344" height="50" rx="8" fill="#1e293b" stroke="#64748b" />
+            <text x="194" y="329" textAnchor="middle" fill="#e2e8f0" fontSize="10.5" fontFamily={FONT}>
+              Path: /latest/meta-data/iam/security-credentials/
+            </text>
+          </g>
         </g>
 
-        <g className="imds1-bar">
-          <rect x="110" y="504" width="980" height="88" rx="12" fill="#1e1b4b" stroke="#818cf8" strokeWidth="2.4" />
-          <text x="600" y="538" textAnchor="middle" fill="#e0e7ff" fontSize="14" fontWeight="700" fontFamily={FONT}>
-            DETECTION RULE: Alert on any reverse proxy request resolving link-local 169.254.169.254
-          </text>
-          <text x="600" y="566" textAnchor="middle" fill="#fde68a" fontSize="12" fontFamily={FONT}>
-            Single-step HTTP GET access to IMDSv1 turns a web proxy bug directly into IAM role discovery
-          </text>
+        {/* Connector Tube 2 */}
+        <line x1="788" y1="220" x2="852" y2="220" stroke="#334155" strokeWidth="10" strokeLinecap="round" />
+        <line className="imds1-w2" x1="790" y1="220" x2="850" y2="220" stroke="#38bdf8" strokeWidth="4.5" strokeDasharray="10 6" />
+
+        {/* Right Bay: Brass IMDSv1 Dispenser & Role Plaque */}
+        <g transform="translate(854, 102)">
+          <g className="imds1-right">
+            <rect x="0" y="0" width="308" height="368" rx="16" fill="url(#imds1-slate)" stroke="#38bdf8" strokeWidth="2.4" />
+            <rect x="16" y="12" width="276" height="34" rx="6" fill="url(#imds1-sky)" stroke="#38bdf8" strokeWidth="1.2" />
+            <text x="154" y="34" textAnchor="middle" fill="#7dd3fc" fontSize="12" fontWeight="700" fontFamily={FONT}>
+              IMDSv1 KIOSK · 169.254.169.254
+            </text>
+
+            {/* Dispenser Output Window */}
+            <rect x="24" y="64" width="260" height="148" rx="10" fill="#051322" stroke="url(#imds1-brass)" strokeWidth="2.8" />
+            <text x="154" y="90" textAnchor="middle" fill="#bae6fd" fontSize="11" fontWeight="700" fontFamily={FONT}>
+              HTTP/1.1 200 OK · ZERO TOKEN CHECK
+            </text>
+
+            <g transform="translate(46, 108)">
+              <g className="imds1-role-badge">
+                <rect x="0" y="0" width="216" height="84" rx="8" fill="url(#imds1-brass)" stroke="#fef3c7" strokeWidth="2" />
+                <rect x="10" y="10" width="196" height="64" rx="5" fill="#1c1917" />
+                <text x="108" y="35" textAnchor="middle" fill="#fde68a" fontSize="13" fontWeight="800" fontFamily={FONT}>
+                  ISRM-WAF-Role
+                </text>
+                <text x="108" y="57" textAnchor="middle" fill="#7dd3fc" fontSize="10" fontFamily={FONT}>
+                  Echoed verbatim to external caller
+                </text>
+              </g>
+            </g>
+
+            <rect x="24" y="232" width="260" height="118" rx="10" fill="#052e16" stroke="#22c55e" strokeWidth="1.8" />
+            <text x="154" y="262" textAnchor="middle" fill="#86efac" fontSize="11.5" fontWeight="700" fontFamily={FONT}>
+              DFIR DETECTION SIGNAL
+            </text>
+            <text x="154" y="288" textAnchor="middle" fill="#f8fafc" fontSize="10.5" fontFamily={FONT}>
+              Proxy upstream_addr == 169.254.169.254
+            </text>
+            <text x="154" y="312" textAnchor="middle" fill="#fde68a" fontSize="10" fontFamily={FONT}>
+              Zero CloudTrail event on IMDS read
+            </text>
+            <text x="154" y="334" textAnchor="middle" fill="#cbd5e1" fontSize="10" fontFamily={FONT}>
+              Inspect nginx/Apache access logs first
+            </text>
+          </g>
+        </g>
+
+        {/* Bottom SIEM Telemetry Bar */}
+        <g transform="translate(88, 506)">
+          <g className="imds1-bar">
+            <rect x="0" y="0" width="1024" height="90" rx="12" fill="#1e1b4b" stroke="#818cf8" strokeWidth="2.4" />
+            <rect x="18" y="18" width="154" height="54" rx="8" fill="#312e81" stroke="#a5b4fc" strokeWidth="1.6" />
+            <text x="95" y="42" textAnchor="middle" fill="#e0e7ff" fontSize="12" fontWeight="700" fontFamily={FONT}>
+              SSRF PIVOT
+            </text>
+            <text x="95" y="60" textAnchor="middle" fill="#fde68a" fontSize="10" fontFamily={FONT}>
+              MITRE T1190
+            </text>
+            <text x="194" y="40" fill="#e0e7ff" fontSize="13.5" fontWeight="700" fontFamily={FONT}>
+              DETECTION RULE: Alert on any reverse proxy request resolving link-local 169.254.169.254
+            </text>
+            <text x="194" y="66" fill="#fde68a" fontSize="11.5" fontFamily={FONT}>
+              Single-step HTTP GET access to IMDSv1 turns a web proxy bug directly into IAM role discovery
+            </text>
+          </g>
         </g>
       </svg>
     </AnimeClipStage>

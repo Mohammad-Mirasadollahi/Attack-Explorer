@@ -56,11 +56,12 @@ export interface ImdsMemoryDiffState {
   cutawayOpen: number;
   leftCardLeakGlow: number;
   forensicSweepProgress: number;
+  gantrySweepX: number;
   rightTurnstileLockGlow: number;
 }
 
-export const IMDS_BRIEFING_DURATION_SEC = 20.0;
-export const IMDS_STEP_DURATION_SEC = 15.0;
+export const IMDS_BRIEFING_DURATION_SEC = 45.0;
+export const IMDS_STEP_DURATION_SEC = 24.0;
 
 function clamp01(v: number): number {
   return Math.max(0, Math.min(1, v));
@@ -81,7 +82,8 @@ function resolveCutaway(
 }
 
 export function evaluateImdsChoreography(
-  timeSec: number
+  timeSec: number,
+  cutawayInput: ImdsStepCutawayInput = 'AUTO'
 ): ImdsChoreographyState {
   const wrapped =
     ((timeSec % IMDS_BRIEFING_DURATION_SEC) + IMDS_BRIEFING_DURATION_SEC) %
@@ -89,16 +91,16 @@ export function evaluateImdsChoreography(
 
   let actIndex: 1 | 2 | 3 | 4 | 5 = 1;
   let cutawayMode: ImdsCutawayMode = 'DESK_SSRF';
-  if (wrapped < 4.2) {
+  if (wrapped < 9.45) {
     actIndex = 1;
     cutawayMode = 'DESK_SSRF';
-  } else if (wrapped < 8.8) {
+  } else if (wrapped < 18.9) {
     actIndex = 2;
     cutawayMode = 'KEYCARD_DISPENSE';
-  } else if (wrapped < 13.8) {
+  } else if (wrapped < 29.25) {
     actIndex = 3;
     cutawayMode = 'VAULT_DRAIN';
-  } else if (wrapped < 17.0) {
+  } else if (wrapped < 37.8) {
     actIndex = 4;
     cutawayMode = 'OUTSIDE_ALARM';
   } else {
@@ -106,91 +108,104 @@ export function evaluateImdsChoreography(
     cutawayMode = 'IMDSV2_TURNSTILE';
   }
 
+  const autoCut =
+    smoothstep(8.2, 11.4, wrapped) * (1 - smoothstep(37.2, 40.0, wrapped) * 0.45);
+
   return {
     actIndex,
     cutawayMode,
-    slipSlideProgress: smoothstep(0.3, 3.8, wrapped),
-    kioskCutawayOpen:
-      smoothstep(4.2, 5.4, wrapped) * (1 - smoothstep(16.8, 17.8, wrapped)),
-    keycardDispenseProgress: smoothstep(4.8, 8.4, wrapped),
-    vaultDrainProgress: smoothstep(9.0, 13.4, wrapped),
-    outsideAlarmIntensity: smoothstep(13.8, 15.2, wrapped),
-    turnstileLockDrop: smoothstep(17.0, 19.2, wrapped),
-    imdsLocked: wrapped >= 17.6,
+    slipSlideProgress: smoothstep(0.8, 8.6, wrapped),
+    kioskCutawayOpen: resolveCutaway(cutawayInput, autoCut),
+    keycardDispenseProgress: smoothstep(10.0, 18.2, wrapped),
+    vaultDrainProgress: smoothstep(19.2, 28.4, wrapped),
+    outsideAlarmIntensity:
+      wrapped >= 37.8
+        ? 0.14
+        : smoothstep(29.25, 32.5, wrapped) * (0.72 + 0.28 * Math.sin(wrapped * 5.2)),
+    turnstileLockDrop: smoothstep(37.8, 43.2, wrapped),
+    imdsLocked: wrapped >= 38.6,
   };
 }
 
 export function evaluateImdsStep1State(
   normalizedT: number,
-  cutawayMode: ImdsStepCutawayInput
+  cutawayMode: ImdsStepCutawayInput = 'AUTO'
 ): ImdsStep1State {
   const t = clamp01(normalizedT);
-  const phaseIndex: 0 | 1 | 2 = t < 0.34 ? 0 : t < 0.68 ? 1 : 2;
+  const phaseIndex: 0 | 1 | 2 = t < 1 / 3 ? 0 : t < 2 / 3 ? 1 : 2;
   return {
     phaseIndex,
-    cutawayOpen: resolveCutaway(cutawayMode, smoothstep(0.28, 0.44, t)),
+    cutawayOpen: resolveCutaway(cutawayMode, smoothstep(0.22, 0.42, t)),
     slipForwardProgress: smoothstep(0.04, 0.34, t),
-    proxyRedirectPulse: smoothstep(0.34, 0.66, t),
-    roleNameEchoGlow: smoothstep(0.68, 0.94, t),
+    proxyRedirectPulse: smoothstep(0.32, 0.66, t),
+    roleNameEchoGlow: smoothstep(0.66, 0.95, t),
   };
 }
 
 export function evaluateImdsStep2State(
   normalizedT: number,
-  cutawayMode: ImdsStepCutawayInput
+  cutawayMode: ImdsStepCutawayInput = 'AUTO'
 ): ImdsStep2State {
   const t = clamp01(normalizedT);
-  const phaseIndex: 0 | 1 | 2 = t < 0.34 ? 0 : t < 0.68 ? 1 : 2;
+  const phaseIndex: 0 | 1 | 2 = t < 1 / 3 ? 0 : t < 2 / 3 ? 1 : 2;
   return {
     phaseIndex,
-    cutawayOpen: resolveCutaway(cutawayMode, smoothstep(0.26, 0.42, t)),
-    kioskRequestProgress: smoothstep(0.05, 0.34, t),
-    keycardEjectHeight: smoothstep(0.36, 0.68, t),
-    tokenEnvelopeGlow: smoothstep(0.68, 0.95, t),
+    cutawayOpen: resolveCutaway(cutawayMode, smoothstep(0.20, 0.40, t)),
+    kioskRequestProgress: smoothstep(0.04, 0.34, t),
+    keycardEjectHeight: smoothstep(0.34, 0.68, t),
+    tokenEnvelopeGlow: smoothstep(0.66, 0.95, t),
   };
 }
 
 export function evaluateImdsStep3State(
   normalizedT: number,
-  cutawayMode: ImdsStepCutawayInput
+  cutawayMode: ImdsStepCutawayInput = 'AUTO'
 ): ImdsStep3State {
   const t = clamp01(normalizedT);
-  const phaseIndex: 0 | 1 | 2 = t < 0.34 ? 0 : t < 0.68 ? 1 : 2;
+  const phaseIndex: 0 | 1 | 2 = t < 1 / 3 ? 0 : t < 2 / 3 ? 1 : 2;
   return {
     phaseIndex,
-    cutawayOpen: resolveCutaway(cutawayMode, smoothstep(0.30, 0.46, t)),
-    offPropertySwipeProgress: smoothstep(0.05, 0.34, t),
-    drawerPullOut: smoothstep(0.35, 0.68, t),
-    exfilCrateLift: smoothstep(0.68, 0.95, t),
+    cutawayOpen: resolveCutaway(cutawayMode, smoothstep(0.24, 0.44, t)),
+    offPropertySwipeProgress: smoothstep(0.04, 0.34, t),
+    drawerPullOut: smoothstep(0.34, 0.68, t),
+    exfilCrateLift: smoothstep(0.66, 0.95, t),
   };
 }
 
 export function evaluateImdsStep4State(
   normalizedT: number,
-  cutawayMode: ImdsStepCutawayInput
+  cutawayMode: ImdsStepCutawayInput = 'AUTO'
 ): ImdsStep4State {
   const t = clamp01(normalizedT);
-  const phaseIndex: 0 | 1 | 2 = t < 0.34 ? 0 : t < 0.68 ? 1 : 2;
+  const phaseIndex: 0 | 1 | 2 = t < 1 / 3 ? 0 : t < 2 / 3 ? 1 : 2;
   return {
     phaseIndex,
-    cutawayOpen: resolveCutaway(cutawayMode, smoothstep(0.28, 0.44, t)),
-    radarAlertPulse: smoothstep(0.05, 0.34, t),
-    turnstileBarrierDrop: smoothstep(0.36, 0.68, t),
-    hopLimitShieldGlow: smoothstep(0.68, 0.95, t),
+    cutawayOpen: resolveCutaway(cutawayMode, smoothstep(0.22, 0.42, t)),
+    radarAlertPulse: smoothstep(0.04, 0.34, t),
+    turnstileBarrierDrop: smoothstep(0.34, 0.68, t),
+    hopLimitShieldGlow: smoothstep(0.66, 0.95, t),
   };
 }
 
 export function evaluateImdsMemoryDiffState(
   normalizedT: number,
-  cutawayMode: ImdsStepCutawayInput
+  cutawayMode: ImdsStepCutawayInput = 'AUTO'
 ): ImdsMemoryDiffState {
   const t = clamp01(normalizedT);
-  const phaseIndex: 0 | 1 | 2 = t < 0.34 ? 0 : t < 0.68 ? 1 : 2;
+  const phaseIndex: 0 | 1 | 2 = t < 1 / 3 ? 0 : t < 2 / 3 ? 1 : 2;
+  const sweep = smoothstep(0.28, 0.74, t);
+  const gantrySweepX =
+    sweep <= 0
+      ? 0
+      : sweep < 0.5
+        ? -3.5 * (sweep * 2)
+        : -3.5 + 7.0 * ((sweep - 0.5) * 2);
   return {
     phaseIndex,
-    cutawayOpen: resolveCutaway(cutawayMode, smoothstep(0.24, 0.42, t)),
-    leftCardLeakGlow: smoothstep(0.04, 0.34, t),
-    forensicSweepProgress: smoothstep(0.34, 0.70, t),
-    rightTurnstileLockGlow: smoothstep(0.68, 0.95, t),
+    cutawayOpen: resolveCutaway(cutawayMode, smoothstep(0.16, 0.38, t)),
+    leftCardLeakGlow: smoothstep(0.04, 0.38, t),
+    forensicSweepProgress: sweep,
+    gantrySweepX,
+    rightTurnstileLockGlow: smoothstep(0.66, 0.95, t),
   };
 }

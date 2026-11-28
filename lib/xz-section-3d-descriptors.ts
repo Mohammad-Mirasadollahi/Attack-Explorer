@@ -54,7 +54,7 @@ export const XZ_UTILS_SECTION_SCENES: Partial<
     ],
     accentHex: '#F59E0B',
     secondaryHex: '#E11D48',
-    durationSec: 20,
+    durationSec: 45,
     callouts: [
       {
         id: 'xz-clutch',
@@ -83,7 +83,7 @@ export const XZ_UTILS_SECTION_SCENES: Partial<
           'Tarball-only m4/build-to-host.m4 decodes bad-3-corrupt_lzma2.xz into liblzma_la-crc64-fast.o during packaging.',
         accentHex: '#D97706',
         startSec: 0,
-        endSec: 4,
+        endSec: 9,
       },
       {
         id: 2,
@@ -95,8 +95,8 @@ export const XZ_UTILS_SECTION_SCENES: Partial<
         technicalParallel:
           '/usr/sbin/sshd transitively loads liblzma.so.5.6.1 via distribution-linked libsystemd.so.0.',
         accentHex: '#0284C7',
-        startSec: 4,
-        endSec: 8,
+        startSec: 9,
+        endSec: 18,
       },
       {
         id: 3,
@@ -108,8 +108,8 @@ export const XZ_UTILS_SECTION_SCENES: Partial<
         technicalParallel:
           'GNU IFUNC crc64_resolve rewrites sshd .got.plt RSA_public_decrypt (0x55B2C4198048) before RELRO locks memory read-only.',
         accentHex: '#E11D48',
-        startSec: 8,
-        endSec: 12.8,
+        startSec: 18,
+        endSec: 28.8,
       },
       {
         id: 4,
@@ -121,8 +121,8 @@ export const XZ_UTILS_SECTION_SCENES: Partial<
         technicalParallel:
           'Attacker RSA certificate carrying Ed448-signed ChaCha20 command invokes system() as uid=0 before login completes.',
         accentHex: '#F43F5E',
-        startSec: 12.8,
-        endSec: 16.8,
+        startSec: 28.8,
+        endSec: 37.8,
       },
       {
         id: 5,
@@ -134,8 +134,8 @@ export const XZ_UTILS_SECTION_SCENES: Partial<
         technicalParallel:
           'Andres Freund profiles a +508 ms SSH startup CPU spike inside liblzma.so.5.6.1 using perf and valgrind.',
         accentHex: '#7C3AED',
-        startSec: 16.8,
-        endSec: 20,
+        startSec: 37.8,
+        endSec: 45,
       },
     ],
     cameraPresets: [
@@ -181,7 +181,7 @@ export const XZ_UTILS_SECTION_SCENES: Partial<
     ],
     accentHex: '#D97706',
     secondaryHex: '#E11D48',
-    durationSec: 15,
+    durationSec: 24,
     callouts: [
       {
         id: 'xz-s1-crate',
@@ -210,7 +210,7 @@ export const XZ_UTILS_SECTION_SCENES: Partial<
           'xz-5.6.1.tar.xz pairs obfuscated test archives with tarball-only m4/build-to-host.m4 absent from Git.',
         accentHex: '#D97706',
         startSec: 0,
-        endSec: 5,
+        endSec: 8,
       },
       {
         id: 2,
@@ -222,8 +222,8 @@ export const XZ_UTILS_SECTION_SCENES: Partial<
         technicalParallel:
           'Obfuscated sed/tr commands decode bad-3-corrupt_lzma2.xz into x86_64 object liblzma_la-crc64-fast.o.',
         accentHex: '#F59E0B',
-        startSec: 5,
-        endSec: 10,
+        startSec: 8,
+        endSec: 16,
       },
       {
         id: 3,
@@ -235,8 +235,8 @@ export const XZ_UTILS_SECTION_SCENES: Partial<
         technicalParallel:
           'Debian/RPM linker builds liblzma.so.5.6.1 containing the injected IFUNC hook while Git source looks clean.',
         accentHex: '#E11D48',
-        startSec: 10,
-        endSec: 15,
+        startSec: 16,
+        endSec: 24,
       },
     ],
     cameraPresets: [
@@ -282,7 +282,7 @@ export const XZ_UTILS_SECTION_SCENES: Partial<
     ],
     accentHex: '#E11D48',
     secondaryHex: '#0284C7',
-    durationSec: 15,
+    durationSec: 24,
     callouts: [
       {
         id: 'xz-s2-fork',
@@ -311,7 +311,7 @@ export const XZ_UTILS_SECTION_SCENES: Partial<
           'libsystemd.so.0 transitively pulls liblzma.so.5.6.1 into /usr/sbin/sshd (PID 1142) at dynamic link time.',
         accentHex: '#0284C7',
         startSec: 0,
-        endSec: 4.5,
+        endSec: 8,
       },
       {
         id: 2,
@@ -323,8 +323,8 @@ export const XZ_UTILS_SECTION_SCENES: Partial<
         technicalParallel:
           'IFUNC crc64_resolve hooks _dl_audit_preinit and overwrites RSA_public_decrypt@got.plt (0x55B2C4198048).',
         accentHex: '#E11D48',
-        startSec: 4.5,
-        endSec: 9.8,
+        startSec: 8,
+        endSec: 16,
       },
       {
         id: 3,
@@ -336,8 +336,8 @@ export const XZ_UTILS_SECTION_SCENES: Partial<
         technicalParallel:
           'Full RELRO marks .got.plt read-only after IFUNC finishes, preserving the hijacked pointer inside clean on-disk sshd.',
         accentHex: '#F59E0B',
-        startSec: 9.8,
-        endSec: 15,
+        startSec: 16,
+        endSec: 24,
       },
     ],
     cameraPresets: [
@@ -383,7 +383,7 @@ export const XZ_UTILS_SECTION_SCENES: Partial<
     ],
     accentHex: '#E11D48',
     secondaryHex: '#38BDF8',
-    durationSec: 15,
+    durationSec: 24,
     callouts: [
       {
         id: 'xz-s3-key',
@@ -412,7 +412,7 @@ export const XZ_UTILS_SECTION_SCENES: Partial<
           'Hooked dispatcher sees no magic header and transparently delegates normal traffic to libcrypto.so.3!RSA_public_decrypt.',
         accentHex: '#38BDF8',
         startSec: 0,
-        endSec: 5.2,
+        endSec: 8,
       },
       {
         id: 2,
@@ -424,8 +424,8 @@ export const XZ_UTILS_SECTION_SCENES: Partial<
         technicalParallel:
           'Dispatcher verifies the hardcoded Ed448 signature inside RSA modulus N and decrypts the ChaCha20 command.',
         accentHex: '#E11D48',
-        startSec: 5.2,
-        endSec: 9.8,
+        startSec: 8,
+        endSec: 16,
       },
       {
         id: 3,
@@ -437,8 +437,8 @@ export const XZ_UTILS_SECTION_SCENES: Partial<
         technicalParallel:
           'Pre-auth sshd worker (PID 4182) invokes system("/bin/sh -c ...") as uid=0 with zero Accepted publickey log (caught by auditd SYSCALL 59).',
         accentHex: '#F43F5E',
-        startSec: 9.8,
-        endSec: 15,
+        startSec: 16,
+        endSec: 24,
       },
     ],
     cameraPresets: [
@@ -484,7 +484,7 @@ export const XZ_UTILS_SECTION_SCENES: Partial<
     ],
     accentHex: '#7C3AED',
     secondaryHex: '#E11D48',
-    durationSec: 15,
+    durationSec: 24,
     callouts: [
       {
         id: 'xz-s4-clock',
@@ -513,7 +513,7 @@ export const XZ_UTILS_SECTION_SCENES: Partial<
           'Clean xz 5.4.5 completes routine SSH login probes in ~299 ms real time with minimal liblzma CPU usage.',
         accentHex: '#F59E0B',
         startSec: 0,
-        endSec: 4,
+        endSec: 8,
       },
       {
         id: 2,
@@ -525,8 +525,8 @@ export const XZ_UTILS_SECTION_SCENES: Partial<
         technicalParallel:
           'Backdoored liblzma.so.5.6.1 adds +508 ms CPU overhead (~807 ms total) and triggers Valgrind memory warnings.',
         accentHex: '#E11D48',
-        startSec: 4,
-        endSec: 9.5,
+        startSec: 8,
+        endSec: 16,
       },
       {
         id: 3,
@@ -538,8 +538,8 @@ export const XZ_UTILS_SECTION_SCENES: Partial<
         technicalParallel:
           'perf record spotlights 48.7% CPU inside liblzma.so.5.6.1, leading to the March 29, 2024 oss-security disclosure.',
         accentHex: '#7C3AED',
-        startSec: 9.5,
-        endSec: 15,
+        startSec: 16,
+        endSec: 24,
       },
     ],
     cameraPresets: [
@@ -585,7 +585,7 @@ export const XZ_UTILS_SECTION_SCENES: Partial<
     ],
     accentHex: '#38BDF8',
     secondaryHex: '#E11D48',
-    durationSec: 15,
+    durationSec: 24,
     callouts: [
       {
         id: 'xz-mem-clean',
@@ -614,7 +614,7 @@ export const XZ_UTILS_SECTION_SCENES: Partial<
           'Clean sshd resolves RSA_public_decrypt@got.plt directly into OpenSSL libcrypto.so.3 at 0x7F9A20E14200.',
         accentHex: '#38BDF8',
         startSec: 0,
-        endSec: 5,
+        endSec: 8,
       },
       {
         id: 2,
@@ -626,8 +626,8 @@ export const XZ_UTILS_SECTION_SCENES: Partial<
         technicalParallel:
           'Live memory inspection catches 0x55B2C4198048 pointing into liblzma.so.5.6.1 (0x7F9A2143A110) despite Full RELRO.',
         accentHex: '#FACC15',
-        startSec: 5,
-        endSec: 10,
+        startSec: 8,
+        endSec: 16,
       },
       {
         id: 3,
@@ -639,8 +639,8 @@ export const XZ_UTILS_SECTION_SCENES: Partial<
         technicalParallel:
           'Comparing live .got.plt target mappings against /proc/<pid>/maps immediately exposes dynamic linker hijacking (T1574.006).',
         accentHex: '#E11D48',
-        startSec: 10,
-        endSec: 15,
+        startSec: 16,
+        endSec: 24,
       },
     ],
     cameraPresets: [

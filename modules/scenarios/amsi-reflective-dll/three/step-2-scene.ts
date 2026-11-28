@@ -1,302 +1,146 @@
 import * as THREE from 'three';
-import {
-  addAnimeInkEdges,
-  addInvertedHullOutline,
-  type AnimeMaterialLibrary,
-} from '@/components/three/anime-toon-materials';
-import {
-  buildStepRoomShell,
-  createContactDisc,
-  createPlaqueTexture,
-  disposeStepScene,
-} from '@/components/three/step-stage-primitives';
+import type { AnimeMaterialLibrary } from '@/components/three/anime-toon-materials';
 import type { BespokeSection3DScene } from '@/modules/scenarios/process-hollowing/three/step-scene-builders';
-import { evaluateAmsiStep2State } from '../choreography';
+import {
+  AMSI_STEP_DURATION_SEC,
+  evaluateAmsiStep2State,
+} from '../choreography';
+import {
+  buildSixPinFuseBlock,
+  buildWorkshopEnvironment,
+  createContactShadow,
+  createWorkshopPbrPalette,
+  createWorkshopPlaque,
+  disposeStepScene,
+} from './pbr-workshop-assets';
 
-/**
- * Standalone 3D Scene: AMSI Step 2 — Vault Lockroom with Copy-on-Write Hydraulic Split Plinth,
- * Bolted Blue Glass Safety Hatch, Brass Wrench & Ring 0 EtwTiLogProtectVM UV Beacon.
- */
 export function buildAmsiStep2Scene(
-  materials: AnimeMaterialLibrary
+  _materials?: AnimeMaterialLibrary,
+  _isSoftwareGl = false
 ): BespokeSection3DScene {
   const root = new THREE.Group();
   const textures: THREE.Texture[] = [];
+  const palette = createWorkshopPbrPalette(textures);
 
-  const shell = buildStepRoomShell(materials, {
-    floorColor: 0x172033,
-    floorTrimHex: 0xf59e0b,
-    wallColor: 0x1e293b,
-    pillarColor: 0x0f172a,
-    signTitle: 'MEMORY PROTECTION VAULT LOCKROOM',
-    signSubtitle: 'VIRTUALPROTECT RX (0x20) -> RWX (0x40) | CoW FORK & ETW-TI',
-    signBgHex: '#0F172A',
-    signBorderHex: '#F59E0B',
-    signTitleHex: '#FEF3C7',
-    signSubHex: '#F59E0B',
-    width: 14.4,
-    depth: 9.8,
-  });
-  textures.push(...shell.textures);
-  root.add(shell.group);
-
-  // 1) Central Hydraulic Copy-on-Write Memory Slab Plinth
-  const vaultGroup = new THREE.Group();
-  vaultGroup.position.set(-0.2, 0, 0.35);
-  vaultGroup.add(createContactDisc(materials, 3.4));
-
-  const basePlinth = new THREE.Mesh(
-    new THREE.BoxGeometry(6.4, 0.9, 2.5),
-    materials.createToonMaterial(0x334155)
+  root.add(
+    buildWorkshopEnvironment(
+      palette,
+      textures,
+      15.0,
+      10.5,
+      'STEP #2 · VIRTUALPROTECT 0x20 -> 0x40 RWX',
+      'COPY-ON-WRITE FORK · KERNEL ETWTILOGPROTECTVM'
+    )
   );
-  basePlinth.position.y = 0.45;
-  basePlinth.castShadow = true;
-  basePlinth.receiveShadow = true;
-  addAnimeInkEdges(basePlinth, materials.inkLineMaterial, 24);
-  vaultGroup.add(basePlinth);
 
-  // Sliding hydraulic guide rails on top of plinth
-  for (const rz of [-0.72, 0.72]) {
-    const rail = new THREE.Mesh(
-      new THREE.BoxGeometry(5.8, 0.08, 0.14),
-      materials.createToonMaterial(0x64748b)
-    );
-    rail.position.set(0, 0.94, rz);
-    vaultGroup.add(rail);
-  }
+  // Center: Bolted Blue Glass Safety Hatch & Copy-on-Write Memory Cavity
+  const cabinetGroup = new THREE.Group();
+  cabinetGroup.position.set(0, 0, 0.2);
+  cabinetGroup.add(createContactShadow(2.4, 1.5, textures, 0.44));
 
-  // Left Shared Clean SEC_IMAGE Slab (remains RX 0x20 forever)
-  const rxSlabTex = createPlaqueTexture(
-    'SHARED ON-DISK PAGE',
-    'RX (0x20) SEALED',
-    '#0C4A6E',
-    '#38BDF8',
-    '#E0F2FE'
+  const housing = new THREE.Mesh(
+    new THREE.BoxGeometry(3.8, 2.5, 1.8),
+    palette.anodizedSteelMat
   );
-  textures.push(rxSlabTex);
-  const sharedSlab = new THREE.Mesh(
-    new THREE.BoxGeometry(2.15, 1.55, 1.45),
-    materials.createToonMaterial(0x0284c7)
-  );
-  sharedSlab.position.set(-1.55, 1.76, 0);
-  sharedSlab.castShadow = true;
-  addAnimeInkEdges(sharedSlab, materials.inkLineMaterial, 24);
-  vaultGroup.add(sharedSlab);
+  housing.position.y = 1.25;
+  cabinetGroup.add(housing);
 
-  const sharedFace = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.95, 1.05),
-    new THREE.MeshBasicMaterial({ map: rxSlabTex })
-  );
-  sharedFace.position.set(-1.55, 1.82, 0.74);
-  vaultGroup.add(sharedFace);
+  const fuseRig = buildSixPinFuseBlock(palette, false);
+  fuseRig.group.position.set(0, 1.15, 0.35);
+  cabinetGroup.add(fuseRig.group);
 
-  // Right Private Copy-on-Write Forked Slab (slides rightward & flips amber RWX 0x40)
-  const cowSlabGroup = new THREE.Group();
-  cowSlabGroup.position.set(-1.35, 1.76, 0);
-  const cowMat = materials.createToonMaterial(0x38bdf8, {
-    emissive: 0x0284c7,
-    emissiveIntensity: 0.35,
-  });
-  const cowCore = new THREE.Mesh(
-    new THREE.BoxGeometry(2.2, 1.58, 1.48),
-    cowMat
-  );
-  cowCore.castShadow = true;
-  addAnimeInkEdges(cowCore, materials.inkLineMaterial, 24);
-  cowSlabGroup.add(cowCore);
-
-  const rwxTex = createPlaqueTexture(
-    'PID 5412 PRIVATE CoW',
-    'RWX (0x40) UNLOCKED',
-    '#451A03',
-    '#F59E0B',
-    '#FEF08A'
-  );
-  textures.push(rwxTex);
-  const cowFace = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.98, 1.04),
-    new THREE.MeshBasicMaterial({ map: rwxTex })
-  );
-  cowFace.position.set(0, 0.08, 0.76);
-  cowSlabGroup.add(cowFace);
-
-  // Hinged Blue Glass Safety Hatch mounted on front-left edge of the CoW slab
   const hatchPivot = new THREE.Group();
-  hatchPivot.position.set(-1.12, 0, 0.8);
-  const hatchGlassMat = materials.createToonMaterial(0x38bdf8, {
-    emissive: 0x0284c7,
-    emissiveIntensity: 0.35,
-    transparent: true,
-    opacity: 0.42,
-  });
-  const hatchDoor = new THREE.Mesh(
-    new THREE.BoxGeometry(2.24, 1.62, 0.1),
-    hatchGlassMat
+  hatchPivot.position.set(-1.55, 1.35, 0.94);
+  const glassHatch = new THREE.Mesh(
+    new THREE.BoxGeometry(3.1, 1.65, 0.14),
+    palette.frostedGlassMat
   );
-  hatchDoor.position.set(1.12, 0, 0);
-  addAnimeInkEdges(hatchDoor, materials.inkLineMaterial, 24);
-  hatchPivot.add(hatchDoor);
+  glassHatch.position.x = 1.55;
+  hatchPivot.add(glassHatch);
+  cabinetGroup.add(hatchPivot);
 
-  // Hex Lock Bolt on right edge of glass hatch
-  const hexBolt = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.22, 0.22, 0.24, 6),
-    materials.createToonMaterial(0xf59e0b, {
-      emissive: 0xd97706,
-      emissiveIntensity: 0.4,
-    })
+  // Brass Hex Bolt Wrench turning on right edge
+  const wrench = new THREE.Group();
+  wrench.position.set(1.75, 1.35, 1.15);
+  const handle = new THREE.Mesh(
+    new THREE.BoxGeometry(1.25, 0.18, 0.18),
+    palette.brassJumperMat
   );
-  hexBolt.rotation.x = Math.PI / 2;
-  hexBolt.position.set(2.05, 0, 0.14);
-  addAnimeInkEdges(hexBolt, materials.inkLineMaterial, 24);
-  hatchPivot.add(hexBolt);
-
-  // Articulated Brass Master Wrench clamped onto the hex bolt
-  const wrenchGroup = new THREE.Group();
-  wrenchGroup.position.set(2.05, 0, 0.28);
-  const wrenchMat = materials.createToonMaterial(0xfacc15, {
-    emissive: 0xb45309,
-    emissiveIntensity: 0.35,
-  });
-  const wrenchJaw = new THREE.Mesh(
-    new THREE.TorusGeometry(0.28, 0.08, 8, 16, Math.PI * 1.45),
-    wrenchMat
+  handle.position.x = 0.52;
+  wrench.add(handle);
+  const socket = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.24, 0.24, 0.24, 6),
+    palette.brassJumperMat
   );
-  addInvertedHullOutline(wrenchJaw, materials.inkOutlineMaterial, 1.07);
-  wrenchGroup.add(wrenchJaw);
-  const wrenchHandle = new THREE.Mesh(
-    new THREE.BoxGeometry(1.15, 0.14, 0.12),
-    wrenchMat
+  socket.rotation.x = Math.PI / 2;
+  wrench.add(socket);
+  cabinetGroup.add(wrench);
+
+  // Violet UV Hinge Sensor Beacon (Ring 0 EtwTiLogProtectVM)
+  const uvBeacon = new THREE.Mesh(
+    new THREE.SphereGeometry(0.32, 16, 16),
+    palette.violetUvMat
   );
-  wrenchHandle.position.set(0.68, 0, 0);
-  addAnimeInkEdges(wrenchHandle, materials.inkLineMaterial, 24);
-  wrenchGroup.add(wrenchHandle);
-  hatchPivot.add(wrenchGroup);
+  uvBeacon.position.set(-1.75, 2.95, 0.88);
+  cabinetGroup.add(uvBeacon);
 
-  cowSlabGroup.add(hatchPivot);
-  vaultGroup.add(cowSlabGroup);
-
-  // Cutaway Armored Shroud over the vault plinth
-  const shroudGroup = new THREE.Group();
-  const shroudMat = materials.createToonMaterial(0x475569, {
-    transparent: true,
-    opacity: 0.35,
-  });
-  const shroudTop = new THREE.Mesh(
-    new THREE.BoxGeometry(6.2, 0.25, 2.3),
-    shroudMat
+  const plaque = createWorkshopPlaque(
+    'VIRTUALPROTECT (0x20 -> 0x40)',
+    'RING 0 ETWTILOGPROTECTVM',
+    '#a855f7',
+    textures,
+    3.1,
+    0.56
   );
-  shroudTop.position.set(0, 2.95, 0);
-  addAnimeInkEdges(shroudTop, materials.inkLineMaterial, 24);
-  shroudGroup.add(shroudTop);
-  vaultGroup.add(shroudGroup);
+  plaque.position.set(0, 3.65, -1.5);
+  cabinetGroup.add(plaque);
+  root.add(cabinetGroup);
 
-  root.add(vaultGroup);
-
-  // 2) Overhead Ring 0 Kernel ETW-Ti Witness Sensor Rig (EtwTiLogProtectVM)
-  const sensorRig = new THREE.Group();
-  sensorRig.position.set(-1.9, 3.65, 0.55);
-
-  const sensorMount = new THREE.Mesh(
-    new THREE.BoxGeometry(1.7, 0.45, 0.9),
-    materials.createToonMaterial(0x1e1b4b)
+  // Amber Copy-on-Write Private Fork Slab sliding out to the right
+  const cowSlab = new THREE.Mesh(
+    new THREE.BoxGeometry(2.0, 0.42, 1.2),
+    palette.amberRwxMat
   );
-  addAnimeInkEdges(sensorMount, materials.inkLineMaterial, 24);
-  sensorRig.add(sensorMount);
-
-  const uvDomeMat = materials.createToonMaterial(0xa855f7, {
-    emissive: 0x9333ea,
-    emissiveIntensity: 0.25,
-  });
-  const uvDome = new THREE.Mesh(
-    new THREE.SphereGeometry(0.36, 16, 14),
-    uvDomeMat
-  );
-  uvDome.position.set(0, -0.35, 0.25);
-  addInvertedHullOutline(uvDome, materials.inkOutlineMaterial, 1.08);
-  sensorRig.add(uvDome);
-
-  const uvPulseMat = new THREE.MeshBasicMaterial({
-    color: 0xc084fc,
-    transparent: true,
-    opacity: 0,
-    side: THREE.DoubleSide,
-    depthWrite: false,
-  });
-  const uvRing = new THREE.Mesh(
-    new THREE.RingGeometry(0.42, 0.62, 32),
-    uvPulseMat
-  );
-  uvRing.position.set(0, -0.35, 0.32);
-  sensorRig.add(uvRing);
-
-  const etwTex = createPlaqueTexture(
-    'RING 0 KERNEL ETW-TI',
-    'EtwTiLogProtectVM',
-    '#2E1065',
-    '#A855F7',
-    '#F3E8FF'
-  );
-  textures.push(etwTex);
-  const etwBoard = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.85, 0.68),
-    new THREE.MeshBasicMaterial({ map: etwTex })
-  );
-  etwBoard.position.set(0, 0.52, 0.46);
-  sensorRig.add(etwBoard);
-
-  root.add(sensorRig);
+  cowSlab.position.set(0.8, 0.65, 0.3);
+  root.add(cowSlab);
 
   const primaryAnchor = new THREE.Object3D();
-  primaryAnchor.position.set(1.2, 3.1, 0.7);
+  primaryAnchor.position.set(0, 1.8, 0.2);
   root.add(primaryAnchor);
 
   const secondaryAnchor = new THREE.Object3D();
-  secondaryAnchor.position.set(-1.9, 4.35, 0.6);
+  secondaryAnchor.position.set(-1.75, 2.95, 0.88);
   root.add(secondaryAnchor);
 
   return {
     root,
-    defaultCameraPos: new THREE.Vector3(1.4, 3.9, 8.4),
-    defaultCameraTarget: new THREE.Vector3(0.0, 2.3, 0.3),
+    defaultCameraPos: new THREE.Vector3(0.4, 4.3, 10.4),
+    defaultCameraTarget: new THREE.Vector3(0, 1.85, 0.2),
     primaryAnchor,
     secondaryAnchor,
-    particleCenter: new THREE.Vector3(0.2, 2.2, 0.4),
-    update: (timeSec, _phaseIndex, _isDark, cutawayMode) => {
-      const s = evaluateAmsiStep2State(timeSec / 12, cutawayMode);
+    particleCenter: new THREE.Vector3(0, 2.0, 0.2),
+    update: (elapsedSec, _phaseIndex, _isDark, cutawayMode) => {
+      const t =
+        (((elapsedSec % AMSI_STEP_DURATION_SEC) + AMSI_STEP_DURATION_SEC) %
+          AMSI_STEP_DURATION_SEC) /
+        AMSI_STEP_DURATION_SEC;
+      const s = evaluateAmsiStep2State(t, cutawayMode);
 
-      cowSlabGroup.position.x = -1.35 + s.cowForkSlide * 3.05;
-      wrenchGroup.rotation.z = -s.wrenchAngle;
-      hexBolt.rotation.y = s.wrenchAngle;
+      wrench.rotation.z = s.wrenchAngle;
       hatchPivot.rotation.y = -s.hatchOpenRad;
-
-      if (s.rwxGlow > 0.25) {
-        cowMat.color.setHex(0xf59e0b);
-        cowMat.emissive.setHex(0xd97706);
-        cowMat.emissiveIntensity = 0.35 + s.rwxGlow * 0.75;
-        hatchGlassMat.color.setHex(0xfbbf24);
-        hatchGlassMat.emissive.setHex(0xd97706);
-      } else {
-        cowMat.color.setHex(0x38bdf8);
-        cowMat.emissive.setHex(0x0284c7);
-        cowMat.emissiveIntensity = 0.28;
-        hatchGlassMat.color.setHex(0x38bdf8);
-        hatchGlassMat.emissive.setHex(0x0284c7);
-      }
-
-      uvDomeMat.emissiveIntensity = 0.2 + s.ring0Beacon * 1.85;
-      uvPulseMat.opacity = s.ring0Beacon * 0.7;
-      uvRing.scale.setScalar(1 + s.ring0Beacon * 1.45);
-
-      shroudGroup.position.y = s.cutawayLift * 1.7;
-      shroudGroup.visible = s.cutawayLift < 0.95;
+      cowSlab.position.x = 0.8 + s.cowForkSlide * 2.4;
+      palette.amberRwxMat.emissiveIntensity = 0.25 + s.rwxGlow * 0.9;
+      palette.violetUvMat.emissiveIntensity = 0.25 + s.ring0Beacon * 0.95;
+      uvBeacon.scale.setScalar(0.85 + s.ring0Beacon * 0.45);
+      housing.position.y = 1.25 + s.cutawayLift * 0.12;
 
       return {
-        glitchIntensity: s.rwxGlow * 0.35,
-        magicDustIntensity: 0.2 + s.ring0Beacon * 0.45,
-        stasisIntensity: 0,
-        brakeReleaseBoost: 0,
+        glitchIntensity: s.rwxGlow * 0.36,
+        magicDustIntensity: 0.22 + s.ring0Beacon * 0.38,
+        stasisIntensity: s.ring0Beacon * 0.42,
+        brakeReleaseBoost: s.cowForkSlide * 0.3,
       };
     },
-    dispose: () => disposeStepScene(root, textures, materials),
+    dispose: () => disposeStepScene(root, textures),
   };
 }

@@ -1,103 +1,177 @@
 import * as THREE from 'three';
-import { addAnimeInkEdges, type AnimeMaterialLibrary } from '@/components/three/anime-toon-materials';
-import type { StandardCutawayMode } from '@/lib/section-3d-registry';
+import type { AnimeMaterialLibrary } from '@/components/three/anime-toon-materials';
 import type { BespokeSection3DScene } from '@/modules/scenarios/process-hollowing/three/step-scene-builders';
-import { buildStepRoomShell, createContactDisc, createPlaqueTexture, disposeStepScene } from '@/components/three/step-stage-primitives';
-import { AUKILL_STEP_DURATION_SEC, evaluateAukillMemoryDiffState } from '../choreography';
+import {
+  AUKILL_STEP_DURATION_SEC,
+  evaluateAukillMemoryDiffState,
+} from '../choreography';
+import {
+  buildBrassEmergencyWrench,
+  buildReactorEnvironment,
+  createContactShadow,
+  createReactorPbrPalette,
+  createReactorPlaque,
+  disposeStepScene,
+} from './pbr-reactor-assets';
 
-export function buildAukillMemoryDiffScene(materials: AnimeMaterialLibrary): BespokeSection3DScene {
+export function buildAukillMemoryDiffScene(
+  _materials?: AnimeMaterialLibrary,
+  _isSoftwareGl = false
+): BespokeSection3DScene {
   const root = new THREE.Group();
   const textures: THREE.Texture[] = [];
+  const palette = createReactorPbrPalette(textures);
 
-  const shell = buildStepRoomShell(materials, {
-    floorColor: 0x0d1524,
-    floorTrimHex: 0x38bdf8,
-    wallColor: 0x152236,
-    pillarColor: 0x223654,
-    gridColor: 0x273e61,
-    signTitle: 'KERNEL MEMORY DIFF · RING 0 PPL BYPASS VS HVCI PRE-LOAD BLOCK',
-    signSubtitle: '0xFFFFF80541200000 PROCEXP152 IOCTL  VS  VTL 1 CI.DLL BLOCKLIST',
-    signBgHex: '#0C1A2A',
-    signBorderHex: '#38BDF8',
-    signTitleHex: '#E0F2FE',
-    signSubHex: '#7DD3FC',
-    width: 15.0,
-    depth: 10.4,
-    wallZ: -3.5,
-  });
-  textures.push(...shell.textures);
-  root.add(shell.group);
-
-  const leftCol = new THREE.Group();
-  leftCol.position.set(-3.4, 0, 0.25);
-  root.add(leftCol);
-  leftCol.add(createContactDisc(materials, 1.8, 0.018));
-  const leftSlab = new THREE.Mesh(
-    new THREE.BoxGeometry(3.2, 2.5, 1.4),
-    materials.createToonMaterial(0x7f1d1d, { emissive: 0xe11d48, emissiveIntensity: 0.45 })
+  root.add(
+    buildReactorEnvironment(
+      palette,
+      textures,
+      15.0,
+      10.5,
+      'MEMORY FORENSICS · RING 0 BYOVD VS HVCI',
+      '0xFFFFF80541200000 LOADED VS 0xC0000428 BLOCKED'
+    )
   );
-  leftSlab.position.y = 1.25;
-  addAnimeInkEdges(leftSlab, materials.inkLineMaterial, 24);
-  leftCol.add(leftSlab);
-  const lTex = createPlaqueTexture('RING 0 BYPASS', 'IOCTL 0x8335003C/0004', '#3B0A18', '#F43F5E', '#FFE4E6');
-  textures.push(lTex);
-  const lFace = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 0.95), new THREE.MeshBasicMaterial({ map: lTex }));
-  lFace.position.set(0, 1.4, 0.72);
-  leftCol.add(lFace);
 
-  const rightCol = new THREE.Group();
-  rightCol.position.set(3.4, 0, 0.25);
-  root.add(rightCol);
-  rightCol.add(createContactDisc(materials, 1.8, 0.018));
-  const rightSlab = new THREE.Mesh(
-    new THREE.BoxGeometry(3.2, 2.5, 1.4),
-    materials.createToonMaterial(0x064e3b, { emissive: 0x10b981, emissiveIntensity: 0.45 })
-  );
-  rightSlab.position.y = 1.25;
-  addAnimeInkEdges(rightSlab, materials.inkLineMaterial, 24);
-  rightCol.add(rightSlab);
-  const rTex = createPlaqueTexture('HVCI VTL 1 BLOCK', '0xC0000428 Pre-Load', '#052E16', '#10B981', '#D1FAE5');
-  textures.push(rTex);
-  const rFace = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 0.95), new THREE.MeshBasicMaterial({ map: rTex }));
-  rFace.position.set(0, 1.4, 0.72);
-  rightCol.add(rFace);
+  // Left Plinth: Open Reactor Shaft with Loaded PROCEXP152.SYS
+  const leftGroup = new THREE.Group();
+  leftGroup.position.set(-3.1, 0, 0.2);
+  leftGroup.add(createContactShadow(1.7, 1.35, textures, 0.42));
 
-  const sweep = new THREE.Mesh(
-    new THREE.BoxGeometry(0.18, 3.3, 2.2),
-    new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45, depthWrite: false })
+  const leftShaft = new THREE.Mesh(
+    new THREE.CylinderGeometry(1.45, 1.65, 0.92, 22),
+    palette.gunmetalMat
   );
-  sweep.position.set(0, 1.65, 0.25);
-  root.add(sweep);
+  leftShaft.position.y = 0.46;
+  leftGroup.add(leftShaft);
+
+  const leftWrench = buildBrassEmergencyWrench(palette);
+  leftWrench.position.set(0, 1.48, 0);
+  leftWrench.rotation.z = 0.45;
+  leftGroup.add(leftWrench);
+
+  const leftRing = new THREE.Mesh(
+    new THREE.TorusGeometry(1.1, 0.08, 12, 28),
+    palette.crimsonSurgeMat
+  );
+  leftRing.rotation.x = Math.PI / 2;
+  leftRing.position.y = 1.05;
+  leftGroup.add(leftRing);
+
+  const leftPlaque = createReactorPlaque(
+    'VULNERABLE DSE ONLY',
+    'PROCEXP152 IN RING 0 · PPL OFF',
+    '#e11d48',
+    textures,
+    2.9,
+    0.56
+  );
+  leftPlaque.position.set(0, 3.35, -1.55);
+  leftGroup.add(leftPlaque);
+  root.add(leftGroup);
+
+  // Right Plinth: Sealed HVCI Recall Gate Blocking Load
+  const rightGroup = new THREE.Group();
+  rightGroup.position.set(3.1, 0, 0.2);
+  rightGroup.add(createContactShadow(1.7, 1.35, textures, 0.42));
+
+  const rightShaft = new THREE.Mesh(
+    new THREE.CylinderGeometry(1.45, 1.65, 0.92, 22),
+    palette.gunmetalMat
+  );
+  rightShaft.position.y = 0.46;
+  rightGroup.add(rightShaft);
+
+  const sealedCap = new THREE.Mesh(
+    new THREE.CylinderGeometry(1.38, 1.42, 0.34, 22),
+    palette.emeraldShutterMat
+  );
+  sealedCap.position.y = 1.12;
+  rightGroup.add(sealedCap);
+
+  const rightBeacon = new THREE.Mesh(
+    new THREE.SphereGeometry(0.36, 16, 16),
+    palette.sapphireBeaconMat
+  );
+  rightBeacon.position.y = 1.95;
+  rightGroup.add(rightBeacon);
+
+  const rightPlaque = createReactorPlaque(
+    'HVCI + DRIVER BLOCKLIST',
+    '0xC0000428 · EID 3077 BLOCK',
+    '#10b981',
+    textures,
+    2.9,
+    0.56
+  );
+  rightPlaque.position.set(0, 3.35, -1.55);
+  rightGroup.add(rightPlaque);
+  root.add(rightGroup);
+
+  // Rear-cantilevered Golden Inspection Gantry (starts centered at x=0)
+  const gantryRail = new THREE.Mesh(
+    new THREE.BoxGeometry(9.6, 0.24, 0.28),
+    palette.steelConsoleMat
+  );
+  gantryRail.position.set(0, 4.3, -1.0);
+  root.add(gantryRail);
+
+  const scannerCarriage = new THREE.Group();
+  scannerCarriage.position.set(0, 4.15, 0.2);
+  const arm = new THREE.Mesh(
+    new THREE.BoxGeometry(0.32, 0.24, 1.35),
+    palette.brassWrenchMat
+  );
+  arm.position.set(0, 0.12, -0.58);
+  scannerCarriage.add(arm);
+  const head = new THREE.Mesh(
+    new THREE.BoxGeometry(0.54, 0.26, 0.44),
+    palette.amberIndicatorMat
+  );
+  scannerCarriage.add(head);
+  const laserCurtain = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.14, 3.25),
+    palette.amberIndicatorMat
+  );
+  laserCurtain.position.y = -1.72;
+  scannerCarriage.add(laserCurtain);
+  root.add(scannerCarriage);
 
   const primaryAnchor = new THREE.Object3D();
-  primaryAnchor.position.set(-3.4, 2.8, 0.35);
+  primaryAnchor.position.set(-3.1, 1.8, 0.2);
   root.add(primaryAnchor);
   const secondaryAnchor = new THREE.Object3D();
-  secondaryAnchor.position.set(3.4, 2.8, 0.35);
+  secondaryAnchor.position.set(3.1, 1.8, 0.2);
   root.add(secondaryAnchor);
 
   return {
     root,
-    defaultCameraPos: new THREE.Vector3(0.0, 4.3, 12.6),
-    defaultCameraTarget: new THREE.Vector3(0.0, 2.2, 0.0),
+    defaultCameraPos: new THREE.Vector3(0, 4.4, 10.6),
+    defaultCameraTarget: new THREE.Vector3(0, 1.9, 0.2),
     primaryAnchor,
     secondaryAnchor,
-    particleCenter: new THREE.Vector3(0, 2.0, 0.25),
-    update: (timeSec, _phaseIndex, _isDark, cutawayMode: StandardCutawayMode = 'AUTO') => {
-      const tNorm =
-        (((timeSec % AUKILL_STEP_DURATION_SEC) + AUKILL_STEP_DURATION_SEC) % AUKILL_STEP_DURATION_SEC) /
+    particleCenter: new THREE.Vector3(0, 2.0, 0.2),
+    update: (elapsedSec, _phaseIndex, _isDark, cutawayMode) => {
+      const t =
+        (((elapsedSec % AUKILL_STEP_DURATION_SEC) + AUKILL_STEP_DURATION_SEC) %
+          AUKILL_STEP_DURATION_SEC) /
         AUKILL_STEP_DURATION_SEC;
-      const frame = evaluateAukillMemoryDiffState(tNorm, cutawayMode);
-      sweep.position.x = -3.8 + frame.forensicSweepProgress * 7.6;
-      (leftSlab.material as THREE.MeshToonMaterial).emissiveIntensity = 0.25 + frame.leftBypassGlow * 0.75;
-      (rightSlab.material as THREE.MeshToonMaterial).emissiveIntensity = 0.25 + frame.rightBlockGlow * 0.75;
+      const s = evaluateAukillMemoryDiffState(t, cutawayMode);
+
+      scannerCarriage.position.x = Math.sin(s.forensicSweepProgress * Math.PI * 1.5) * 3.1;
+      leftWrench.rotation.y = elapsedSec * 1.4;
+      leftWrench.position.y = 1.48 + s.cutawayOpen * 0.28;
+      palette.crimsonSurgeMat.emissiveIntensity = 0.35 + s.leftBypassGlow * 0.85;
+      palette.emeraldShutterMat.emissiveIntensity = 0.35 + s.rightBlockGlow * 0.85;
+      rightBeacon.position.y = 1.95 + Math.sin(elapsedSec * 2.5) * 0.08;
+
       return {
-        glitchIntensity: frame.leftBypassGlow * 0.35,
-        magicDustIntensity: 0.22 + frame.forensicSweepProgress * 0.3,
-        stasisIntensity: frame.rightBlockGlow * 0.45,
-        brakeReleaseBoost: 0.14,
+        glitchIntensity: s.leftBypassGlow * 0.34,
+        magicDustIntensity: 0.22 + s.forensicSweepProgress * 0.34,
+        stasisIntensity: 0.2 + s.rightBlockGlow * 0.35,
+        brakeReleaseBoost: s.rightBlockGlow * 0.26,
       };
     },
-    dispose: () => disposeStepScene(root, textures, materials),
+    dispose: () => disposeStepScene(root, textures),
   };
 }

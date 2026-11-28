@@ -54,7 +54,7 @@ export const LSASS_COMSVCS_SECTION_SCENES: Partial<
     ],
     accentHex: '#38BDF8',
     secondaryHex: '#E11D48',
-    durationSec: 20,
+    durationSec: 45,
     callouts: [
       {
         id: 'lsass-photographer',
@@ -83,7 +83,7 @@ export const LSASS_COMSVCS_SECTION_SCENES: Partial<
           'Security EID 4672 confirms SeDebugPrivilege on cmd.exe (PID 4920), and tasklist resolves lsass.exe PID 684.',
         accentHex: '#F59E0B',
         startSec: 0,
-        endSec: 4,
+        endSec: 9,
       },
       {
         id: 2,
@@ -95,8 +95,8 @@ export const LSASS_COMSVCS_SECTION_SCENES: Partial<
         technicalParallel:
           'Microsoft-signed rundll32.exe (PID 5412) loads C:\\Windows\\System32\\comsvcs.dll and invokes export MiniDump (ordinal #24).',
         accentHex: '#38BDF8',
-        startSec: 4,
-        endSec: 8,
+        startSec: 9,
+        endSec: 18,
       },
       {
         id: 3,
@@ -108,8 +108,8 @@ export const LSASS_COMSVCS_SECTION_SCENES: Partial<
         technicalParallel:
           'OpenProcess(0x1010, FALSE, 684) grants PROCESS_VM_READ on lsass.exe so MiniDumpWriteDump reads lsasrv.dll!LogonSessionList.',
         accentHex: '#E11D48',
-        startSec: 8,
-        endSec: 12.8,
+        startSec: 18,
+        endSec: 28.8,
       },
       {
         id: 4,
@@ -121,8 +121,8 @@ export const LSASS_COMSVCS_SECTION_SCENES: Partial<
         technicalParallel:
           'dbgcore.dll writes 48.2 MB C:\\Windows\\Temp\\debug.dmp starting with magic bytes 4D 44 4D 50 93 A7 (Sysmon EID 11).',
         accentHex: '#F43F5E',
-        startSec: 12.8,
-        endSec: 16.8,
+        startSec: 28.8,
+        endSec: 37.8,
       },
       {
         id: 5,
@@ -134,8 +134,8 @@ export const LSASS_COMSVCS_SECTION_SCENES: Partial<
         technicalParallel:
           'Sysmon Event ID 10 records GrantedAccess 0x1010 and CallTrace (comsvcs.dll + dbgcore.dll), exposing the theft regardless of ordinal #24.',
         accentHex: '#7C3AED',
-        startSec: 16.8,
-        endSec: 20,
+        startSec: 37.8,
+        endSec: 45,
       },
     ],
     cameraPresets: [
@@ -181,7 +181,7 @@ export const LSASS_COMSVCS_SECTION_SCENES: Partial<
     ],
     accentHex: '#F59E0B',
     secondaryHex: '#38BDF8',
-    durationSec: 15,
+    durationSec: 24,
     callouts: [
       {
         id: 'lsass-s1-badge',
@@ -210,7 +210,7 @@ export const LSASS_COMSVCS_SECTION_SCENES: Partial<
           'Windows Security EID 4672 logs SeDebugPrivilege assigned to CORP\\adm_jchen High-integrity logon token.',
         accentHex: '#F59E0B',
         startSec: 0,
-        endSec: 5,
+        endSec: 8,
       },
       {
         id: 2,
@@ -222,8 +222,8 @@ export const LSASS_COMSVCS_SECTION_SCENES: Partial<
         technicalParallel:
           'cmd.exe (PID 4920) runs tasklist /fi "imagename eq lsass.exe" and captures numeric PID 684.',
         accentHex: '#38BDF8',
-        startSec: 5,
-        endSec: 10,
+        startSec: 8,
+        endSec: 16,
       },
       {
         id: 3,
@@ -235,8 +235,8 @@ export const LSASS_COMSVCS_SECTION_SCENES: Partial<
         technicalParallel:
           'Correlating EID 4672 with Sysmon EID 1 tasklist queries flags LSASS discovery prior to handle acquisition.',
         accentHex: '#10B981',
-        startSec: 10,
-        endSec: 15,
+        startSec: 16,
+        endSec: 24,
       },
     ],
     cameraPresets: [
@@ -282,7 +282,7 @@ export const LSASS_COMSVCS_SECTION_SCENES: Partial<
     ],
     accentHex: '#E11D48',
     secondaryHex: '#F59E0B',
-    durationSec: 15,
+    durationSec: 24,
     callouts: [
       {
         id: 'lsass-s2-cart',
@@ -311,7 +311,7 @@ export const LSASS_COMSVCS_SECTION_SCENES: Partial<
           'rundll32.exe (PID 5412) loads Microsoft-signed comsvcs.dll and resolves export MiniDump (ordinal #24).',
         accentHex: '#F59E0B',
         startSec: 0,
-        endSec: 4.8,
+        endSec: 8,
       },
       {
         id: 2,
@@ -323,8 +323,8 @@ export const LSASS_COMSVCS_SECTION_SCENES: Partial<
         technicalParallel:
           'comsvcs.dll invokes RtlAdjustPrivilege and calls OpenProcess(0x1010, FALSE, 684), logging Sysmon Event ID 10.',
         accentHex: '#E11D48',
-        startSec: 4.8,
-        endSec: 9.8,
+        startSec: 8,
+        endSec: 16,
       },
       {
         id: 3,
@@ -336,8 +336,8 @@ export const LSASS_COMSVCS_SECTION_SCENES: Partial<
         technicalParallel:
           'Because RunAsPPL is disabled on WKS-ADM-07, OpenProcess returns a live handle with PROCESS_VM_READ.',
         accentHex: '#F43F5E',
-        startSec: 9.8,
-        endSec: 15,
+        startSec: 16,
+        endSec: 24,
       },
     ],
     cameraPresets: [
@@ -383,7 +383,7 @@ export const LSASS_COMSVCS_SECTION_SCENES: Partial<
     ],
     accentHex: '#F43F5E',
     secondaryHex: '#D97706',
-    durationSec: 15,
+    durationSec: 24,
     callouts: [
       {
         id: 'lsass-s3-neg',
@@ -412,7 +412,7 @@ export const LSASS_COMSVCS_SECTION_SCENES: Partial<
           'MiniDumpWriteDump iterates lsass.exe virtual memory pages (lsasrv.dll!LogonSessionList & msv1_0.dll).',
         accentHex: '#E11D48',
         startSec: 0,
-        endSec: 4.5,
+        endSec: 8,
       },
       {
         id: 2,
@@ -424,8 +424,8 @@ export const LSASS_COMSVCS_SECTION_SCENES: Partial<
         technicalParallel:
           'Sysmon EID 11 logs rundll32.exe creating 48.2 MB debug.dmp with MDMP header 4D 44 4D 50 93 A7.',
         accentHex: '#F59E0B',
-        startSec: 4.5,
-        endSec: 9.8,
+        startSec: 8,
+        endSec: 16,
       },
       {
         id: 3,
@@ -437,8 +437,8 @@ export const LSASS_COMSVCS_SECTION_SCENES: Partial<
         technicalParallel:
           'Attackers rename or compress debug.dmp for off-host exfiltration while YARA magic-byte scans still catch MDMP.',
         accentHex: '#38BDF8',
-        startSec: 9.8,
-        endSec: 15,
+        startSec: 16,
+        endSec: 24,
       },
     ],
     cameraPresets: [
@@ -484,7 +484,7 @@ export const LSASS_COMSVCS_SECTION_SCENES: Partial<
     ],
     accentHex: '#7C3AED',
     secondaryHex: '#10B981',
-    durationSec: 15,
+    durationSec: 24,
     callouts: [
       {
         id: 'lsass-s4-booth',
@@ -513,7 +513,7 @@ export const LSASS_COMSVCS_SECTION_SCENES: Partial<
           'Sysmon Event ID 10 fires immediately on GrantedAccess 0x1010 against lsass.exe even when ordinal #24 hides "MiniDump".',
         accentHex: '#7C3AED',
         startSec: 0,
-        endSec: 4.8,
+        endSec: 8,
       },
       {
         id: 2,
@@ -525,8 +525,8 @@ export const LSASS_COMSVCS_SECTION_SCENES: Partial<
         technicalParallel:
           'CallTrace explicitly links rundll32.exe -> comsvcs.dll -> dbgcore.dll, separating malicious dumps from routine AV scans.',
         accentHex: '#A855F7',
-        startSec: 4.8,
-        endSec: 10,
+        startSec: 8,
+        endSec: 16,
       },
       {
         id: 3,
@@ -538,8 +538,8 @@ export const LSASS_COMSVCS_SECTION_SCENES: Partial<
         technicalParallel:
           'Containment isolates WKS-ADM-07, resets compromised credentials, and enforces RunAsPPL = 1 + ASR LSASS blocking.',
         accentHex: '#10B981',
-        startSec: 10,
-        endSec: 15,
+        startSec: 16,
+        endSec: 24,
       },
     ],
     cameraPresets: [
@@ -585,7 +585,7 @@ export const LSASS_COMSVCS_SECTION_SCENES: Partial<
     ],
     accentHex: '#38BDF8',
     secondaryHex: '#E11D48',
-    durationSec: 15,
+    durationSec: 24,
     callouts: [
       {
         id: 'lsass-mem-open',
@@ -614,7 +614,7 @@ export const LSASS_COMSVCS_SECTION_SCENES: Partial<
           'Without RunAsPPL, High-integrity rundll32.exe opens lsass.exe with 0x1010 and reads 0x00007FF7A8100000.',
         accentHex: '#E11D48',
         startSec: 0,
-        endSec: 5,
+        endSec: 8,
       },
       {
         id: 2,
@@ -626,8 +626,8 @@ export const LSASS_COMSVCS_SECTION_SCENES: Partial<
         technicalParallel:
           'Memory & registry audits check HKLM\\SYSTEM\\CurrentControlSet\\Control\\Lsa\\RunAsPPL and Event ID 12 (WinInit).',
         accentHex: '#FACC15',
-        startSec: 5,
-        endSec: 10,
+        startSec: 8,
+        endSec: 16,
       },
       {
         id: 3,
@@ -639,8 +639,8 @@ export const LSASS_COMSVCS_SECTION_SCENES: Partial<
         technicalParallel:
           'PsProtectedSignerLsa-Light blocks non-PPL user-mode processes with STATUS_ACCESS_DENIED, while Credential Guard isolates secrets in VBS.',
         accentHex: '#38BDF8',
-        startSec: 10,
-        endSec: 15,
+        startSec: 16,
+        endSec: 24,
       },
     ],
     cameraPresets: [

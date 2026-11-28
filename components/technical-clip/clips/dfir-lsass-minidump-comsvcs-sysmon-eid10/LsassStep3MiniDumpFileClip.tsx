@@ -12,46 +12,38 @@ const BEATS = [
   {
     id: 0,
     tag: '01',
-    title: 'dbgcore.dll!MiniDumpWriteDump reads lsass.exe credential memory regions',
-    story:
-      'In a single bright crimson X-ray flash, the vault camera photographs every golden VIP safety-deposit drawer straight through the open cutaway glass.',
-    technical:
-      'MiniDumpWriteDump(MiniDumpWithFullMemory 0x2) reads lsasrv.dll!LogonSessionList (0x00007FF7A8100000) and msv1_0.dll/kerberos.dll caches (0x00007FFAD4200000).',
+    title: 'dbgcore.dll!MiniDumpWriteDump reads lsass.exe virtual memory through the 0x1010 handle',
+    story: 'The brass camera flash fires into Vault #684 and prints an instant X-ray negative of every credential drawer.',
+    technical: 'MiniDumpWithFullMemory captures complete heap pages including msv1_0 and kerberos logon session blocks.',
   },
   {
     id: 1,
     tag: '02',
-    title: '48.2 MB binary file written to C:\\Windows\\Temp\\debug.dmp with MDMP magic bytes',
-    story:
-      'An instant X-ray photo negative slides out onto the corridor packing table carrying an unmistakable factory watermark across its top border.',
-    technical:
-      'Sysmon Event ID 11 logs rundll32.exe (PID 5412) creating C:\\Windows\\Temp\\debug.dmp (48.2 MB) beginning with hex header 4D 44 4D 50 93 A7 ("MDMP").',
+    title: 'A 48 MB dump file stamped with magic bytes 4D 44 4D 50 ("MDMP") is written to C:\\Temp\\debug.dmp',
+    story: 'The glowing negative slides straight into a plain brown kraft sleeve labeled "debug.dmp" on the corridor table.',
+    technical: 'Sysmon EID 11 records rundll32.exe creating a large binary file even if renamed to .txt, .log, or .png.',
   },
   {
     id: 2,
     tag: '03',
-    title: 'Renaming the dump file cannot hide its internal MDMP header or module streams',
-    story:
-      'Even after the insider slips the photo negative into a plain unmarked courier sleeve, X-ray inspection of the envelope still reveals the vault blueprint.',
-    technical:
-      'Renaming debug.dmp to report.txt or logo.png leaves 4D 44 4D 50 93 A7 at offset 0x0 and embedded lsasrv.dll + msv1_0.dll strings intact for YARA.',
+    title: 'Attackers exfiltrate debug.dmp off-host and run pypykatz offline to extract NTLM hashes with zero AV alerts',
+    story: 'Developing the stolen film off-site yields every employee’s key without waking any alarm inside the bank.',
+    technical: 'Offline pypykatz lsa minidump debug.dmp recovers NTLM hashes and Kerberos tickets for Pass-the-Hash.',
   },
   {
     id: 3,
     tag: '04',
-    title: 'Sysmon EID 11 + YARA MDMP scan catches credential staging before exfiltration',
-    story:
-      'The corridor checkpoint scanner spots the fresh negative resting on the packing table before it ever leaves the marble hall.',
-    technical:
-      'Alerting when rundll32.exe creates multi-megabyte MDMP files in Temp/Public paths catches T1003.001 staging before the dump leaves WKS-ADM-07.',
+    title: 'File-magic inspection (4D 44 4D 50) + Sysmon EID 11 from rundll32.exe catches renamed LSASS dumps',
+    story: 'Scanning every parcel leaving the corridor for the MDMP watermark exposes disguised negatives immediately.',
+    technical: 'Alert when rundll32.exe creates files > 10 MB or files starting with magic header 4D 44 4D 50.',
   },
 ];
 
 const CAMERAS = [
   { id: 'WIDE', transform: 'scale(1)' },
-  { id: 'LSASS RAM', transform: 'scale(1.24) translate(110px, -22px)' },
-  { id: 'MDMP STREAM', transform: 'scale(1.28) translate(-10px, -24px)' },
-  { id: 'EID 11 + YARA', transform: 'scale(1.26) translate(-40px, -110px)' },
+  { id: 'MINIDUMP', transform: 'scale(1.24) translate(105px, -20px)' },
+  { id: 'MDMP FILE', transform: 'scale(1.26) translate(-10px, -20px)' },
+  { id: 'OFFLINE', transform: 'scale(1.24) translate(-40px, -110px)' },
 ];
 
 export function LsassStep3MiniDumpFileClip() {
@@ -59,30 +51,29 @@ export function LsassStep3MiniDumpFileClip() {
     const q = (sel: string) => root.querySelectorAll(sel);
     const tl = gsap.timeline();
 
-    tl.set(q('.read-wire, .write-wire'), { strokeDasharray: 280, strokeDashoffset: 280 });
-    tl.set(q('.serializer-box, .mdmp-box, .yara-bar'), { autoAlpha: 0, y: 12 });
+    tl.set(q('.ls3-w1, .ls3-w2'), { strokeDasharray: 220, strokeDashoffset: 220 });
+    tl.set(q('.ls3-mid'), { opacity: 0.3 });
+    tl.set(q('.ls3-mdmp'), { y: -22, opacity: 0 });
+    tl.set(q('.ls3-right'), { opacity: 0.28 });
+    tl.set(q('.ls3-bar'), { opacity: 0.25, y: 12 });
 
-    tl.addLabel('beat0');
-    tl.call(() => setBeat(0), [], 'beat0');
-    tl.to(q('.read-wire'), { strokeDashoffset: 0, duration: clipPace.travel, ease: 'none' }, 'beat0');
-    tl.to(q('.serializer-box'), { autoAlpha: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'beat0+=0.35');
+    tl.addLabel('b0').call(() => setBeat(0), [], 'b0');
+    tl.to(q('.ls3-w1'), { strokeDashoffset: 0, duration: clipPace.travel, ease: 'none' }, 'b0');
     tl.to({}, { duration: clipPace.hold });
 
-    tl.addLabel('beat1');
-    tl.call(() => setBeat(1), [], 'beat1');
-    tl.to(q('.write-wire'), { strokeDashoffset: 0, duration: 0.7, ease: 'none' }, 'beat1');
-    tl.to(q('.mdmp-box'), { autoAlpha: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'beat1+=0.35');
+    tl.addLabel('b1').call(() => setBeat(1), [], 'b1');
+    tl.to(q('.ls3-mid'), { opacity: 1, duration: 0.45, ease: 'power2.out' }, 'b1');
+    tl.to(q('.ls3-mdmp'), { y: 0, opacity: 1, duration: clipPace.teach, ease: 'back.out(1.5)' }, 'b1+=0.2');
     tl.to({}, { duration: clipPace.hold });
 
-    tl.addLabel('beat2');
-    tl.call(() => setBeat(2), [], 'beat2');
+    tl.addLabel('b2').call(() => setBeat(2), [], 'b2');
+    tl.to(q('.ls3-w2'), { strokeDashoffset: 0, duration: 0.75, ease: 'none' }, 'b2');
+    tl.to(q('.ls3-right'), { opacity: 1, duration: 0.5, ease: 'power2.out' }, 'b2+=0.18');
     tl.to({}, { duration: clipPace.hold });
 
-    tl.addLabel('beat3');
-    tl.call(() => setBeat(3), [], 'beat3');
-    tl.to(q('.yara-bar'), { autoAlpha: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'beat3');
+    tl.addLabel('b3').call(() => setBeat(3), [], 'b3');
+    tl.to(q('.ls3-bar'), { opacity: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'b3');
     tl.to({}, { duration: clipPace.end });
-
     return tl;
   }, []);
 
@@ -99,127 +90,154 @@ export function LsassStep3MiniDumpFileClip() {
         viewBox="0 0 1200 640"
         className="block h-full w-full"
         role="img"
-        aria-label="dbgcore.dll MiniDumpWriteDump copies lsass.exe LogonSessionList and MSV1_0 RAM into 48.2 MB MDMP file C:\Windows\Temp\debug.dmp detected by Sysmon EID 11 and YARA"
+        aria-label="MiniDumpWriteDump writing 48 MB MDMP file to disk and offline pypykatz NTLM hash extraction"
       >
+        <defs>
+          <linearGradient id="ls3-slate" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#1e293b" />
+            <stop offset="100%" stopColor="#0b1220" />
+          </linearGradient>
+        </defs>
+
         <FilmBackdrop prefix="ls3" />
 
         <text x="28" y="30" fill="#94a3b8" fontSize="12" fontFamily={FONT} letterSpacing="0.12em">
-          MINIDUMP SERIALIZATION · DBGCORE.DLL!MINIDUMPWRITEDUMP · MDMP HEADER (4D 44 4D 50 93 A7)
+          MINIDUMPWRITEDUMP STAGING · MAGIC HEADER 4D 44 4D 50 (MDMP)
         </text>
         <text x="1172" y="30" textAnchor="end" fill="#64748b" fontSize="12" fontFamily={FONT}>
-          Sysmon EID 11 · 48.2 MB Disk Artifact
+          SYSMON EID 11 · 48.2 MB
         </text>
 
-        {/* Left: LSASS Private RAM */}
-        <rect x="40" y="138" width="294" height="316" rx="14" fill="#1e293b" stroke="#38bdf8" strokeWidth="2.4" />
-        <text x="187" y="172" textAnchor="middle" fill="#7dd3fc" fontSize="13" fontWeight="700" fontFamily={FONT}>
-          LSASS.EXE RAM (PID 684)
+        {/* Left Bay: MiniDumpWriteDump Snapshot */}
+        <rect x="38" y="102" width="292" height="368" rx="16" fill="url(#ls3-slate)" stroke="#f43f5e" strokeWidth="2.4" />
+        <rect x="54" y="114" width="260" height="34" rx="6" fill="#450a0a" stroke="#f43f5e" strokeWidth="1.2" />
+        <text x="184" y="136" textAnchor="middle" fill="#fda4af" fontSize="12" fontWeight="700" fontFamily={FONT}>
+          DBGCORE!MINIDUMPWRITEDUMP
         </text>
-        <text x="187" y="196" textAnchor="middle" fill="#94a3b8" fontSize="11" fontFamily={FONT}>
-          Read via OpenProcess(0x1010)
+        <rect x="58" y="174" width="252" height="122" rx="10" fill="#090f1a" stroke="#fb7185" strokeWidth="2" />
+        <text x="184" y="206" textAnchor="middle" fill="#fef08a" fontSize="11.5" fontWeight="800" fontFamily={FONT}>
+          MiniDumpWithFullMemory
         </text>
-
-        <rect x="62" y="218" width="250" height="98" rx="10" fill="#082f49" stroke="#38bdf8" strokeWidth="1.8" />
-        <text x="187" y="246" textAnchor="middle" fill="#bae6fd" fontSize="12" fontWeight="700" fontFamily={FONT}>
-          lsasrv.dll!LogonSessionList
+        <text x="184" y="236" textAnchor="middle" fill="#fda4af" fontSize="10.2" fontFamily={FONT}>
+          Reads all lsass.exe private heaps
         </text>
-        <text x="187" y="272" textAnchor="middle" fill="#fde68a" fontSize="11" fontFamily={FONT}>
-          0x00007FF7A8100000 · RW-
-        </text>
-        <text x="187" y="296" textAnchor="middle" fill="#cbd5e1" fontSize="10.5" fontFamily={FONT}>
-          Active Domain Logon Sessions
+        <text x="184" y="264" textAnchor="middle" fill="#cbd5e1" fontSize="10" fontFamily={FONT}>
+          Captures msv1_0 + kerberos + wdigest
         </text>
 
-        <rect x="62" y="332" width="250" height="98" rx="10" fill="#451a03" stroke="#f59e0b" strokeWidth="1.8" />
-        <text x="187" y="360" textAnchor="middle" fill="#fef08a" fontSize="12" fontWeight="700" fontFamily={FONT}>
-          msv1_0.dll &amp; kerberos.dll
+        <rect x="58" y="318" width="252" height="130" rx="10" fill="#0f172a" stroke="#475569" />
+        <text x="184" y="350" textAnchor="middle" fill="#cbd5e1" fontSize="11" fontWeight="700" fontFamily={FONT}>
+          SYSMON EID 11 (FILECREATE)
         </text>
-        <text x="187" y="384" textAnchor="middle" fill="#fcd34d" fontSize="11" fontFamily={FONT}>
-          0x00007FFAD4200000 · R--
+        <text x="184" y="378" textAnchor="middle" fill="#fde68a" fontSize="10" fontFamily={FONT}>
+          Image: C:\Windows\System32\rundll32.exe
         </text>
-        <text x="187" y="408" textAnchor="middle" fill="#fca5a5" fontSize="10.5" fontFamily={FONT}>
-          NTLM Hashes + Kerberos TGTs
+        <text x="184" y="404" textAnchor="middle" fill="#fda4af" fontSize="10" fontFamily={FONT}>
+          Target: C:\Temp\debug.dmp (48.2 MB)
         </text>
 
-        <line className="read-wire" x1="338" y1="296" x2="410" y2="296" stroke="#ef4444" strokeWidth="4" />
+        {/* Connector 1 */}
+        <line x1="332" y1="228" x2="396" y2="228" stroke="#334155" strokeWidth="10" strokeLinecap="round" />
+        <line className="ls3-w1" x1="334" y1="228" x2="394" y2="228" stroke="#f43f5e" strokeWidth="4.5" strokeDasharray="10 6" />
 
-        {/* Center: MiniDumpWriteDump */}
-        <g className="serializer-box">
-          <rect x="414" y="138" width="346" height="316" rx="16" fill="#0f172a" stroke="#f43f5e" strokeWidth="2.4" />
-          <text x="587" y="172" textAnchor="middle" fill="#fecaca" fontSize="13" fontWeight="700" fontFamily={FONT}>
-            DBGCORE.DLL SERIALIZER
-          </text>
-          <text x="587" y="196" textAnchor="middle" fill="#f8fafc" fontSize="12" fontWeight="700" fontFamily={FONT}>
-            MiniDumpWriteDump(0x2)
-          </text>
+        {/* Center Bay: MDMP Magic Bytes Artifact */}
+        <g transform="translate(398, 102)">
+          <g className="ls3-mid">
+            <rect x="0" y="0" width="388" height="368" rx="16" fill="url(#ls3-slate)" stroke="#f59e0b" strokeWidth="2.4" />
+            <rect x="16" y="12" width="356" height="34" rx="6" fill="#451a03" stroke="#f59e0b" strokeWidth="1.2" />
+            <text x="194" y="34" textAnchor="middle" fill="#fde68a" fontSize="12" fontWeight="700" fontFamily={FONT}>
+              STAGED NEGATIVE · DEBUG.DMP
+            </text>
 
-          <rect x="436" y="218" width="302" height="104" rx="10" fill="#450a0a" stroke="#ef4444" strokeWidth="2" />
-          <text x="587" y="246" textAnchor="middle" fill="#fde68a" fontSize="12" fontWeight="700" fontFamily={FONT}>
-            MiniDumpWithFullMemory
-          </text>
-          <text x="587" y="272" textAnchor="middle" fill="#fecaca" fontSize="11" fontFamily={FONT}>
-            Copies every accessible private page
-          </text>
-          <text x="587" y="296" textAnchor="middle" fill="#fca5a5" fontSize="11" fontFamily={FONT}>
-            + LSA decryption keys into stream
-          </text>
+            <g transform="translate(24, 68)">
+              <g className="ls3-mdmp">
+                <rect x="0" y="0" width="340" height="136" rx="10" fill="#450a0a" stroke="#fb7185" strokeWidth="2.2" />
+                <text x="170" y="34" textAnchor="middle" fill="#fef08a" fontSize="14" fontWeight="800" fontFamily={FONT}>
+                  4D 44 4D 50 93 A7 00 00
+                </text>
+                <text x="170" y="64" textAnchor="middle" fill="#fda4af" fontSize="11" fontWeight="700" fontFamily={FONT}>
+                  ASCII Magic: &quot;MDMP&quot; · Size: 48.2 MB
+                </text>
+                <text x="170" y="92" textAnchor="middle" fill="#e2e8f0" fontSize="10" fontFamily={FONT}>
+                  Extension spoofing (.log / .png) never hides
+                </text>
+                <text x="170" y="114" textAnchor="middle" fill="#fde68a" fontSize="10" fontFamily={FONT}>
+                  the immutable 4-byte MDMP file signature!
+                </text>
+              </g>
+            </g>
 
-          <rect x="436" y="338" width="302" height="92" rx="10" fill="#1e293b" stroke="#64748b" strokeWidth="1.8" />
-          <text x="587" y="366" textAnchor="middle" fill="#cbd5e1" fontSize="11.5" fontWeight="700" fontFamily={FONT}>
-            WRITING PROCESS
-          </text>
-          <text x="587" y="390" textAnchor="middle" fill="#fde68a" fontSize="11" fontFamily={FONT}>
-            C:\Windows\System32\rundll32.exe
-          </text>
-          <text x="587" y="412" textAnchor="middle" fill="#94a3b8" fontSize="10.5" fontFamily={FONT}>
-            PID 5412 · Zero AV Malware Alert
-          </text>
+            <rect x="24" y="224" width="340" height="124" rx="10" fill="#090f1a" stroke="#475569" />
+            <text x="194" y="254" textAnchor="middle" fill="#7dd3fc" fontSize="11" fontWeight="700" fontFamily={FONT}>
+              TIMELINE CORRELATION
+            </text>
+            <text x="194" y="282" textAnchor="middle" fill="#e2e8f0" fontSize="10" fontFamily={FONT}>
+              EID 10 (OpenProcess) + EID 11 (FileCreate)
+            </text>
+            <text x="194" y="308" textAnchor="middle" fill="#fde68a" fontSize="10" fontFamily={FONT}>
+              Occur within &lt; 350 ms inside same rundll32 PID
+            </text>
+          </g>
         </g>
 
-        <line className="write-wire" x1="764" y1="296" x2="836" y2="296" stroke="#f59e0b" strokeWidth="4" />
+        {/* Connector 2 */}
+        <line x1="788" y1="228" x2="852" y2="228" stroke="#334155" strokeWidth="10" strokeLinecap="round" />
+        <line className="ls3-w2" x1="790" y1="228" x2="850" y2="228" stroke="#38bdf8" strokeWidth="4.5" strokeDasharray="10 6" />
 
-        {/* Right: MDMP Artifact on Disk */}
-        <g className="mdmp-box">
-          <rect x="840" y="138" width="320" height="316" rx="16" fill="#1e293b" stroke="#f59e0b" strokeWidth="2.4" />
-          <text x="1000" y="172" textAnchor="middle" fill="#fde68a" fontSize="13" fontWeight="700" fontFamily={FONT}>
-            STAGED DISK ARTIFACT
-          </text>
-          <text x="1000" y="196" textAnchor="middle" fill="#f8fafc" fontSize="12" fontWeight="700" fontFamily={FONT}>
-            C:\Windows\Temp\debug.dmp
-          </text>
+        {/* Right Bay: Offline Pypykatz Parsing */}
+        <g transform="translate(854, 102)">
+          <g className="ls3-right">
+            <rect x="0" y="0" width="308" height="368" rx="16" fill="url(#ls3-slate)" stroke="#38bdf8" strokeWidth="2.4" />
+            <rect x="16" y="12" width="276" height="34" rx="6" fill="#082f49" stroke="#38bdf8" strokeWidth="1.2" />
+            <text x="154" y="34" textAnchor="middle" fill="#7dd3fc" fontSize="12" fontWeight="700" fontFamily={FONT}>
+              OFFLINE CREDENTIAL PARSE
+            </text>
 
-          <rect x="862" y="220" width="276" height="104" rx="10" fill="#0f172a" stroke="#f59e0b" strokeWidth="2" />
-          <text x="1000" y="248" textAnchor="middle" fill="#4ade80" fontSize="12.5" fontWeight="700" fontFamily={FONT}>
-            OFFSET 0x0: 4D 44 4D 50 93 A7
-          </text>
-          <text x="1000" y="274" textAnchor="middle" fill="#fde68a" fontSize="12" fontWeight="700" fontFamily={FONT}>
-            ASCII: &quot;MDMP..&quot; · 48.2 MB
-          </text>
-          <text x="1000" y="298" textAnchor="middle" fill="#cbd5e1" fontSize="10.5" fontFamily={FONT}>
-            Streams: lsasrv.dll + msv1_0.dll
-          </text>
+            <rect x="24" y="68" width="260" height="148" rx="10" fill="#090f1a" stroke="#f43f5e" strokeWidth="2" />
+            <text x="154" y="96" textAnchor="middle" fill="#fda4af" fontSize="11" fontWeight="700" fontFamily={FONT}>
+              PYPYKATZ LSA MINIDUMP
+            </text>
+            <text x="154" y="128" textAnchor="middle" fill="#fef08a" fontSize="10.2" fontFamily={FONT}>
+              User: CORP\da-svc-backup
+            </text>
+            <text x="154" y="156" textAnchor="middle" fill="#fda4af" fontSize="10.2" fontFamily={FONT}>
+              NT: 8846F7EAEE8FB117AD06...
+            </text>
+            <text x="154" y="184" textAnchor="middle" fill="#7dd3fc" fontSize="10" fontFamily={FONT}>
+              Ready for Pass-the-Hash lateral move
+            </text>
 
-          <rect x="862" y="340" width="276" height="90" rx="10" fill="#450a0a" stroke="#f43f5e" strokeWidth="1.8" />
-          <text x="1000" y="368" textAnchor="middle" fill="#fecaca" fontSize="11.5" fontWeight="700" fontFamily={FONT}>
-            RENAMING EVASION FAILS
-          </text>
-          <text x="1000" y="392" textAnchor="middle" fill="#fca5a5" fontSize="10.5" fontFamily={FONT}>
-            Even as .txt / .png, header 0x504D444D
-          </text>
-          <text x="1000" y="412" textAnchor="middle" fill="#fca5a5" fontSize="10.5" fontFamily={FONT}>
-            triggers YARA + EDR file inspection
-          </text>
+            <rect x="24" y="236" width="260" height="114" rx="10" fill="#052e16" stroke="#22c55e" strokeWidth="1.8" />
+            <text x="154" y="264" textAnchor="middle" fill="#86efac" fontSize="11.5" fontWeight="700" fontFamily={FONT}>
+              IR CONTAINMENT ACTION
+            </text>
+            <text x="154" y="290" textAnchor="middle" fill="#f8fafc" fontSize="10" fontFamily={FONT}>
+              Reset all logged-in NTLM accounts
+            </text>
+            <text x="154" y="314" textAnchor="middle" fill="#fde68a" fontSize="10" fontFamily={FONT}>
+              Revoke Kerberos TGTs + isolate host
+            </text>
+          </g>
         </g>
 
-        {/* Bottom Witness Bar */}
-        <g className="yara-bar">
-          <rect x="116" y="504" width="968" height="90" rx="12" fill="#052e16" stroke="#22c55e" strokeWidth="2.4" />
-          <text x="600" y="538" textAnchor="middle" fill="#bbf7d0" fontSize="14" fontWeight="700" fontFamily={FONT}>
-            SYSMON EID 11 + YARA SIGNATURE: rundll32.exe Writes MDMP (4D 44 4D 50 93 A7) to C:\Windows\Temp\
-          </text>
-          <text x="600" y="566" textAnchor="middle" fill="#fde68a" fontSize="12" fontFamily={FONT}>
-            Match file-header magic bytes plus lsasrv.dll/msv1_0.dll strings regardless of attacker file extension
-          </text>
+        {/* Bottom Telemetry Bar */}
+        <g transform="translate(88, 506)">
+          <g className="ls3-bar">
+            <rect x="0" y="0" width="1024" height="90" rx="12" fill="#1e1b4b" stroke="#818cf8" strokeWidth="2.4" />
+            <rect x="18" y="18" width="154" height="54" rx="8" fill="#312e81" stroke="#a5b4fc" strokeWidth="1.6" />
+            <text x="95" y="42" textAnchor="middle" fill="#e0e7ff" fontSize="12" fontWeight="700" fontFamily={FONT}>
+              MDMP FILE
+            </text>
+            <text x="95" y="60" textAnchor="middle" fill="#fde68a" fontSize="10" fontFamily={FONT}>
+              SYSMON EID 11
+            </text>
+            <text x="194" y="40" fill="#e0e7ff" fontSize="13.5" fontWeight="700" fontFamily={FONT}>
+              FORENSIC ARTIFACT: rundll32.exe writing a &gt;10 MB file with 4D 44 4D 50 header confirms LSASS dump
+            </text>
+            <text x="194" y="66" fill="#fde68a" fontSize="11.5" fontFamily={FONT}>
+              Even if the attacker deletes debug.dmp immediately, Sysmon EID 11 + USN Journal preserve the creation proof
+            </text>
+          </g>
         </g>
       </svg>
     </AnimeClipStage>

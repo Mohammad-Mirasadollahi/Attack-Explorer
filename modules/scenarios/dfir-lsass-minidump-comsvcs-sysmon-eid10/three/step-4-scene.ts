@@ -1,186 +1,168 @@
 import * as THREE from 'three';
-import type { StandardCutawayMode } from '@/lib/section-3d-registry';
-import {
-  addAnimeInkEdges,
-  type AnimeMaterialLibrary,
-} from '@/components/three/anime-toon-materials';
-import {
-  buildStepRoomShell,
-  createContactDisc,
-  createPlaqueTexture,
-  disposeStepScene,
-  easeOutCubic,
-} from '@/components/three/step-stage-primitives';
 import type { BespokeSection3DScene } from '@/modules/scenarios/process-hollowing/three/step-scene-builders';
-import { evaluateLsassStep4State } from '../choreography';
+import {
+  evaluateLsassStep4State,
+  type LsassCutawayMode,
+} from '../choreography';
+import {
+  buildPhotographerCart,
+  buildSafeDepositVault,
+  buildVaultHallEnvironment,
+  createContactShadow,
+  createVaultPbrPalette,
+  createVaultPlaque,
+  disposeStepScene,
+} from './pbr-vault-assets';
 
-/**
- * MOD-18 Standalone Diorama — LSASS Step #4 (`lsass-step4-sysmon10`)
- * Room: Elevated Glass Sysmon Guard Booth & SOC Containment Hall (EID 10 CallTrace Spotlight + RunAsPPL Shield).
- */
-export function buildLsassStep4Scene(
-  materials: AnimeMaterialLibrary
-): BespokeSection3DScene {
+export function buildLsassStep4Scene(): BespokeSection3DScene {
   const root = new THREE.Group();
   const textures: THREE.Texture[] = [];
+  const palette = createVaultPbrPalette(textures);
 
-  const shell = buildStepRoomShell(materials, {
-    floorColor: 0x262438,
-    floorTrimHex: 0x7c3aed,
-    wallColor: 0x1b192d,
-    pillarColor: 0x0f172a,
-    signTitle: 'STEP 4 · SYSMON EID 10 & RUNASPPL HARDENING',
-    signSubtitle: 'CALLTRACE (COMSVCS + DBGCORE) -> ISOLATION & PPL SHIELD',
-    signBgHex: '#1E1B4B',
-    signBorderHex: '#7C3AED',
-  });
-  textures.push(...shell.textures);
-  root.add(shell.group);
-
-  const darkMat = materials.createToonMaterial(0x1e293b);
-  const brassMat = materials.createToonMaterial(0xd97706);
-  const violetMat = materials.createToonMaterial(0x7c3aed);
-  const skyMat = materials.createToonMaterial(0x38bdf8);
-  const emeraldMat = materials.createToonMaterial(0x10b981);
-
-  // Prop 1: Right Elevated Glass Sysmon Kernel Security Guard Booth (x = 1.9, z = -0.3)
-  const boothGroup = new THREE.Group();
-  boothGroup.position.set(1.9, 0, -0.3);
-  boothGroup.add(createContactDisc(materials, 1.55));
-
-  const pylon = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.65, 1.3), darkMat);
-  pylon.position.y = 0.825;
-  addAnimeInkEdges(pylon, materials.inkLineMaterial, 24);
-  boothGroup.add(pylon);
-
-  const boothGlassMat = new THREE.MeshToonMaterial({
-    color: 0xc4b5fd,
-    transparent: true,
-    opacity: 0.44,
-    gradientMap: materials.gradientMap,
-  });
-  const boothCabin = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.45, 1.65), boothGlassMat);
-  boothCabin.position.y = 2.4;
-  addAnimeInkEdges(boothCabin, materials.inkLineMaterial, 26);
-  boothGroup.add(boothCabin);
-
-  const boothRoof = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.24, 1.85), darkMat);
-  boothRoof.position.y = 3.22;
-  boothGroup.add(boothRoof);
-
-  const beaconMat = new THREE.MeshBasicMaterial({ color: 0xa855f7, toneMapped: false });
-  const beaconDome = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 12), beaconMat);
-  beaconDome.position.y = 3.55;
-  boothGroup.add(beaconDome);
-
-  const siemTex = createPlaqueTexture(
-    'SYSMON EID 10 · 0x1010',
-    'COMSVCS -> DBGCORE TRACE',
-    '#3B0764',
-    '#A855F7',
-    '#F5D0FE'
+  root.add(
+    buildVaultHallEnvironment(
+      palette,
+      textures,
+      16.5,
+      10.5,
+      'STEP 04 · GLASS GUARD BOOTH & PPL BLAST SHIELD',
+      'SYSMON EID 10 CALLTRACE -> CONTAINMENT + RUNASPPL'
+    )
   );
-  textures.push(siemTex);
-  const siemScreen = new THREE.Mesh(
-    new THREE.PlaneGeometry(2.2, 0.85),
-    new THREE.MeshBasicMaterial({ map: siemTex })
+
+  // Caught photographer cart on left
+  const cartRig = buildPhotographerCart(palette);
+  cartRig.group.position.set(-3.4, 0, 0.35);
+  root.add(cartRig.group);
+
+  const cartShadow = createContactShadow(1.15, 0.9, textures, 0.42);
+  cartShadow.position.set(-3.4, 0.022, 0.35);
+  root.add(cartShadow);
+
+  // Vault on right with dropping cyan RunAsPPL blast shield
+  const vaultRig = buildSafeDepositVault(palette);
+  vaultRig.group.position.set(4.0, 0, 0.35);
+  vaultRig.group.rotation.y = -Math.PI / 2;
+  root.add(vaultRig.group);
+
+  const vaultShadow = createContactShadow(2.1, 2.2, textures, 0.46);
+  vaultShadow.position.set(4.0, 0.022, 0.35);
+  root.add(vaultShadow);
+
+  const pplShieldMat = palette.cyanPplMat.clone();
+  pplShieldMat.transparent = true;
+  pplShieldMat.opacity = 0.78;
+  const pplShield = new THREE.Mesh(
+    new THREE.BoxGeometry(0.24, 3.6, 3.2),
+    pplShieldMat
   );
-  siemScreen.position.set(0, 2.42, 0.84);
-  boothGroup.add(siemScreen);
-  root.add(boothGroup);
+  pplShield.position.set(2.35, 5.4, 0.35);
+  root.add(pplShield);
 
-  // Prop 2: Left Caught Photographer Cart Pinned Under Violet CallTrace Spotlight (x = -2.2, z = 0.45)
-  const caughtCart = new THREE.Group();
-  caughtCart.position.set(-2.2, 0, 0.45);
-  caughtCart.add(createContactDisc(materials, 1.35));
+  // Elevated Rear Glass Guard Booth (Sysmon EID 10)
+  const booth = new THREE.Group();
+  booth.position.set(0.2, 3.35, -3.1);
 
-  const cartBase = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.95, 1.25), darkMat);
-  cartBase.position.y = 0.475;
-  addAnimeInkEdges(cartBase, materials.inkLineMaterial, 24);
-  const camHead = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.8, 0.85), brassMat);
-  camHead.position.y = 1.45;
-  addAnimeInkEdges(camHead, materials.inkLineMaterial, 24);
-  caughtCart.add(cartBase, camHead);
+  const deck = new THREE.Mesh(
+    new THREE.BoxGeometry(3.8, 0.28, 1.9),
+    palette.vaultSteelMat
+  );
+  booth.add(deck);
 
-  // Violet spotlight beam from Guard Booth beacon (1.9, 3.55, -0.3) -> Cart (-2.2, 1.45, 0.45)
-  const beamFrom = new THREE.Vector3(1.9, 3.55, -0.3);
-  const beamTo = new THREE.Vector3(-2.2, 1.45, 0.45);
-  const beamDir = new THREE.Vector3().subVectors(beamTo, beamFrom);
-  const beamMid = new THREE.Vector3().addVectors(beamFrom, beamTo).multiplyScalar(0.5);
-  const beamMat = new THREE.MeshBasicMaterial({
-    color: 0xa855f7,
+  const glass = new THREE.Mesh(
+    new THREE.BoxGeometry(3.4, 1.55, 1.55),
+    palette.frostedGlassMat
+  );
+  glass.position.y = 0.92;
+  booth.add(glass);
+
+  const beaconMat = palette.violetBoothMat.clone();
+  const beacon = new THREE.Mesh(
+    new THREE.SphereGeometry(0.34, 16, 12),
+    beaconMat
+  );
+  beacon.position.y = 1.95;
+  booth.add(beacon);
+
+  // CallTrace spotlight aimed from booth onto caught cart
+  const traceMat = new THREE.MeshStandardMaterial({
+    color: 0x7c3aed,
+    emissive: 0x7c3aed,
+    emissiveIntensity: 0.95,
     transparent: true,
     opacity: 0.0,
-    toneMapped: false,
+    roughness: 0.2,
   });
-  const callTraceBeam = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.08, 0.72, beamDir.length(), 16),
-    beamMat
+  const traceCone = new THREE.Mesh(
+    new THREE.ConeGeometry(1.4, 5.4, 20, 1, true),
+    traceMat
   );
-  callTraceBeam.position.copy(beamMid);
-  callTraceBeam.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), beamDir.clone().normalize());
-  root.add(caughtCart, callTraceBeam);
+  traceCone.position.set(-1.8, -1.65, 1.7);
+  traceCone.rotation.set(0.55, 0, -0.52);
+  booth.add(traceCone);
+  root.add(booth);
 
-  // Prop 3: Dropping Cyan RunAsPPL + Credential Guard Vault Blast Shield (x = -0.2, z = -0.1)
-  const shieldGroup = new THREE.Group();
-  const shieldPlate = new THREE.Mesh(new THREE.BoxGeometry(2.1, 2.35, 0.22), skyMat);
-  addAnimeInkEdges(shieldPlate, materials.inkLineMaterial, 22);
-  const shieldBadge = new THREE.Mesh(new THREE.OctahedronGeometry(0.36, 0), emeraldMat);
-  shieldBadge.position.set(0, 0.2, 0.22);
-  const shieldTex = createPlaqueTexture(
-    'RUNASPPL = 1 ACTIVE',
-    'CREDENTIAL GUARD VBS',
-    '#064E3B',
-    '#10B981',
-    '#ECFDF5'
+  const boothPlaque = createVaultPlaque(
+    'SYSMON EID 10 · 0x1010',
+    'CALLTRACE: COMSVCS + DBGCORE',
+    '#7c3aed',
+    textures,
+    3.1,
+    0.72
   );
-  textures.push(shieldTex);
-  const shieldPlaque = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.8, 0.56),
-    new THREE.MeshBasicMaterial({ map: shieldTex })
+  boothPlaque.position.set(-4.0, 4.15, -2.6);
+  root.add(boothPlaque);
+
+  const shieldPlaque = createVaultPlaque(
+    'RUNASPPL + CRED GUARD',
+    'STATUS_ACCESS_DENIED ENFORCED',
+    '#10b981',
+    textures,
+    3.1,
+    0.72
   );
-  shieldPlaque.position.set(0, -0.65, 0.13);
-  shieldGroup.add(shieldPlate, shieldBadge, shieldPlaque);
-  shieldGroup.position.set(-0.2, 4.35, -0.1);
-  root.add(shieldGroup);
+  shieldPlaque.position.set(4.1, 4.15, -2.6);
+  root.add(shieldPlaque);
 
   const primaryAnchor = new THREE.Object3D();
-  primaryAnchor.position.set(1.9, 3.85, -0.2);
+  primaryAnchor.position.set(0.2, 3.35, -3.1);
   root.add(primaryAnchor);
 
   const secondaryAnchor = new THREE.Object3D();
-  secondaryAnchor.position.set(-2.2, 2.5, 0.45);
+  secondaryAnchor.position.set(4.0, 2.0, 0.35);
   root.add(secondaryAnchor);
 
   return {
     root,
-    defaultCameraPos: new THREE.Vector3(0.0, 4.6, 13.4),
-    defaultCameraTarget: new THREE.Vector3(0.0, 2.6, 0.0),
+    defaultCameraPos: new THREE.Vector3(0.0, 4.8, 11.4),
+    defaultCameraTarget: new THREE.Vector3(0.0, 2.2, -0.2),
     primaryAnchor,
     secondaryAnchor,
-    particleCenter: new THREE.Vector3(-0.2, 2.4, 0.1),
-    update: (timeSec, _phaseIndex, _isDark, cutawayMode: StandardCutawayMode = 'AUTO') => {
-      const s = evaluateLsassStep4State(timeSec, cutawayMode);
+    particleCenter: new THREE.Vector3(0.2, 2.2, 0.0),
+    update(timeSec, _phaseIndex, _isDark, cutawayMode) {
+      const mode: LsassCutawayMode =
+        cutawayMode === 'OPEN' || cutawayMode === 'SEALED' ? cutawayMode : 'AUTO';
+      const st = evaluateLsassStep4State(timeSec, mode);
 
-      beaconDome.scale.setScalar(1 + s.boothAlarm * 0.35 + Math.sin(timeSec * 8) * 0.06);
-      boothGlassMat.opacity = 0.48 - s.cutawayOpen * 0.34;
+      beaconMat.emissiveIntensity = 0.3 + st.boothAlarm * 1.25;
+      traceMat.opacity = st.callTraceBeam * 0.36;
+      traceCone.visible = st.callTraceBeam > 0.04;
 
-      callTraceBeam.visible = s.callTraceBeam > 0.05;
-      beamMat.opacity = s.callTraceBeam * 0.44;
+      // Drop RunAsPPL blast shield cleanly in front of vault
+      pplShield.position.y = 5.4 - st.pplShieldDrop * 3.55;
+      pplShieldMat.emissiveIntensity = 0.4 + st.pplShieldDrop * 0.85;
 
-      // RunAsPPL cyan blast shield drops into hardened floor lock
-      shieldGroup.position.y = 4.35 - easeOutCubic(s.pplShieldDrop) * 2.85;
-      shieldBadge.rotation.y = timeSec * 1.8;
-
-      shell.accentStripMat.color.setHex(s.isolated ? 0x10b981 : 0x7c3aed);
+      vaultRig.cutawayCover.rotation.x = -st.cutawayOpen * 0.85 * (1 - st.pplShieldDrop * 0.65);
 
       return {
-        glitchIntensity: s.boothAlarm * 0.25,
-        magicDustIntensity: s.callTraceBeam * 0.48,
-        stasisIntensity: s.pplShieldDrop * 0.35,
-        brakeReleaseBoost: 0,
+        glitchIntensity: st.boothAlarm * 0.3,
+        magicDustIntensity: 0.2 + st.callTraceBeam * 0.38,
+        stasisIntensity: st.pplShieldDrop * 0.48,
+        brakeReleaseBoost: st.pplShieldDrop * 0.34,
       };
     },
-    dispose: () => disposeStepScene(root, textures, materials),
+    dispose() {
+      disposeStepScene(root, textures);
+    },
   };
 }

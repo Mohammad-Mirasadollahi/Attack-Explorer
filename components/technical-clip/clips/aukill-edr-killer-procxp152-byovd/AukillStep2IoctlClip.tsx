@@ -12,62 +12,69 @@ const BEATS = [
   {
     id: 0,
     tag: '01',
-    title: 'AuKill opens a handle to the \\\\.\\PROCEXP152 device exposed by the vulnerable driver',
-    story: 'From the control desk, the saboteur plugs a brass dial cable straight into the exposed reactor pit switchboard.',
-    technical: 'CreateFileW("\\\\.\\PROCEXP152") succeeds because the legacy driver omits strict caller verification.',
+    title: 'AuKill calls DeviceIoControl(0x8335003C) to request a kernel handle to a protected EDR PID',
+    story: 'The burglar slides the security chief’s badge number up the speaking-tube into the reactor core.',
+    technical: 'IOCTL_OPEN_PROTECTED_PROCESS_HANDLE (0x8335003C) passes the target EDR PID inside the input buffer.',
   },
   {
     id: 1,
     tag: '02',
-    title: 'DeviceIoControl dispatches IOCTL 0x8335003C with the target EDR process identifier',
-    story: 'Turning the brass dial sends a high-voltage shutoff command directly into the protected guard tower busbar.',
-    technical: 'IOCTL 0x8335003C instructs the kernel driver to open a PROCESS_ALL_ACCESS handle from Ring 0.',
+    title: 'Inside Ring 0, PROCEXP152 calls ZwOpenProcess with PROCESS_ALL_ACCESS bypassing PPL',
+    story: 'From inside the core, the vintage mechanism unlocks the armored bulkhead that no lobby guard could breach.',
+    technical: 'Kernel-mode ZwOpenProcess ignores PsProtectedSignerAntimalware-Light (PPL) boundaries enforced on Ring 3.',
   },
   {
     id: 2,
     tag: '03',
-    title: 'Kernel-mode ZwOpenProcess bypasses Protected Process Light (PPL) protections',
-    story: 'Because the command arrives from inside the main breaker pit, the watchtower armored blast doors unlock automatically.',
-    technical: 'Ring 0 ZwOpenProcess + ZwTerminateProcess overrides user-mode PPL barriers that normally block admins.',
+    title: 'The driver hands the full-access handle back to AuKill or invokes IOCTL 0x83350004 to close handles',
+    story: 'The mechanism drops a forged master key straight back down the brass tube into the intruder’s glove.',
+    technical: 'With PROCESS_ALL_ACCESS or kernel handle-duplication IOCTLs, AuKill gains lethal control over EDR sensors.',
   },
   {
     id: 3,
     tag: '04',
-    title: 'Monitoring suspicious IOCTL handles to vulnerable device links exposes BYOVD abuse',
-    story: 'Placing a pressure sensor on the breaker dial catches unauthorized hands before the watchtowers go dark.',
-    technical: 'Alert on unexpected user processes opening device handles to \\\\.\\PROCEXP152 or known BYOVD device names.',
+    title: 'Auditing raw device opens to \\\\.\\PROCEXP152 from unsigned binaries catches the IOCTL abuse',
+    story: 'A brass collar sensor around the speaking-tube sounds the alarm the instant an unauthorized hand knocks.',
+    technical: 'Hunt ETW / EDR kernel callbacks for non-Sysinternals images opening \\Device\\PROCEXP152.',
   },
 ];
 
 const CAMERAS = [
   { id: 'WIDE', transform: 'scale(1)' },
-  { id: 'IOCTL', transform: 'scale(1.24) translate(105px, -20px)' },
-  { id: 'PPL BYPASS', transform: 'scale(1.26) translate(-10px, -20px)' },
-  { id: 'DEVICE LOG', transform: 'scale(1.24) translate(-40px, -110px)' },
+  { id: 'IOCTL CALL', transform: 'scale(1.24) translate(105px, -20px)' },
+  { id: 'RING 0 API', transform: 'scale(1.26) translate(-10px, -20px)' },
+  { id: 'HANDLE LEAK', transform: 'scale(1.24) translate(-40px, -110px)' },
 ];
 
 export function AukillStep2IoctlClip() {
   const build = useCallback(({ root, setBeat }: ClipTimelineApi) => {
     const q = (sel: string) => root.querySelectorAll(sel);
     const tl = gsap.timeline();
-    tl.set(q('.auk2-w1, .auk2-w2'), { strokeDasharray: 280, strokeDashoffset: 280 });
-    tl.set(q('.auk2-mid, .auk2-right, .auk2-bar'), { autoAlpha: 0, y: 12 });
+
+    tl.set(q('.auk2-pkt'), { x: -44, opacity: 0.2 });
+    tl.set(q('.auk2-w1, .auk2-w2'), { strokeDasharray: 220, strokeDashoffset: 220 });
+    tl.set(q('.auk2-mid'), { opacity: 0.3 });
+    tl.set(q('.auk2-right'), { opacity: 0.28 });
+    tl.set(q('.auk2-handle'), { y: -22, opacity: 0 });
+    tl.set(q('.auk2-bar'), { opacity: 0.25, y: 12 });
 
     tl.addLabel('b0').call(() => setBeat(0), [], 'b0');
+    tl.to(q('.auk2-pkt'), { x: 0, opacity: 1, duration: clipPace.travel, ease: 'power2.out' }, 'b0');
     tl.to(q('.auk2-w1'), { strokeDashoffset: 0, duration: clipPace.travel, ease: 'none' }, 'b0');
     tl.to({}, { duration: clipPace.hold });
 
     tl.addLabel('b1').call(() => setBeat(1), [], 'b1');
-    tl.to(q('.auk2-mid'), { autoAlpha: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'b1');
+    tl.to(q('.auk2-mid'), { opacity: 1, duration: 0.5, ease: 'power2.out' }, 'b1');
     tl.to({}, { duration: clipPace.hold });
 
     tl.addLabel('b2').call(() => setBeat(2), [], 'b2');
-    tl.to(q('.auk2-w2'), { strokeDashoffset: 0, duration: 0.7, ease: 'none' }, 'b2');
-    tl.to(q('.auk2-right'), { autoAlpha: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'b2+=0.35');
+    tl.to(q('.auk2-w2'), { strokeDashoffset: 0, duration: 0.75, ease: 'none' }, 'b2');
+    tl.to(q('.auk2-right'), { opacity: 1, duration: 0.45, ease: 'power2.out' }, 'b2+=0.15');
+    tl.to(q('.auk2-handle'), { y: 0, opacity: 1, duration: clipPace.teach, ease: 'back.out(1.5)' }, 'b2+=0.3');
     tl.to({}, { duration: clipPace.hold });
 
     tl.addLabel('b3').call(() => setBeat(3), [], 'b3');
-    tl.to(q('.auk2-bar'), { autoAlpha: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'b3');
+    tl.to(q('.auk2-bar'), { opacity: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'b3');
     tl.to({}, { duration: clipPace.end });
     return tl;
   }, []);
@@ -76,70 +83,175 @@ export function AukillStep2IoctlClip() {
     <AnimeClipStage
       testId="technical-clip-aukill-step2"
       stageLabel="STEP #2"
-      mitreId="T1068"
+      mitreId="T1562.001"
       beats={BEATS}
       cameras={CAMERAS}
       build={build}
     >
-      <svg viewBox="0 0 1200 640" className="block h-full w-full" role="img" aria-label="DeviceIoControl IOCTL 0x8335003C sent to PROCEXP152 driver bypassing Protected Process Light">
+      <svg
+        viewBox="0 0 1200 640"
+        className="block h-full w-full"
+        role="img"
+        aria-label="AuKill DeviceIoControl 0x8335003C abusing PROCEXP152 Ring 0 driver to open PPL-protected EDR process handle"
+      >
+        <defs>
+          <linearGradient id="auk2-slate" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#1e293b" />
+            <stop offset="100%" stopColor="#0b1220" />
+          </linearGradient>
+          <linearGradient id="auk2-crimson" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#fb7185" />
+            <stop offset="100%" stopColor="#be123c" />
+          </linearGradient>
+        </defs>
+
         <FilmBackdrop prefix="auk2" />
+
         <text x="28" y="30" fill="#94a3b8" fontSize="12" fontFamily={FONT} letterSpacing="0.12em">
-          KERNEL IOCTL ABUSE · 0x8335003C HANDLE ACQUISITION &amp; PPL BYPASS
+          KERNEL IOCTL DISPATCH · 0x8335003C PROTECTED-PROCESS HANDLE OPENING
         </text>
         <text x="1172" y="30" textAnchor="end" fill="#64748b" fontSize="12" fontFamily={FONT}>
-          \\.\PROCEXP152 · T1068
+          DEVICEIOCONTROL · RING 0
         </text>
 
-        <rect x="40" y="138" width="300" height="314" rx="14" fill="#1e293b" stroke="#f59e0b" strokeWidth="2.4" />
-        <text x="190" y="172" textAnchor="middle" fill="#fde68a" fontSize="13" fontWeight="700" fontFamily={FONT}>USER-MODE CALLER</text>
-        <text x="190" y="198" textAnchor="middle" fill="#f8fafc" fontSize="12" fontWeight="700" fontFamily={FONT}>aukill.exe (Ring 3)</text>
-        <rect x="62" y="222" width="256" height="98" rx="10" fill="#451a03" stroke="#f59e0b" strokeWidth="1.8" />
-        <text x="190" y="250" textAnchor="middle" fill="#fef08a" fontSize="11.5" fontWeight="700" fontFamily={FONT}>CreateFileW(\\.\PROCEXP152)</text>
-        <text x="190" y="276" textAnchor="middle" fill="#fcd34d" fontSize="10.5" fontFamily={FONT}>DeviceIoControl()</text>
-        <text x="190" y="298" textAnchor="middle" fill="#fde68a" fontSize="10.5" fontFamily={FONT}>IOCTL: 0x8335003C</text>
-        <rect x="62" y="336" width="256" height="92" rx="10" fill="#0f172a" stroke="#64748b" strokeWidth="1.6" />
-        <text x="190" y="366" textAnchor="middle" fill="#cbd5e1" fontSize="11.5" fontWeight="700" fontFamily={FONT}>Why Ring 3 Failed</text>
-        <text x="190" y="394" textAnchor="middle" fill="#94a3b8" fontSize="10.5" fontFamily={FONT}>EDR runs as PsProtectedSigner</text>
-        <text x="190" y="414" textAnchor="middle" fill="#94a3b8" fontSize="10.5" fontFamily={FONT}>blocking admin OpenProcess</text>
+        {/* Left Bay: User-mode IOCTL Buffer */}
+        <rect x="38" y="102" width="292" height="368" rx="16" fill="url(#auk2-slate)" stroke="#f59e0b" strokeWidth="2.4" />
+        <rect x="54" y="114" width="260" height="34" rx="6" fill="#451a03" stroke="#f59e0b" strokeWidth="1.2" />
+        <text x="184" y="136" textAnchor="middle" fill="#fde68a" fontSize="12" fontWeight="700" fontFamily={FONT}>
+          RING 3 · DEVICEIOCONTROL()
+        </text>
 
-        <line className="auk2-w1" x1="344" y1="295" x2="416" y2="295" stroke="#f59e0b" strokeWidth="4" />
-
-        <g className="auk2-mid">
-          <rect x="420" y="138" width="340" height="314" rx="16" fill="#0f172a" stroke="#f43f5e" strokeWidth="2.4" />
-          <text x="590" y="172" textAnchor="middle" fill="#fda4af" fontSize="13" fontWeight="700" fontFamily={FONT}>KERNEL DRIVER DISPATCH</text>
-          <text x="590" y="196" textAnchor="middle" fill="#e2e8f0" fontSize="11.5" fontFamily={FONT}>PROCEXP152.SYS (Ring 0)</text>
-          <rect x="442" y="218" width="296" height="106" rx="10" fill="#450a0a" stroke="#f43f5e" strokeWidth="2" />
-          <text x="590" y="246" textAnchor="middle" fill="#fecaca" fontSize="11.5" fontWeight="700" fontFamily={FONT}>ZwOpenProcess(EDR_PID)</text>
-          <text x="590" y="274" textAnchor="middle" fill="#fde68a" fontSize="10.5" fontFamily={FONT}>Returns PROCESS_ALL_ACCESS</text>
-          <text x="590" y="298" textAnchor="middle" fill="#fca5a5" fontSize="10.5" fontFamily={FONT}>Bypasses PPL Kernel Checks</text>
-          <rect x="442" y="340" width="296" height="88" rx="10" fill="#1e293b" stroke="#64748b" strokeWidth="1.6" />
-          <text x="590" y="368" textAnchor="middle" fill="#cbd5e1" fontSize="11.5" fontWeight="700" fontFamily={FONT}>Privileged Handle Returned</text>
-          <text x="590" y="394" textAnchor="middle" fill="#94a3b8" fontSize="10.5" fontFamily={FONT}>AuKill receives kill authority</text>
+        <g transform="translate(58, 174)">
+          <g className="auk2-pkt">
+            <rect x="0" y="0" width="252" height="122" rx="10" fill="url(#auk2-crimson)" stroke="#fecdd3" strokeWidth="2" />
+            <rect x="8" y="8" width="236" height="106" rx="6" fill="#450a0a" />
+            <text x="126" y="34" textAnchor="middle" fill="#fef08a" fontSize="12" fontWeight="800" fontFamily={FONT}>
+              IOCTL 0x8335003C
+            </text>
+            <text x="126" y="60" textAnchor="middle" fill="#fda4af" fontSize="10.5" fontFamily={FONT}>
+              Target PID: 4128 (MsMpEng.exe)
+            </text>
+            <text x="126" y="86" textAnchor="middle" fill="#cbd5e1" fontSize="10" fontFamily={FONT}>
+              Device: \\.\PROCEXP152
+            </text>
+          </g>
         </g>
 
-        <line className="auk2-w2" x1="764" y1="295" x2="836" y2="295" stroke="#38bdf8" strokeWidth="4" />
+        <rect x="58" y="320" width="252" height="128" rx="10" fill="#0f172a" stroke="#475569" />
+        <text x="184" y="352" textAnchor="middle" fill="#cbd5e1" fontSize="11" fontWeight="700" fontFamily={FONT}>
+          DIRECT RING 3 ATTEMPT
+        </text>
+        <text x="184" y="380" textAnchor="middle" fill="#fda4af" fontSize="10.2" fontFamily={FONT}>
+          OpenProcess(MsMpEng) → DENIED
+        </text>
+        <text x="184" y="406" textAnchor="middle" fill="#94a3b8" fontSize="10" fontFamily={FONT}>
+          Blocked by PsProtectedSignerAntimalware
+        </text>
 
-        <g className="auk2-right">
-          <rect x="840" y="138" width="320" height="314" rx="16" fill="#1e293b" stroke="#38bdf8" strokeWidth="2.4" />
-          <text x="1000" y="172" textAnchor="middle" fill="#7dd3fc" fontSize="13" fontWeight="700" fontFamily={FONT}>PROTECTED EDR TARGET</text>
-          <text x="1000" y="198" textAnchor="middle" fill="#f8fafc" fontSize="12" fontWeight="700" fontFamily={FONT}>MsMpEng.exe (PPL)</text>
-          <rect x="862" y="224" width="276" height="106" rx="10" fill="#082f49" stroke="#38bdf8" strokeWidth="2" />
-          <text x="1000" y="254" textAnchor="middle" fill="#bae6fd" fontSize="11.5" fontWeight="700" fontFamily={FONT}>PPL Barrier Defeated</text>
-          <text x="1000" y="282" textAnchor="middle" fill="#fde68a" fontSize="10.5" fontFamily={FONT}>Handle Granted By Ring 0</text>
-          <text x="1000" y="306" textAnchor="middle" fill="#7dd3fc" fontSize="10.5" fontFamily={FONT}>Ready For TerminateProcess</text>
-          <rect x="862" y="346" width="276" height="82" rx="10" fill="#052e16" stroke="#22c55e" strokeWidth="1.8" />
-          <text x="1000" y="376" textAnchor="middle" fill="#86efac" fontSize="11.5" fontWeight="700" fontFamily={FONT}>KERNEL TELEMETRY</text>
-          <text x="1000" y="402" textAnchor="middle" fill="#cbd5e1" fontSize="10.5" fontFamily={FONT}>ETW + Device Handle Audit</text>
+        {/* Connector 1 */}
+        <line x1="332" y1="228" x2="396" y2="228" stroke="#334155" strokeWidth="10" strokeLinecap="round" />
+        <line className="auk2-w1" x1="334" y1="228" x2="394" y2="228" stroke="#f59e0b" strokeWidth="4.5" strokeDasharray="10 6" />
+
+        {/* Center Bay: PROCEXP152 IRP Dispatch */}
+        <g transform="translate(398, 102)">
+          <g className="auk2-mid">
+            <rect x="0" y="0" width="388" height="368" rx="16" fill="url(#auk2-slate)" stroke="#f43f5e" strokeWidth="2.4" />
+            <rect x="16" y="12" width="356" height="34" rx="6" fill="#450a0a" stroke="#f43f5e" strokeWidth="1.2" />
+            <text x="194" y="34" textAnchor="middle" fill="#fda4af" fontSize="12" fontWeight="700" fontFamily={FONT}>
+              RING 0 · PROCEXP152.SYS DISPATCH
+            </text>
+
+            <rect x="24" y="68" width="340" height="140" rx="10" fill="#090f1a" stroke="#f43f5e" strokeWidth="1.8" />
+            <text x="194" y="96" textAnchor="middle" fill="#fef08a" fontSize="11.5" fontWeight="700" fontFamily={FONT}>
+              ZERO CALLER AUTHORIZATION CHECK
+            </text>
+            <text x="194" y="124" textAnchor="middle" fill="#7dd3fc" fontSize="10.5" fontFamily={FONT}>
+              ZwOpenProcess(&amp;hProc, PROCESS_ALL_ACCESS,
+            </text>
+            <text x="194" y="148" textAnchor="middle" fill="#7dd3fc" fontSize="10.5" fontFamily={FONT}>
+              &amp;objAttr, &amp;clientId /* PID 4128 */);
+            </text>
+            <text x="194" y="182" textAnchor="middle" fill="#fda4af" fontSize="10" fontFamily={FONT}>
+              Kernel caller bypasses PPL ObRegisterCallbacks!
+            </text>
+
+            <rect x="24" y="226" width="340" height="122" rx="10" fill="#180710" stroke="#e11d48" />
+            <text x="194" y="256" textAnchor="middle" fill="#fde68a" fontSize="11" fontWeight="700" fontFamily={FONT}>
+              SECONDARY IOCTL: 0x83350004
+            </text>
+            <text x="194" y="284" textAnchor="middle" fill="#e2e8f0" fontSize="10" fontFamily={FONT}>
+              Forcibly closes arbitrary handles inside target PID
+            </text>
+            <text x="194" y="310" textAnchor="middle" fill="#cbd5e1" fontSize="10" fontFamily={FONT}>
+              Strips EDR telemetry pipes &amp; minifilter handles
+            </text>
+          </g>
         </g>
 
-        <g className="auk2-bar">
-          <rect x="110" y="504" width="980" height="88" rx="12" fill="#1e1b4b" stroke="#818cf8" strokeWidth="2.4" />
-          <text x="600" y="538" textAnchor="middle" fill="#e0e7ff" fontSize="14" fontWeight="700" fontFamily={FONT}>
-            EXPLOIT MECHANISM: Kernel drivers bypass Protected Process Light because Ring 0 skips user-mode access checks
-          </text>
-          <text x="600" y="566" textAnchor="middle" fill="#fde68a" fontSize="12" fontFamily={FONT}>
-            Prevent vulnerable drivers from ever loading; once in Ring 0, user-space tamper protection cannot resist them
-          </text>
+        {/* Connector 2 */}
+        <line x1="788" y1="228" x2="852" y2="228" stroke="#334155" strokeWidth="10" strokeLinecap="round" />
+        <line className="auk2-w2" x1="790" y1="228" x2="850" y2="228" stroke="#38bdf8" strokeWidth="4.5" strokeDasharray="10 6" />
+
+        {/* Right Bay: Returned Full-Access Handle */}
+        <g transform="translate(854, 102)">
+          <g className="auk2-right">
+            <rect x="0" y="0" width="308" height="368" rx="16" fill="url(#auk2-slate)" stroke="#38bdf8" strokeWidth="2.4" />
+            <rect x="16" y="12" width="276" height="34" rx="6" fill="#082f49" stroke="#38bdf8" strokeWidth="1.2" />
+            <text x="154" y="34" textAnchor="middle" fill="#7dd3fc" fontSize="12" fontWeight="700" fontFamily={FONT}>
+              PRIVILEGED HANDLE RETURNED
+            </text>
+
+            <rect x="24" y="68" width="260" height="148" rx="10" fill="#051322" stroke="#38bdf8" strokeWidth="2" />
+            <text x="154" y="96" textAnchor="middle" fill="#bae6fd" fontSize="11" fontWeight="700" fontFamily={FONT}>
+              OUTPUT BUFFER → AUKILL.EXE
+            </text>
+
+            <g transform="translate(42, 112)">
+              <g className="auk2-handle">
+                <rect x="0" y="0" width="224" height="84" rx="8" fill="#451a03" stroke="#f59e0b" strokeWidth="2" />
+                <text x="112" y="32" textAnchor="middle" fill="#fef08a" fontSize="12" fontWeight="800" fontFamily={FONT}>
+                  HANDLE 0x000001A4
+                </text>
+                <text x="112" y="54" textAnchor="middle" fill="#fda4af" fontSize="10.2" fontWeight="700" fontFamily={FONT}>
+                  Mask: 0x001FFFFF (ALL)
+                </text>
+                <text x="112" y="74" textAnchor="middle" fill="#cbd5e1" fontSize="9.5" fontFamily={FONT}>
+                  Full TerminateProcess right
+                </text>
+              </g>
+            </g>
+
+            <rect x="24" y="236" width="260" height="114" rx="10" fill="#052e16" stroke="#22c55e" strokeWidth="1.8" />
+            <text x="154" y="264" textAnchor="middle" fill="#86efac" fontSize="11.5" fontWeight="700" fontFamily={FONT}>
+              IOCTL HUNT SIGNAL
+            </text>
+            <text x="154" y="290" textAnchor="middle" fill="#f8fafc" fontSize="10" fontFamily={FONT}>
+              Caller image ≠ procexp64.exe
+            </text>
+            <text x="154" y="314" textAnchor="middle" fill="#fde68a" fontSize="10" fontFamily={FONT}>
+              ETW FileIO Create on \Device\PROCEXP152
+            </text>
+          </g>
+        </g>
+
+        {/* Bottom Telemetry Bar */}
+        <g transform="translate(88, 506)">
+          <g className="auk2-bar">
+            <rect x="0" y="0" width="1024" height="90" rx="12" fill="#1e1b4b" stroke="#818cf8" strokeWidth="2.4" />
+            <rect x="18" y="18" width="154" height="54" rx="8" fill="#312e81" stroke="#a5b4fc" strokeWidth="1.6" />
+            <text x="95" y="42" textAnchor="middle" fill="#e0e7ff" fontSize="12" fontWeight="700" fontFamily={FONT}>
+              IOCTL ABUSE
+            </text>
+            <text x="95" y="60" textAnchor="middle" fill="#fde68a" fontSize="10" fontFamily={FONT}>
+              T1562.001
+            </text>
+            <text x="194" y="40" fill="#e0e7ff" fontSize="13.5" fontWeight="700" fontFamily={FONT}>
+              MECHANISM: Vulnerable signed drivers act as Ring 0 proxies that defeat Protected Process Light
+            </text>
+            <text x="194" y="66" fill="#fde68a" fontSize="11.5" fontFamily={FONT}>
+              One single DeviceIoControl(0x8335003C) converts a blocked Ring 3 open into PROCESS_ALL_ACCESS
+            </text>
+          </g>
         </g>
       </svg>
     </AnimeClipStage>

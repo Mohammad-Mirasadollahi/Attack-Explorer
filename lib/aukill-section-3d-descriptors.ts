@@ -53,7 +53,7 @@ export const AUKILL_SECTION_SCENES: Partial<
     ],
     accentHex: '#F59E0B',
     secondaryHex: '#E11D48',
-    durationSec: 20,
+    durationSec: 45,
     callouts: [
       {
         id: 'reactor-pit',
@@ -82,7 +82,7 @@ export const AUKILL_SECTION_SCENES: Partial<
           'aukill.exe registers PROCEXP152.SYS as a kernel service (Sysmon EID 6, System EID 7045).',
         accentHex: '#F59E0B',
         startSec: 0,
-        endSec: 4.2,
+        endSec: 9.45,
       },
       {
         id: 2,
@@ -94,8 +94,8 @@ export const AUKILL_SECTION_SCENES: Partial<
         technicalParallel:
           'IOCTL 0x8335003C calls kernel ZwOpenProcess, returning handle 0x03A4 past PPL armor.',
         accentHex: '#38BDF8',
-        startSec: 4.2,
-        endSec: 8.8,
+        startSec: 9.45,
+        endSec: 18.9,
       },
       {
         id: 3,
@@ -107,8 +107,8 @@ export const AUKILL_SECTION_SCENES: Partial<
         technicalParallel:
           'Continuous IOCTL 0x83350004 (ZwTerminateProcess) loop kills MsMpEng and EDR (EID 7031).',
         accentHex: '#E11D48',
-        startSec: 8.8,
-        endSec: 13.8,
+        startSec: 18.9,
+        endSec: 29.25,
       },
       {
         id: 4,
@@ -120,8 +120,8 @@ export const AUKILL_SECTION_SCENES: Partial<
         technicalParallel:
           'With sensor heartbeats silent, affiliates launch ransomware unopposed by behavioral blocking.',
         accentHex: '#F43F5E',
-        startSec: 13.8,
-        endSec: 17.0,
+        startSec: 29.25,
+        endSec: 37.8,
       },
       {
         id: 5,
@@ -133,8 +133,8 @@ export const AUKILL_SECTION_SCENES: Partial<
         technicalParallel:
           'HVCI + Vulnerable Driver Blocklist denies load with STATUS_INVALID_IMAGE_HASH (EID 3077).',
         accentHex: '#10B981',
-        startSec: 17.0,
-        endSec: 20.0,
+        startSec: 37.8,
+        endSec: 45.0,
       },
     ],
     cameraPresets: [
@@ -179,7 +179,7 @@ export const AUKILL_SECTION_SCENES: Partial<
     ],
     accentHex: '#F59E0B',
     secondaryHex: '#38BDF8',
-    durationSec: 15,
+    durationSec: 24,
     callouts: [
       {
         id: 'step1-wrench',
@@ -208,7 +208,7 @@ export const AUKILL_SECTION_SCENES: Partial<
           'aukill.exe writes PROCEXP152.sys into C:\\Windows\\System32\\drivers\\ with admin rights.',
         accentHex: '#F59E0B',
         startSec: 0,
-        endSec: 5.1,
+        endSec: 8.0,
       },
       {
         id: 2,
@@ -220,8 +220,8 @@ export const AUKILL_SECTION_SCENES: Partial<
         technicalParallel:
           'Signature enforcement validates Microsoft Corporation Authenticode on outdated v16.32.',
         accentHex: '#38BDF8',
-        startSec: 5.1,
-        endSec: 10.2,
+        startSec: 8.0,
+        endSec: 16.0,
       },
       {
         id: 3,
@@ -233,8 +233,8 @@ export const AUKILL_SECTION_SCENES: Partial<
         technicalParallel:
           'Kernel service PROCEXP152 starts; Sysmon EID 6 captures its SHA-256 hash.',
         accentHex: '#E11D48',
-        startSec: 10.2,
-        endSec: 15.0,
+        startSec: 16.0,
+        endSec: 24.0,
       },
     ],
     cameraPresets: [
@@ -279,7 +279,7 @@ export const AUKILL_SECTION_SCENES: Partial<
     ],
     accentHex: '#38BDF8',
     secondaryHex: '#E11D48',
-    durationSec: 15,
+    durationSec: 24,
     callouts: [
       {
         id: 'step2-dial',
@@ -308,7 +308,7 @@ export const AUKILL_SECTION_SCENES: Partial<
           'aukill.exe opens \\\\.\\PROCEXP152 directly from user mode (PID 5104).',
         accentHex: '#38BDF8',
         startSec: 0,
-        endSec: 5.1,
+        endSec: 8.0,
       },
       {
         id: 2,
@@ -320,8 +320,8 @@ export const AUKILL_SECTION_SCENES: Partial<
         technicalParallel:
           'IOCTL 0x8335003C triggers Ring 0 ZwOpenProcess against PPL-armored PID 2188.',
         accentHex: '#F59E0B',
-        startSec: 5.1,
-        endSec: 10.2,
+        startSec: 8.0,
+        endSec: 16.0,
       },
       {
         id: 3,
@@ -333,8 +333,8 @@ export const AUKILL_SECTION_SCENES: Partial<
         technicalParallel:
           'Driver returns handle 0x000003A4 (PROCESS_ALL_ACCESS) back to aukill.exe.',
         accentHex: '#E11D48',
-        startSec: 10.2,
-        endSec: 15.0,
+        startSec: 16.0,
+        endSec: 24.0,
       },
     ],
     cameraPresets: [
@@ -379,7 +379,7 @@ export const AUKILL_SECTION_SCENES: Partial<
     ],
     accentHex: '#E11D48',
     secondaryHex: '#38BDF8',
-    durationSec: 15,
+    durationSec: 24,
     callouts: [
       {
         id: 'step3-breakers',
@@ -408,7 +408,7 @@ export const AUKILL_SECTION_SCENES: Partial<
           'IOCTL 0x83350004 terminates MsMpEng.exe (PID 2188), stamping System EID 7031.',
         accentHex: '#38BDF8',
         startSec: 0,
-        endSec: 5.1,
+        endSec: 8.0,
       },
       {
         id: 2,
@@ -420,8 +420,8 @@ export const AUKILL_SECTION_SCENES: Partial<
         technicalParallel:
           'Continuous polling loop kills secondary endpoint sensors before SCM restarts them.',
         accentHex: '#F59E0B',
-        startSec: 5.1,
-        endSec: 10.2,
+        startSec: 8.0,
+        endSec: 16.0,
       },
       {
         id: 3,
@@ -433,8 +433,8 @@ export const AUKILL_SECTION_SCENES: Partial<
         technicalParallel:
           'SOC dead-man-switch flags abrupt sensor heartbeat loss paired with EID 7031 bursts.',
         accentHex: '#E11D48',
-        startSec: 10.2,
-        endSec: 15.0,
+        startSec: 16.0,
+        endSec: 24.0,
       },
     ],
     cameraPresets: [
@@ -479,7 +479,7 @@ export const AUKILL_SECTION_SCENES: Partial<
     ],
     accentHex: '#10B981',
     secondaryHex: '#38BDF8',
-    durationSec: 15,
+    durationSec: 24,
     callouts: [
       {
         id: 'step4-shutter',
@@ -508,7 +508,7 @@ export const AUKILL_SECTION_SCENES: Partial<
           'CI.dll evaluates PROCEXP152.sys SHA-256 hash against Microsoft Driver Block Rules.',
         accentHex: '#38BDF8',
         startSec: 0,
-        endSec: 5.1,
+        endSec: 8.0,
       },
       {
         id: 2,
@@ -520,8 +520,8 @@ export const AUKILL_SECTION_SCENES: Partial<
         technicalParallel:
           'Kernel returns STATUS_INVALID_IMAGE_HASH (0xC0000428) and logs CodeIntegrity EID 3077.',
         accentHex: '#10B981',
-        startSec: 5.1,
-        endSec: 10.2,
+        startSec: 8.0,
+        endSec: 16.0,
       },
       {
         id: 3,
@@ -533,8 +533,8 @@ export const AUKILL_SECTION_SCENES: Partial<
         technicalParallel:
           'PPL-protected EDR stays online to block ransomware while EID 3077 alerts SOC analysts.',
         accentHex: '#10B981',
-        startSec: 10.2,
-        endSec: 15.0,
+        startSec: 16.0,
+        endSec: 24.0,
       },
     ],
     cameraPresets: [
@@ -579,7 +579,7 @@ export const AUKILL_SECTION_SCENES: Partial<
     ],
     accentHex: '#38BDF8',
     secondaryHex: '#10B981',
-    durationSec: 15,
+    durationSec: 24,
     callouts: [
       {
         id: 'mem-ring0',
@@ -608,7 +608,7 @@ export const AUKILL_SECTION_SCENES: Partial<
           'PROCEXP152.SYS mapped at 0xFFFFF80541200000 runs ZwOpenProcess / ZwTerminateProcess.',
         accentHex: '#E11D48',
         startSec: 0,
-        endSec: 5.1,
+        endSec: 8.0,
       },
       {
         id: 2,
@@ -620,8 +620,8 @@ export const AUKILL_SECTION_SCENES: Partial<
         technicalParallel:
           'Comparing default DSE against HVCI + Microsoft Vulnerable Driver Blocklist rules.',
         accentHex: '#FACC15',
-        startSec: 5.1,
-        endSec: 10.2,
+        startSec: 8.0,
+        endSec: 16.0,
       },
       {
         id: 3,
@@ -633,8 +633,8 @@ export const AUKILL_SECTION_SCENES: Partial<
         technicalParallel:
           'CI.dll rejects the banned hash with STATUS_INVALID_IMAGE_HASH (CodeIntegrity EID 3077).',
         accentHex: '#10B981',
-        startSec: 10.2,
-        endSec: 15.0,
+        startSec: 16.0,
+        endSec: 24.0,
       },
     ],
     cameraPresets: [

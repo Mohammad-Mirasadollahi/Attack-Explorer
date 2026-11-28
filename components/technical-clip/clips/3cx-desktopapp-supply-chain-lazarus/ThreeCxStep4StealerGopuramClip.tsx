@@ -59,31 +59,30 @@ export function ThreeCxStep4StealerGopuramClip() {
     const q = (sel: string) => root.querySelectorAll(sel);
     const tl = gsap.timeline();
 
-    tl.set(q('.steal-wire, .gop-wire'), { strokeDasharray: 280, strokeDashoffset: 280 });
-    tl.set(q('.vault-card, .gopuram-card, .edr-bar'), { autoAlpha: 0, y: 12 });
+    tl.set(q('.cx4-w1, .cx4-w2'), { strokeDasharray: 220, strokeDashoffset: 220 });
+    tl.set(q('.cx4-vault'), { opacity: 0.3 });
+    tl.set(q('.cx4-card'), { x: 18, opacity: 0 });
+    tl.set(q('.cx4-gopuram'), { opacity: 0.25, y: 12 });
+    tl.set(q('.cx4-bar'), { opacity: 0.25, y: 12 });
 
-    tl.addLabel('beat0');
-    tl.call(() => setBeat(0), [], 'beat0');
-    tl.to(q('.steal-wire'), { strokeDashoffset: 0, duration: clipPace.travel, ease: 'none' }, 'beat0');
-    tl.to(q('.vault-card'), { autoAlpha: 1, y: 0, duration: 0.6, ease: 'power2.out' }, 'beat0+=0.4');
+    tl.addLabel('b0').call(() => setBeat(0), [], 'b0');
+    tl.to(q('.cx4-w1'), { strokeDashoffset: 0, duration: clipPace.travel, ease: 'none' }, 'b0');
+    tl.to(q('.cx4-vault'), { opacity: 1, duration: 0.45, ease: 'power2.out' }, 'b0+=0.2');
+    tl.to(q('.cx4-card'), { x: 0, opacity: 1, stagger: 0.14, duration: 0.55, ease: 'back.out(1.4)' }, 'b0+=0.35');
     tl.to({}, { duration: clipPace.hold });
 
-    tl.addLabel('beat1');
-    tl.call(() => setBeat(1), [], 'beat1');
-    tl.to(q('.gop-wire'), { strokeDashoffset: 0, duration: 0.75, ease: 'none' }, 'beat1');
-    tl.to(q('.gopuram-card'), { autoAlpha: 1, y: 0, duration: 0.65, ease: 'back.out(1.3)' }, 'beat1+=0.4');
+    tl.addLabel('b1').call(() => setBeat(1), [], 'b1');
+    tl.to(q('.cx4-w2'), { strokeDashoffset: 0, duration: 0.75, ease: 'none' }, 'b1');
+    tl.to(q('.cx4-gopuram'), { opacity: 1, y: 0, duration: clipPace.teach, ease: 'back.out(1.4)' }, 'b1+=0.25');
     tl.to({}, { duration: clipPace.hold });
 
-    tl.addLabel('beat2');
-    tl.call(() => setBeat(2), [], 'beat2');
-    tl.to(q('.gopuram-card'), { scale: 1.02, transformOrigin: 'center', duration: 0.5, yoyo: true, repeat: 1 }, 'beat2');
+    tl.addLabel('b2').call(() => setBeat(2), [], 'b2');
+    tl.to(q('.cx4-gopuram'), { scale: 1.03, transformOrigin: '162px 184px', duration: 0.45, yoyo: true, repeat: 1 }, 'b2');
     tl.to({}, { duration: clipPace.hold });
 
-    tl.addLabel('beat3');
-    tl.call(() => setBeat(3), [], 'beat3');
-    tl.to(q('.edr-bar'), { autoAlpha: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'beat3');
+    tl.addLabel('b3').call(() => setBeat(3), [], 'b3');
+    tl.to(q('.cx4-bar'), { opacity: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'b3');
     tl.to({}, { duration: clipPace.end });
-
     return tl;
   }, []);
 
@@ -102,6 +101,21 @@ export function ThreeCxStep4StealerGopuramClip() {
         role="img"
         aria-label="ICONICSTEALER inside 3CXDesktopApp.exe reads Chrome and Edge Login Data, hands off selective targets to Gopuram backdoor, and triggers CrowdStrike behavioral EDR detection"
       >
+        <defs>
+          <linearGradient id="cx4-steel" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#1e293b" />
+            <stop offset="100%" stopColor="#0b1220" />
+          </linearGradient>
+          <linearGradient id="cx4-vip" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#4c1d95" />
+            <stop offset="100%" stopColor="#1e1b4b" />
+          </linearGradient>
+          <linearGradient id="cx4-key" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#38bdf8" />
+            <stop offset="100%" stopColor="#0284c7" />
+          </linearGradient>
+        </defs>
+
         <FilmBackdrop prefix="cx4" />
 
         <text x="28" y="30" fill="#94a3b8" fontSize="12" fontFamily={FONT} letterSpacing="0.12em">
@@ -111,93 +125,136 @@ export function ThreeCxStep4StealerGopuramClip() {
           WKS-TRD-14 · Trading Desk Workstation
         </text>
 
-        {/* ICONICSTEALER Implant */}
-        <rect x="40" y="160" width="275" height="270" rx="14" fill="#450a0a" stroke="#ef4444" strokeWidth="2.4" />
-        <text x="177" y="198" textAnchor="middle" fill="#fecaca" fontSize="14" fontWeight="700" fontFamily={FONT}>
-          ICONICSTEALER
-        </text>
-        <text x="177" y="222" textAnchor="middle" fill="#fde68a" fontSize="11" fontFamily={FONT}>
-          Inside 3CXDesktopApp.exe (PID 7120)
-        </text>
-        <rect x="60" y="246" width="235" height="160" rx="10" fill="#1f0a0a" stroke="#f87171" />
-        <text x="177" y="278" textAnchor="middle" fill="#e2e8f0" fontSize="11" fontFamily={FONT}>
-          Region: 0x000001C948280000
-        </text>
-        <text x="177" y="308" textAnchor="middle" fill="#fca5a5" fontSize="11" fontFamily={FONT}>
-          Collects: System info + Browser DBs
-        </text>
-        <text x="177" y="338" textAnchor="middle" fill="#cbd5e1" fontSize="11" fontFamily={FONT}>
-          Zero separate child process spawned
-        </text>
-        <text x="177" y="372" textAnchor="middle" fill="#fde68a" fontSize="11" fontWeight="700" fontFamily={FONT}>
-          Cross-App File Read Anomaly
+        {/* Left Bay: In-Memory ICONICSTEALER */}
+        <rect x="38" y="102" width="276" height="368" rx="16" fill="#450a0a" stroke="#ef4444" strokeWidth="2.4" />
+        <rect x="54" y="114" width="244" height="34" rx="6" fill="#7f1d1d" stroke="#f87171" strokeWidth="1.2" />
+        <text x="176" y="136" textAnchor="middle" fill="#fecaca" fontSize="12" fontWeight="700" fontFamily={FONT}>
+          ICONICSTEALER · PID 7120
         </text>
 
-        <line className="steal-wire" x1="319" y1="295" x2="412" y2="295" stroke="#f59e0b" strokeWidth="4" />
+        <rect x="56" y="170" width="240" height="142" rx="10" fill="#18050a" stroke="#fb7185" strokeWidth="1.8" />
+        <text x="176" y="200" textAnchor="middle" fill="#fde68a" fontSize="11.5" fontWeight="700" fontFamily={FONT}>
+          0x000001C948280000
+        </text>
+        <text x="176" y="228" textAnchor="middle" fill="#f8fafc" fontSize="10.5" fontFamily={FONT}>
+          Runs Inside Signed VoIP App
+        </text>
+        <text x="176" y="254" textAnchor="middle" fill="#fca5a5" fontSize="10.2" fontFamily={FONT}>
+          Zero Child Process Spawned
+        </text>
+        <text x="176" y="282" textAnchor="middle" fill="#cbd5e1" fontSize="10" fontFamily={FONT}>
+          Opens Cross-App SQLite DBs
+        </text>
 
-        {/* Browser Vault */}
-        <g className="vault-card">
-          <rect x="416" y="150" width="320" height="290" rx="16" fill="#0f172a" stroke="#f59e0b" strokeWidth="2.4" />
-          <text x="576" y="186" textAnchor="middle" fill="#fde68a" fontSize="14" fontWeight="700" fontFamily={FONT}>
-            BROWSER CREDENTIAL STORES
-          </text>
-          <text x="576" y="210" textAnchor="middle" fill="#94a3b8" fontSize="11" fontFamily={FONT}>
-            Chrome · Edge · Brave Profiles
-          </text>
-          <rect x="440" y="232" width="272" height="84" rx="10" fill="#1e293b" stroke="#fbbf24" />
-          <text x="576" y="264" textAnchor="middle" fill="#f8fafc" fontSize="12" fontWeight="700" fontFamily={FONT}>
-            User Data\Default\Login Data
-          </text>
-          <text x="576" y="290" textAnchor="middle" fill="#fca5a5" fontSize="11" fontFamily={FONT}>
-            Saved credentials + DPAPI cookies
-          </text>
-          <rect x="440" y="334" width="272" height="84" rx="10" fill="#1e293b" stroke="#475569" />
-          <text x="576" y="366" textAnchor="middle" fill="#e2e8f0" fontSize="12" fontWeight="700" fontFamily={FONT}>
-            User Data\Default\History
-          </text>
-          <text x="576" y="392" textAnchor="middle" fill="#94a3b8" fontSize="11" fontFamily={FONT}>
-            Identifies crypto / fintech victims
-          </text>
+        <rect x="56" y="328" width="240" height="122" rx="10" fill="#0f172a" stroke="#475569" />
+        <text x="176" y="358" textAnchor="middle" fill="#fde68a" fontSize="11" fontWeight="700" fontFamily={FONT}>
+          VICTIM TRIAGE PROFILE
+        </text>
+        <text x="176" y="386" textAnchor="middle" fill="#94a3b8" fontSize="10" fontFamily={FONT}>
+          Checks domain name, browser
+        </text>
+        <text x="176" y="410" textAnchor="middle" fill="#94a3b8" fontSize="10" fontFamily={FONT}>
+          history &amp; crypto wallet URLs
+        </text>
+
+        {/* Connector Tube 1 */}
+        <line x1="316" y1="226" x2="380" y2="226" stroke="#334155" strokeWidth="10" strokeLinecap="round" />
+        <line className="cx4-w1" x1="318" y1="226" x2="378" y2="226" stroke="#f59e0b" strokeWidth="4.5" strokeDasharray="10 6" />
+
+        {/* Center Bay: Browser Credential Drawer Siphon */}
+        <g transform="translate(382, 102)">
+          <g className="cx4-vault">
+            <rect x="0" y="0" width="388" height="368" rx="16" fill="url(#cx4-steel)" stroke="#f59e0b" strokeWidth="2.4" />
+            <rect x="16" y="12" width="356" height="34" rx="6" fill="#451a03" stroke="#f59e0b" strokeWidth="1.2" />
+            <text x="194" y="34" textAnchor="middle" fill="#fde68a" fontSize="12" fontWeight="700" fontFamily={FONT}>
+              CHROMIUM CREDENTIAL STORES
+            </text>
+
+            {[
+              { y: 66, title: 'Chrome\\User Data\\Default\\Login Data', sub: 'Saved passwords + DPAPI blobs' },
+              { y: 158, title: 'Edge\\User Data\\Default\\Login Data', sub: 'Corporate SSO session cookies' },
+              { y: 250, title: 'Browser History & Bookmarks', sub: 'Identifies fintech / crypto desks' },
+            ].map((item) => (
+              <g key={item.title} transform={`translate(22, ${item.y})`}>
+                <g className="cx4-card">
+                  <rect x="0" y="0" width="344" height="76" rx="10" fill="#090f1a" stroke="#fbbf24" strokeWidth="1.8" />
+                  <rect x="12" y="14" width="44" height="48" rx="6" fill="url(#cx4-key)" />
+                  <text x="34" y="43" textAnchor="middle" fill="#ffffff" fontSize="11" fontWeight="800" fontFamily={FONT}>
+                    DB
+                  </text>
+                  <text x="72" y="34" fill="#f8fafc" fontSize="10.5" fontWeight="700" fontFamily={FONT}>
+                    {item.title}
+                  </text>
+                  <text x="72" y="56" fill="#fda4af" fontSize="9.8" fontFamily={FONT}>
+                    {item.sub}
+                  </text>
+                </g>
+              </g>
+            ))}
+          </g>
         </g>
 
-        <line className="gop-wire" x1="740" y1="295" x2="824" y2="295" stroke="#ef4444" strokeWidth="4" />
+        {/* Connector Tube 2 */}
+        <line x1="772" y1="226" x2="836" y2="226" stroke="#334155" strokeWidth="10" strokeLinecap="round" />
+        <line className="cx4-w2" x1="774" y1="226" x2="834" y2="226" stroke="#c084fc" strokeWidth="4.5" strokeDasharray="10 6" />
 
-        {/* Selective Gopuram Stage-2 */}
-        <g className="gopuram-card">
-          <rect x="828" y="150" width="332" height="290" rx="16" fill="#1e1b4b" stroke="#a855f7" strokeWidth="2.6" />
-          <text x="994" y="186" textAnchor="middle" fill="#e9d5ff" fontSize="14" fontWeight="700" fontFamily={FONT}>
-            SELECTIVE STAGE-2: GOPURAM
-          </text>
-          <text x="994" y="210" textAnchor="middle" fill="#c084fc" fontSize="11" fontFamily={FONT}>
-            High-Value Finance / Crypto Only
-          </text>
-          <rect x="850" y="234" width="288" height="184" rx="10" fill="#0f172a" stroke="#7e22ce" />
-          <text x="994" y="268" textAnchor="middle" fill="#fde68a" fontSize="12" fontWeight="700" fontFamily={FONT}>
-            Hands-On-Keyboard Backdoor
-          </text>
-          <text x="994" y="300" textAnchor="middle" fill="#cbd5e1" fontSize="11" fontFamily={FONT}>
-            Deployed to small subset of victims
-          </text>
-          <text x="994" y="330" textAnchor="middle" fill="#fca5a5" fontSize="11" fontFamily={FONT}>
-            Interactive command & lateral recon
-          </text>
-          <text x="994" y="362" textAnchor="middle" fill="#94a3b8" fontSize="11" fontFamily={FONT}>
-            Exfil via akamaitechcloudservices[.]com
-          </text>
-          <text x="994" y="392" textAnchor="middle" fill="#38bdf8" fontSize="10" fontFamily={FONT}>
-            Kaspersky + Mandiant Attribution: UNC4736
-          </text>
+        {/* Right Bay: Selective Gopuram VIP Backdoor */}
+        <g transform="translate(838, 102)">
+          <g className="cx4-gopuram">
+            <rect x="0" y="0" width="324" height="368" rx="16" fill="url(#cx4-vip)" stroke="#c084fc" strokeWidth="2.6" />
+            <rect x="16" y="12" width="292" height="34" rx="6" fill="#3b0764" stroke="#e9d5ff" strokeWidth="1.2" />
+            <text x="162" y="34" textAnchor="middle" fill="#f5d0fe" fontSize="12" fontWeight="700" fontFamily={FONT}>
+              SELECTIVE STAGE-2: GOPURAM
+            </text>
+
+            <rect x="22" y="66" width="280" height="162" rx="10" fill="#0f172a" stroke="#a855f7" strokeWidth="2" />
+            <text x="162" y="98" textAnchor="middle" fill="#fde68a" fontSize="12" fontWeight="800" fontFamily={FONT}>
+              HIGH-VALUE TARGETS ONLY
+            </text>
+            <text x="162" y="126" textAnchor="middle" fill="#e9d5ff" fontSize="10.5" fontFamily={FONT}>
+              Crypto Exchanges &amp; Finance
+            </text>
+            <text x="162" y="156" textAnchor="middle" fill="#fda4af" fontSize="10.2" fontFamily={FONT}>
+              Interactive Hands-On Backdoor
+            </text>
+            <text x="162" y="186" textAnchor="middle" fill="#cbd5e1" fontSize="10" fontFamily={FONT}>
+              TLS 443 → akamaitechcloudservices
+            </text>
+            <text x="162" y="212" textAnchor="middle" fill="#38bdf8" fontSize="9.8" fontFamily={FONT}>
+              Attribution: Lazarus / UNC4736
+            </text>
+
+            <rect x="22" y="246" width="280" height="102" rx="10" fill="#450a0a" stroke="#ef4444" strokeWidth="1.8" />
+            <text x="162" y="276" textAnchor="middle" fill="#fecaca" fontSize="11.5" fontWeight="700" fontFamily={FONT}>
+              SIGNATURE BYPASS LIMIT
+            </text>
+            <text x="162" y="302" textAnchor="middle" fill="#fde68a" fontSize="10" fontFamily={FONT}>
+              Valid EV Cert Cannot Hide
+            </text>
+            <text x="162" y="326" textAnchor="middle" fill="#fca5a5" fontSize="10" fontFamily={FONT}>
+              VoIP App Reading Chrome DBs
+            </text>
+          </g>
         </g>
 
-        {/* CrowdStrike Behavioral EDR Banner */}
-        <g className="edr-bar">
-          <rect x="170" y="504" width="860" height="92" rx="12" fill="#450a0a" stroke="#ef4444" strokeWidth="2.6" />
-          <text x="600" y="538" textAnchor="middle" fill="#fecaca" fontSize="14" fontWeight="700" fontFamily={FONT}>
-            BEHAVIORAL EDR ALERT: Signed 3CXDesktopApp.exe Accessing Browser Login Data
-          </text>
-          <text x="600" y="568" textAnchor="middle" fill="#fde68a" fontSize="12" fontFamily={FONT}>
-            Even valid EV vendor signatures cannot mask a VoIP softphone harvesting Chrome/Edge credentials + unbacked RWX execution
-          </text>
+        {/* Bottom Behavioral EDR Bar */}
+        <g transform="translate(88, 506)">
+          <g className="cx4-bar">
+            <rect x="0" y="0" width="1024" height="90" rx="12" fill="#450a0a" stroke="#ef4444" strokeWidth="2.6" />
+            <rect x="18" y="18" width="154" height="54" rx="8" fill="#7f1d1d" stroke="#fca5a5" strokeWidth="1.6" />
+            <text x="95" y="42" textAnchor="middle" fill="#fecaca" fontSize="12" fontWeight="700" fontFamily={FONT}>
+              FALCON EDR
+            </text>
+            <text x="95" y="60" textAnchor="middle" fill="#fde68a" fontSize="10" fontFamily={FONT}>
+              T1555.003
+            </text>
+            <text x="194" y="40" fill="#fecaca" fontSize="13.5" fontWeight="700" fontFamily={FONT}>
+              BEHAVIORAL EDR ALERT: Signed 3CXDesktopApp.exe Accessing Browser Login Data
+            </text>
+            <text x="194" y="66" fill="#fde68a" fontSize="11.5" fontFamily={FONT}>
+              Even valid EV vendor signatures cannot mask a VoIP softphone harvesting Chrome/Edge credentials + unbacked RWX
+            </text>
+          </g>
         </g>
       </svg>
     </AnimeClipStage>

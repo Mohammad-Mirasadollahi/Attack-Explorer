@@ -53,7 +53,7 @@ export const SUNBURST_SECTION_SCENES: Partial<
     ],
     accentHex: '#F59E0B',
     secondaryHex: '#E11D48',
-    durationSec: 20,
+    durationSec: 45,
     callouts: [
       {
         id: 'foundry-press',
@@ -82,7 +82,7 @@ export const SUNBURST_SECTION_SCENES: Partial<
           'SUNSPOT detects MsBuild.exe and transiently replaces InventoryManager.cs for 4.2 seconds.',
         accentHex: '#E11D48',
         startSec: 0,
-        endSec: 4.2,
+        endSec: 9.45,
       },
       {
         id: 2,
@@ -94,8 +94,8 @@ export const SUNBURST_SECTION_SCENES: Partial<
         technicalParallel:
           'Release automation signs trojanized SolarWinds.Orion.Core.BusinessLayer.dll with valid Authenticode.',
         accentHex: '#F59E0B',
-        startSec: 4.2,
-        endSec: 8.8,
+        startSec: 9.45,
+        endSec: 18.9,
       },
       {
         id: 3,
@@ -107,8 +107,8 @@ export const SUNBURST_SECTION_SCENES: Partial<
         technicalParallel:
           'SUNBURST sleeps 12-14 days then sends Base32 victim-domain DNS queries to *.avsvmcloud.com.',
         accentHex: '#38BDF8',
-        startSec: 8.8,
-        endSec: 13.8,
+        startSec: 18.9,
+        endSec: 29.25,
       },
       {
         id: 4,
@@ -120,8 +120,8 @@ export const SUNBURST_SECTION_SCENES: Partial<
         technicalParallel:
           'TEARDROP deploys Beacon to steal the AD FS token-signing key and mint offline Golden SAML tokens.',
         accentHex: '#F43F5E',
-        startSec: 13.8,
-        endSec: 17.0,
+        startSec: 29.25,
+        endSec: 37.8,
       },
       {
         id: 5,
@@ -133,8 +133,8 @@ export const SUNBURST_SECTION_SCENES: Partial<
         technicalParallel:
           'Hermetic reproducible builds, DNS RPZ sinkholing, and AD FS EID 1200 correlation break the campaign.',
         accentHex: '#10B981',
-        startSec: 17.0,
-        endSec: 20.0,
+        startSec: 37.8,
+        endSec: 45.0,
       },
     ],
     cameraPresets: [
@@ -179,7 +179,7 @@ export const SUNBURST_SECTION_SCENES: Partial<
     ],
     accentHex: '#E11D48',
     secondaryHex: '#F59E0B',
-    durationSec: 15,
+    durationSec: 24,
     callouts: [
       {
         id: 'step1-ghost',
@@ -208,7 +208,7 @@ export const SUNBURST_SECTION_SCENES: Partial<
           'SUNSPOT spots MsBuild.exe compiling the Orion Core solution on BLD-ORION-02.',
         accentHex: '#38BDF8',
         startSec: 0,
-        endSec: 5.1,
+        endSec: 8.0,
       },
       {
         id: 2,
@@ -220,8 +220,8 @@ export const SUNBURST_SECTION_SCENES: Partial<
         technicalParallel:
           'SUNSPOT writes trojanized InventoryManager.cs containing OrionImprovementBusinessLayer.Initialize().',
         accentHex: '#E11D48',
-        startSec: 5.1,
-        endSec: 10.2,
+        startSec: 8.0,
+        endSec: 16.0,
       },
       {
         id: 3,
@@ -233,8 +233,8 @@ export const SUNBURST_SECTION_SCENES: Partial<
         technicalParallel:
           'Clean source is restored after MsBuild finishes; only Sysmon Event ID 11 catches the transient write.',
         accentHex: '#10B981',
-        startSec: 10.2,
-        endSec: 15.0,
+        startSec: 16.0,
+        endSec: 24.0,
       },
     ],
     cameraPresets: [
@@ -279,7 +279,7 @@ export const SUNBURST_SECTION_SCENES: Partial<
     ],
     accentHex: '#F59E0B',
     secondaryHex: '#38BDF8',
-    durationSec: 15,
+    durationSec: 24,
     callouts: [
       {
         id: 'step2-press',
@@ -308,7 +308,7 @@ export const SUNBURST_SECTION_SCENES: Partial<
           'Release signing applies a valid SolarWinds Worldwide LLC certificate to BusinessLayer.dll.',
         accentHex: '#F59E0B',
         startSec: 0,
-        endSec: 5.1,
+        endSec: 8.0,
       },
       {
         id: 2,
@@ -320,8 +320,8 @@ export const SUNBURST_SECTION_SCENES: Partial<
         technicalParallel:
           'YARA MSIL inspection exposes OrionImprovementBusinessLayer despite SignatureStatus=Valid.',
         accentHex: '#E11D48',
-        startSec: 5.1,
-        endSec: 10.2,
+        startSec: 8.0,
+        endSec: 16.0,
       },
       {
         id: 3,
@@ -333,8 +333,8 @@ export const SUNBURST_SECTION_SCENES: Partial<
         technicalParallel:
           'SolarWinds.BusinessLayerHost.exe (PID 4120) loads the signed DLL as NT AUTHORITY\\SYSTEM.',
         accentHex: '#38BDF8',
-        startSec: 10.2,
-        endSec: 15.0,
+        startSec: 16.0,
+        endSec: 24.0,
       },
     ],
     cameraPresets: [
@@ -379,7 +379,7 @@ export const SUNBURST_SECTION_SCENES: Partial<
     ],
     accentHex: '#38BDF8',
     secondaryHex: '#E11D48',
-    durationSec: 15,
+    durationSec: 24,
     callouts: [
       {
         id: 'step3-timer',
@@ -408,7 +408,7 @@ export const SUNBURST_SECTION_SCENES: Partial<
           'SUNBURST passes its 12-14 day sleep check and verifies zero FNV-1a blocklisted security tools.',
         accentHex: '#F59E0B',
         startSec: 0,
-        endSec: 5.1,
+        endSec: 8.0,
       },
       {
         id: 2,
@@ -420,8 +420,8 @@ export const SUNBURST_SECTION_SCENES: Partial<
         technicalParallel:
           'BusinessLayerHost.exe issues Sysmon EID 22 DNS query to *.appsync-api.*.avsvmcloud.com.',
         accentHex: '#38BDF8',
-        startSec: 5.1,
-        endSec: 10.2,
+        startSec: 8.0,
+        endSec: 16.0,
       },
       {
         id: 3,
@@ -433,8 +433,8 @@ export const SUNBURST_SECTION_SCENES: Partial<
         technicalParallel:
           'Attacker authoritative DNS replies with a CNAME pointing to a bespoke stage-2 C2 server.',
         accentHex: '#E11D48',
-        startSec: 10.2,
-        endSec: 15.0,
+        startSec: 16.0,
+        endSec: 24.0,
       },
     ],
     cameraPresets: [
@@ -479,7 +479,7 @@ export const SUNBURST_SECTION_SCENES: Partial<
     ],
     accentHex: '#10B981',
     secondaryHex: '#E11D48',
-    durationSec: 15,
+    durationSec: 24,
     callouts: [
       {
         id: 'step4-stamp',
@@ -508,7 +508,7 @@ export const SUNBURST_SECTION_SCENES: Partial<
           'TEARDROP launches Beacon to export the AD FS token-signing certificate private key from ADFS-01.',
         accentHex: '#F59E0B',
         startSec: 0,
-        endSec: 5.1,
+        endSec: 8.0,
       },
       {
         id: 2,
@@ -520,8 +520,8 @@ export const SUNBURST_SECTION_SCENES: Partial<
         technicalParallel:
           'Offline-signed SAML assertion authenticates to Entra ID / Exchange Online without MFA prompt.',
         accentHex: '#E11D48',
-        startSec: 5.1,
-        endSec: 10.2,
+        startSec: 8.0,
+        endSec: 16.0,
       },
       {
         id: 3,
@@ -533,8 +533,8 @@ export const SUNBURST_SECTION_SCENES: Partial<
         technicalParallel:
           'KQL left-anti join flags Entra ID SAML SigninLogs missing a matching AD FS Event ID 1200.',
         accentHex: '#10B981',
-        startSec: 10.2,
-        endSec: 15.0,
+        startSec: 16.0,
+        endSec: 24.0,
       },
     ],
     cameraPresets: [
@@ -579,7 +579,7 @@ export const SUNBURST_SECTION_SCENES: Partial<
     ],
     accentHex: '#38BDF8',
     secondaryHex: '#E11D48',
-    durationSec: 15,
+    durationSec: 24,
     callouts: [
       {
         id: 'mem-clean-il',
@@ -608,7 +608,7 @@ export const SUNBURST_SECTION_SCENES: Partial<
           'Clean BusinessLayer.dll (0x7FF8D4100000) executes RefreshInternal() with zero background threads.',
         accentHex: '#10B981',
         startSec: 0,
-        endSec: 5.1,
+        endSec: 8.0,
       },
       {
         id: 2,
@@ -620,8 +620,8 @@ export const SUNBURST_SECTION_SCENES: Partial<
         technicalParallel:
           'Reproducible build diff + YARA scans inspect MSIL streams rather than trusting Authenticode alone.',
         accentHex: '#38BDF8',
-        startSec: 5.1,
-        endSec: 10.2,
+        startSec: 8.0,
+        endSec: 16.0,
       },
       {
         id: 3,
@@ -633,8 +633,8 @@ export const SUNBURST_SECTION_SCENES: Partial<
         technicalParallel:
           'Trojanized 1,024 KB DLL (0x7FF8D4220000) spawns OrionImprovementBusinessLayer.Initialize() in RAM.',
         accentHex: '#E11D48',
-        startSec: 10.2,
-        endSec: 15.0,
+        startSec: 16.0,
+        endSec: 24.0,
       },
     ],
     cameraPresets: [

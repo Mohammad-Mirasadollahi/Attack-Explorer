@@ -29,6 +29,7 @@ import {
   loadBespokeSectionSceneFactory,
   type BespokeSectionSceneFactory,
 } from '@/modules/scenarios/three-registry';
+import { isChunkLoadError } from '@/lib/chunk-load-recovery';
 import {
   Camera,
   ChevronDown,
@@ -94,6 +95,7 @@ export function AnimeSection3DStage({
   const [bloomEnabled, setBloomEnabled] = useState<boolean>(true);
   const [labelsEnabled, setLabelsEnabled] = useState<boolean>(true);
   const [webglError, setWebglError] = useState<string | null>(null);
+  const [sceneLoadAttempt, setSceneLoadAttempt] = useState<number>(0);
   const [manualOrbitActive, setManualOrbitActive] = useState<boolean>(false);
 
   const simRef = useRef({
@@ -175,15 +177,24 @@ export function AnimeSection3DStage({
   useEffect(() => {
     let live = true;
     const targetScenarioId = descriptor.scenarioId;
-    loadBespokeSectionSceneFactory(targetScenarioId).then((factory) => {
-      if (live) {
-        setLoadedFactory({ scenarioId: targetScenarioId, factory });
-      }
-    });
+    loadBespokeSectionSceneFactory(targetScenarioId)
+      .then((factory) => {
+        if (live) {
+          setWebglError(null);
+          setLoadedFactory({ scenarioId: targetScenarioId, factory });
+        }
+      })
+      .catch((err: unknown) => {
+        if (!live) return;
+        const message = isChunkLoadError(err)
+          ? 'The 3D scene bundle was refreshed or temporarily unavailable. Retry loading or reload the page.'
+          : 'Unable to initialize this 3D scenario stage.';
+        setWebglError(message);
+      });
     return () => {
       live = false;
     };
-  }, [descriptor.scenarioId]);
+  }, [descriptor.scenarioId, sceneLoadAttempt]);
 
   useEffect(() => {
     const mountEl = canvasMountRef.current;
@@ -925,15 +936,28 @@ export function AnimeSection3DStage({
           </div>
         </div>
 
-        {/* Fallback when WebGL unavailable */}
+        {/* Fallback when WebGL unavailable or 3D scene chunk failed */}
         {webglError && (
           <div className="absolute inset-0 z-20 flex flex-col items-center justify-center p-6 text-center bg-slate-950 text-slate-100">
-            <div className="max-w-md space-y-2 border-2 border-sky-400 bg-slate-900 p-5 rounded-xl">
+            <div className="max-w-md space-y-3 border-2 border-sky-400 bg-slate-900 p-5 rounded-xl">
               <div className="font-mono text-xs font-bold text-sky-400">
                 3D ANIME SCENE FALLBACK
               </div>
               <p className="text-sm font-semibold">{webglError}</p>
               <p className="text-xs text-slate-400">{descriptor.storyCue}</p>
+              <div className="flex items-center justify-center gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setWebglError(null);
+                    setSceneLoadAttempt((prev) => prev + 1);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-mono text-xs font-extrabold transition-colors cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Retry 3D Scene</span>
+                </button>
+              </div>
             </div>
           </div>
         )}

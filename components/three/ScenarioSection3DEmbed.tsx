@@ -20,6 +20,7 @@ import {
   SCENARIO_OVERVIEW_3D_LOADERS,
   SCENARIO_OVERVIEW_SCENE_KINDS,
 } from '@/modules/scenarios/three-registry';
+import { ChunkSafeErrorBoundary } from '@/components/ChunkSafeErrorBoundary';
 
 const AnimeSection3DStage = dynamic(
   () =>
@@ -211,11 +212,16 @@ export function ScenarioSection3DEmbed({
       className={`w-full ${className}`}
     >
       {isActive ? (
-        showOverview && OverviewScene ? (
-          <OverviewScene />
-        ) : (
-          <AnimeSection3DStage descriptor={descriptor} />
-        )
+        <ChunkSafeErrorBoundary
+          label="Interactive 3D Stage"
+          minHeightClass={ANIME_3D_STAGE_STANDARD.viewportHeightClasses}
+        >
+          {showOverview && OverviewScene ? (
+            <OverviewScene />
+          ) : (
+            <AnimeSection3DStage descriptor={descriptor} />
+          )}
+        </ChunkSafeErrorBoundary>
       ) : (
         <StandbyAnimePreviewCard
           descriptor={descriptor}

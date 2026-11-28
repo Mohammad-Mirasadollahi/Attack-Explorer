@@ -9,6 +9,7 @@ import {
 } from '@/lib/section-3d-registry';
 import { hasTechnicalClip } from '@/lib/section-technical-clip-registry';
 import { useHeavyMediaSlot } from '@/components/media/useHeavyMediaSlot';
+import { ChunkSafeErrorBoundary } from '@/components/ChunkSafeErrorBoundary';
 
 function ClipLoading() {
   return (
@@ -683,7 +684,12 @@ export function TechnicalClipEmbed({
       data-clip-active={active ? 'true' : 'false'}
     >
       {active ? (
-        <ClipComponent />
+        <ChunkSafeErrorBoundary
+          label="Technical Clip"
+          minHeightClass={ANIME_3D_STAGE_STANDARD.viewportHeightClasses}
+        >
+          <ClipComponent />
+        </ChunkSafeErrorBoundary>
       ) : (
         <button
           type="button"

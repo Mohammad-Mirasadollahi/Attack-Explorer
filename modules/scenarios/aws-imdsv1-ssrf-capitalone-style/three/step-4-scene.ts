@@ -1,139 +1,159 @@
 import * as THREE from 'three';
-import {
-  addAnimeInkEdges,
-  type AnimeMaterialLibrary,
-} from '@/components/three/anime-toon-materials';
+import type { AnimeMaterialLibrary } from '@/components/three/anime-toon-materials';
 import type { StandardCutawayMode } from '@/lib/section-3d-registry';
 import type { BespokeSection3DScene } from '@/modules/scenarios/process-hollowing/three/step-scene-builders';
-import {
-  buildStepRoomShell,
-  createContactDisc,
-  createPlaqueTexture,
-  disposeStepScene,
-} from '@/components/three/step-stage-primitives';
+import { disposeStepScene } from '@/components/three/step-stage-primitives';
 import { IMDS_STEP_DURATION_SEC, evaluateImdsStep4State } from '../choreography';
+import {
+  addConciergeContactShadow,
+  buildConciergeLobbyArchitecture,
+  buildPbrKeycardKiosk,
+  createConciergePbrPalette,
+  createConciergePlaqueTexture,
+  createConciergeTelemetryTexture,
+} from './pbr-concierge-assets';
 
 export function buildImdsStep4Scene(
-  materials: AnimeMaterialLibrary
+  _materials: AnimeMaterialLibrary,
+  isSoftwareGl = false
 ): BespokeSection3DScene {
   const root = new THREE.Group();
   const textures: THREE.Texture[] = [];
+  const palette = createConciergePbrPalette(textures);
 
-  const shell = buildStepRoomShell(materials, {
-    floorColor: 0x091c18,
-    floorTrimHex: 0x10b981,
-    wallColor: 0x102822,
-    pillarColor: 0x1a3d34,
-    gridColor: 0x1e473c,
-    signTitle: 'STEP 4 · GUARDDUTY OUTSIDEAWS & IMDSV2 HOPLIMIT=1 LOCK',
-    signSubtitle: 'HTTPTOKENS=REQUIRED + HOPLIMIT=1 -> HTTP 401 UNAUTHORIZED ON PROXY SSRF',
-    signBgHex: '#052E16',
-    signBorderHex: '#10B981',
-    signTitleHex: '#D1FAE5',
-    signSubHex: '#6EE7B7',
-    width: 15.0,
-    depth: 10.4,
-    wallZ: -3.5,
+  buildConciergeLobbyArchitecture(root, palette, 16.4, 11.0, 6.2);
+
+  const plaqueTex = createConciergePlaqueTexture(
+    'STEP 4 · GUARDDUTY ALERT & IMDSv2 TURNSTILE LOCK',
+    'HTTPTOKENS=REQUIRED · HOPLIMIT=1 · HTTP 401 UNAUTHORIZED',
+    textures
+  );
+  const plaque = new THREE.Mesh(
+    new THREE.PlaneGeometry(7.2, 1.16),
+    new THREE.MeshStandardMaterial({ map: plaqueTex, roughness: 0.34, metalness: 0.3 })
+  );
+  plaque.position.set(0, 5.18, -4.64);
+  root.add(plaque);
+
+  // Left: GuardDuty Perimeter Radar Tower
+  const radarGroup = new THREE.Group();
+  radarGroup.position.set(-4.3, 0, 0.25);
+  addConciergeContactShadow(radarGroup, palette.contactShadowTex, 2.7, 2.2);
+  const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.58, 2.25, 18), palette.brushedSteel);
+  tower.position.y = 1.125;
+  tower.castShadow = !isSoftwareGl;
+  radarGroup.add(tower);
+  const dishPivot = new THREE.Group();
+  dishPivot.position.set(0, 2.48, 0);
+  const dish = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 0.25, 0.32, 18), palette.anodizedBronze);
+  dish.rotation.z = -Math.PI / 3;
+  dishPivot.add(dish);
+  const radarBeaconMat = new THREE.MeshStandardMaterial({
+    color: 0xf43f5e,
+    emissive: 0xe11d48,
+    emissiveIntensity: 0.65,
+    roughness: 0.22,
   });
-  textures.push(...shell.textures);
-  root.add(shell.group);
+  const radarBeacon = new THREE.Mesh(new THREE.SphereGeometry(0.2, 14, 12), radarBeaconMat);
+  radarBeacon.position.set(0.32, 0.16, 0);
+  dishPivot.add(radarBeacon);
+  radarGroup.add(dishPivot);
+  root.add(radarGroup);
 
-  const gateGroup = new THREE.Group();
-  gateGroup.position.set(0, 0, 0.25);
-  root.add(gateGroup);
-  gateGroup.add(createContactDisc(materials, 2.4, 0.018));
+  // Center: Brass Keycard Kiosk with Descending Emerald IMDSv2 Turnstile Barrier
+  const kiosk = buildPbrKeycardKiosk(palette, isSoftwareGl);
+  kiosk.group.position.set(0, 0, 0.25);
+  addConciergeContactShadow(kiosk.group, palette.contactShadowTex, 3.6, 2.4);
+  root.add(kiosk.group);
 
-  const kioskBase = new THREE.Mesh(
-    new THREE.BoxGeometry(3.4, 2.2, 1.6),
-    materials.createToonMaterial(0x1e293b)
+  // Right: Single-Hop Shield Console (HopLimit=1 + SCP)
+  const shieldGroup = new THREE.Group();
+  shieldGroup.position.set(4.3, 0, 0.25);
+  addConciergeContactShadow(shieldGroup, palette.contactShadowTex, 2.8, 2.1);
+  const pedestal = new THREE.Mesh(new THREE.BoxGeometry(2.05, 1.55, 1.3), palette.anodizedBronze);
+  pedestal.position.y = 0.775;
+  pedestal.castShadow = !isSoftwareGl;
+  shieldGroup.add(pedestal);
+  const shieldMat = new THREE.MeshPhysicalMaterial({
+    color: 0x10b981,
+    emissive: 0x059669,
+    emissiveIntensity: 0.3,
+    roughness: 0.14,
+    clearcoat: 0.9,
+    transparent: true,
+    opacity: 0.45,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
+  const shieldPane = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 1.72, 22, 1, true), shieldMat);
+  shieldPane.position.y = 2.42;
+  shieldGroup.add(shieldPane);
+  const shieldRing = new THREE.Mesh(new THREE.TorusGeometry(0.86, 0.06, 10, 24), palette.brushedBrass);
+  shieldRing.rotation.x = Math.PI / 2;
+  shieldRing.position.y = 1.6;
+  shieldGroup.add(shieldRing);
+  root.add(shieldGroup);
+
+  // Back wall Hardening Telemetry Monitor
+  const screenTex = createConciergeTelemetryTexture(
+    'EC2 METADATA OPTIONS · IMDSV2',
+    [
+      { text: 'HttpTokens:              required (PUT)', color: '#86efac' },
+      { text: 'HttpPutResponseHopLimit: 1 (NO PROXY)', color: '#7dd3fc' },
+      { text: 'Plain GET SSRF Result:   HTTP 401 DENY', color: '#fde68a' },
+      { text: 'Org SCP Policy:          ENFORCED', color: '#34d399' },
+    ],
+    'EMERALD',
+    textures
   );
-  kioskBase.position.y = 1.1;
-  addAnimeInkEdges(kioskBase, materials.inkLineMaterial, 24);
-  gateGroup.add(kioskBase);
-
-  const barrier = new THREE.Mesh(
-    new THREE.BoxGeometry(4.1, 0.32, 1.9),
-    materials.createToonMaterial(0x10b981, { emissive: 0x34d399, emissiveIntensity: 0.9 })
+  const monFrame = new THREE.Mesh(new THREE.BoxGeometry(4.6, 2.12, 0.16), palette.anodizedBronze);
+  monFrame.position.set(0, 3.22, -4.75);
+  root.add(monFrame);
+  const monFace = new THREE.Mesh(
+    new THREE.PlaneGeometry(4.36, 1.9),
+    new THREE.MeshStandardMaterial({ map: screenTex, roughness: 0.28, metalness: 0.1 })
   );
-  barrier.position.set(0, 4.2, 0);
-  addAnimeInkEdges(barrier, materials.inkLineMaterial, 24);
-  gateGroup.add(barrier);
-
-  const shieldRing = new THREE.Mesh(
-    new THREE.TorusGeometry(1.5, 0.14, 12, 28),
-    materials.createToonMaterial(0x34d399, { emissive: 0x10b981, emissiveIntensity: 0.85 })
-  );
-  shieldRing.position.set(0, 2.4, 0.95);
-  gateGroup.add(shieldRing);
-
-  const hoodPivot = new THREE.Group();
-  hoodPivot.position.set(0, 2.25, -0.8);
-  gateGroup.add(hoodPivot);
-  const hood = new THREE.Mesh(
-    new THREE.BoxGeometry(3.3, 1.1, 1.55),
-    new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.22, depthWrite: false })
-  );
-  hood.position.set(0, -0.55, 0.8);
-  hoodPivot.add(hood);
-
-  const gdMon = new THREE.Group();
-  gdMon.position.set(-4.3, 0, 0.25);
-  root.add(gdMon);
-  gdMon.add(createContactDisc(materials, 1.25, 0.018));
-  const gdBox = new THREE.Mesh(new THREE.BoxGeometry(2.0, 2.4, 1.0), materials.createToonMaterial(0x0f172a));
-  gdBox.position.y = 1.2;
-  addAnimeInkEdges(gdBox, materials.inkLineMaterial, 24);
-  gdMon.add(gdBox);
-  const gdTex = createPlaqueTexture('GUARDDUTY ALERT', 'OutsideAWS · Sev 8.0', '#3B0A18', '#F43F5E', '#FFE4E6');
-  textures.push(gdTex);
-  const gdFace = new THREE.Mesh(new THREE.PlaneGeometry(1.75, 0.9), new THREE.MeshBasicMaterial({ map: gdTex }));
-  gdFace.position.set(0, 1.55, 0.52);
-  gdMon.add(gdFace);
-
-  const scpMon = new THREE.Group();
-  scpMon.position.set(4.3, 0, 0.25);
-  root.add(scpMon);
-  scpMon.add(createContactDisc(materials, 1.25, 0.018));
-  const scpBox = new THREE.Mesh(new THREE.BoxGeometry(2.0, 2.4, 1.0), materials.createToonMaterial(0x064e3b));
-  scpBox.position.y = 1.2;
-  addAnimeInkEdges(scpBox, materials.inkLineMaterial, 24);
-  scpMon.add(scpBox);
-  const scpTex = createPlaqueTexture('IMDSv2 ENFORCED', 'HopLimit=1 -> 401', '#052E16', '#10B981', '#D1FAE5');
-  textures.push(scpTex);
-  const scpFace = new THREE.Mesh(new THREE.PlaneGeometry(1.75, 0.9), new THREE.MeshBasicMaterial({ map: scpTex }));
-  scpFace.position.set(0, 1.55, 0.52);
-  scpMon.add(scpFace);
+  monFace.position.set(0, 3.22, -4.65);
+  root.add(monFace);
 
   const primaryAnchor = new THREE.Object3D();
-  primaryAnchor.position.set(0, 3.0, 0.4);
+  primaryAnchor.position.set(-4.3, 3.35, 0.35);
   root.add(primaryAnchor);
   const secondaryAnchor = new THREE.Object3D();
-  secondaryAnchor.position.set(4.1, 2.6, 0.35);
+  secondaryAnchor.position.set(0, 3.95, 0.35);
   root.add(secondaryAnchor);
 
   return {
     root,
-    defaultCameraPos: new THREE.Vector3(0.0, 4.3, 12.6),
-    defaultCameraTarget: new THREE.Vector3(0.0, 2.35, 0.0),
+    defaultCameraPos: new THREE.Vector3(0.0, 4.6, 13.4),
+    defaultCameraTarget: new THREE.Vector3(0.0, 2.1, -0.2),
     primaryAnchor,
     secondaryAnchor,
     particleCenter: new THREE.Vector3(0, 2.1, 0.25),
-    update: (timeSec, _phaseIndex, _isDark, cutawayMode: StandardCutawayMode = 'AUTO') => {
+    update: (timeSec, _p, _d, cutawayMode: StandardCutawayMode = 'AUTO') => {
       const tNorm =
         (((timeSec % IMDS_STEP_DURATION_SEC) + IMDS_STEP_DURATION_SEC) % IMDS_STEP_DURATION_SEC) /
         IMDS_STEP_DURATION_SEC;
       const frame = evaluateImdsStep4State(tNorm, cutawayMode);
-      hoodPivot.rotation.x = -frame.cutawayOpen * 1.05;
-      barrier.position.y = 4.2 - frame.turnstileBarrierDrop * 1.85;
-      shieldRing.rotation.z = timeSec * 1.4;
-      shieldRing.scale.setScalar(0.85 + frame.hopLimitShieldGlow * 0.28);
+
+      dishPivot.rotation.y = timeSec * 1.4;
+      radarBeaconMat.emissiveIntensity = 0.45 + frame.radarAlertPulse * 1.25;
+      kiosk.cutawayHoodPivot.rotation.x = -frame.cutawayOpen * 0.9;
+      kiosk.turnstileGate.visible = frame.turnstileBarrierDrop > 0.04;
+      kiosk.turnstileGate.position.y = 4.9 - frame.turnstileBarrierDrop * 2.32;
+      kiosk.radarLampMat.color.setHex(frame.turnstileBarrierDrop > 0.45 ? 0x10b981 : 0xf43f5e);
+      kiosk.radarLampMat.emissive.setHex(frame.turnstileBarrierDrop > 0.45 ? 0x34d399 : 0xe11d48);
+      kiosk.radarLampMat.emissiveIntensity = 0.55 + frame.hopLimitShieldGlow * 0.85;
+      shieldMat.emissiveIntensity = 0.25 + frame.hopLimitShieldGlow * 0.9;
+      shieldRing.rotation.z = timeSec * 0.8;
+
       return {
-        glitchIntensity: frame.radarAlertPulse * 0.25,
-        magicDustIntensity: 0.24 + frame.hopLimitShieldGlow * 0.4,
-        stasisIntensity: frame.turnstileBarrierDrop * 0.55,
+        glitchIntensity: frame.radarAlertPulse * 0.22 * (1 - frame.hopLimitShieldGlow),
+        magicDustIntensity: 0.18 + frame.hopLimitShieldGlow * 0.3,
+        stasisIntensity: frame.turnstileBarrierDrop * 0.5,
         brakeReleaseBoost: 0.14,
       };
     },
-    dispose: () => disposeStepScene(root, textures, materials),
+    dispose: () => disposeStepScene(root, textures),
   };
 }

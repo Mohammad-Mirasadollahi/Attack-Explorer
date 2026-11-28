@@ -1,132 +1,148 @@
 import * as THREE from 'three';
-import {
-  addAnimeInkEdges,
-  type AnimeMaterialLibrary,
-} from '@/components/three/anime-toon-materials';
+import type { AnimeMaterialLibrary } from '@/components/three/anime-toon-materials';
 import type { StandardCutawayMode } from '@/lib/section-3d-registry';
 import type { BespokeSection3DScene } from '@/modules/scenarios/process-hollowing/three/step-scene-builders';
-import {
-  buildStepRoomShell,
-  createContactDisc,
-  createPlaqueTexture,
-  disposeStepScene,
-} from '@/components/three/step-stage-primitives';
+import { disposeStepScene } from '@/components/three/step-stage-primitives';
 import { IMDS_STEP_DURATION_SEC, evaluateImdsStep3State } from '../choreography';
+import {
+  addConciergeContactShadow,
+  buildConciergeLobbyArchitecture,
+  buildPbrRooftopVault,
+  createConciergePbrPalette,
+  createConciergePlaqueTexture,
+  createConciergeTelemetryTexture,
+} from './pbr-concierge-assets';
 
 export function buildImdsStep3Scene(
-  materials: AnimeMaterialLibrary
+  _materials: AnimeMaterialLibrary,
+  isSoftwareGl = false
 ): BespokeSection3DScene {
   const root = new THREE.Group();
   const textures: THREE.Texture[] = [];
+  const palette = createConciergePbrPalette(textures);
 
-  const shell = buildStepRoomShell(materials, {
-    floorColor: 0x140d18,
-    floorTrimHex: 0xe11d48,
-    wallColor: 0x1e1628,
-    pillarColor: 0x2d203d,
-    gridColor: 0x352547,
-    signTitle: 'STEP 3 · OFF-VPC S3 BUCKET DISCOVERY & BULK SYNC EXFILTRATION',
-    signSubtitle: 'AWS S3 SYNC S3://CORP-CREDIT-APPLICATIONS-PROD FROM 198.51.100.88',
-    signBgHex: '#2A0A14',
-    signBorderHex: '#E11D48',
-    signTitleHex: '#FFE4E6',
-    signSubHex: '#FDA4AF',
-    width: 15.0,
-    depth: 10.4,
-    wallZ: -3.5,
-  });
-  textures.push(...shell.textures);
-  root.add(shell.group);
+  buildConciergeLobbyArchitecture(root, palette, 16.4, 11.0, 6.2);
 
-  const vault = new THREE.Group();
-  vault.position.set(0, 0, 0.25);
-  root.add(vault);
-  vault.add(createContactDisc(materials, 2.4, 0.018));
-
-  const cabinet = new THREE.Mesh(
-    new THREE.BoxGeometry(3.8, 2.8, 1.7),
-    materials.createToonMaterial(0x1e293b)
+  const plaqueTex = createConciergePlaqueTexture(
+    'STEP 3 · OFF-VPC S3 BUCKET SYNC EXFILTRATION',
+    '198.51.100.88 → AWS S3 SYNC CORP-CREDIT-APPLICATIONS-PROD',
+    textures
   );
-  cabinet.position.y = 1.4;
-  addAnimeInkEdges(cabinet, materials.inkLineMaterial, 24);
-  vault.add(cabinet);
+  const plaque = new THREE.Mesh(
+    new THREE.PlaneGeometry(7.2, 1.16),
+    new THREE.MeshStandardMaterial({ map: plaqueTex, roughness: 0.34, metalness: 0.3 })
+  );
+  plaque.position.set(0, 5.18, -4.64);
+  root.add(plaque);
 
-  const drawers: THREE.Mesh[] = [];
+  // Left: Off-Property Sidewalk Card Reader Terminal (External AWS CLI)
+  const readerGroup = new THREE.Group();
+  readerGroup.position.set(-4.3, 0, 0.3);
+  addConciergeContactShadow(readerGroup, palette.contactShadowTex, 2.7, 2.0);
+  const readerCol = new THREE.Mesh(new THREE.BoxGeometry(1.45, 2.2, 1.1), palette.anodizedBronze);
+  readerCol.position.y = 1.1;
+  readerCol.castShadow = !isSoftwareGl;
+  readerGroup.add(readerCol);
+  const readerSlot = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.22, 0.16), palette.brushedBrass);
+  readerSlot.position.set(0, 1.75, 0.56);
+  readerGroup.add(readerSlot);
+
+  const swipedCard = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.08, 0.52), palette.brushedBrass);
+  swipedCard.position.set(-0.9, 1.75, 0.76);
+  readerGroup.add(swipedCard);
+  root.add(readerGroup);
+
+  // Center: Armored Rooftop Safe-Deposit Locker Gallery (S3 Bucket)
+  const vault = buildPbrRooftopVault(palette, isSoftwareGl);
+  vault.group.position.set(0.15, 0, 0.2);
+  addConciergeContactShadow(vault.group, palette.contactShadowTex, 3.8, 2.5);
+  root.add(vault.group);
+
+  // Right: Overhead Hoist Rig lifting Sealed Archive Crates Off-Property
+  const hoistGroup = new THREE.Group();
+  hoistGroup.position.set(4.35, 0, 0.25);
+  addConciergeContactShadow(hoistGroup, palette.contactShadowTex, 2.8, 2.2);
+  const pallet = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.22, 1.65), palette.walnutWood);
+  pallet.position.y = 0.11;
+  hoistGroup.add(pallet);
+
+  const crates: THREE.Group[] = [];
   for (let i = 0; i < 3; i++) {
-    const d = new THREE.Mesh(
-      new THREE.BoxGeometry(3.1, 0.56, 1.0),
-      materials.createToonMaterial(0xe11d48, { emissive: 0xbe123c, emissiveIntensity: 0.5 })
-    );
-    d.position.set(0, 0.65 + i * 0.78, 0.45);
-    addAnimeInkEdges(d, materials.inkLineMaterial, 24);
-    vault.add(d);
-    drawers.push(d);
+    const cGroup = new THREE.Group();
+    const box = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.52, 0.96), palette.crimsonLacquer);
+    box.castShadow = !isSoftwareGl;
+    cGroup.add(box);
+    const strap = new THREE.Mesh(new THREE.BoxGeometry(1.46, 0.12, 1.0), palette.brushedBrass);
+    cGroup.add(strap);
+    cGroup.position.set(0, 0.48 + i * 0.58, 0);
+    hoistGroup.add(cGroup);
+    crates.push(cGroup);
   }
+  root.add(hoistGroup);
 
-  const hoodPivot = new THREE.Group();
-  hoodPivot.position.set(0, 2.85, -0.85);
-  vault.add(hoodPivot);
-  const hood = new THREE.Mesh(
-    new THREE.BoxGeometry(3.7, 1.3, 1.65),
-    new THREE.MeshBasicMaterial({ color: 0xe11d48, transparent: true, opacity: 0.18, depthWrite: false })
+  // Back wall CloudTrail S3 Data Event screen
+  const screenTex = createConciergeTelemetryTexture(
+    'CLOUDTRAIL S3 DATA EVENTS · T1530',
+    [
+      { text: 'eventName:       ListBuckets / GetObject', color: '#fde68a' },
+      { text: 'sourceIPAddress: 198.51.100.88 (EXTERNAL)', color: '#fb7185' },
+      { text: 'vpcEndpointId:   null (NO VPCE CONDITION)', color: '#fda4af' },
+      { text: 'bucketName:      corp-credit-apps-prod', color: '#7dd3fc' },
+    ],
+    'ROSE',
+    textures
   );
-  hood.position.set(0, -0.65, 0.85);
-  hoodPivot.add(hood);
-
-  const crate = new THREE.Mesh(
-    new THREE.BoxGeometry(1.15, 0.75, 0.85),
-    materials.createToonMaterial(0xf59e0b, { emissive: 0xd97706, emissiveIntensity: 0.75 })
+  const monFrame = new THREE.Mesh(new THREE.BoxGeometry(4.6, 2.12, 0.16), palette.anodizedBronze);
+  monFrame.position.set(0, 3.22, -4.75);
+  root.add(monFrame);
+  const monFace = new THREE.Mesh(
+    new THREE.PlaneGeometry(4.36, 1.9),
+    new THREE.MeshStandardMaterial({ map: screenTex, roughness: 0.28, metalness: 0.1 })
   );
-  crate.position.set(3.8, 1.2, 0.45);
-  addAnimeInkEdges(crate, materials.inkLineMaterial, 24);
-  root.add(crate);
-
-  const ctMon = new THREE.Group();
-  ctMon.position.set(-4.3, 0, 0.25);
-  root.add(ctMon);
-  ctMon.add(createContactDisc(materials, 1.25, 0.018));
-  const ctBox = new THREE.Mesh(new THREE.BoxGeometry(2.0, 2.3, 1.0), materials.createToonMaterial(0x0f172a));
-  ctBox.position.y = 1.15;
-  addAnimeInkEdges(ctBox, materials.inkLineMaterial, 24);
-  ctMon.add(ctBox);
-  const ctTex = createPlaqueTexture('CLOUDTRAIL S3', 'No vpcEndpointId', '#082F49', '#38BDF8', '#E0F2FE');
-  textures.push(ctTex);
-  const ctFace = new THREE.Mesh(new THREE.PlaneGeometry(1.75, 0.9), new THREE.MeshBasicMaterial({ map: ctTex }));
-  ctFace.position.set(0, 1.5, 0.52);
-  ctMon.add(ctFace);
+  monFace.position.set(0, 3.22, -4.65);
+  root.add(monFace);
 
   const primaryAnchor = new THREE.Object3D();
-  primaryAnchor.position.set(0, 2.8, 0.4);
+  primaryAnchor.position.set(-4.3, 2.9, 0.35);
   root.add(primaryAnchor);
   const secondaryAnchor = new THREE.Object3D();
-  secondaryAnchor.position.set(3.8, 2.5, 0.45);
+  secondaryAnchor.position.set(4.35, 3.35, 0.35);
   root.add(secondaryAnchor);
 
   return {
     root,
-    defaultCameraPos: new THREE.Vector3(0.0, 4.3, 12.6),
-    defaultCameraTarget: new THREE.Vector3(0.0, 2.35, 0.0),
+    defaultCameraPos: new THREE.Vector3(0.0, 4.7, 13.6),
+    defaultCameraTarget: new THREE.Vector3(0.0, 2.1, -0.2),
     primaryAnchor,
     secondaryAnchor,
-    particleCenter: new THREE.Vector3(0, 2.1, 0.25),
-    update: (timeSec, _phaseIndex, _isDark, cutawayMode: StandardCutawayMode = 'AUTO') => {
+    particleCenter: new THREE.Vector3(0.15, 2.1, 0.25),
+    update: (timeSec, _p, _d, cutawayMode: StandardCutawayMode = 'AUTO') => {
       const tNorm =
         (((timeSec % IMDS_STEP_DURATION_SEC) + IMDS_STEP_DURATION_SEC) % IMDS_STEP_DURATION_SEC) /
         IMDS_STEP_DURATION_SEC;
       const frame = evaluateImdsStep3State(tNorm, cutawayMode);
-      hoodPivot.rotation.x = -frame.cutawayOpen * 1.1;
-      drawers.forEach((d, idx) => {
-        d.position.z = 0.45 + frame.drawerPullOut * (0.55 + idx * 0.14);
+
+      swipedCard.position.x = -0.9 + frame.offPropertySwipeProgress * 0.9;
+      swipedCard.position.z = 0.76 - frame.offPropertySwipeProgress * 0.16;
+
+      vault.drawers.forEach((d, idx) => {
+        const pull = Math.max(0, Math.min(1, frame.drawerPullOut * 1.35 - idx * 0.16));
+        d.position.z = 0.44 + pull * 0.85;
       });
-      crate.position.y = 0.9 + frame.exfilCrateLift * 1.8;
-      crate.rotation.y = timeSec * 1.1;
+
+      crates.forEach((c, idx) => {
+        const lift = Math.max(0, Math.min(1, frame.exfilCrateLift * 1.25 - idx * 0.14));
+        c.position.y = 0.48 + idx * 0.58 + lift * 1.05;
+        c.rotation.y = lift * 0.22 * (idx % 2 === 0 ? 1 : -1);
+      });
+
       return {
-        glitchIntensity: frame.offPropertySwipeProgress * 0.4,
-        magicDustIntensity: 0.25 + frame.exfilCrateLift * 0.45,
-        stasisIntensity: 0.15,
-        brakeReleaseBoost: 0.18,
+        glitchIntensity: frame.drawerPullOut * 0.3,
+        magicDustIntensity: 0.2 + frame.exfilCrateLift * 0.32,
+        stasisIntensity: 0.08,
+        brakeReleaseBoost: frame.exfilCrateLift * 0.28,
       };
     },
-    dispose: () => disposeStepScene(root, textures, materials),
+    dispose: () => disposeStepScene(root, textures),
   };
 }

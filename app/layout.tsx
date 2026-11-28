@@ -7,6 +7,7 @@ import {
   LAYOUT_MODE_STORAGE_KEY,
 } from '@/lib/layout-preference';
 import { buildRootJsonLd, resolveSiteUrl } from '@/lib/seo-root-metadata';
+import { ChunkRecoveryGuard } from '@/components/ChunkRecoveryGuard';
 
 const jakartaSans = Plus_Jakarta_Sans({
   weight: ['400', '500', '600', '700', '800'],
@@ -200,6 +201,7 @@ export default function RootLayout({
         className="bg-[#FAFAFA] dark:bg-[#09090B] text-zinc-900 dark:text-zinc-100 antialiased selection:bg-indigo-500/20 selection:text-indigo-900 dark:selection:text-indigo-200"
         suppressHydrationWarning
       >
+        <ChunkRecoveryGuard />
         {children}
       </body>
     </html>

@@ -12,37 +12,38 @@ const BEATS = [
   {
     id: 0,
     tag: '01',
-    title: 'Diff #1: Signed on-disk amsi.dll vs. live Copy-on-Write dirty RAM',
-    story:
-      'Placed side by side on the forensic bench, the clean blueprint vault holds six copper fuses while live workshop memory holds the brass short-circuit jumper.',
-    technical:
-      'C:\\Windows\\System32\\amsi.dll (4C 8B DC 49 89 5B) != PID 5412 @ 0x7FF9C2142840 (B8 57 00 07 80 C3).',
+    title: 'Clean processes share a single unmodified RX physical page of amsi.dll backed by System32 on disk',
+    story: 'On Pedestal 1, the factory fuse board holds all 6 intact copper fuses wired directly to the watchtower.',
+    technical: 'Working-set ShareCount > 1, Protection = RX, and bytes match System32\\amsi.dll SHA-256.',
   },
   {
     id: 1,
     tag: '02',
-    title: 'Diff #2: Empty NTFS disk entry vs. unbacked MEM_PRIVATE RWX PE',
-    story:
-      'While the warehouse ledger shows zero deliveries on the floor, a full spinning reconnaissance drone hovers unbacked in mid-air.',
-    technical:
-      'VAD @ 0x000001E4A2100000 holds 4D 5A 90 00 (184 KB MEM_PRIVATE RWX) with FileObject = NULL (zero disk path).',
+    title: 'Patching AmsiScanBuffer splits a dirty Copy-on-Write private page holding B8 57 00 07 80 C3',
+    story: 'On Pedestal 2, an amber ring highlights the private board where a brass jumper replaced all 6 fuses.',
+    technical: 'Even after VirtualProtect restores RX, Copy-on-Write keeps the page permanently private and modified.',
   },
   {
     id: 2,
     tag: '03',
-    title: 'Managed CLR heap preserves decrypted Stage2Recon artifacts in RAM',
-    story:
-      'Dumping the live workshop space captures both the tampered fuse block and the hovering drone configuration before the process exits.',
-    technical:
-      '0x000001E4A2150000 (96 KB RW- CLR Heap) + PE-sieve / Moneta confirm dual tamper & reflective injection.',
+    title: 'Reflective Assembly.Load leaves an unbacked MEM_PRIVATE executable region floating in RAM',
+    story: 'On Pedestal 3, the violet hover-drone levitates with zero disk blueprint underneath it.',
+    technical: 'Unbacked executable regions (MEM_PRIVATE + RX/RWX) with MZ/PE headers expose fileless .NET payloads.',
+  },
+  {
+    id: 3,
+    tag: '04',
+    title: 'Combining COW page inspection with unbacked memory scanning catches the full AMSI + reflective chain',
+    story: 'One pass of the forensic X-ray gantry exposes both the counterfeit jumper and the floating drone.',
+    technical: 'Run Moneta, Pe-sieve, or Volatility malfind to flag dirty image pages alongside unbacked JIT payloads.',
   },
 ];
 
 const CAMERAS = [
   { id: 'WIDE', transform: 'scale(1)' },
-  { id: 'AMSI DIFF', transform: 'scale(1.24) translate(-40px, 35px)' },
-  { id: 'UNBACKED PE', transform: 'scale(1.24) translate(-40px, -95px)' },
-  { id: 'FORENSIC VERDICT', transform: 'scale(1.2) translate(-60px, -110px)' },
+  { id: 'CLEAN RX', transform: 'scale(1.24) translate(115px, -20px)' },
+  { id: 'DIRTY COW', transform: 'scale(1.26) translate(0px, -20px)' },
+  { id: 'UNBACKED', transform: 'scale(1.24) translate(-115px, -20px)' },
 ];
 
 export function AmsiMemoryDiffClip() {
@@ -50,29 +51,28 @@ export function AmsiMemoryDiffClip() {
     const q = (sel: string) => root.querySelectorAll(sel);
     const tl = gsap.timeline();
 
-    tl.set(q('.diff-arrow-1, .diff-arrow-2'), { strokeDasharray: 220, strokeDashoffset: 220 });
-    tl.set(q('.mismatch-1, .mismatch-2, .heap-footer'), { autoAlpha: 0, y: 12 });
+    tl.set(q('.amsimem-scan'), { x: -340, opacity: 0.7 });
+    tl.set(q('.amsimem-dirty'), { opacity: 0.3 });
+    tl.set(q('.amsimem-unbacked'), { opacity: 0.3 });
+    tl.set(q('.amsimem-bar'), { opacity: 0.25, y: 12 });
 
-    // Beat 0: AMSI Disk vs Live RAM 6-byte diff
-    tl.addLabel('beat0');
-    tl.call(() => setBeat(0), [], 'beat0');
-    tl.to(q('.diff-arrow-1'), { strokeDashoffset: 0, duration: clipPace.travel, ease: 'none' }, 'beat0');
-    tl.to(q('.mismatch-1'), { autoAlpha: 1, y: 0, duration: 0.55, ease: 'back.out(1.4)' }, 'beat0+=0.45');
+    tl.addLabel('b0').call(() => setBeat(0), [], 'b0');
+    tl.to(q('.amsimem-scan'), { x: -340, duration: 0.4, ease: 'none' }, 'b0');
     tl.to({}, { duration: clipPace.hold });
 
-    // Beat 1: NTFS None vs Unbacked MEM_PRIVATE RWX PE
-    tl.addLabel('beat1');
-    tl.call(() => setBeat(1), [], 'beat1');
-    tl.to(q('.diff-arrow-2'), { strokeDashoffset: 0, duration: clipPace.travel, ease: 'none' }, 'beat1');
-    tl.to(q('.mismatch-2'), { autoAlpha: 1, y: 0, duration: 0.55, ease: 'back.out(1.4)' }, 'beat1+=0.45');
+    tl.addLabel('b1').call(() => setBeat(1), [], 'b1');
+    tl.to(q('.amsimem-scan'), { x: 0, duration: clipPace.travel, ease: 'power2.inOut' }, 'b1');
+    tl.to(q('.amsimem-dirty'), { opacity: 1, duration: clipPace.teach, ease: 'power2.out' }, 'b1+=0.2');
     tl.to({}, { duration: clipPace.hold });
 
-    // Beat 2: Managed CLR Heap + Verdict
-    tl.addLabel('beat2');
-    tl.call(() => setBeat(2), [], 'beat2');
-    tl.to(q('.heap-footer'), { autoAlpha: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'beat2');
+    tl.addLabel('b2').call(() => setBeat(2), [], 'b2');
+    tl.to(q('.amsimem-scan'), { x: 340, duration: clipPace.travel, ease: 'power2.inOut' }, 'b2');
+    tl.to(q('.amsimem-unbacked'), { opacity: 1, duration: clipPace.teach, ease: 'power2.out' }, 'b2+=0.2');
+    tl.to({}, { duration: clipPace.hold });
+
+    tl.addLabel('b3').call(() => setBeat(3), [], 'b3');
+    tl.to(q('.amsimem-bar'), { opacity: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'b3');
     tl.to({}, { duration: clipPace.end });
-
     return tl;
   }, []);
 
@@ -80,7 +80,7 @@ export function AmsiMemoryDiffClip() {
     <AnimeClipStage
       testId="technical-clip-amsi-memory"
       stageLabel="MEMORY FORENSICS"
-      mitreId="T1562.001 / T1620"
+      mitreId="T1562.001"
       beats={BEATS}
       cameras={CAMERAS}
       build={build}
@@ -89,126 +89,145 @@ export function AmsiMemoryDiffClip() {
         viewBox="0 0 1200 640"
         className="block h-full w-full"
         role="img"
-        aria-label="Forensic memory diff comparing clean on-disk amsi.dll against live 6-byte patched RAM and empty NTFS disk against unbacked MEM_PRIVATE RWX reflective PE at 0x000001E4A2100000"
+        aria-label="Three-column memory forensics diff comparing clean shared amsi.dll RX page, dirty Copy-on-Write patch, and unbacked reflective RAM"
       >
+        <defs>
+          <linearGradient id="amsimem-slate" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#1e293b" />
+            <stop offset="100%" stopColor="#0b1220" />
+          </linearGradient>
+        </defs>
+
         <FilmBackdrop prefix="amsimem" />
 
         <text x="28" y="30" fill="#94a3b8" fontSize="12" fontFamily={FONT} letterSpacing="0.12em">
-          LIVE MEMORY FORENSICS · ON-DISK BASELINE vs. powershell.exe (PID 5412) RAM
+          MEMORY FORENSICS TRI-DIFF · CLEAN RX VS. DIRTY COW PATCH VS. UNBACKED CLR RAM
         </text>
         <text x="1172" y="30" textAnchor="end" fill="#64748b" fontSize="12" fontFamily={FONT}>
-          PE-sieve / Moneta / Volatility
+          MONETA · PE-SIEVE · MALFIND
         </text>
 
-        {/* ROW 1: amsi.dll Disk vs Live CoW Dirty Page */}
-        <g transform="translate(46, 76)">
-          <rect width="410" height="172" rx="14" fill="#052e16" stroke="#10b981" strokeWidth="2.5" />
-          <text x="20" y="32" fill="#6ee7b7" fontSize="12" fontFamily={FONT} fontWeight="800">
-            ON-DISK SIGNED FILE (BASELINE)
-          </text>
-          <text x="20" y="64" fill="#f8fafc" fontSize="18" fontFamily={FONT} fontWeight="800">
-            C:\Windows\System32\amsi.dll
-          </text>
-          <text x="20" y="102" fill="#34d399" fontSize="20" fontFamily={FONT} fontWeight="800">
-            4C 8B DC 49 89 5B
-          </text>
-          <text x="20" y="138" fill="#a7f3d0" fontSize="12.5" fontFamily={FONT}>
-            Shared SEC_IMAGE · Intact Prologue
-          </text>
-        </g>
+        {/* Column 1: Clean Shared RX */}
+        <rect x="44" y="102" width="346" height="368" rx="16" fill="url(#amsimem-slate)" stroke="#22c55e" strokeWidth="2.4" />
+        <rect x="60" y="114" width="314" height="34" rx="6" fill="#052e16" stroke="#22c55e" strokeWidth="1.2" />
+        <text x="217" y="136" textAnchor="middle" fill="#86efac" fontSize="12" fontWeight="700" fontFamily={FONT}>
+          1 · CLEAN SHARED RX PAGE
+        </text>
+        <rect x="64" y="170" width="306" height="128" rx="10" fill="#090f1a" stroke="#22c55e" strokeWidth="1.8" />
+        <text x="217" y="200" textAnchor="middle" fill="#86efac" fontSize="11.5" fontWeight="800" fontFamily={FONT}>
+          4C 8B DC 49 89 5B
+        </text>
+        <text x="217" y="228" textAnchor="middle" fill="#e2e8f0" fontSize="10.2" fontFamily={FONT}>
+          Type: MEM_IMAGE · Shared Page
+        </text>
+        <text x="217" y="254" textAnchor="middle" fill="#cbd5e1" fontSize="10" fontFamily={FONT}>
+          Backed by System32\amsi.dll
+        </text>
+        <text x="217" y="278" textAnchor="middle" fill="#86efac" fontSize="10" fontFamily={FONT}>
+          Protection: PAGE_EXECUTE_READ
+        </text>
+        <rect x="64" y="318" width="306" height="130" rx="10" fill="#052e16" stroke="#22c55e" />
+        <text x="217" y="352" textAnchor="middle" fill="#86efac" fontSize="11" fontWeight="700" fontFamily={FONT}>
+          INTEGRITY VERDICT: CLEAN
+        </text>
+        <text x="217" y="382" textAnchor="middle" fill="#f8fafc" fontSize="10" fontFamily={FONT}>
+          6 intact fuses · 0 dirty COW bits
+        </text>
+        <text x="217" y="408" textAnchor="middle" fill="#cbd5e1" fontSize="10" fontFamily={FONT}>
+          Matches clean file on disk 100%
+        </text>
 
-        <path
-          className="diff-arrow-1"
-          d="M 464 162 L 606 162"
-          fill="none"
-          stroke="#f43f5e"
-          strokeWidth="4.5"
-          strokeLinecap="round"
-        />
-        <g transform="translate(476, 114)">
-          <g className="mismatch-1">
-            <rect width="118" height="32" rx="6" fill="#450a0a" stroke="#f43f5e" strokeWidth="1.8" />
-            <text x="59" y="21" textAnchor="middle" fill="#fda4af" fontSize="12" fontFamily={FONT} fontWeight="800">
-              6-BYTE DIFF
+        {/* Column 2: Dirty Private COW Patch */}
+        <g transform="translate(427, 102)">
+          <g className="amsimem-dirty">
+            <rect x="0" y="0" width="346" height="368" rx="16" fill="url(#amsimem-slate)" stroke="#f59e0b" strokeWidth="2.4" />
+            <rect x="16" y="12" width="314" height="34" rx="6" fill="#451a03" stroke="#f59e0b" strokeWidth="1.2" />
+            <text x="173" y="34" textAnchor="middle" fill="#fde68a" fontSize="12" fontWeight="700" fontFamily={FONT}>
+              2 · DIRTY PRIVATE COW PAGE
+            </text>
+            <rect x="20" y="68" width="306" height="128" rx="10" fill="#450a0a" stroke="#f59e0b" strokeWidth="2" />
+            <text x="173" y="98" textAnchor="middle" fill="#fef08a" fontSize="12" fontWeight="800" fontFamily={FONT}>
+              B8 57 00 07 80 C3
+            </text>
+            <text x="173" y="126" textAnchor="middle" fill="#fda4af" fontSize="10.2" fontFamily={FONT}>
+              Type: MEM_IMAGE · PRIVATE (COW)
+            </text>
+            <text x="173" y="152" textAnchor="middle" fill="#fde68a" fontSize="10" fontFamily={FONT}>
+              Modified code inside signed DLL!
+            </text>
+            <text x="173" y="176" textAnchor="middle" fill="#cbd5e1" fontSize="10" fontFamily={FONT}>
+              Persists even after restoring RX
+            </text>
+            <rect x="20" y="216" width="306" height="130" rx="10" fill="#180710" stroke="#f59e0b" />
+            <text x="173" y="250" textAnchor="middle" fill="#fde68a" fontSize="11" fontWeight="700" fontFamily={FONT}>
+              VERDICT: AMSI PATCHED
+            </text>
+            <text x="173" y="280" textAnchor="middle" fill="#f8fafc" fontSize="10" fontFamily={FONT}>
+              Moneta: &quot;Modified code&quot; flag
+            </text>
+            <text x="173" y="306" textAnchor="middle" fill="#fda4af" fontSize="10" fontFamily={FONT}>
+              Prologue returns E_INVALIDARG
             </text>
           </g>
         </g>
 
-        <g transform="translate(616, 76)">
-          <rect width="536" height="172" rx="14" fill="#450a0a" stroke="#f59e0b" strokeWidth="2.5" />
-          <text x="20" y="32" fill="#fde047" fontSize="12" fontFamily={FONT} fontWeight="800">
-            LIVE RAM CoW DIRTY PAGE · 0x7FF9C2142840 (R-X)
-          </text>
-          <text x="20" y="64" fill="#f8fafc" fontSize="18" fontFamily={FONT} fontWeight="800">
-            amsi.dll!AmsiScanBuffer (Tampered)
-          </text>
-          <text x="20" y="102" fill="#fef08a" fontSize="20" fontFamily={FONT} fontWeight="800">
-            B8 57 00 07 80 C3  (E_INVALIDARG)
-          </text>
-          <text x="20" y="138" fill="#fca5a5" fontSize="12.5" fontFamily={FONT}>
-            Private Dirty Page · Re-locked 0x20 · Fails Disk Integrity Hash
-          </text>
-        </g>
-
-        {/* ROW 2: NTFS Disk None vs Unbacked Reflective PE */}
-        <g transform="translate(46, 282)">
-          <rect width="410" height="172" rx="14" fill="#0f172a" stroke="#64748b" strokeWidth="2.5" strokeDasharray="8 5" />
-          <text x="20" y="32" fill="#94a3b8" fontSize="12" fontFamily={FONT} fontWeight="800">
-            NTFS DISK BACKING FILE TABLE
-          </text>
-          <text x="20" y="66" fill="#e2e8f0" fontSize="19" fontFamily={FONT} fontWeight="800">
-            FileObject = NULL (0 Bytes)
-          </text>
-          <text x="20" y="104" fill="#94a3b8" fontSize="14" fontFamily={FONT}>
-            Sysmon Event ID 11 = NONE
-          </text>
-          <text x="20" y="138" fill="#64748b" fontSize="12.5" fontFamily={FONT}>
-            No signed executable on disk corresponds to this RAM region
-          </text>
-        </g>
-
-        <path
-          className="diff-arrow-2"
-          d="M 464 368 L 606 368"
-          fill="none"
-          stroke="#c084fc"
-          strokeWidth="4.5"
-          strokeLinecap="round"
-        />
-        <g transform="translate(474, 320)">
-          <g className="mismatch-2">
-            <rect width="122" height="32" rx="6" fill="#2e1065" stroke="#c084fc" strokeWidth="1.8" />
-            <text x="61" y="21" textAnchor="middle" fill="#e9d5ff" fontSize="12" fontFamily={FONT} fontWeight="800">
-              UNBACKED PE
+        {/* Column 3: Unbacked Reflective RAM */}
+        <g transform="translate(810, 102)">
+          <g className="amsimem-unbacked">
+            <rect x="0" y="0" width="346" height="368" rx="16" fill="url(#amsimem-slate)" stroke="#f43f5e" strokeWidth="2.4" />
+            <rect x="16" y="12" width="314" height="34" rx="6" fill="#450a0a" stroke="#f43f5e" strokeWidth="1.2" />
+            <text x="173" y="34" textAnchor="middle" fill="#fda4af" fontSize="12" fontWeight="700" fontFamily={FONT}>
+              3 · UNBACKED RWX MEMORY
+            </text>
+            <rect x="20" y="68" width="306" height="128" rx="10" fill="#1e0836" stroke="#fb7185" strokeWidth="2" />
+            <text x="173" y="98" textAnchor="middle" fill="#e9d5ff" fontSize="12" fontWeight="800" fontFamily={FONT}>
+              MZ / PE IN MEM_PRIVATE
+            </text>
+            <text x="173" y="126" textAnchor="middle" fill="#fda4af" fontSize="10.2" fontFamily={FONT}>
+              Backing File: &lt;NONE ON DISK&gt;
+            </text>
+            <text x="173" y="152" textAnchor="middle" fill="#fef08a" fontSize="10" fontFamily={FONT}>
+              Reflective .NET Assembly.Load()
+            </text>
+            <text x="173" y="176" textAnchor="middle" fill="#cbd5e1" fontSize="10" fontFamily={FONT}>
+              Executable JIT / shellcode region
+            </text>
+            <rect x="20" y="216" width="306" height="130" rx="10" fill="#450a0a" stroke="#fb7185" />
+            <text x="173" y="250" textAnchor="middle" fill="#fda4af" fontSize="11" fontWeight="700" fontFamily={FONT}>
+              VERDICT: FILELESS IMPLANT
+            </text>
+            <text x="173" y="280" textAnchor="middle" fill="#f8fafc" fontSize="10" fontFamily={FONT}>
+              Caught by CLR ETW + malfind
+            </text>
+            <text x="173" y="306" textAnchor="middle" fill="#fde68a" fontSize="10" fontFamily={FONT}>
+              Dump region to recover .NET binary
             </text>
           </g>
         </g>
 
-        <g transform="translate(616, 282)">
-          <rect width="536" height="172" rx="14" fill="#220f3a" stroke="#c084fc" strokeWidth="2.5" />
-          <text x="20" y="32" fill="#e9d5ff" fontSize="12" fontFamily={FONT} fontWeight="800">
-            LIVE RAM UNBACKED REGION · 0x000001E4A2100000 (184 KB)
-          </text>
-          <text x="20" y="64" fill="#f8fafc" fontSize="18" fontFamily={FONT} fontWeight="800">
-            MEM_PRIVATE · PAGE_EXECUTE_READWRITE (0x40)
-          </text>
-          <text x="20" y="102" fill="#facc15" fontSize="20" fontFamily={FONT} fontWeight="800">
-            4D 5A 90 00  (MZ / PE Reflective Image)
-          </text>
-          <text x="20" y="138" fill="#d8b4fe" fontSize="12.5" fontFamily={FONT}>
-            Stage2Recon executing strictly in volatile RAM · CLR ETW EID 152
-          </text>
+        {/* Center Scanner Bar */}
+        <g transform="translate(600, 88)">
+          <g className="amsimem-scan">
+            <rect x="-4" y="0" width="8" height="396" rx="4" fill="#38bdf8" opacity="0.55" />
+          </g>
         </g>
 
-        {/* Bottom Managed CLR Heap Footer */}
-        <g transform="translate(46, 488)">
-          <g className="heap-footer">
-            <rect width="1106" height="96" rx="14" fill="#172033" stroke="#38bdf8" strokeWidth="2.2" />
-            <text x="24" y="34" fill="#38bdf8" fontSize="13" fontFamily={FONT} fontWeight="800">
-              BLOCK #3 · MANAGED CLR ASSEMBLY HEAP @ 0x000001E4A2150000 (96 KB RW-)
+        {/* Bottom Telemetry Bar */}
+        <g transform="translate(88, 506)">
+          <g className="amsimem-bar">
+            <rect x="0" y="0" width="1024" height="90" rx="12" fill="#1e1b4b" stroke="#818cf8" strokeWidth="2.4" />
+            <rect x="18" y="18" width="154" height="54" rx="8" fill="#312e81" stroke="#a5b4fc" strokeWidth="1.6" />
+            <text x="95" y="42" textAnchor="middle" fill="#e0e7ff" fontSize="12" fontWeight="700" fontFamily={FONT}>
+              RAM TRI-DIFF
             </text>
-            <text x="24" y="68" fill="#e2e8f0" fontSize="14" fontFamily={FONT}>
-              Contains decrypted Stage2Recon configuration strings inside PID 5412 · Recoverable via live RAM acquisition.
+            <text x="95" y="60" textAnchor="middle" fill="#fde68a" fontSize="10" fontFamily={FONT}>
+              FORENSICS
+            </text>
+            <text x="194" y="40" fill="#e0e7ff" fontSize="13.5" fontWeight="700" fontFamily={FONT}>
+              DFIR SIGNATURE: Dirty private Copy-on-Write amsi.dll + unbacked MEM_PRIVATE PE = confirmed fileless attack
+            </text>
+            <text x="194" y="66" fill="#fde68a" fontSize="11.5" fontFamily={FONT}>
+              Dump the unbacked MEM_PRIVATE region with Pe-sieve to extract the decrypted .NET payload intact
             </text>
           </g>
         </g>

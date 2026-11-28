@@ -1,236 +1,127 @@
 import * as THREE from 'three';
-import {
-  addAnimeInkEdges,
-  type AnimeMaterialLibrary,
-} from '@/components/three/anime-toon-materials';
-import type { StandardCutawayMode } from '@/lib/section-3d-registry';
 import type { BespokeSection3DScene } from '@/modules/scenarios/process-hollowing/three/step-scene-builders';
-import {
-  buildStepRoomShell,
-  createContactDisc,
-  createPlaqueTexture,
-  disposeStepScene,
-  easeOutCubic,
-} from '@/components/three/step-stage-primitives';
 import {
   DNSTUN_STEP_DURATION_SEC,
   evaluateDnstunStep2State,
 } from '../choreography';
+import {
+  animateCarrierPigeon,
+  buildCarrierPigeon,
+  buildCoastalHarborWorld,
+  buildFortressSeawallWithBlockedShip,
+  buildOffshoreLighthouseAssembly,
+  buildPostmasterTower,
+  createBrassPlaqueTexture,
+  createHarborPbrPalette,
+  disposeStepScene,
+  type CarrierPigeonAssembly,
+} from './pbr-harbor-assets';
 
-/**
- * MOD-18 Standalone Scene — DNS Tunneling Step 2 (`dnstun-step2-sysmon22`)
- * Exclusive Room: `DNS-INT-01` Postmaster Relay Tower & Offshore Brass Lighthouse Strait
- * Exclusive Props:
- *   1. Left `DNS-INT-01` Recursive Postmaster Tower (`x=-2.8`) with cutaway routing drum & `CACHE MISS -> :53` relay arch
- *   2. Center Stone Seawall Barrier blocking direct ships (`x=0.25`) + Arcing Carrier Pigeon carrying crimson hex pouch overhead
- *   3. Right Offshore Brass Lighthouse (`ns1.cdn-metrics-sync.example`, `x=3.35`) flashing `TTL=0 TXT` lantern beacon replies
- */
+function evaluateRelayFlight(
+  u: number,
+  outPos: THREE.Vector3,
+  outTan: THREE.Vector3
+): void {
+  const c = Math.max(0, Math.min(1, u));
+  const x = -2.45 + c * 5.65;
+  const y = 2.68 + Math.sin(c * Math.PI) * 2.35 + c * 0.72;
+  const z = 0.25 + Math.sin(c * Math.PI * 2) * 0.35;
+  outPos.set(x, y, z);
+
+  const c2 = Math.min(1, c + 0.015);
+  const x2 = -2.45 + c2 * 5.65;
+  const y2 = 2.68 + Math.sin(c2 * Math.PI) * 2.35 + c2 * 0.72;
+  const z2 = 0.25 + Math.sin(c2 * Math.PI * 2) * 0.35;
+  outTan.set(x2 - x, y2 - y, z2 - z).normalize();
+}
+
 export function buildDnstunStep2Scene(
-  materials: AnimeMaterialLibrary
+  isSoftwareGl = false
 ): BespokeSection3DScene {
   const root = new THREE.Group();
   const textures: THREE.Texture[] = [];
+  const palette = createHarborPbrPalette(textures, isSoftwareGl);
 
-  const shell = buildStepRoomShell(materials, {
-    floorColor: 0x091a2a,
-    floorTrimHex: 0x38bdf8,
-    wallColor: 0x10283f,
-    pillarColor: 0x1c3d5e,
-    gridColor: 0x20476e,
-    signTitle: 'STEP 2 · DNS-INT-01 POSTMASTER RELAY TO OFFSHORE NS',
-    signSubtitle: 'UNCACHED SUBDOMAINS BYPASS SEAWALL -> NS1.CDN-METRICS-SYNC (TTL=0 TXT)',
-    signBgHex: '#0A192F',
-    signBorderHex: '#38BDF8',
-    signTitleHex: '#E0F2FE',
-    signSubHex: '#7DD3FC',
-    width: 15.4,
-    depth: 10.4,
-    wallZ: -3.5,
+  // Open Coastal Harbor-to-Sea Cross-Section (no backwall!)
+  const world = buildCoastalHarborWorld(palette, {
+    quayLeftX: -9.5,
+    quayRightX: 0.05,
+    quayDepth: 6.2,
+    includeStreetlamps: true,
+    includeCargoProps: true,
+    includeHeadlands: true,
   });
-  textures.push(...shell.textures);
-  root.add(shell.group);
+  root.add(world.group);
 
-  // --- PROP 1: Left DNS-INT-01 Internal Recursive Postmaster Tower (`x = -2.85`) ---
-  const postGroup = new THREE.Group();
-  postGroup.position.set(-2.85, 0, 0.25);
-  root.add(postGroup);
-  postGroup.add(createContactDisc(materials, 1.85, 0.018));
+  // Left: Central Harbor Postmaster Dovecote Tower (DNS-INT-01)
+  const postmaster = buildPostmasterTower(palette);
+  postmaster.group.position.set(-2.9, 0.28, 0.15);
+  root.add(postmaster.group);
 
-  const postBody = new THREE.Mesh(
-    new THREE.BoxGeometry(2.75, 3.25, 1.45),
-    materials.createToonMaterial(0x0c4a6e)
-  );
-  postBody.position.y = 1.625;
-  addAnimeInkEdges(postBody, materials.inkLineMaterial, 24);
-  postGroup.add(postBody);
+  // Center: Crenellated Stone Seawall + Barred Iron Portcullis + Blocked Cargo Ship
+  const seawall = buildFortressSeawallWithBlockedShip(palette, {
+    includeBlockedShip: true,
+    height: 2.15,
+  });
+  seawall.group.position.set(0.15, 0, 0.15);
+  root.add(seawall.group);
 
-  const postTex = createPlaqueTexture(
-    'DNS-INT-01 · RESOLVER',
-    'CACHE MISS -> FWD :53',
-    '#0B192C',
+  // Right: Offshore Rocky Island & Striped Brass-Lantern Lighthouse (Rogue Authoritative NS)
+  const lighthouse = buildOffshoreLighthouseAssembly(palette);
+  lighthouse.group.position.set(3.1, 0, 0.2);
+  root.add(lighthouse.group);
+
+  // Brass Harbor Plaque on Quay Edge
+  const plaqueTex = createBrassPlaqueTexture(
+    'DNS-INT-01 POSTMASTER',
+    'UNCACHED PORT 53 RELAY OVER SEAWALL',
     '#38BDF8',
-    '#BAE6FD'
+    textures
   );
-  textures.push(postTex);
-
-  const postSign = new THREE.Mesh(
-    new THREE.PlaneGeometry(2.35, 0.92),
-    new THREE.MeshBasicMaterial({ map: postTex })
-  );
-  postSign.position.set(0, 2.55, 0.74);
-  postGroup.add(postSign);
-
-  // Internal Spinning Cache-Miss Routing Drum (exposed via cutaway)
-  const routeDrum = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.48, 0.48, 1.45, 16),
-    materials.createToonMaterial(0x38bdf8, {
-      emissive: 0x0ea5e9,
-      emissiveIntensity: 0.65,
+  const plaque = new THREE.Mesh(
+    new THREE.BoxGeometry(2.25, 0.58, 0.07),
+    new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      map: plaqueTex,
+      roughness: 0.36,
+      metalness: 0.35,
     })
   );
-  routeDrum.rotation.z = Math.PI / 2;
-  routeDrum.position.set(0, 1.15, 0.55);
-  addAnimeInkEdges(routeDrum, materials.inkLineMaterial, 24);
-  postGroup.add(routeDrum);
+  plaque.position.set(-2.65, 0.68, 2.75);
+  plaque.rotation.x = -0.26;
+  root.add(plaque);
 
-  const cutPivot = new THREE.Group();
-  cutPivot.position.set(0, 1.82, 0.78);
-  postGroup.add(cutPivot);
+  // 3 Flapping Carrier Pigeons flying staggered outbound relay arcs over the seawall
+  const pigeons: CarrierPigeonAssembly[] = [];
+  for (let i = 0; i < 3; i++) {
+    const bird = buildCarrierPigeon(palette, { hasCrimsonScroll: true });
+    bird.group.scale.setScalar(i === 0 ? 1.08 : 0.88);
+    root.add(bird.group);
+    pigeons.push(bird);
+  }
 
-  const cutGlass = new THREE.Mesh(
-    new THREE.BoxGeometry(2.35, 1.32, 0.08),
-    new THREE.MeshBasicMaterial({
-      color: 0x38bdf8,
-      transparent: true,
-      opacity: 0.24,
-      depthWrite: false,
-    })
-  );
-  cutGlass.position.set(0, -0.66, 0.04);
-  cutPivot.add(cutGlass);
-
-  // --- PROP 2: Center Stone Seawall Barrier + Arcing Carrier Pigeon (`x = 0.25`) ---
-  const seawall = new THREE.Mesh(
-    new THREE.BoxGeometry(1.15, 2.25, 2.45),
-    materials.createToonMaterial(0x475569)
-  );
-  seawall.position.set(0.25, 1.125, 0.2);
-  addAnimeInkEdges(seawall, materials.inkLineMaterial, 24);
-  root.add(seawall);
-
-  const wallTex = createPlaqueTexture(
-    'PERIMETER FIREWALL',
-    'HTTP BLOCKED · DNS OPEN',
-    '#1F1608',
-    '#F59E0B',
-    '#FEF08A'
-  );
-  textures.push(wallTex);
-
-  const wallSign = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.05, 0.75),
-    new THREE.MeshBasicMaterial({ map: wallTex })
-  );
-  wallSign.position.set(0.25, 1.25, 1.44);
-  root.add(wallSign);
-
-  // Articulated Carrier Pigeon carrying Crimson Hex Pouch arching over seawall
-  const pigeon = new THREE.Group();
-  pigeon.position.set(-2.3, 2.75, 0.25);
-  root.add(pigeon);
-
-  const pBody = new THREE.Mesh(
-    new THREE.CapsuleGeometry(0.22, 0.55, 8, 12),
-    materials.createToonMaterial(0x38bdf8, {
-      emissive: 0x0ea5e9,
-      emissiveIntensity: 0.55,
-    })
-  );
-  pBody.rotation.z = Math.PI / 2;
-  addAnimeInkEdges(pBody, materials.inkLineMaterial, 24);
-  pigeon.add(pBody);
-
-  const wingL = new THREE.Mesh(
-    new THREE.BoxGeometry(0.42, 0.06, 0.75),
-    materials.createToonMaterial(0xe0f2fe)
-  );
-  wingL.position.set(0, 0.14, 0.45);
-  pigeon.add(wingL);
-
-  const wingR = new THREE.Mesh(
-    new THREE.BoxGeometry(0.42, 0.06, 0.75),
-    materials.createToonMaterial(0xe0f2fe)
-  );
-  wingR.position.set(0, 0.14, -0.45);
-  pigeon.add(wingR);
-
-  const crimsonPouch = new THREE.Mesh(
-    new THREE.BoxGeometry(0.36, 0.24, 0.24),
-    materials.createToonMaterial(0xe11d48, {
-      emissive: 0xf43f5e,
-      emissiveIntensity: 0.95,
-    })
-  );
-  crimsonPouch.position.set(0, -0.26, 0);
-  pigeon.add(crimsonPouch);
-
-  // --- PROP 3: Right Offshore Brass Lighthouse (`ns1.cdn-metrics-sync.example`, x = +3.35) ---
-  const lightGroup = new THREE.Group();
-  lightGroup.position.set(3.35, 0, 0.2);
-  root.add(lightGroup);
-  lightGroup.add(createContactDisc(materials, 1.85, 0.018));
-
-  const towerCone = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.68, 1.15, 3.15, 16),
-    materials.createToonMaterial(0x334155)
-  );
-  towerCone.position.y = 1.575;
-  addAnimeInkEdges(towerCone, materials.inkLineMaterial, 24);
-  lightGroup.add(towerCone);
-
-  const lanternMat = materials.createToonMaterial(0xf59e0b, {
-    emissive: 0xfacc15,
-    emissiveIntensity: 0.45,
-  });
-  const lanternCore = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.54, 0.54, 0.65, 16),
-    lanternMat
-  );
-  lanternCore.position.y = 3.45;
-  addAnimeInkEdges(lanternCore, materials.inkLineMaterial, 24);
-  lightGroup.add(lanternCore);
-
-  const domeCap = new THREE.Mesh(
-    new THREE.ConeGeometry(0.68, 0.48, 16),
-    materials.createToonMaterial(0xe11d48)
-  );
-  domeCap.position.y = 4.02;
-  addAnimeInkEdges(domeCap, materials.inkLineMaterial, 24);
-  lightGroup.add(domeCap);
-
-  const nsTex = createPlaqueTexture(
-    'OFFSHORE ROGUE NS',
-    'TTL=0 TXT TASKING',
-    '#3B0A18',
-    '#F59E0B',
-    '#FEF08A'
-  );
-  textures.push(nsTex);
-
-  const nsSign = new THREE.Mesh(
-    new THREE.PlaneGeometry(2.1, 0.84),
-    new THREE.MeshBasicMaterial({ map: nsTex })
-  );
-  nsSign.position.set(0, 1.45, 1.06);
-  lightGroup.add(nsSign);
+  // 3 Golden Coded TXT Return Signal Orbs streaming from the Lighthouse Lantern back to Postmaster!
+  const replyPulses: THREE.Mesh[] = [];
+  for (let i = 0; i < 3; i++) {
+    const orb = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.18, 1),
+      palette.amberLanternMat.clone()
+    );
+    orb.visible = false;
+    root.add(orb);
+    replyPulses.push(orb);
+  }
 
   const primaryAnchor = new THREE.Object3D();
-  primaryAnchor.position.set(-2.85, 3.75, 0.3);
+  primaryAnchor.position.set(-2.9, 3.15, 0.15);
   root.add(primaryAnchor);
 
   const secondaryAnchor = new THREE.Object3D();
-  secondaryAnchor.position.set(3.35, 4.35, 0.3);
+  secondaryAnchor.position.set(3.1, 4.95, 0.2);
   root.add(secondaryAnchor);
+
+  const tmpPos = new THREE.Vector3();
+  const tmpTan = new THREE.Vector3();
 
   return {
     root,
@@ -238,37 +129,93 @@ export function buildDnstunStep2Scene(
     defaultCameraTarget: new THREE.Vector3(0.3, 2.5, 0.0),
     primaryAnchor,
     secondaryAnchor,
-    particleCenter: new THREE.Vector3(0.3, 2.4, 0.25),
-    update: (timeSec, _phaseIndex, _isDark, cutawayMode: StandardCutawayMode = 'AUTO') => {
+    particleCenter: new THREE.Vector3(0.3, 2.6, 0.15),
+    update: (timeSec, _phaseIndex, _isDark, cutawayMode) => {
       const tNorm =
-        (((timeSec % DNSTUN_STEP_DURATION_SEC) + DNSTUN_STEP_DURATION_SEC) %
-          DNSTUN_STEP_DURATION_SEC) /
+        ((timeSec % DNSTUN_STEP_DURATION_SEC) + DNSTUN_STEP_DURATION_SEC) %
+        DNSTUN_STEP_DURATION_SEC /
         DNSTUN_STEP_DURATION_SEC;
-      const frame = evaluateDnstunStep2State(tNorm, cutawayMode);
+      const st = evaluateDnstunStep2State(tNorm, cutawayMode);
 
-      cutPivot.rotation.x = -frame.cutawayOpen * 1.25;
-      routeDrum.rotation.x = timeSec * 3.0;
+      // Animated open sea, buoy, blocked ship & reef surf
+      palette.waterTexture.offset.set(timeSec * 0.028, timeSec * 0.016);
+      world.buoyGroup.position.y = 0.05 + Math.sin(timeSec * 2.0) * 0.06;
+      seawall.blockedShip.position.y = 0.04 + Math.sin(timeSec * 1.8) * 0.05;
+      seawall.blockedShip.rotation.z = Math.sin(timeSec * 1.5) * 0.04;
+      const foamScale = 1 + Math.sin(timeSec * 2.5) * 0.045;
+      lighthouse.surfFoamRing.scale.set(foamScale, foamScale, 1);
 
-      // Carrier pigeon arcs cleanly over stone seawall to offshore lighthouse
-      const arc = easeOutCubic(frame.pigeonArcProgress);
-      pigeon.position.x = -2.3 + arc * 4.8;
-      pigeon.position.y = 2.65 + Math.sin(arc * Math.PI) * 1.55;
-      pigeon.rotation.z = Math.cos(arc * Math.PI) * 0.24;
-      const flap = Math.sin(timeSec * 14) * 0.45;
-      wingL.rotation.x = flap;
-      wingR.rotation.x = -flap;
+      // Postmaster recursive carousel spins continuously as uncached slips arrive
+      postmaster.sortingWheel.rotation.z -= 0.045;
+      postmaster.weathervane.rotation.y = Math.sin(timeSec * 1.0) * 0.55;
 
-      // Offshore brass lantern blinks coded TTL=0 TXT replies back
+      // Phase 1+: Staggered Carrier-Pigeon Flock clears the stone seawall!
+      pigeons.forEach((bird, idx) => {
+        const u = ((st.pigeonArcProgress * 1.25 + idx * 0.31) % 1.0);
+        evaluateRelayFlight(u, tmpPos, tmpTan);
+        bird.group.position.copy(tmpPos);
+        bird.group.position.z += (idx - 1) * 0.38;
+        const pitch = Math.atan2(tmpTan.y, Math.hypot(tmpTan.x, tmpTan.z));
+        const yaw = Math.atan2(-tmpTan.z, tmpTan.x);
+        bird.group.rotation.set(0, yaw, pitch * 0.55);
+        animateCarrierPigeon(bird, timeSec, 13.0, 0.65, idx * 1.9);
+      });
+
+      // Phase 2+: Lighthouse Brass Fresnel Lantern Flashes Coded TXT Replies Back Across the Waves!
+      const lanternMat = lighthouse.lanternCore.material as THREE.MeshStandardMaterial;
+      const beamMat = lighthouse.beaconBeamA.material as THREE.MeshBasicMaterial;
+      const flash = Math.abs(Math.sin(timeSec * 5.2));
       lanternMat.emissiveIntensity =
-        0.35 + frame.lanternReplyPulse * (0.95 + 0.45 * Math.sin(timeSec * 8));
+        0.55 + st.lanternReplyPulse * (1.2 + flash * 1.15);
+      // Aim Fresnel sweeping beams back toward the harbor postmaster during reply pulses
+      lighthouse.fresnelRig.rotation.y =
+        st.lanternReplyPulse > 0.25
+          ? Math.sin(timeSec * 2.2) * 0.42
+          : timeSec * 1.4;
+      beamMat.opacity = 0.12 + st.lanternReplyPulse * (0.18 + flash * 0.16);
+
+      replyPulses.forEach((orb, idx) => {
+        const active = st.lanternReplyPulse > 0.08;
+        orb.visible = active;
+        if (active) {
+          const u = ((timeSec * 0.42 + idx * 0.33) % 1.0);
+          // Fly from Lighthouse (3.2) back to Postmaster (-2.5) along lower glittering path
+          orb.position.set(
+            THREE.MathUtils.lerp(3.2, -2.55, u),
+            3.85 - Math.sin(u * Math.PI) * 0.45 - u * 0.9,
+            0.35 + Math.cos(u * Math.PI * 2 + idx) * 0.2
+          );
+          orb.rotation.y = timeSec * 4.0;
+          orb.rotation.x = timeSec * 3.0;
+          const s = 0.75 + 0.4 * Math.sin(timeSec * 7 + idx);
+          orb.scale.setScalar(s);
+        }
+      });
+
+      // Phase 3: Watchtower Guards Illuminate Zeek Inspection Audit Ring Around the Postmaster Hub
+      postmaster.auditRing.visible = st.zeekHubMonitor > 0.08;
+      if (st.zeekHubMonitor > 0.08) {
+        postmaster.auditRing.rotation.z = timeSec * 1.6;
+        postmaster.auditRing.position.y =
+          2.05 + Math.sin(timeSec * 2.6) * 0.55;
+        const am = postmaster.auditRing.material as THREE.MeshStandardMaterial;
+        am.color.setHex(0x10b981);
+        am.emissive.setHex(0x059669);
+        am.emissiveIntensity = 0.7 + st.zeekHubMonitor * 1.1;
+      }
+
+      const pmBeacon = postmaster.beacon.material as THREE.MeshStandardMaterial;
+      pmBeacon.color.setHex(st.zeekHubMonitor > 0.5 ? 0x10b981 : 0x38bdf8);
+      pmBeacon.emissive.setHex(st.zeekHubMonitor > 0.5 ? 0x059669 : 0x0284c7);
+      pmBeacon.emissiveIntensity = 0.9 + st.zeekHubMonitor * 0.8;
 
       return {
-        glitchIntensity: frame.lanternReplyPulse * 0.32,
-        magicDustIntensity: 0.25 + frame.pigeonArcProgress * 0.45,
-        stasisIntensity: frame.zeekHubMonitor * 0.35,
-        brakeReleaseBoost: frame.lanternReplyPulse * 0.28,
+        glitchIntensity: st.lanternReplyPulse * 0.24,
+        magicDustIntensity: 0.28 + st.lanternReplyPulse * 0.45,
+        stasisIntensity: st.zeekHubMonitor * 0.45,
+        brakeReleaseBoost: st.pigeonArcProgress * 0.35,
       };
     },
-    dispose: () => disposeStepScene(root, textures, materials),
+    dispose: () => disposeStepScene(root, textures),
   };
 }

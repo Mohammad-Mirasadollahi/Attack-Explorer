@@ -1,103 +1,168 @@
 import * as THREE from 'three';
-import { addAnimeInkEdges, type AnimeMaterialLibrary } from '@/components/three/anime-toon-materials';
-import type { StandardCutawayMode } from '@/lib/section-3d-registry';
+import type { AnimeMaterialLibrary } from '@/components/three/anime-toon-materials';
 import type { BespokeSection3DScene } from '@/modules/scenarios/process-hollowing/three/step-scene-builders';
-import { buildStepRoomShell, createContactDisc, createPlaqueTexture, disposeStepScene } from '@/components/three/step-stage-primitives';
-import { AUKILL_STEP_DURATION_SEC, evaluateAukillStep2State } from '../choreography';
+import {
+  AUKILL_STEP_DURATION_SEC,
+  evaluateAukillStep2State,
+} from '../choreography';
+import {
+  buildBrassEmergencyWrench,
+  buildReactorEnvironment,
+  createContactShadow,
+  createReactorPbrPalette,
+  createReactorPlaque,
+  disposeStepScene,
+} from './pbr-reactor-assets';
 
-export function buildAukillStep2Scene(materials: AnimeMaterialLibrary): BespokeSection3DScene {
+export function buildAukillStep2Scene(
+  _materials?: AnimeMaterialLibrary,
+  _isSoftwareGl = false
+): BespokeSection3DScene {
   const root = new THREE.Group();
   const textures: THREE.Texture[] = [];
+  const palette = createReactorPbrPalette(textures);
 
-  const shell = buildStepRoomShell(materials, {
-    floorColor: 0x16111c,
-    floorTrimHex: 0xe11d48,
-    wallColor: 0x22192b,
-    pillarColor: 0x332642,
-    gridColor: 0x3b2c4d,
-    signTitle: 'STEP 2 · RING 0 IOCTL 0x8335003C BYPASSES PPL ARMOR',
-    signSubtitle: '\\\\.\\PROCEXP152 ZWOPENPROCESS -> HANDLE 0x03A4 (MSMPENG PID 2188)',
-    signBgHex: '#280A14',
-    signBorderHex: '#E11D48',
-    signTitleHex: '#FFE4E6',
-    signSubHex: '#FDA4AF',
-    width: 15.0,
-    depth: 10.4,
-    wallZ: -3.5,
-  });
-  textures.push(...shell.textures);
-  root.add(shell.group);
-
-  const consoleGroup = new THREE.Group();
-  consoleGroup.position.set(0, 0, 0.25);
-  root.add(consoleGroup);
-  consoleGroup.add(createContactDisc(materials, 2.35, 0.018));
-
-  const box = new THREE.Mesh(new THREE.BoxGeometry(3.8, 2.3, 1.6), materials.createToonMaterial(0x1e293b));
-  box.position.y = 1.15;
-  addAnimeInkEdges(box, materials.inkLineMaterial, 24);
-  consoleGroup.add(box);
-
-  const dial = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.75, 0.75, 0.28, 18),
-    materials.createToonMaterial(0xe11d48, { emissive: 0xf43f5e, emissiveIntensity: 0.85 })
+  root.add(
+    buildReactorEnvironment(
+      palette,
+      textures,
+      15.0,
+      10.5,
+      'STEP #2 · IOCTL 0x8335003C PPL BYPASS',
+      'ZWOPENPROCESS · HANDLE 0x03A4 GRANTED'
+    )
   );
-  dial.rotation.x = Math.PI / 2;
-  dial.position.set(0, 1.35, 0.88);
-  addAnimeInkEdges(dial, materials.inkLineMaterial, 24);
-  consoleGroup.add(dial);
 
-  const handleKey = new THREE.Mesh(
-    new THREE.BoxGeometry(1.3, 0.35, 0.35),
-    materials.createToonMaterial(0xfbbf24, { emissive: 0xf59e0b, emissiveIntensity: 0.9 })
+  // Center Master Reactor Bus & Unguarded Dial
+  const busGroup = new THREE.Group();
+  busGroup.position.set(0, 0, 0.2);
+  busGroup.add(createContactShadow(2.4, 1.7, textures, 0.44));
+
+  const pedestal = new THREE.Mesh(
+    new THREE.CylinderGeometry(2.1, 2.3, 1.0, 24),
+    palette.gunmetalMat
   );
-  handleKey.position.set(0, 2.8, 0.35);
-  addAnimeInkEdges(handleKey, materials.inkLineMaterial, 24);
-  consoleGroup.add(handleKey);
+  pedestal.position.y = 0.5;
+  busGroup.add(pedestal);
 
-  const pplMon = new THREE.Group();
-  pplMon.position.set(4.3, 0, 0.25);
-  root.add(pplMon);
-  pplMon.add(createContactDisc(materials, 1.25, 0.018));
-  const pBox = new THREE.Mesh(new THREE.BoxGeometry(2.0, 2.3, 1.0), materials.createToonMaterial(0x1e3a5f));
-  pBox.position.y = 1.15;
-  addAnimeInkEdges(pBox, materials.inkLineMaterial, 24);
-  pplMon.add(pBox);
-  const pTex = createPlaqueTexture('MSMPENG PPL', 'Handle 0x03A4 Granted', '#3B0A18', '#F43F5E', '#FFE4E6');
-  textures.push(pTex);
-  const pFace = new THREE.Mesh(new THREE.PlaneGeometry(1.75, 0.9), new THREE.MeshBasicMaterial({ map: pTex }));
-  pFace.position.set(0, 1.5, 0.52);
-  pplMon.add(pFace);
+  const dialWheel = new THREE.Group();
+  dialWheel.position.set(0, 1.28, 0);
+  const rim = new THREE.Mesh(
+    new THREE.TorusGeometry(0.95, 0.12, 12, 26),
+    palette.brassWrenchMat
+  );
+  rim.rotation.x = Math.PI / 2;
+  dialWheel.add(rim);
+  for (let i = 0; i < 4; i++) {
+    const spoke = new THREE.Mesh(
+      new THREE.BoxGeometry(1.85, 0.12, 0.14),
+      palette.brassWrenchMat
+    );
+    spoke.rotation.y = (i * Math.PI) / 4;
+    dialWheel.add(spoke);
+  }
+  busGroup.add(dialWheel);
+
+  const dome = new THREE.Mesh(
+    new THREE.CylinderGeometry(1.85, 1.85, 0.9, 24),
+    palette.frostedGlassMat
+  );
+  dome.position.y = 1.48;
+  busGroup.add(dome);
+
+  const busPlaque = createReactorPlaque(
+    'UNGUARDED IOCTL DIAL',
+    '\\\\.\\PROCEXP152 · 0x8335003C',
+    '#f59e0b',
+    textures,
+    2.9,
+    0.54
+  );
+  busPlaque.position.set(0, 3.6, -1.8);
+  busGroup.add(busPlaque);
+  root.add(busGroup);
+
+  // Left: Brass Coupler Wrench latching onto the dial
+  const wrench = buildBrassEmergencyWrench(palette);
+  wrench.scale.setScalar(1.2);
+  wrench.position.set(-3.2, 1.55, 0.2);
+  root.add(wrench);
+
+  // Right: Glowing Crimson Master Override Handle (0x03A4) popping out
+  const handleGroup = new THREE.Group();
+  handleGroup.position.set(3.2, 1.45, 0.2);
+  handleGroup.add(createContactShadow(1.3, 1.1, textures, 0.36));
+
+  const slotBase = new THREE.Mesh(
+    new THREE.BoxGeometry(2.1, 0.9, 1.6),
+    palette.steelConsoleMat
+  );
+  slotBase.position.y = -1.0;
+  handleGroup.add(slotBase);
+
+  const overrideKey = new THREE.Group();
+  const keyCore = new THREE.Mesh(
+    new THREE.OctahedronGeometry(0.55, 0),
+    palette.crimsonSurgeMat
+  );
+  overrideKey.add(keyCore);
+  const keyRing = new THREE.Mesh(
+    new THREE.TorusGeometry(0.78, 0.06, 12, 26),
+    palette.amberIndicatorMat
+  );
+  keyRing.rotation.x = Math.PI / 2;
+  overrideKey.add(keyRing);
+  handleGroup.add(overrideKey);
+
+  const keyPlaque = createReactorPlaque(
+    'HANDLE 0x03A4',
+    'PROCESS_ALL_ACCESS · PPL BYPASS',
+    '#e11d48',
+    textures,
+    2.7,
+    0.54
+  );
+  keyPlaque.position.set(0, 2.15, -1.6);
+  handleGroup.add(keyPlaque);
+  root.add(handleGroup);
 
   const primaryAnchor = new THREE.Object3D();
-  primaryAnchor.position.set(0, 3.0, 0.4);
+  primaryAnchor.position.set(0, 1.8, 0.2);
   root.add(primaryAnchor);
+
   const secondaryAnchor = new THREE.Object3D();
-  secondaryAnchor.position.set(4.1, 2.5, 0.35);
+  secondaryAnchor.position.set(3.2, 1.9, 0.2);
   root.add(secondaryAnchor);
 
   return {
     root,
-    defaultCameraPos: new THREE.Vector3(0.0, 4.3, 12.6),
-    defaultCameraTarget: new THREE.Vector3(0.0, 2.35, 0.0),
+    defaultCameraPos: new THREE.Vector3(0.1, 4.6, 10.6),
+    defaultCameraTarget: new THREE.Vector3(0.2, 1.8, 0.2),
     primaryAnchor,
     secondaryAnchor,
-    particleCenter: new THREE.Vector3(0, 2.2, 0.25),
-    update: (timeSec, _phaseIndex, _isDark, cutawayMode: StandardCutawayMode = 'AUTO') => {
-      const tNorm =
-        (((timeSec % AUKILL_STEP_DURATION_SEC) + AUKILL_STEP_DURATION_SEC) % AUKILL_STEP_DURATION_SEC) /
+    particleCenter: new THREE.Vector3(0.2, 1.9, 0.2),
+    update: (elapsedSec, _phaseIndex, _isDark, cutawayMode) => {
+      const t =
+        (((elapsedSec % AUKILL_STEP_DURATION_SEC) + AUKILL_STEP_DURATION_SEC) %
+          AUKILL_STEP_DURATION_SEC) /
         AUKILL_STEP_DURATION_SEC;
-      const frame = evaluateAukillStep2State(tNorm, cutawayMode);
-      dial.rotation.y = frame.dialRotation * Math.PI * 1.5;
-      handleKey.position.y = 2.5 + frame.handleGrantGlow * 0.95;
-      handleKey.rotation.y = timeSec * 1.5;
+      const s = evaluateAukillStep2State(t, cutawayMode);
+
+      dome.position.y = 1.48 + s.cutawayOpen * 1.2;
+      wrench.position.x = -3.2 + s.socketConnectProgress * 2.25;
+      dialWheel.rotation.y = s.dialRotation * Math.PI * 1.5;
+
+      overrideKey.position.y = -0.35 + s.handleGrantGlow * 1.05 + Math.sin(elapsedSec * 2.8) * 0.08;
+      overrideKey.rotation.y = elapsedSec * 1.8;
+      palette.crimsonSurgeMat.emissiveIntensity = 0.3 + s.handleGrantGlow * 0.9;
+
       return {
-        glitchIntensity: frame.dialRotation * 0.35,
-        magicDustIntensity: 0.24 + frame.socketConnectProgress * 0.35,
-        stasisIntensity: frame.handleGrantGlow * 0.35,
-        brakeReleaseBoost: 0.16,
+        glitchIntensity: s.handleGrantGlow * 0.38,
+        magicDustIntensity: 0.22 + s.dialRotation * 0.34,
+        stasisIntensity: 0.18,
+        brakeReleaseBoost: s.handleGrantGlow * 0.34,
       };
     },
-    dispose: () => disposeStepScene(root, textures, materials),
+    dispose: () => disposeStepScene(root, textures),
   };
 }

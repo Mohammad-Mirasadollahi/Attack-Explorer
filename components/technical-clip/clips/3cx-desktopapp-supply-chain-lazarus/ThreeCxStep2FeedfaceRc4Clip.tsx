@@ -59,30 +59,31 @@ export function ThreeCxStep2FeedfaceRc4Clip() {
     const q = (sel: string) => root.querySelectorAll(sel);
     const tl = gsap.timeline();
 
-    tl.set(q('.seek-wire, .rc4-wire'), { strokeDasharray: 280, strokeDashoffset: 280 });
-    tl.set(q('.marker-glow, .rc4-box, .rwx-box'), { autoAlpha: 0, y: 12 });
+    tl.set(q('.cx2-gear'), { rotation: 0, transformOrigin: '48px 48px' });
+    tl.set(q('.cx2-w1, .cx2-w2'), { strokeDasharray: 220, strokeDashoffset: 220 });
+    tl.set(q('.cx2-marker'), { opacity: 0.22, scaleX: 0.7, transformOrigin: 'left center' });
+    tl.set(q('.cx2-tumbler'), { rotation: 0, transformOrigin: '30px 30px' });
+    tl.set(q('.cx2-rc4-bar'), { opacity: 0.25, y: 10 });
+    tl.set(q('.cx2-rwx'), { opacity: 0.25, y: 12 });
 
-    tl.addLabel('beat0');
-    tl.call(() => setBeat(0), [], 'beat0');
-    tl.to(q('.seek-wire'), { strokeDashoffset: 0, duration: clipPace.travel, ease: 'none' }, 'beat0');
+    tl.addLabel('b0').call(() => setBeat(0), [], 'b0');
+    tl.to(q('.cx2-gear'), { rotation: 180, duration: clipPace.travel, ease: 'power1.inOut' }, 'b0');
+    tl.to(q('.cx2-w1'), { strokeDashoffset: 0, duration: clipPace.travel, ease: 'none' }, 'b0');
     tl.to({}, { duration: clipPace.hold });
 
-    tl.addLabel('beat1');
-    tl.call(() => setBeat(1), [], 'beat1');
-    tl.to(q('.marker-glow'), { autoAlpha: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'beat1');
+    tl.addLabel('b1').call(() => setBeat(1), [], 'b1');
+    tl.to(q('.cx2-marker'), { opacity: 1, scaleX: 1, duration: clipPace.teach, ease: 'back.out(1.4)' }, 'b1');
     tl.to({}, { duration: clipPace.hold });
 
-    tl.addLabel('beat2');
-    tl.call(() => setBeat(2), [], 'beat2');
-    tl.to(q('.rc4-box'), { autoAlpha: 1, y: 0, duration: 0.65, ease: 'back.out(1.3)' }, 'beat2');
-    tl.to(q('.rc4-wire'), { strokeDashoffset: 0, duration: 0.7, ease: 'none' }, 'beat2+=0.4');
+    tl.addLabel('b2').call(() => setBeat(2), [], 'b2');
+    tl.to(q('.cx2-rc4-bar'), { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out' }, 'b2');
+    tl.to(q('.cx2-tumbler'), { rotation: 360, duration: clipPace.teach, ease: 'power2.inOut' }, 'b2+=0.1');
+    tl.to(q('.cx2-w2'), { strokeDashoffset: 0, duration: 0.75, ease: 'none' }, 'b2+=0.35');
     tl.to({}, { duration: clipPace.hold });
 
-    tl.addLabel('beat3');
-    tl.call(() => setBeat(3), [], 'beat3');
-    tl.to(q('.rwx-box'), { autoAlpha: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'beat3');
+    tl.addLabel('b3').call(() => setBeat(3), [], 'b3');
+    tl.to(q('.cx2-rwx'), { opacity: 1, y: 0, duration: clipPace.teach, ease: 'back.out(1.4)' }, 'b3');
     tl.to({}, { duration: clipPace.end });
-
     return tl;
   }, []);
 
@@ -101,6 +102,26 @@ export function ThreeCxStep2FeedfaceRc4Clip() {
         role="img"
         aria-label="ffmpeg.dll sideload locates 0xFEEDFACE marker in d3dcompiler_47.dll, RC4-decrypts 312 KB shellcode with key 3jB(2bsG#@c7, and maps MEM_PRIVATE RWX memory at 0x000001C948200000"
       >
+        <defs>
+          <linearGradient id="cx2-steel" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#1e293b" />
+            <stop offset="100%" stopColor="#0b1220" />
+          </linearGradient>
+          <linearGradient id="cx2-brass" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#fef08a" />
+            <stop offset="50%" stopColor="#d97706" />
+            <stop offset="100%" stopColor="#78350f" />
+          </linearGradient>
+          <linearGradient id="cx2-amber" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#f59e0b" />
+            <stop offset="100%" stopColor="#dc2626" />
+          </linearGradient>
+          <linearGradient id="cx2-rwx" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#7f1d1d" />
+            <stop offset="100%" stopColor="#2a0710" />
+          </linearGradient>
+        </defs>
+
         <FilmBackdrop prefix="cx2" />
 
         <text x="28" y="30" fill="#94a3b8" fontSize="12" fontFamily={FONT} letterSpacing="0.12em">
@@ -110,101 +131,150 @@ export function ThreeCxStep2FeedfaceRc4Clip() {
           3CXDesktopApp.exe (PID 7120) · WKS-TRD-14
         </text>
 
-        {/* Host + ffmpeg.dll */}
-        <rect x="40" y="160" width="260" height="270" rx="14" fill="#1e293b" stroke="#38bdf8" strokeWidth="2.4" />
-        <text x="170" y="196" textAnchor="middle" fill="#7dd3fc" fontSize="14" fontWeight="700" fontFamily={FONT}>
-          3CXDesktopApp.exe
-        </text>
-        <text x="170" y="220" textAnchor="middle" fill="#94a3b8" fontSize="11" fontFamily={FONT}>
-          PID 7120 · Electron Host
-        </text>
-        <rect x="60" y="246" width="220" height="158" rx="10" fill="#450a0a" stroke="#ef4444" strokeWidth="2.2" />
-        <text x="170" y="280" textAnchor="middle" fill="#fecaca" fontSize="14" fontWeight="700" fontFamily={FONT}>
-          ffmpeg.dll
-        </text>
-        <text x="170" y="306" textAnchor="middle" fill="#fca5a5" fontSize="11" fontFamily={FONT}>
-          Sideloaded Proxy (Unsigned)
-        </text>
-        <text x="170" y="340" textAnchor="middle" fill="#fde68a" fontSize="11" fontFamily={FONT}>
-          DllMain → scan sibling
-        </text>
-        <text x="170" y="366" textAnchor="middle" fill="#cbd5e1" fontSize="11" fontFamily={FONT}>
-          d3dcompiler_47.dll
+        {/* Left Bay: 3CXDesktopApp + Spinning Brass Audio Gear (ffmpeg.dll) */}
+        <rect x="38" y="102" width="276" height="368" rx="16" fill="url(#cx2-steel)" stroke="#38bdf8" strokeWidth="2.4" />
+        <rect x="54" y="114" width="244" height="34" rx="6" fill="#082f49" stroke="#38bdf8" strokeWidth="1.2" />
+        <text x="176" y="136" textAnchor="middle" fill="#7dd3fc" fontSize="12" fontWeight="700" fontFamily={FONT}>
+          3CXDesktopApp.exe · PID 7120
         </text>
 
-        <line className="seek-wire" x1="304" y1="295" x2="386" y2="295" stroke="#f59e0b" strokeWidth="4" />
-
-        {/* d3dcompiler_47.dll Carrier */}
-        <rect x="390" y="130" width="320" height="330" rx="16" fill="#0f172a" stroke="#475569" strokeWidth="2.2" />
-        <text x="550" y="162" textAnchor="middle" fill="#e2e8f0" fontSize="13" fontWeight="700" fontFamily={FONT}>
-          d3dcompiler_47.dll
-        </text>
-        <text x="550" y="184" textAnchor="middle" fill="#94a3b8" fontSize="11" fontFamily={FONT}>
-          Base: 0x7FF8A1000000
-        </text>
-
-        {/* Legitimate PE sections */}
-        <rect x="412" y="204" width="276" height="82" rx="8" fill="#1e293b" stroke="#22c55e" strokeWidth="1.8" />
-        <text x="550" y="236" textAnchor="middle" fill="#86efac" fontSize="12" fontWeight="700" fontFamily={FONT}>
-          Authentic Microsoft PE Sections
-        </text>
-        <text x="550" y="262" textAnchor="middle" fill="#94a3b8" fontSize="11" fontFamily={FONT}>
-          .text / .rdata / .data (Clean)
-        </text>
-
-        {/* 0xFEEDFACE Marker + Ciphertext */}
-        <g className="marker-glow">
-          <rect x="412" y="302" width="276" height="46" rx="8" fill="#78350f" stroke="#fbbf24" strokeWidth="2.4" />
-          <text x="550" y="330" textAnchor="middle" fill="#fef3c7" fontSize="14" fontWeight="700" fontFamily={FONT}>
-            MARKER: FE ED FA CE
-          </text>
-          <rect x="412" y="358" width="276" height="82" rx="8" fill="#450a0a" stroke="#ef4444" strokeWidth="2.2" />
-          <text x="550" y="390" textAnchor="middle" fill="#fecaca" fontSize="12" fontWeight="700" fontFamily={FONT}>
-            312 KB RC4 Ciphertext Blob
-          </text>
-          <text x="550" y="416" textAnchor="middle" fill="#fca5a5" fontSize="11" fontFamily={FONT}>
-            High entropy · Appended after PE
-          </text>
+        {/* Mechanical Brass Sideload Gear */}
+        <g transform="translate(128, 168)">
+          <g className="cx2-gear">
+            <circle cx="48" cy="48" r="34" fill="url(#cx2-brass)" stroke="#fef08a" strokeWidth="2" />
+            {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
+              <rect
+                key={deg}
+                x="42"
+                y="4"
+                width="12"
+                height="14"
+                rx="3"
+                fill="#ef4444"
+                transform={`rotate(${deg} 48 48)`}
+              />
+            ))}
+            <circle cx="48" cy="48" r="14" fill="#1e293b" stroke="#fbbf24" strokeWidth="2" />
+          </g>
         </g>
 
-        {/* RC4 Tumbler Box */}
-        <g className="rc4-box">
-          <rect x="412" y="492" width="276" height="92" rx="12" fill="#312e81" stroke="#818cf8" strokeWidth="2.4" />
-          <text x="550" y="526" textAnchor="middle" fill="#e0e7ff" fontSize="13" fontWeight="700" fontFamily={FONT}>
-            RC4 STREAM DECRYPT
-          </text>
-          <text x="550" y="556" textAnchor="middle" fill="#fde68a" fontSize="14" fontWeight="700" fontFamily={FONT}>
-            Key: 3jB(2bsG#@c7
-          </text>
+        <rect x="56" y="280" width="240" height="170" rx="10" fill="#450a0a" stroke="#ef4444" strokeWidth="2" />
+        <text x="176" y="310" textAnchor="middle" fill="#fecaca" fontSize="13" fontWeight="700" fontFamily={FONT}>
+          ffmpeg.dll (SIDELOAD)
+        </text>
+        <text x="176" y="336" textAnchor="middle" fill="#fde68a" fontSize="10.5" fontFamily={FONT}>
+          Unsigned Proxy in App Folder
+        </text>
+        <text x="176" y="366" textAnchor="middle" fill="#cbd5e1" fontSize="10.2" fontFamily={FONT}>
+          DllMain scans sibling module
+        </text>
+        <text x="176" y="392" textAnchor="middle" fill="#7dd3fc" fontSize="10.5" fontWeight="700" fontFamily={FONT}>
+          d3dcompiler_47.dll
+        </text>
+        <text x="176" y="422" textAnchor="middle" fill="#fca5a5" fontSize="10" fontFamily={FONT}>
+          Seeks 4-byte magic 0xFEEDFACE
+        </text>
+
+        {/* Connector Tube 1 */}
+        <line x1="316" y1="226" x2="380" y2="226" stroke="#334155" strokeWidth="10" strokeLinecap="round" />
+        <line className="cx2-w1" x1="318" y1="226" x2="378" y2="226" stroke="#f59e0b" strokeWidth="4.5" strokeDasharray="10 6" />
+
+        {/* Center Bay: d3dcompiler_47.dll PE Layout & 0xFEEDFACE Marker */}
+        <rect x="382" y="102" width="388" height="368" rx="16" fill="url(#cx2-steel)" stroke="#f59e0b" strokeWidth="2.4" />
+        <rect x="398" y="114" width="356" height="34" rx="6" fill="#451a03" stroke="#f59e0b" strokeWidth="1.2" />
+        <text x="576" y="136" textAnchor="middle" fill="#fde68a" fontSize="12" fontWeight="700" fontFamily={FONT}>
+          d3dcompiler_47.dll · 0x7FF8A1000000
+        </text>
+
+        {/* Clean Authentic PE Sections */}
+        <rect x="404" y="166" width="344" height="92" rx="10" fill="#090f1a" stroke="#22c55e" strokeWidth="1.8" />
+        <text x="576" y="196" textAnchor="middle" fill="#86efac" fontSize="12" fontWeight="700" fontFamily={FONT}>
+          AUTHENTIC MICROSOFT PE SECTIONS
+        </text>
+        <text x="576" y="222" textAnchor="middle" fill="#cbd5e1" fontSize="10.5" fontFamily={FONT}>
+          .text (RX) · .rdata (R) · .data (RW)
+        </text>
+        <text x="576" y="244" textAnchor="middle" fill="#64748b" fontSize="9.8" fontFamily={FONT}>
+          ──── Standard PE Image End-of-File ────
+        </text>
+
+        {/* 0xFEEDFACE Sentinel + 312 KB RC4 Overlay */}
+        <g transform="translate(404, 274)">
+          <g className="cx2-marker">
+            <rect x="0" y="0" width="344" height="52" rx="8" fill="url(#cx2-amber)" stroke="#fef08a" strokeWidth="2" />
+            <text x="172" y="32" textAnchor="middle" fill="#ffffff" fontSize="14" fontWeight="800" fontFamily={FONT}>
+              MARKER: FE ED FA CE (0xFEEDFACE)
+            </text>
+            <rect x="0" y="64" width="344" height="112" rx="10" fill="#450a0a" stroke="#ef4444" strokeWidth="2" />
+            <text x="172" y="96" textAnchor="middle" fill="#fecaca" fontSize="12.5" fontWeight="700" fontFamily={FONT}>
+              312 KB RC4 CIPHERTEXT OVERLAY
+            </text>
+            <text x="172" y="124" textAnchor="middle" fill="#fde68a" fontSize="10.5" fontFamily={FONT}>
+              Shannon Entropy ~7.98 · SmoothOperator
+            </text>
+            <text x="172" y="150" textAnchor="middle" fill="#fca5a5" fontSize="10" fontFamily={FONT}>
+              Decrypted directly into private heap RAM
+            </text>
+          </g>
         </g>
 
-        <line className="rc4-wire" x1="714" y1="360" x2="816" y2="360" stroke="#ef4444" strokeWidth="4" />
+        {/* Connector Tube 2 */}
+        <line x1="772" y1="350" x2="836" y2="350" stroke="#334155" strokeWidth="10" strokeLinecap="round" />
+        <line className="cx2-w2" x1="774" y1="350" x2="834" y2="350" stroke="#ef4444" strokeWidth="4.5" strokeDasharray="10 6" />
 
-        {/* Unbacked RWX Allocation */}
-        <g className="rwx-box">
-          <rect x="820" y="160" width="340" height="310" rx="16" fill="#450a0a" stroke="#ef4444" strokeWidth="2.6" />
-          <text x="990" y="198" textAnchor="middle" fill="#fecaca" fontSize="14" fontWeight="700" fontFamily={FONT}>
-            UNBACKED PRIVATE MEMORY
-          </text>
-          <text x="990" y="226" textAnchor="middle" fill="#fde68a" fontSize="13" fontWeight="700" fontFamily={FONT}>
-            0x000001C948200000
-          </text>
-          <rect x="844" y="252" width="292" height="190" rx="10" fill="#1f0a0a" stroke="#f87171" strokeWidth="1.8" />
-          <text x="990" y="286" textAnchor="middle" fill="#f87171" fontSize="13" fontWeight="700" fontFamily={FONT}>
-            PAGE_EXECUTE_READWRITE
-          </text>
-          <text x="990" y="316" textAnchor="middle" fill="#e2e8f0" fontSize="12" fontFamily={FONT}>
-            MEM_PRIVATE · No File on Disk
-          </text>
-          <text x="990" y="350" textAnchor="middle" fill="#94a3b8" fontSize="11" fontFamily={FONT}>
-            VirtualAlloc(NULL, 0x4E000, 0x40)
-          </text>
-          <text x="990" y="382" textAnchor="middle" fill="#fde68a" fontSize="11" fontFamily={FONT}>
-            Decrypted Stage-1 Loader Active
-          </text>
-          <text x="990" y="414" textAnchor="middle" fill="#c084fc" fontSize="11" fontFamily={FONT}>
-            EDR Alert: Unbacked RWX Execution
-          </text>
+        {/* Right Bay: Unbacked MEM_PRIVATE RWX Shellcode */}
+        <g transform="translate(838, 102)">
+          <g className="cx2-rwx">
+            <rect x="0" y="0" width="324" height="368" rx="16" fill="url(#cx2-rwx)" stroke="#ef4444" strokeWidth="2.6" />
+            <rect x="16" y="12" width="292" height="34" rx="6" fill="#450a0a" stroke="#f87171" strokeWidth="1.2" />
+            <text x="162" y="34" textAnchor="middle" fill="#fecaca" fontSize="12" fontWeight="700" fontFamily={FONT}>
+              UNBACKED PRIVATE MEMORY
+            </text>
+
+            <rect x="22" y="66" width="280" height="148" rx="10" fill="#18050a" stroke="#f87171" strokeWidth="2" />
+            <text x="162" y="98" textAnchor="middle" fill="#fde68a" fontSize="13.5" fontWeight="800" fontFamily={FONT}>
+              0x000001C948200000
+            </text>
+            <text x="162" y="128" textAnchor="middle" fill="#fb7185" fontSize="12" fontWeight="700" fontFamily={FONT}>
+              PAGE_EXECUTE_READWRITE
+            </text>
+            <text x="162" y="156" textAnchor="middle" fill="#e2e8f0" fontSize="10.8" fontFamily={FONT}>
+              MEM_PRIVATE · Zero File Backing
+            </text>
+            <text x="162" y="186" textAnchor="middle" fill="#94a3b8" fontSize="10.2" fontFamily={FONT}>
+              VirtualAlloc(NULL, 0x4E000, 0x40)
+            </text>
+
+            <rect x="22" y="234" width="280" height="114" rx="10" fill="#2e1065" stroke="#c084fc" strokeWidth="1.8" />
+            <text x="162" y="264" textAnchor="middle" fill="#f5d0fe" fontSize="11.5" fontWeight="700" fontFamily={FONT}>
+              MONETA / PE-SIEVE SIGNAL
+            </text>
+            <text x="162" y="290" textAnchor="middle" fill="#fde68a" fontSize="10.4" fontFamily={FONT}>
+              Active threads running inside
+            </text>
+            <text x="162" y="314" textAnchor="middle" fill="#e9d5ff" fontSize="10.4" fontFamily={FONT}>
+              unbacked RWX VAD region
+            </text>
+          </g>
+        </g>
+
+        {/* Bottom RC4 Cipher Tumbler Bar */}
+        <g transform="translate(88, 506)">
+          <g className="cx2-rc4-bar">
+            <rect x="0" y="0" width="1024" height="90" rx="12" fill="#1e1b4b" stroke="#818cf8" strokeWidth="2.4" />
+            <g transform="translate(26, 15)">
+              <g className="cx2-tumbler">
+                <circle cx="30" cy="30" r="24" fill="#312e81" stroke="#fbbf24" strokeWidth="3" strokeDasharray="8 5" />
+                <circle cx="30" cy="30" r="10" fill="#f59e0b" />
+              </g>
+            </g>
+            <text x="110" y="40" fill="#e0e7ff" fontSize="13.5" fontWeight="700" fontFamily={FONT}>
+              RC4 STREAM DECRYPTION KEY: &quot;3jB(2bsG#@c7&quot; → 312 KB Stage-1 Loader in MEM_PRIVATE RWX
+            </text>
+            <text x="110" y="66" fill="#fde68a" fontSize="11.5" fontFamily={FONT}>
+              Hunting 0xFEEDFACE overlays in d3dcompiler_47.dll or unbacked RWX memory inside 3CXDesktopApp catches the implant
+            </text>
+          </g>
         </g>
       </svg>
     </AnimeClipStage>

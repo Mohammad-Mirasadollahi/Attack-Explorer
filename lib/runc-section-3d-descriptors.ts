@@ -53,7 +53,7 @@ export const RUNC_SECTION_SCENES: Partial<
     ],
     accentHex: '#38BDF8',
     secondaryHex: '#E11D48',
-    durationSec: 20,
+    durationSec: 45,
     callouts: [
       {
         id: 'hull-hatch',
@@ -82,7 +82,7 @@ export const RUNC_SECTION_SCENES: Partial<
           'runc v1.1.11 opens host /sys/fs/cgroup on fd 7 without closing it before chdir.',
         accentHex: '#F59E0B',
         startSec: 0,
-        endSec: 4.2,
+        endSec: 9.45,
       },
       {
         id: 2,
@@ -94,8 +94,8 @@ export const RUNC_SECTION_SCENES: Partial<
         technicalParallel:
           'Malicious WORKDIR /proc/self/fd/7 runs chdir onto the leaked host cgroup mount.',
         accentHex: '#38BDF8',
-        startSec: 4.2,
-        endSec: 8.8,
+        startSec: 9.45,
+        endSec: 18.9,
       },
       {
         id: 3,
@@ -107,8 +107,8 @@ export const RUNC_SECTION_SCENES: Partial<
         technicalParallel:
           'Container shell reads ../../../etc/shadow and ../../../var/lib/kubelet/pki on host.',
         accentHex: '#E11D48',
-        startSec: 8.8,
-        endSec: 13.8,
+        startSec: 18.9,
+        endSec: 29.25,
       },
       {
         id: 4,
@@ -120,8 +120,8 @@ export const RUNC_SECTION_SCENES: Partial<
         technicalParallel:
           'Falco eBPF and Linux auditd alert on container cwd outside container rootfs.',
         accentHex: '#F43F5E',
-        startSec: 13.8,
-        endSec: 17.0,
+        startSec: 29.25,
+        endSec: 37.8,
       },
       {
         id: 5,
@@ -133,8 +133,8 @@ export const RUNC_SECTION_SCENES: Partial<
         technicalParallel:
           'Patched runc v1.1.12+ enforces O_CLOEXEC and verifyCwd, aborting breakout.',
         accentHex: '#10B981',
-        startSec: 17.0,
-        endSec: 20.0,
+        startSec: 37.8,
+        endSec: 45.0,
       },
     ],
     cameraPresets: [
@@ -179,7 +179,7 @@ export const RUNC_SECTION_SCENES: Partial<
     ],
     accentHex: '#F59E0B',
     secondaryHex: '#38BDF8',
-    durationSec: 15,
+    durationSec: 24,
     callouts: [
       {
         id: 'step1-porthole',
@@ -208,7 +208,7 @@ export const RUNC_SECTION_SCENES: Partial<
           'runc:[2:INIT] calls openat("/sys/fs/cgroup", O_RDONLY|O_DIRECTORY), receiving fd 7.',
         accentHex: '#38BDF8',
         startSec: 0,
-        endSec: 5.1,
+        endSec: 8.0,
       },
       {
         id: 2,
@@ -220,8 +220,8 @@ export const RUNC_SECTION_SCENES: Partial<
         technicalParallel:
           'Internal host descriptor fd 7 stays open across the container directory setup step.',
         accentHex: '#F59E0B',
-        startSec: 5.1,
-        endSec: 10.2,
+        startSec: 8.0,
+        endSec: 16.0,
       },
       {
         id: 3,
@@ -233,8 +233,8 @@ export const RUNC_SECTION_SCENES: Partial<
         technicalParallel:
           '/proc/self/fd/7 resolves directly to the host mount namespace outside container rootfs.',
         accentHex: '#E11D48',
-        startSec: 10.2,
-        endSec: 15.0,
+        startSec: 16.0,
+        endSec: 24.0,
       },
     ],
     cameraPresets: [
@@ -279,7 +279,7 @@ export const RUNC_SECTION_SCENES: Partial<
     ],
     accentHex: '#38BDF8',
     secondaryHex: '#E11D48',
-    durationSec: 15,
+    durationSec: 24,
     callouts: [
       {
         id: 'step2-sign',
@@ -308,7 +308,7 @@ export const RUNC_SECTION_SCENES: Partial<
           'Kubernetes schedules builder-job-9f2a with OCI config process.cwd="/proc/self/fd/7".',
         accentHex: '#F59E0B',
         startSec: 0,
-        endSec: 5.1,
+        endSec: 8.0,
       },
       {
         id: 2,
@@ -320,8 +320,8 @@ export const RUNC_SECTION_SCENES: Partial<
         technicalParallel:
           'runc calls chdir("/proc/self/fd/7") prior to execve, binding fs->pwd to host /sys/fs/cgroup.',
         accentHex: '#38BDF8',
-        startSec: 5.1,
-        endSec: 10.2,
+        startSec: 8.0,
+        endSec: 16.0,
       },
       {
         id: 3,
@@ -333,8 +333,8 @@ export const RUNC_SECTION_SCENES: Partial<
         technicalParallel:
           'Even after execve closes fd 7, the container shell retains its host working directory pointer.',
         accentHex: '#E11D48',
-        startSec: 10.2,
-        endSec: 15.0,
+        startSec: 16.0,
+        endSec: 24.0,
       },
     ],
     cameraPresets: [
@@ -379,7 +379,7 @@ export const RUNC_SECTION_SCENES: Partial<
     ],
     accentHex: '#E11D48',
     secondaryHex: '#F59E0B',
-    durationSec: 15,
+    durationSec: 24,
     callouts: [
       {
         id: 'step3-climb',
@@ -408,7 +408,7 @@ export const RUNC_SECTION_SCENES: Partial<
           'Relative traversal ../../../ ascends from /sys/fs/cgroup to the host root filesystem.',
         accentHex: '#F59E0B',
         startSec: 0,
-        endSec: 5.1,
+        endSec: 8.0,
       },
       {
         id: 2,
@@ -420,8 +420,8 @@ export const RUNC_SECTION_SCENES: Partial<
         technicalParallel:
           'Container uid=0 shell accesses host directories outside its mount namespace cleanly.',
         accentHex: '#38BDF8',
-        startSec: 5.1,
-        endSec: 10.2,
+        startSec: 8.0,
+        endSec: 16.0,
       },
       {
         id: 3,
@@ -433,8 +433,8 @@ export const RUNC_SECTION_SCENES: Partial<
         technicalParallel:
           'Shell reads host /etc/shadow and Kubelet PKI; Falco eBPF fires CRITICAL escape alert.',
         accentHex: '#E11D48',
-        startSec: 10.2,
-        endSec: 15.0,
+        startSec: 16.0,
+        endSec: 24.0,
       },
     ],
     cameraPresets: [
@@ -479,7 +479,7 @@ export const RUNC_SECTION_SCENES: Partial<
     ],
     accentHex: '#10B981',
     secondaryHex: '#38BDF8',
-    durationSec: 15,
+    durationSec: 24,
     callouts: [
       {
         id: 'step4-seal',
@@ -508,7 +508,7 @@ export const RUNC_SECTION_SCENES: Partial<
           'runc v1.1.12+ closes internal host descriptors cleanly using O_CLOEXEC before chdir.',
         accentHex: '#10B981',
         startSec: 0,
-        endSec: 5.1,
+        endSec: 8.0,
       },
       {
         id: 2,
@@ -520,8 +520,8 @@ export const RUNC_SECTION_SCENES: Partial<
         technicalParallel:
           'verifyCwd asserts that the resolved cwd resides within the container mount namespace root.',
         accentHex: '#38BDF8',
-        startSec: 5.1,
-        endSec: 10.2,
+        startSec: 8.0,
+        endSec: 16.0,
       },
       {
         id: 3,
@@ -533,8 +533,8 @@ export const RUNC_SECTION_SCENES: Partial<
         technicalParallel:
           'runc aborts creation with possible container breakout detected; Syslog alerts SOC.',
         accentHex: '#10B981',
-        startSec: 10.2,
-        endSec: 15.0,
+        startSec: 16.0,
+        endSec: 24.0,
       },
     ],
     cameraPresets: [
@@ -579,7 +579,7 @@ export const RUNC_SECTION_SCENES: Partial<
     ],
     accentHex: '#38BDF8',
     secondaryHex: '#10B981',
-    durationSec: 15,
+    durationSec: 24,
     callouts: [
       {
         id: 'mem-leaked',
@@ -608,7 +608,7 @@ export const RUNC_SECTION_SCENES: Partial<
           'runc 1.1.11 leaves fd/7 open so WORKDIR /proc/self/fd/7 pins fs->pwd on host.',
         accentHex: '#E11D48',
         startSec: 0,
-        endSec: 5.1,
+        endSec: 8.0,
       },
       {
         id: 2,
@@ -620,8 +620,8 @@ export const RUNC_SECTION_SCENES: Partial<
         technicalParallel:
           'Comparing raw openat descriptors against O_CLOEXEC + pre-execve verifyCwd.',
         accentHex: '#FACC15',
-        startSec: 5.1,
-        endSec: 10.2,
+        startSec: 8.0,
+        endSec: 16.0,
       },
       {
         id: 3,
@@ -633,8 +633,8 @@ export const RUNC_SECTION_SCENES: Partial<
         technicalParallel:
           'runc v1.1.12+ closes internal fds and aborts if cwd exits container mount namespace.',
         accentHex: '#10B981',
-        startSec: 10.2,
-        endSec: 15.0,
+        startSec: 16.0,
+        endSec: 24.0,
       },
     ],
     cameraPresets: [

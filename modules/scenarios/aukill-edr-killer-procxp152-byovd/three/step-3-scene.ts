@@ -1,100 +1,112 @@
 import * as THREE from 'three';
-import { addAnimeInkEdges, type AnimeMaterialLibrary } from '@/components/three/anime-toon-materials';
-import type { StandardCutawayMode } from '@/lib/section-3d-registry';
+import type { AnimeMaterialLibrary } from '@/components/three/anime-toon-materials';
 import type { BespokeSection3DScene } from '@/modules/scenarios/process-hollowing/three/step-scene-builders';
-import { buildStepRoomShell, createContactDisc, createPlaqueTexture, disposeStepScene } from '@/components/three/step-stage-primitives';
-import { AUKILL_STEP_DURATION_SEC, evaluateAukillStep3State } from '../choreography';
+import {
+  AUKILL_STEP_DURATION_SEC,
+  evaluateAukillStep3State,
+} from '../choreography';
+import {
+  buildReactorEnvironment,
+  buildSapphireWatchtower,
+  createReactorPbrPalette,
+  createReactorPlaque,
+  disposeStepScene,
+  type WatchtowerRig,
+} from './pbr-reactor-assets';
 
-export function buildAukillStep3Scene(materials: AnimeMaterialLibrary): BespokeSection3DScene {
+export function buildAukillStep3Scene(
+  _materials?: AnimeMaterialLibrary,
+  _isSoftwareGl = false
+): BespokeSection3DScene {
   const root = new THREE.Group();
   const textures: THREE.Texture[] = [];
+  const palette = createReactorPbrPalette(textures);
 
-  const shell = buildStepRoomShell(materials, {
-    floorColor: 0x160d14,
-    floorTrimHex: 0xe11d48,
-    wallColor: 0x24141f,
-    pillarColor: 0x381e30,
-    gridColor: 0x422439,
-    signTitle: 'STEP 3 · CONTINUOUS IOCTL 0x83350004 EDR KILL LOOP',
-    signSubtitle: 'NT!ZWTERMINATEPROCESS LOOP -> SYSTEM EID 7031 & HEARTBEAT SILENCE',
-    signBgHex: '#2A0912',
-    signBorderHex: '#E11D48',
-    signTitleHex: '#FFE4E6',
-    signSubHex: '#FDA4AF',
-    width: 15.0,
-    depth: 10.4,
-    wallZ: -3.5,
-  });
-  textures.push(...shell.textures);
-  root.add(shell.group);
+  root.add(
+    buildReactorEnvironment(
+      palette,
+      textures,
+      15.0,
+      10.5,
+      'STEP #3 · IOCTL 0x83350004 EDR KILL LOOP',
+      'MSMPENG · FALCON · SENTINELONE -> EID 7031'
+    )
+  );
 
-  const lamps: THREE.Mesh[] = [];
-  const xs = [-3.2, 0.0, 3.2];
-  const labels = ['MSMPENG.EXE', 'CSFALCON', 'SENTINEL'];
-  xs.forEach((x, idx) => {
-    const grp = new THREE.Group();
-    grp.position.set(x, 0, 0.25);
-    root.add(grp);
-    grp.add(createContactDisc(materials, 1.35, 0.018));
-    const tower = new THREE.Mesh(new THREE.BoxGeometry(2.0, 2.7, 1.2), materials.createToonMaterial(0x1e3a5f));
-    tower.position.y = 1.35;
-    addAnimeInkEdges(tower, materials.inkLineMaterial, 24);
-    grp.add(tower);
+  // Three Sapphire Security Watchtowers across the turbine deck
+  const labels = [
+    { title: 'MSMPENG.EXE', sub: 'DEFENDER PPL · PID 2188', x: -3.4 },
+    { title: 'CSFALCON.EXE', sub: 'CROWDSTRIKE SENSOR', x: 0 },
+    { title: 'SENTINELAGENT', sub: 'ENDPOINT TELEMETRY', x: 3.4 },
+  ];
 
-    const tex = createPlaqueTexture(labels[idx], 'EID 7031 Crash Loop', '#3B0A18', '#F43F5E', '#FFE4E6');
-    textures.push(tex);
-    const face = new THREE.Mesh(new THREE.PlaneGeometry(1.75, 0.85), new THREE.MeshBasicMaterial({ map: tex }));
-    face.position.set(0, 1.5, 0.62);
-    grp.add(face);
+  const towers: WatchtowerRig[] = [];
+  for (const item of labels) {
+    const tw = buildSapphireWatchtower(palette, textures);
+    tw.group.position.set(item.x, 0, 0.2);
+    const p = createReactorPlaque(item.title, item.sub, '#38bdf8', textures, 2.35, 0.5);
+    p.position.set(0, 3.6, -1.4);
+    tw.group.add(p);
+    towers.push(tw);
+    root.add(tw.group);
+  }
 
-    const lamp = new THREE.Mesh(
-      new THREE.SphereGeometry(0.38, 16, 12),
-      materials.createToonMaterial(0x38bdf8, { emissive: 0x0ea5e9, emissiveIntensity: 0.9 })
-    );
-    lamp.position.set(0, 3.1, 0);
-    grp.add(lamp);
-    lamps.push(lamp);
-  });
+  // Crimson Continuous Kill-Loop Relay Busbar connecting all three breakers
+  const busbar = new THREE.Mesh(
+    new THREE.BoxGeometry(8.4, 0.22, 0.28),
+    palette.crimsonSurgeMat
+  );
+  busbar.position.set(0, 0.42, 1.18);
+  root.add(busbar);
+
+  const pulseSlider = new THREE.Mesh(
+    new THREE.BoxGeometry(0.9, 0.36, 0.42),
+    palette.amberIndicatorMat
+  );
+  pulseSlider.position.set(-3.4, 0.42, 1.18);
+  root.add(pulseSlider);
 
   const primaryAnchor = new THREE.Object3D();
-  primaryAnchor.position.set(-3.2, 3.3, 0.35);
+  primaryAnchor.position.set(0, 2.0, 0.2);
   root.add(primaryAnchor);
+
   const secondaryAnchor = new THREE.Object3D();
-  secondaryAnchor.position.set(3.2, 3.3, 0.35);
+  secondaryAnchor.position.set(3.4, 2.0, 0.2);
   root.add(secondaryAnchor);
 
   return {
     root,
-    defaultCameraPos: new THREE.Vector3(0.0, 4.3, 12.6),
-    defaultCameraTarget: new THREE.Vector3(0.0, 2.35, 0.0),
+    defaultCameraPos: new THREE.Vector3(0, 4.7, 10.8),
+    defaultCameraTarget: new THREE.Vector3(0, 1.9, 0.2),
     primaryAnchor,
     secondaryAnchor,
-    particleCenter: new THREE.Vector3(0, 2.2, 0.25),
-    update: (timeSec, _phaseIndex, _isDark, cutawayMode: StandardCutawayMode = 'AUTO') => {
-      const tNorm =
-        (((timeSec % AUKILL_STEP_DURATION_SEC) + AUKILL_STEP_DURATION_SEC) % AUKILL_STEP_DURATION_SEC) /
+    particleCenter: new THREE.Vector3(0, 1.9, 0.2),
+    update: (elapsedSec, _phaseIndex, _isDark, cutawayMode) => {
+      const t =
+        (((elapsedSec % AUKILL_STEP_DURATION_SEC) + AUKILL_STEP_DURATION_SEC) %
+          AUKILL_STEP_DURATION_SEC) /
         AUKILL_STEP_DURATION_SEC;
-      const frame = evaluateAukillStep3State(tNorm, cutawayMode);
-      const flips = [frame.breakerFlip1, frame.breakerFlip2, frame.breakerFlip3];
-      lamps.forEach((lamp, i) => {
-        const m = lamp.material as THREE.MeshToonMaterial;
-        if (flips[i] > 0.5) {
-          m.color.setHex(0x475569);
-          m.emissive.setHex(0xe11d48);
-          m.emissiveIntensity = 0.2;
-        } else {
-          m.color.setHex(0x38bdf8);
-          m.emissive.setHex(0x0ea5e9);
-          m.emissiveIntensity = 0.9;
-        }
+      const s = evaluateAukillStep3State(t, cutawayMode);
+
+      const flips = [s.breakerFlip1, s.breakerFlip2, s.breakerFlip3];
+      towers.forEach((tw, idx) => {
+        const f = flips[idx];
+        tw.breakerLever.rotation.x = f * 1.5;
+        tw.orbMat.emissiveIntensity = 0.85 * (1 - f) + 0.04;
+        tw.orbMat.color.setHex(f > 0.65 ? 0x1e293b : 0x38bdf8);
       });
+
+      const sweep = (s.breakerFlip1 + s.breakerFlip2 + s.breakerFlip3) / 3;
+      pulseSlider.position.x = -3.4 + sweep * 6.8;
+      palette.crimsonSurgeMat.emissiveIntensity = 0.35 + sweep * 0.9;
+
       return {
-        glitchIntensity: (frame.breakerFlip1 + frame.breakerFlip2 + frame.breakerFlip3) * 0.2,
-        magicDustIntensity: 0.24,
-        stasisIntensity: frame.breakerFlip3 * 0.35,
-        brakeReleaseBoost: 0.16,
+        glitchIntensity: sweep * 0.42,
+        magicDustIntensity: 0.2 + sweep * 0.36,
+        stasisIntensity: s.cutawayOpen * 0.25,
+        brakeReleaseBoost: sweep * 0.34,
       };
     },
-    dispose: () => disposeStepScene(root, textures, materials),
+    dispose: () => disposeStepScene(root, textures),
   };
 }

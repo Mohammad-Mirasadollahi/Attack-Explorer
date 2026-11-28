@@ -59,8 +59,8 @@ export interface SunburstMemoryDiffState {
   injectedHookAlarm: number;
 }
 
-export const SUNBURST_BRIEFING_DURATION_SEC = 20.0;
-export const SUNBURST_STEP_DURATION_SEC = 15.0;
+export const SUNBURST_BRIEFING_DURATION_SEC = 45.0;
+export const SUNBURST_STEP_DURATION_SEC = 24.0;
 
 function clamp01(v: number): number {
   return Math.max(0, Math.min(1, v));
@@ -89,16 +89,16 @@ export function evaluateSunburstChoreography(
 
   let actIndex: 1 | 2 | 3 | 4 | 5 = 1;
   let cutawayMode: SunburstCutawayMode = 'SUNSPOT_SWAP';
-  if (wrapped < 4.2) {
+  if (wrapped < 9.45) {
     actIndex = 1;
     cutawayMode = 'SUNSPOT_SWAP';
-  } else if (wrapped < 8.8) {
+  } else if (wrapped < 18.9) {
     actIndex = 2;
     cutawayMode = 'WAX_SEAL_SIGN';
-  } else if (wrapped < 13.8) {
+  } else if (wrapped < 29.25) {
     actIndex = 3;
     cutawayMode = 'DORMANT_BEACON';
-  } else if (wrapped < 17.0) {
+  } else if (wrapped < 37.8) {
     actIndex = 4;
     cutawayMode = 'GOLDEN_SAML';
   } else {
@@ -109,14 +109,14 @@ export function evaluateSunburstChoreography(
   return {
     actIndex,
     cutawayMode,
-    plateSwapProgress: smoothstep(0.4, 3.8, wrapped),
-    pressStampProgress: smoothstep(4.4, 8.2, wrapped),
+    plateSwapProgress: smoothstep(0.9, 8.6, wrapped),
+    pressStampProgress: smoothstep(9.8, 17.8, wrapped),
     dormantShutterOpen:
-      smoothstep(8.8, 10.6, wrapped) * (1 - smoothstep(16.8, 17.8, wrapped)),
-    beaconPulseIntensity: smoothstep(10.0, 13.4, wrapped),
-    forgedSealGlow: smoothstep(13.8, 16.4, wrapped),
-    caliperLockProgress: smoothstep(17.0, 19.2, wrapped),
-    pipelineHardened: wrapped >= 17.6,
+      smoothstep(18.9, 22.8, wrapped) * (1 - smoothstep(37.2, 39.6, wrapped)),
+    beaconPulseIntensity: smoothstep(21.5, 28.4, wrapped),
+    forgedSealGlow: smoothstep(29.8, 36.8, wrapped),
+    caliperLockProgress: smoothstep(38.0, 43.2, wrapped),
+    pipelineHardened: wrapped >= 39.2,
   };
 }
 
@@ -190,7 +190,7 @@ export function evaluateSunburstMemoryDiffState(
     phaseIndex,
     cutawayOpen: resolveCutaway(cutawayMode, smoothstep(0.25, 0.42, t)),
     cleanPlateGlow: smoothstep(0.04, 0.34, t),
-    caliperSweepProgress: smoothstep(0.34, 0.70, t),
+    caliperSweepProgress: smoothstep(0.34, 0.7, t),
     injectedHookAlarm: smoothstep(0.68, 0.95, t),
   };
 }

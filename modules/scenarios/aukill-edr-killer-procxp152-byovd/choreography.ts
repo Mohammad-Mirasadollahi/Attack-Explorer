@@ -59,8 +59,8 @@ export interface AukillMemoryDiffState {
   rightBlockGlow: number;
 }
 
-export const AUKILL_BRIEFING_DURATION_SEC = 20.0;
-export const AUKILL_STEP_DURATION_SEC = 15.0;
+export const AUKILL_BRIEFING_DURATION_SEC = 45.0;
+export const AUKILL_STEP_DURATION_SEC = 24.0;
 
 function clamp01(v: number): number {
   return Math.max(0, Math.min(1, v));
@@ -89,16 +89,16 @@ export function evaluateAukillChoreography(
 
   let actIndex: 1 | 2 | 3 | 4 | 5 = 1;
   let cutawayMode: AukillCutawayMode = 'WRENCH_DROP';
-  if (wrapped < 4.2) {
+  if (wrapped < 9.45) {
     actIndex = 1;
     cutawayMode = 'WRENCH_DROP';
-  } else if (wrapped < 8.8) {
+  } else if (wrapped < 18.9) {
     actIndex = 2;
     cutawayMode = 'BREAKER_DIAL';
-  } else if (wrapped < 13.8) {
+  } else if (wrapped < 29.25) {
     actIndex = 3;
     cutawayMode = 'TOWERS_DARK';
-  } else if (wrapped < 17.0) {
+  } else if (wrapped < 37.8) {
     actIndex = 4;
     cutawayMode = 'VAULT_SURGE';
   } else {
@@ -109,14 +109,14 @@ export function evaluateAukillChoreography(
   return {
     actIndex,
     cutawayMode,
-    wrenchDropProgress: smoothstep(0.3, 3.8, wrapped),
+    wrenchDropProgress: smoothstep(0.7, 8.6, wrapped),
     pitDomeOpen:
-      smoothstep(4.2, 5.4, wrapped) * (1 - smoothstep(16.8, 17.8, wrapped)),
-    dialTurnProgress: smoothstep(4.8, 8.4, wrapped),
-    towerShutdownProgress: smoothstep(9.0, 13.4, wrapped),
-    surgePulseIntensity: smoothstep(13.8, 16.4, wrapped),
-    recallShutterDrop: smoothstep(17.0, 19.2, wrapped),
-    hvciBlocked: wrapped >= 17.6,
+      smoothstep(9.45, 12.2, wrapped) * (1 - smoothstep(37.2, 39.6, wrapped)),
+    dialTurnProgress: smoothstep(10.8, 18.0, wrapped),
+    towerShutdownProgress: smoothstep(19.4, 28.6, wrapped),
+    surgePulseIntensity: smoothstep(29.8, 36.8, wrapped),
+    recallShutterDrop: smoothstep(38.0, 43.2, wrapped),
+    hvciBlocked: wrapped >= 39.2,
   };
 }
 
@@ -190,7 +190,7 @@ export function evaluateAukillMemoryDiffState(
     phaseIndex,
     cutawayOpen: resolveCutaway(cutawayMode, smoothstep(0.25, 0.42, t)),
     leftBypassGlow: smoothstep(0.04, 0.34, t),
-    forensicSweepProgress: smoothstep(0.34, 0.70, t),
+    forensicSweepProgress: smoothstep(0.34, 0.7, t),
     rightBlockGlow: smoothstep(0.68, 0.95, t),
   };
 }

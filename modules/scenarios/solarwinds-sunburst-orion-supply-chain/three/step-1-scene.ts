@@ -1,121 +1,154 @@
 import * as THREE from 'three';
-import { addAnimeInkEdges, type AnimeMaterialLibrary } from '@/components/three/anime-toon-materials';
-import type { StandardCutawayMode } from '@/lib/section-3d-registry';
+import type { AnimeMaterialLibrary } from '@/components/three/anime-toon-materials';
 import type { BespokeSection3DScene } from '@/modules/scenarios/process-hollowing/three/step-scene-builders';
-import { buildStepRoomShell, createContactDisc, createPlaqueTexture, disposeStepScene } from '@/components/three/step-stage-primitives';
-import { SUNBURST_STEP_DURATION_SEC, evaluateSunburstStep1State } from '../choreography';
+import {
+  SUNBURST_STEP_DURATION_SEC,
+  evaluateSunburstStep1State,
+} from '../choreography';
+import {
+  buildCopperBlueprintPlate,
+  buildFoundryEnvironment,
+  createContactShadow,
+  createFoundryPbrPalette,
+  createFoundryPlaque,
+  disposeStepScene,
+} from './pbr-foundry-assets';
 
-export function buildSunburstStep1Scene(materials: AnimeMaterialLibrary): BespokeSection3DScene {
+export function buildSunburstStep1Scene(
+  _materials?: AnimeMaterialLibrary,
+  _isSoftwareGl = false
+): BespokeSection3DScene {
   const root = new THREE.Group();
   const textures: THREE.Texture[] = [];
+  const palette = createFoundryPbrPalette(textures);
 
-  const shell = buildStepRoomShell(materials, {
-    floorColor: 0x13111c,
-    floorTrimHex: 0xf59e0b,
-    wallColor: 0x1e192d,
-    pillarColor: 0x2e2645,
-    gridColor: 0x362d52,
-    signTitle: 'STEP 1 · SUNSPOT MID-COMPILE SOURCE SWAP (4.2 SECONDS)',
-    signSubtitle: 'BLD-ORION-02 TASKHOSTSVC.EXE (PID 3912) -> INVENTORYMANAGER.CS SWAP & RESTORE',
-    signBgHex: '#1C1409',
-    signBorderHex: '#F59E0B',
-    signTitleHex: '#FEF3C7',
-    signSubHex: '#FCD34D',
-    width: 15.0,
-    depth: 10.4,
-    wallZ: -3.5,
-  });
-  textures.push(...shell.textures);
-  root.add(shell.group);
-
-  const press = new THREE.Group();
-  press.position.set(0, 0, 0.25);
-  root.add(press);
-  press.add(createContactDisc(materials, 2.4, 0.018));
-
-  const bench = new THREE.Mesh(new THREE.BoxGeometry(4.2, 1.35, 1.85), materials.createToonMaterial(0x334155));
-  bench.position.y = 0.675;
-  addAnimeInkEdges(bench, materials.inkLineMaterial, 24);
-  press.add(bench);
-
-  const bTex = createPlaqueTexture('MSBUILD.EXE COMPILER', 'InventoryManager.cs (4.2s)', '#2E1905', '#F59E0B', '#FEF08A');
-  textures.push(bTex);
-  const bFace = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.85), new THREE.MeshBasicMaterial({ map: bTex }));
-  bFace.position.set(0, 0.72, 0.94);
-  press.add(bFace);
-
-  const cleanPlate = new THREE.Mesh(
-    new THREE.BoxGeometry(1.5, 0.14, 0.95),
-    materials.createToonMaterial(0x38bdf8, { emissive: 0x0284c7, emissiveIntensity: 0.45 })
+  root.add(
+    buildFoundryEnvironment(
+      palette,
+      textures,
+      15.0,
+      10.5,
+      'STEP #1 · SUNSPOT MSBUILD INTERCEPT',
+      '1000MS POLL · IN-FLIGHT SWAP · CLEAN RESTORE'
+    )
   );
-  cleanPlate.position.set(0, 1.5, 0);
-  addAnimeInkEdges(cleanPlate, materials.inkLineMaterial, 24);
-  press.add(cleanPlate);
 
-  const riggedPlate = new THREE.Mesh(
-    new THREE.BoxGeometry(1.5, 0.14, 0.95),
-    materials.createToonMaterial(0xe11d48, { emissive: 0xf43f5e, emissiveIntensity: 0.85 })
+  // Center Conveyor Assembly Table
+  const table = new THREE.Group();
+  table.position.set(0, 0, 0.2);
+  table.add(createContactShadow(4.2, 1.35, textures, 0.44));
+
+  const deck = new THREE.Mesh(
+    new THREE.BoxGeometry(8.2, 0.78, 2.2),
+    palette.castIronMat
   );
-  riggedPlate.position.set(-2.5, 2.35, 0);
-  addAnimeInkEdges(riggedPlate, materials.inkLineMaterial, 24);
-  press.add(riggedPlate);
+  deck.position.y = 0.39;
+  deck.castShadow = true;
+  table.add(deck);
 
-  const hoodPivot = new THREE.Group();
-  hoodPivot.position.set(0, 2.7, -0.9);
-  press.add(hoodPivot);
-  const hood = new THREE.Mesh(
-    new THREE.BoxGeometry(4.0, 1.35, 1.8),
-    new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.2, depthWrite: false })
+  const belt = new THREE.Mesh(
+    new THREE.BoxGeometry(7.9, 0.08, 1.8),
+    palette.conveyorBeltMat
   );
-  hood.position.set(0, -0.68, 0.9);
-  hoodPivot.add(hood);
+  belt.position.y = 0.82;
+  table.add(belt);
+  root.add(table);
 
-  const gitMon = new THREE.Group();
-  gitMon.position.set(4.4, 0, 0.25);
-  root.add(gitMon);
-  gitMon.add(createContactDisc(materials, 1.25, 0.018));
-  const gBox = new THREE.Mesh(new THREE.BoxGeometry(2.0, 2.3, 1.0), materials.createToonMaterial(0x1e293b));
-  gBox.position.y = 1.15;
-  addAnimeInkEdges(gBox, materials.inkLineMaterial, 24);
-  gitMon.add(gBox);
-  const gTex = createPlaqueTexture('GIT DIFF AUDIT', '0 COMMITS · SYSMON 11', '#082F49', '#38BDF8', '#E0F2FE');
-  textures.push(gTex);
-  const gFace = new THREE.Mesh(new THREE.PlaneGeometry(1.75, 0.9), new THREE.MeshBasicMaterial({ map: gTex }));
-  gFace.position.set(0, 1.5, 0.52);
-  gitMon.add(gFace);
+  // Rear-cantilevered Compiler Hood with frosted cutaway visor
+  const hoodGroup = new THREE.Group();
+  hoodGroup.position.set(0, 0, 0.2);
+  for (const sx of [-1.6, 1.6]) {
+    const leg = new THREE.Mesh(
+      new THREE.BoxGeometry(0.28, 3.4, 0.34),
+      palette.slateSteelMat
+    );
+    leg.position.set(sx, 1.7, -0.92);
+    hoodGroup.add(leg);
+  }
+  const hoodTop = new THREE.Mesh(
+    new THREE.BoxGeometry(3.6, 0.4, 2.1),
+    palette.castIronMat
+  );
+  hoodTop.position.set(0, 3.35, -0.05);
+  hoodGroup.add(hoodTop);
+
+  const hoodVisor = new THREE.Mesh(
+    new THREE.BoxGeometry(3.2, 1.45, 0.14),
+    palette.frostedGlassMat
+  );
+  hoodVisor.position.set(0, 2.1, 0.96);
+  hoodGroup.add(hoodVisor);
+
+  const hoodPlaque = createFoundryPlaque(
+    'MSBUILD COMPILER HOOD',
+    'InventoryManager.cs',
+    '#f59e0b',
+    textures,
+    2.8,
+    0.52
+  );
+  hoodPlaque.position.set(0, 3.36, 1.04);
+  hoodGroup.add(hoodPlaque);
+  root.add(hoodGroup);
+
+  // Clean plate entering from left & Ghost poisoned plate swapping from above
+  const cleanPlate = buildCopperBlueprintPlate(palette, false);
+  cleanPlate.position.set(-3.0, 0.96, 0.2);
+  root.add(cleanPlate);
+
+  const ghostPlate = buildCopperBlueprintPlate(palette, true);
+  ghostPlate.position.set(0, 2.55, 0.2);
+  root.add(ghostPlate);
+
+  // Rear ghost robotic arm holding the poisoned plate
+  const swapArm = new THREE.Mesh(
+    new THREE.BoxGeometry(0.24, 1.2, 0.24),
+    palette.crimsonHookMat
+  );
+  swapArm.position.set(0, 3.1, -0.2);
+  root.add(swapArm);
 
   const primaryAnchor = new THREE.Object3D();
-  primaryAnchor.position.set(0, 2.8, 0.35);
+  primaryAnchor.position.set(0, 1.9, 0.2);
   root.add(primaryAnchor);
+
   const secondaryAnchor = new THREE.Object3D();
-  secondaryAnchor.position.set(4.2, 2.5, 0.35);
+  secondaryAnchor.position.set(3.2, 1.3, 0.2);
   root.add(secondaryAnchor);
 
   return {
     root,
-    defaultCameraPos: new THREE.Vector3(0.0, 4.3, 12.6),
-    defaultCameraTarget: new THREE.Vector3(0.0, 2.35, 0.0),
+    defaultCameraPos: new THREE.Vector3(0, 4.6, 10.6),
+    defaultCameraTarget: new THREE.Vector3(0, 1.8, 0.2),
     primaryAnchor,
     secondaryAnchor,
-    particleCenter: new THREE.Vector3(0, 2.1, 0.25),
-    update: (timeSec, _phaseIndex, _isDark, cutawayMode: StandardCutawayMode = 'AUTO') => {
-      const tNorm =
-        (((timeSec % SUNBURST_STEP_DURATION_SEC) + SUNBURST_STEP_DURATION_SEC) % SUNBURST_STEP_DURATION_SEC) /
+    particleCenter: new THREE.Vector3(0, 1.9, 0.2),
+    update: (elapsedSec, _phaseIndex, _isDark, cutawayMode) => {
+      const t =
+        (((elapsedSec % SUNBURST_STEP_DURATION_SEC) + SUNBURST_STEP_DURATION_SEC) %
+          SUNBURST_STEP_DURATION_SEC) /
         SUNBURST_STEP_DURATION_SEC;
-      const frame = evaluateSunburstStep1State(tNorm, cutawayMode);
-      hoodPivot.rotation.x = -frame.cutawayOpen * 1.15;
-      const swap = frame.ghostPlateSwap * (1 - frame.cleanRestoreProgress);
-      cleanPlate.position.x = swap * 2.3;
-      cleanPlate.position.y = 1.5 + swap * 0.6;
-      riggedPlate.position.x = -2.5 + swap * 2.5;
-      riggedPlate.position.y = 2.35 - swap * 0.85;
+      const s = evaluateSunburstStep1State(t, cutawayMode);
+
+      hoodVisor.position.y = 2.1 + s.cutawayOpen * 0.95;
+
+      // Clean plate moves under hood, gets sidetracked, then restores at end
+      cleanPlate.position.x = -3.0 + s.conveyorAdvance * 3.0;
+      cleanPlate.position.z = 0.2 + s.ghostPlateSwap * (1 - s.cleanRestoreProgress) * 1.15;
+
+      // Poisoned plate drops directly onto the compiler bed during swap, exits right as compiled DLL
+      ghostPlate.position.y = 2.55 - s.ghostPlateSwap * 1.59;
+      ghostPlate.position.x = s.cleanRestoreProgress * 3.1;
+      swapArm.position.y = 3.1 - s.ghostPlateSwap * 0.65 + s.cleanRestoreProgress * 0.65;
+      palette.crimsonHookMat.emissiveIntensity = 0.35 + s.ghostPlateSwap * 0.85;
+
       return {
-        glitchIntensity: swap * 0.4,
-        magicDustIntensity: 0.24 + frame.conveyorAdvance * 0.35,
-        stasisIntensity: frame.cleanRestoreProgress * 0.35,
-        brakeReleaseBoost: 0.16,
+        glitchIntensity: s.ghostPlateSwap * 0.42,
+        magicDustIntensity: 0.2 + s.ghostPlateSwap * 0.34,
+        stasisIntensity: s.cleanRestoreProgress * 0.4,
+        brakeReleaseBoost: s.conveyorAdvance * 0.25,
       };
     },
-    dispose: () => disposeStepScene(root, textures, materials),
+    dispose: () => disposeStepScene(root, textures),
   };
 }

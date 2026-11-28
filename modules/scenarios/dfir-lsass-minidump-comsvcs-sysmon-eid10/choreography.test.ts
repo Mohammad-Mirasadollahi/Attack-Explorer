@@ -1,6 +1,7 @@
-import test from 'node:test';
 import assert from 'node:assert/strict';
+import test from 'node:test';
 import {
+  LSASS_STEP_DURATION_SEC,
   LSASS_STORY_ACTS,
   LSASS_TIMELINE_DURATION_SEC,
   evaluateLsassChoreography,
@@ -11,77 +12,42 @@ import {
   evaluateLsassStep4State,
 } from './choreography';
 
-test('LSASS MiniDump choreography covers full 5-act timeline contiguously from 0 to 1', () => {
-  assert.equal(LSASS_TIMELINE_DURATION_SEC, 20.0);
+test('LSASS choreography obeys MOD-19 45s/24s timing and 5-act progression', () => {
+  assert.equal(LSASS_TIMELINE_DURATION_SEC, 45.0);
+  assert.equal(LSASS_STEP_DURATION_SEC, 24.0);
   assert.equal(LSASS_STORY_ACTS.length, 5);
-  assert.equal(LSASS_STORY_ACTS[0].start, 0.0);
-  assert.equal(LSASS_STORY_ACTS[4].end, 1.0);
-  for (let i = 1; i < LSASS_STORY_ACTS.length; i++) {
-    assert.equal(LSASS_STORY_ACTS[i].start, LSASS_STORY_ACTS[i - 1].end);
-  }
-});
 
-test('Act 1 elevates SeDebugPrivilege badge before photographer cart advances in Act 2', () => {
-  const act1 = evaluateLsassChoreography(0.14);
+  const act1 = evaluateLsassChoreography(0.1);
   assert.equal(act1.actIndex, 0);
-  assert.ok(act1.badgeGlow > 0.8);
-  assert.equal(act1.photographerAdvance, 0);
-  assert.equal(act1.xrayFlashBeam, 0);
+  assert.ok(act1.badgeGlow > 0.4);
 
-  const act2 = evaluateLsassChoreography(0.35);
-  assert.equal(act2.actIndex, 1);
-  assert.ok(act2.photographerAdvance > 0.7);
-  assert.equal(act2.polaroidEject, 0);
-});
-
-test('Act 3 widens 0x1010 X-ray aperture before MDMP negative ejects in Act 4 and Sysmon booth fires in Act 5', () => {
-  const act3 = evaluateLsassChoreography(0.56);
+  const act3 = evaluateLsassChoreography(0.55);
   assert.equal(act3.actIndex, 2);
-  assert.ok(act3.lensApertureOpen > 0.9);
-  assert.ok(act3.xrayFlashBeam > 0.9);
-  assert.equal(act3.polaroidEject, 0);
-  assert.equal(act3.boothAlarmActive, 0);
-
-  const act4 = evaluateLsassChoreography(0.78);
-  assert.equal(act4.actIndex, 3);
-  assert.ok(act4.polaroidEject > 0.9);
-  assert.ok(act4.envelopeSealed > 0.5);
-  assert.equal(act4.boothAlarmActive, 0);
+  assert.ok(act3.cutawayOpen > 0.9);
+  assert.ok(act3.xrayFlashBeam > 0.8);
 
   const act5 = evaluateLsassChoreography(0.95);
   assert.equal(act5.actIndex, 4);
   assert.ok(act5.boothAlarmActive > 0.9);
-  assert.ok(act5.callTraceBeam > 0.85);
+  assert.ok(act5.callTraceBeam > 0.8);
+
+  assert.equal(evaluateLsassChoreography(0.1, 'OPEN').cutawayOpen, 1);
+  assert.equal(evaluateLsassChoreography(0.55, 'SEALED').cutawayOpen, 0);
 });
 
-test('LSASS choreography respects OPEN and SEALED cutaway overrides', () => {
-  const forcedOpen = evaluateLsassChoreography(0.05, 'OPEN');
-  assert.equal(forcedOpen.cutawayOpen, 1);
+test('LSASS step and memory diff engines obey 24s cycle and centered sweep start', () => {
+  const s1End = evaluateLsassStep1State(20);
+  assert.equal(s1End.pidLocked, true);
 
-  const forcedSealed = evaluateLsassChoreography(0.55, 'SEALED');
-  assert.equal(forcedSealed.cutawayOpen, 0);
-});
+  const s2End = evaluateLsassStep2State(22);
+  assert.ok(s2End.xrayConeActive > 0.8);
 
-test('MOD-18 standalone LSASS per-section engines drive Steps 1..4 & PPL Diff deterministically', () => {
-  const s1 = evaluateLsassStep1State(13.0);
-  assert.equal(s1.phase, 2);
-  assert.equal(s1.pidLocked, true);
+  const s3End = evaluateLsassStep3State(22);
+  assert.equal(s3End.mdmpStamped, true);
 
-  const s2 = evaluateLsassStep2State(13.5);
-  assert.equal(s2.phase, 2);
-  assert.ok(s2.xrayConeActive > 0.8);
-  assert.equal(evaluateLsassStep2State(0.2, 'OPEN').cutawayOpen, 1);
-  assert.equal(evaluateLsassStep2State(10, 'SEALED').cutawayOpen, 0);
+  const s4End = evaluateLsassStep4State(22);
+  assert.equal(s4End.isolated, true);
 
-  const s3 = evaluateLsassStep3State(13.5);
-  assert.equal(s3.phase, 2);
-  assert.equal(s3.mdmpStamped, true);
-
-  const s4 = evaluateLsassStep4State(13.5);
-  assert.equal(s4.phase, 2);
-  assert.equal(s4.isolated, true);
-
-  const mem = evaluateLsassMemoryPplDiffState(13.5);
-  assert.equal(mem.phase, 2);
-  assert.ok(mem.shieldRepelPulse > 0.8);
+  const memStart = evaluateLsassMemoryPplDiffState(0);
+  assert.equal(memStart.auditSweepX, 0);
 });

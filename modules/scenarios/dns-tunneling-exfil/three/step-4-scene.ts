@@ -1,216 +1,94 @@
 import * as THREE from 'three';
-import {
-  addAnimeInkEdges,
-  type AnimeMaterialLibrary,
-} from '@/components/three/anime-toon-materials';
-import type { StandardCutawayMode } from '@/lib/section-3d-registry';
 import type { BespokeSection3DScene } from '@/modules/scenarios/process-hollowing/three/step-scene-builders';
-import {
-  buildStepRoomShell,
-  createContactDisc,
-  createPlaqueTexture,
-  disposeStepScene,
-  easeOutCubic,
-} from '@/components/three/step-stage-primitives';
 import {
   DNSTUN_STEP_DURATION_SEC,
   evaluateDnstunStep4State,
 } from '../choreography';
+import {
+  animateCarrierPigeon,
+  buildCarrierPigeon,
+  buildCoastalHarborWorld,
+  buildFortressSeawallWithBlockedShip,
+  buildHarborDispatchDesk,
+  buildOffshoreLighthouseAssembly,
+  createBrassPlaqueTexture,
+  createHarborPbrPalette,
+  disposeStepScene,
+} from './pbr-harbor-assets';
 
-/**
- * MOD-18 Standalone Scene — DNS Tunneling Step 4 (`dnstun-step4-rpz`)
- * Exclusive Room: RPZ Sinkhole Harbor Net & Seawall Direct-Egress Lock Bay
- * Exclusive Props:
- *   1. Left Quarantined `WKSTN-FIN-14 (PID 6248)` Desk & Descending Isolation Cage (`x=-3.75`)
- *   2. Center Tall Emerald Seawall Shield rising to slam 3 steel shutters across Direct UDP/53, TCP/853 DoT & Public DoH (`x=-0.1`)
- *   3. Right Offshore Rogue Lighthouse (`x=3.25`) enveloped by descending rotating Emerald RPZ Sinkhole Net (`10.255.255.53`) + cutaway inspection dome
- */
 export function buildDnstunStep4Scene(
-  materials: AnimeMaterialLibrary
+  isSoftwareGl = false
 ): BespokeSection3DScene {
   const root = new THREE.Group();
   const textures: THREE.Texture[] = [];
+  const palette = createHarborPbrPalette(textures, isSoftwareGl);
 
-  const shell = buildStepRoomShell(materials, {
-    floorColor: 0x061b17,
-    floorTrimHex: 0x10b981,
-    wallColor: 0x0e2e27,
-    pillarColor: 0x16463b,
-    gridColor: 0x1b5245,
-    signTitle: 'STEP 4 · RPZ SINKHOLE NET & SEAWALL EGRESS LOCK',
-    signSubtitle: 'RPZ -> 10.255.255.53 · DENY DIRECT 53 / DOT 853 / DOH · ISOLATE WKSTN-FIN-14',
-    signBgHex: '#05221B',
-    signBorderHex: '#10B981',
-    signTitleHex: '#D1FAE5',
-    signSubHex: '#6EE7B7',
-    width: 15.4,
-    depth: 10.4,
-    wallZ: -3.5,
+  // Open Coastal Harbor Perimeter
+  const world = buildCoastalHarborWorld(palette, {
+    quayLeftX: -9.5,
+    quayRightX: 0.05,
+    quayDepth: 6.2,
+    includeStreetlamps: true,
+    includeCargoProps: true,
+    includeHeadlands: true,
   });
-  textures.push(...shell.textures);
-  root.add(shell.group);
+  root.add(world.group);
 
-  // --- PROP 1: Left Quarantined WKSTN-FIN-14 Desk & Isolation Cage (`x = -3.8`) ---
-  const wksGroup = new THREE.Group();
-  wksGroup.position.set(-3.8, 0, 0.25);
-  root.add(wksGroup);
-  wksGroup.add(createContactDisc(materials, 1.65, 0.018));
-
-  const wksDesk = new THREE.Mesh(
-    new THREE.BoxGeometry(2.45, 1.45, 1.35),
-    materials.createToonMaterial(0x334155)
-  );
-  wksDesk.position.y = 0.725;
-  addAnimeInkEdges(wksDesk, materials.inkLineMaterial, 24);
-  wksGroup.add(wksDesk);
-
-  const wksTex = createPlaqueTexture(
-    'WKSTN-FIN-14',
-    'ISOLATED · PID 6248',
-    '#2E1905',
-    '#F59E0B',
-    '#FEF08A'
-  );
-  textures.push(wksTex);
-
-  const wksFace = new THREE.Mesh(
-    new THREE.PlaneGeometry(2.1, 0.85),
-    new THREE.MeshBasicMaterial({ map: wksTex })
-  );
-  wksFace.position.set(0, 0.75, 0.69);
-  wksGroup.add(wksFace);
-
-  // Descending EDR Quarantine Cage over WKSTN-FIN-14
-  const cageGroup = new THREE.Group();
-  cageGroup.position.set(0, 4.6, 0);
-  wksGroup.add(cageGroup);
-
-  const cageMat = materials.createToonMaterial(0xf59e0b, {
-    emissive: 0xf59e0b,
-    emissiveIntensity: 0.75,
-    transparent: true,
-    opacity: 0.45,
+  // Left: Compromised Clerk Desk — enclosed by dropping Emerald Quarantine Canopy in Phase 3!
+  const desk = buildHarborDispatchDesk(palette, {
+    includeSkylight: false,
+    includeClerk: true,
   });
-  const cageBox = new THREE.Mesh(
-    new THREE.BoxGeometry(2.75, 2.0, 1.65),
-    cageMat
-  );
-  addAnimeInkEdges(cageBox, materials.inkLineMaterial, 24);
-  cageGroup.add(cageBox);
+  desk.group.position.set(-3.2, 0.28, 0.2);
+  desk.group.scale.setScalar(0.92);
+  root.add(desk.group);
 
-  // --- PROP 2: Center Tall Emerald Seawall Barrier Blocking 53 / 853 / DoH (`x = -0.1`) ---
-  const wallGroup = new THREE.Group();
-  wallGroup.position.set(-0.1, 0, 0.2);
-  root.add(wallGroup);
-  wallGroup.add(createContactDisc(materials, 1.75, 0.018));
-
-  const wallBase = new THREE.Mesh(
-    new THREE.BoxGeometry(2.4, 1.15, 1.25),
-    materials.createToonMaterial(0x1e293b)
-  );
-  wallBase.position.y = 0.575;
-  addAnimeInkEdges(wallBase, materials.inkLineMaterial, 24);
-  wallGroup.add(wallBase);
-
-  const fwTex = createPlaqueTexture(
-    'EGRESS DENY WALL',
-    'PORT 53 / 853 / DoH',
-    '#0B192C',
-    '#38BDF8',
-    '#BAE6FD'
-  );
-  textures.push(fwTex);
-
-  const fwShield = new THREE.Mesh(
-    new THREE.BoxGeometry(2.35, 2.35, 0.22),
-    [
-      materials.createToonMaterial(0x0284c7),
-      materials.createToonMaterial(0x0284c7),
-      materials.createToonMaterial(0x0284c7),
-      materials.createToonMaterial(0x0284c7),
-      new THREE.MeshBasicMaterial({ map: fwTex }),
-      materials.createToonMaterial(0x0c4a6e),
-    ]
-  );
-  fwShield.position.set(0, 0.9, 0);
-  addAnimeInkEdges(fwShield, materials.inkLineMaterial, 24);
-  wallGroup.add(fwShield);
-
-  // --- PROP 3: Right Offshore Lighthouse + Descending Emerald RPZ Sinkhole Net (`x = +3.25`) ---
-  const lightGroup = new THREE.Group();
-  lightGroup.position.set(3.25, 0, 0.2);
-  root.add(lightGroup);
-  lightGroup.add(createContactDisc(materials, 1.9, 0.018));
-
-  const tower = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.66, 1.12, 2.95, 16),
-    materials.createToonMaterial(0x334155)
-  );
-  tower.position.y = 1.475;
-  addAnimeInkEdges(tower, materials.inkLineMaterial, 24);
-  lightGroup.add(tower);
-
-  const lanternMat = materials.createToonMaterial(0xf59e0b, {
-    emissive: 0xfacc15,
-    emissiveIntensity: 0.9,
+  // Center: Crenellated Stone Seawall + Blocked Ship + Rising Emerald Egress Lock Shield (DENY 53/853)!
+  const seawall = buildFortressSeawallWithBlockedShip(palette, {
+    includeBlockedShip: true,
+    height: 2.05,
   });
-  const lantern = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.52, 0.52, 0.58, 16),
-    lanternMat
+  seawall.group.position.set(0.0, 0, 0.15);
+  root.add(seawall.group);
+
+  // Right: Offshore Lighthouse enveloped by Descending Woven Emerald Harbor Sinkhole Net!
+  const lighthouse = buildOffshoreLighthouseAssembly(palette);
+  lighthouse.group.position.set(3.05, 0, 0.2);
+  lighthouse.sinkholeNet.visible = true;
+  lighthouse.sinkholeNet.position.y = 3.65;
+  root.add(lighthouse.group);
+
+  // Intercepted Carrier Pigeon hovering & turning back at the Emerald Seawall Shield!
+  const blockedPigeon = buildCarrierPigeon(palette, { hasCrimsonScroll: true });
+  blockedPigeon.group.position.set(-1.35, 3.25, 0.35);
+  root.add(blockedPigeon.group);
+
+  // Brass Harbor Containment Plaque (framed cleanly inside bottom-left margin)
+  const plaqueTex = createBrassPlaqueTexture(
+    'RPZ SINKHOLE + EGRESS LOCK',
+    '10.255.255.53 · DENY DIRECT 53 / 853',
+    '#10B981',
+    textures
   );
-  lantern.position.y = 3.22;
-  addAnimeInkEdges(lantern, materials.inkLineMaterial, 24);
-  lightGroup.add(lantern);
-
-  // Cutaway Inspection Dome atop Lighthouse
-  const domePivot = new THREE.Group();
-  domePivot.position.set(0, 3.55, -0.5);
-  lightGroup.add(domePivot);
-
-  const domeCap = new THREE.Mesh(
-    new THREE.ConeGeometry(0.68, 0.48, 16),
-    materials.createToonMaterial(0x10b981)
-  );
-  domeCap.position.set(0, 0.24, 0.5);
-  addAnimeInkEdges(domeCap, materials.inkLineMaterial, 24);
-  domePivot.add(domeCap);
-
-  // Descending Emerald RPZ Sinkhole Net (`10.255.255.53`)
-  const rpzNet = new THREE.Group();
-  rpzNet.position.set(0, 5.2, 0);
-  lightGroup.add(rpzNet);
-
-  const netMesh = new THREE.Mesh(
-    new THREE.CylinderGeometry(1.45, 1.65, 3.1, 14, 1, true),
-    new THREE.MeshBasicMaterial({
-      color: 0x10b981,
-      wireframe: true,
+  const plaque = new THREE.Mesh(
+    new THREE.BoxGeometry(2.3, 0.56, 0.07),
+    new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      map: plaqueTex,
+      roughness: 0.36,
+      metalness: 0.35,
     })
   );
-  rpzNet.add(netMesh);
-
-  const rpzTex = createPlaqueTexture(
-    'RPZ SINKHOLE ACTIVE',
-    '-> 10.255.255.53',
-    '#052E16',
-    '#10B981',
-    '#D1FAE5'
-  );
-  textures.push(rpzTex);
-
-  const rpzSign = new THREE.Mesh(
-    new THREE.PlaneGeometry(2.2, 0.78),
-    new THREE.MeshBasicMaterial({ map: rpzTex })
-  );
-  rpzSign.position.set(0, 1.35, 1.18);
-  lightGroup.add(rpzSign);
+  plaque.position.set(-2.6, 0.68, 2.45);
+  plaque.rotation.x = -0.26;
+  root.add(plaque);
 
   const primaryAnchor = new THREE.Object3D();
-  primaryAnchor.position.set(-0.1, 3.75, 0.25);
+  primaryAnchor.position.set(0.0, 2.95, 0.2);
   root.add(primaryAnchor);
 
   const secondaryAnchor = new THREE.Object3D();
-  secondaryAnchor.position.set(3.25, 4.15, 0.25);
+  secondaryAnchor.position.set(3.05, 4.95, 0.2);
   root.add(secondaryAnchor);
 
   return {
@@ -219,39 +97,97 @@ export function buildDnstunStep4Scene(
     defaultCameraTarget: new THREE.Vector3(0.2, 2.5, 0.0),
     primaryAnchor,
     secondaryAnchor,
-    particleCenter: new THREE.Vector3(0.2, 2.2, 0.25),
-    update: (timeSec, _phaseIndex, _isDark, cutawayMode: StandardCutawayMode = 'AUTO') => {
+    particleCenter: new THREE.Vector3(0.2, 2.6, 0.2),
+    update: (timeSec, _phaseIndex, _isDark, cutawayMode) => {
       const tNorm =
-        (((timeSec % DNSTUN_STEP_DURATION_SEC) + DNSTUN_STEP_DURATION_SEC) %
-          DNSTUN_STEP_DURATION_SEC) /
+        ((timeSec % DNSTUN_STEP_DURATION_SEC) + DNSTUN_STEP_DURATION_SEC) %
+        DNSTUN_STEP_DURATION_SEC /
         DNSTUN_STEP_DURATION_SEC;
-      const frame = evaluateDnstunStep4State(tNorm, cutawayMode);
+      const st = evaluateDnstunStep4State(tNorm, cutawayMode);
 
-      domePivot.rotation.x = -frame.cutawayOpen * 1.15;
+      // Animated open sea, buoy, blocked ship & reef surf
+      palette.waterTexture.offset.set(timeSec * 0.025, timeSec * 0.015);
+      world.buoyGroup.position.y = 0.05 + Math.sin(timeSec * 2.0) * 0.06;
+      seawall.blockedShip.position.y = 0.04 + Math.sin(timeSec * 1.7) * 0.05;
+      seawall.blockedShip.rotation.z = Math.sin(timeSec * 1.4) * 0.04;
+      const foamScale = 1 + Math.sin(timeSec * 2.4) * 0.04;
+      lighthouse.surfFoamRing.scale.set(foamScale, foamScale, 1);
 
-      // Phase 1: Emerald RPZ Sinkhole Net drops over offshore lighthouse & dims its lantern
-      const netDrop = easeOutCubic(frame.rpzNetDrop);
-      rpzNet.visible = netDrop > 0.02;
-      rpzNet.position.y = 5.2 - netDrop * 3.1;
-      rpzNet.rotation.y = timeSec * 0.55;
-      lanternMat.emissiveIntensity = Math.max(0.08, 0.95 - netDrop * 0.87);
+      // Phase 1: Woven Emerald Harbor Sinkhole Net lowers over the offshore lighthouse & dims its lantern!
+      lighthouse.sinkholeNet.visible = true;
+      lighthouse.sinkholeNet.position.y = THREE.MathUtils.lerp(
+        3.65,
+        0.16,
+        st.rpzNetDrop
+      );
+      lighthouse.sinkholeNet.rotation.y = timeSec * 0.42;
 
-      // Phase 2: Tall Emerald/Sky Seawall Shield rises to block direct 53 / 853 / DoH
-      const wallRise = easeOutCubic(frame.seawallShutterRaise);
-      fwShield.position.y = 1.05 + wallRise * 1.35;
+      const lanternMat = lighthouse.lanternCore.material as THREE.MeshStandardMaterial;
+      const beamMat = lighthouse.beaconBeamA.material as THREE.MeshBasicMaterial;
+      const remainingLantern = Math.max(0.02, 1 - st.rpzNetDrop * 1.15);
+      lanternMat.emissiveIntensity = remainingLantern * 1.45;
+      beamMat.opacity = remainingLantern * 0.22;
+      lighthouse.beaconBeamA.visible = remainingLantern > 0.08;
+      lighthouse.beaconBeamB.visible = remainingLantern > 0.08;
+      if (remainingLantern > 0.08) {
+        lighthouse.fresnelRig.rotation.y = timeSec * 1.2 * remainingLantern;
+      }
 
-      // Phase 3: Quarantine cage descends over WKSTN-FIN-14
-      const isoDrop = easeOutCubic(frame.workstationQuarantine);
-      cageGroup.visible = isoDrop > 0.02;
-      cageGroup.position.y = 4.6 - isoDrop * 3.45;
+      // Phase 2: Tall Emerald Armored Egress Shield Wall & Energy Pillars rise along the Stone Seawall!
+      const shieldProg = st.seawallShutterRaise;
+      seawall.shieldWall.visible = shieldProg > 0.02;
+      seawall.shieldBars.visible = shieldProg > 0.02;
+      if (shieldProg > 0.02) {
+        const sy = Math.max(0.05, shieldProg);
+        seawall.shieldWall.scale.y = sy;
+        seawall.shieldWall.position.y = 2.05 + 1.5 * sy;
+        seawall.shieldBars.scale.y = sy;
+      }
+
+      // Carrier pigeon tries to approach seawall, gets blocked & banks back inside!
+      const blocked = shieldProg > 0.32;
+      if (blocked) {
+        blockedPigeon.group.position.set(
+          -1.45 - Math.sin(timeSec * 2.1) * 0.35,
+          3.15 + Math.sin(timeSec * 3.8) * 0.16,
+          0.35 + Math.cos(timeSec * 2.1) * 0.35
+        );
+        blockedPigeon.group.rotation.set(0, Math.PI * 0.85, 0.08);
+      } else {
+        blockedPigeon.group.position.set(
+          -1.85 + Math.sin(timeSec * 2.4) * 0.55,
+          3.25 + Math.sin(timeSec * 3.4) * 0.18,
+          0.35
+        );
+        blockedPigeon.group.rotation.set(0, 0.1, 0.06);
+      }
+      animateCarrierPigeon(blockedPigeon, timeSec, 11.5, 0.58, 0.5);
+
+      // Phase 3: Emerald Quarantine Glass Canopy lowers over WKSTN-FIN-14 Clerk Desk, halting slicing!
+      const qProg = st.workstationQuarantine;
+      desk.quarantineCanopy.visible = qProg > 0.02;
+      desk.quarantineCanopy.position.y = THREE.MathUtils.lerp(4.8, 0.02, qProg);
+
+      const activeWork = Math.max(0, 1 - qProg * 1.4);
+      const chop = Math.sin(timeSec * 4.5) * 0.5 + 0.5;
+      desk.guillotineArm.rotation.x = -0.06 - chop * 0.52 * activeWork;
+      desk.clerkRightArm.rotation.x = -chop * 0.28 * activeWork;
+      desk.cutawayRoof.rotation.x = -st.cutawayOpen * 0.9 * activeWork;
+      desk.ledgerSlips.forEach((slip, i) => {
+        slip.position.y =
+          1.2 +
+          (0.22 + i * 0.14) * activeWork +
+          Math.sin(timeSec * 2.5 + i) * 0.04 * activeWork;
+      });
 
       return {
-        glitchIntensity: (1 - netDrop) * 0.25,
-        magicDustIntensity: 0.24 + netDrop * 0.35,
-        stasisIntensity: netDrop * 0.35 + wallRise * 0.35,
-        brakeReleaseBoost: 0.12,
+        glitchIntensity: Math.max(0, 0.22 - st.rpzNetDrop * 0.2),
+        magicDustIntensity: 0.25 + st.rpzNetDrop * 0.5,
+        stasisIntensity:
+          0.25 + st.seawallShutterRaise * 0.45 + st.workstationQuarantine * 0.3,
+        brakeReleaseBoost: 0,
       };
     },
-    dispose: () => disposeStepScene(root, textures, materials),
+    dispose: () => disposeStepScene(root, textures),
   };
 }

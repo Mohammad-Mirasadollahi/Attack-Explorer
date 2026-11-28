@@ -1,218 +1,188 @@
 import * as THREE from 'three';
-import {
-  addAnimeInkEdges,
-  type AnimeMaterialLibrary,
-} from '@/components/three/anime-toon-materials';
-import type { StandardCutawayMode } from '@/lib/section-3d-registry';
 import type { BespokeSection3DScene } from '@/modules/scenarios/process-hollowing/three/step-scene-builders';
-import {
-  buildStepRoomShell,
-  createContactDisc,
-  createPlaqueTexture,
-  disposeStepScene,
-} from '@/components/three/step-stage-primitives';
 import {
   DNSTUN_STEP_DURATION_SEC,
   evaluateDnstunMemoryDiffState,
 } from '../choreography';
+import {
+  buildCoastalHarborWorld,
+  buildHarborDispatchDesk,
+  buildOffshoreLighthouseAssembly,
+  createBrassPlaqueTexture,
+  createHarborPbrPalette,
+  disposeStepScene,
+} from './pbr-harbor-assets';
 
-/**
- * MOD-18 Standalone Scene — DNS Tunneling Memory Forensics (`dnstun-memory-entropydiff`)
- * Exclusive Room: Dual `Dnscache` & Staging-Buffer Memory Comparator Bay
- * Exclusive Props:
- *   1. Left Active 56-Char Hex Staging Buffer & `TTL=0` Dnscache Churn Bench (`0x1D840100000`, `x=-3.25`) with cutaway glass & bobbing crimson strips
- *   2. Right Hardened RPZ Sinkhole Entry Vault (`0x1D840220000`, `x=+3.25`) with static emerald `10.255.255.53` sinkhole crystal & rotating emerald net
- *   3. Sweeping Sky-Blue Memory Forensics & Zeek Reconstruction Beam
- */
 export function buildDnstunMemoryDiffScene(
-  materials: AnimeMaterialLibrary
+  isSoftwareGl = false
 ): BespokeSection3DScene {
   const root = new THREE.Group();
   const textures: THREE.Texture[] = [];
+  const palette = createHarborPbrPalette(textures, isSoftwareGl);
 
-  const shell = buildStepRoomShell(materials, {
-    floorColor: 0x0b1524,
-    floorTrimHex: 0x38bdf8,
-    wallColor: 0x15253d,
-    pillarColor: 0x243b5c,
-    gridColor: 0x2a4469,
-    signTitle: 'MEMORY FORENSICS · STAGING BUFFER VS. RPZ SINKHOLE',
-    signSubtitle: '0x1D840100000 56-CHAR HEX + TTL=0 CHURN (LEFT) VS. 0x1D840220000 RPZ LOCK (RIGHT)',
-    signBgHex: '#0A192F',
-    signBorderHex: '#38BDF8',
-    signTitleHex: '#E0F2FE',
-    signSubHex: '#7DD3FC',
-    width: 15.6,
-    depth: 10.6,
-    wallZ: -3.5,
+  // Split Open-Harbor Forensic Diorama (stone quay on left, open sea on right)
+  const world = buildCoastalHarborWorld(palette, {
+    quayLeftX: -9.5,
+    quayRightX: 0.0,
+    quayDepth: 6.2,
+    includeStreetlamps: false,
+    includeCargoProps: true,
+    includeHeadlands: true,
   });
-  textures.push(...shell.textures);
-  root.add(shell.group);
+  root.add(world.group);
 
-  // --- PROP 1: Left Active Hex Staging Buffer & TTL=0 Dnscache Churn (`x = -3.25`) ---
-  const leftBench = new THREE.Group();
-  leftBench.position.set(-3.25, 0, 0.2);
-  root.add(leftBench);
-  leftBench.add(createContactDisc(materials, 2.05, 0.018));
+  // Left Station: Live In-Memory Scrambled Hex Staging Buffer & Zero-TTL Dnscache Churn (0x1D840100000)
+  const leftDesk = buildHarborDispatchDesk(palette, {
+    includeSkylight: false,
+    includeClerk: true,
+  });
+  leftDesk.group.position.set(-3.2, 0.28, 0.2);
+  leftDesk.group.scale.setScalar(1.0);
+  root.add(leftDesk.group);
 
-  const leftBase = new THREE.Mesh(
-    new THREE.BoxGeometry(3.65, 1.35, 1.75),
-    materials.createToonMaterial(0x3b0a18)
-  );
-  leftBase.position.y = 0.675;
-  addAnimeInkEdges(leftBase, materials.inkLineMaterial, 24);
-  leftBench.add(leftBase);
-
-  const leftTex = createPlaqueTexture(
-    '0x1D840100000 · BUFFER',
-    '56-CHAR HEX · TTL=0',
-    '#3B0A18',
-    '#E11D48',
-    '#FFE4E6'
-  );
-  textures.push(leftTex);
-
-  const leftSign = new THREE.Mesh(
-    new THREE.PlaneGeometry(3.1, 0.88),
-    new THREE.MeshBasicMaterial({ map: leftTex })
-  );
-  leftSign.position.set(0, 0.68, 0.89);
-  leftBench.add(leftSign);
-
-  const churnSlips: THREE.Mesh[] = [];
-  for (let i = 0; i < 3; i++) {
-    const s = new THREE.Mesh(
-      new THREE.BoxGeometry(0.88, 0.14, 0.44),
-      materials.createToonMaterial(0xe11d48, {
-        emissive: 0xf43f5e,
-        emissiveIntensity: 0.85,
-      })
+  // 4 Orbiting TTL=0 Crimson/Amber Dnscache Envelope Slips swirling over the left staging desk!
+  const churnSlipMat = new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    map: palette.hexSlipTexture,
+    emissive: 0xe11d48,
+    emissiveIntensity: 0.45,
+    roughness: 0.38,
+  });
+  const churnEnvelopes: THREE.Mesh[] = [];
+  for (let i = 0; i < 4; i++) {
+    const env = new THREE.Mesh(
+      new THREE.BoxGeometry(0.92, 0.34, 0.04),
+      churnSlipMat
     );
-    s.position.set(-1.05 + i * 1.05, 1.85, 0);
-    addAnimeInkEdges(s, materials.inkLineMaterial, 24);
-    leftBench.add(s);
-    churnSlips.push(s);
+    root.add(env);
+    churnEnvelopes.push(env);
   }
 
-  // Left Cutaway Glass Hood
-  const leftHoodPivot = new THREE.Group();
-  leftHoodPivot.position.set(0, 2.8, -0.88);
-  leftBench.add(leftHoodPivot);
-
-  const leftHood = new THREE.Mesh(
-    new THREE.BoxGeometry(3.55, 1.45, 1.75),
-    new THREE.MeshBasicMaterial({
-      color: 0xf43f5e,
-      transparent: true,
-      opacity: 0.22,
-      depthWrite: false,
+  // Left Brass Forensic Plaque
+  const leftPlaqueTex = createBrassPlaqueTexture(
+    '0x1D840100000 · LIVE BUFFER',
+    '56-CHAR HEX SLIPS + TTL=0 CHURN',
+    '#F43F5E',
+    textures
+  );
+  const leftPlaque = new THREE.Mesh(
+    new THREE.BoxGeometry(2.55, 0.58, 0.07),
+    new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      map: leftPlaqueTex,
+      roughness: 0.36,
+      metalness: 0.35,
     })
   );
-  leftHood.position.set(0, -0.72, 0.88);
-  leftHoodPivot.add(leftHood);
+  leftPlaque.position.set(-3.0, 0.68, 2.55);
+  leftPlaque.rotation.x = -0.26;
+  root.add(leftPlaque);
 
-  // --- PROP 2: Right Hardened RPZ Sinkhole Entry Vault (`x = +3.25`) ---
-  const rightVault = new THREE.Group();
-  rightVault.position.set(3.25, 0, 0.2);
-  root.add(rightVault);
-  rightVault.add(createContactDisc(materials, 2.05, 0.018));
+  // Right Station: Hardened RPZ Sinkhole State — Emerald-Netted Dark Offshore Lighthouse (0x1D840220000)
+  const rightLighthouse = buildOffshoreLighthouseAssembly(palette);
+  rightLighthouse.group.position.set(3.2, 0, 0.2);
+  rightLighthouse.sinkholeNet.visible = true;
+  rightLighthouse.sinkholeNet.position.y = 0.16;
+  rightLighthouse.beaconBeamA.visible = false;
+  rightLighthouse.beaconBeamB.visible = false;
+  (
+    rightLighthouse.lanternCore.material as THREE.MeshStandardMaterial
+  ).emissiveIntensity = 0.05;
+  root.add(rightLighthouse.group);
 
-  const rightBase = new THREE.Mesh(
-    new THREE.BoxGeometry(3.65, 1.35, 1.75),
-    materials.createToonMaterial(0x064e3b)
-  );
-  rightBase.position.y = 0.675;
-  addAnimeInkEdges(rightBase, materials.inkLineMaterial, 24);
-  rightVault.add(rightBase);
-
-  const rightTex = createPlaqueTexture(
-    '0x1D840220000 · RPZ',
-    'SINKHOLE 10.255.255.53',
-    '#052E16',
+  // Right Brass Forensic Plaque mounted in the foreground water
+  const rightPlaqueTex = createBrassPlaqueTexture(
+    '0x1D840220000 · RPZ SEALED',
+    'SINKHOLE 10.255.255.53 · PORT 53 DENY',
     '#10B981',
-    '#D1FAE5'
+    textures
   );
-  textures.push(rightTex);
-
-  const rightSign = new THREE.Mesh(
-    new THREE.PlaneGeometry(3.1, 0.88),
-    new THREE.MeshBasicMaterial({ map: rightTex })
+  const rightPlaque = new THREE.Mesh(
+    new THREE.BoxGeometry(2.55, 0.58, 0.07),
+    new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      map: rightPlaqueTex,
+      roughness: 0.36,
+      metalness: 0.35,
+    })
   );
-  rightSign.position.set(0, 0.68, 0.89);
-  rightVault.add(rightSign);
+  rightPlaque.position.set(3.0, 0.68, 2.55);
+  rightPlaque.rotation.x = -0.26;
+  root.add(rightPlaque);
 
-  const rpzCrystalMat = materials.createToonMaterial(0x10b981, {
-    emissive: 0x10b981,
-    emissiveIntensity: 0.65,
+  // Overhead Twin-Rail Steel & Brass Forensic Audit Gantry Spanning Both Stations
+  for (const gx of [-4.75, 4.75]) {
+    const leg = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.08, 0.11, 5.45, 10),
+      palette.wroughtIronMat
+    );
+    leg.position.set(gx, 2.72, -1.65);
+    root.add(leg);
+  }
+  const gantryRail = new THREE.Mesh(
+    new THREE.BoxGeometry(9.8, 0.18, 0.24),
+    palette.galvanizedSteelMat
+  );
+  gantryRail.position.set(0, 5.42, -1.65);
+  root.add(gantryRail);
+
+  const gantryFrontRail = new THREE.Mesh(
+    new THREE.BoxGeometry(9.8, 0.1, 0.1),
+    palette.brushedBrassMat
+  );
+  gantryFrontRail.position.set(0, 5.38, 0.25);
+  root.add(gantryFrontRail);
+
+  // Sliding Sky-Blue Forensic Scan Curtain (strictly centered at x = 0 when forensicBeamSweep === 0!)
+  const scanCarriage = new THREE.Group();
+  scanCarriage.position.set(0, 0, 0.2);
+
+  const carriageHead = new THREE.Mesh(
+    new THREE.BoxGeometry(0.46, 0.28, 2.25),
+    palette.brushedBrassMat
+  );
+  carriageHead.position.set(0, 5.35, -0.7);
+  scanCarriage.add(carriageHead);
+
+  const scanBeamMat = new THREE.MeshStandardMaterial({
+    color: 0x38bdf8,
+    emissive: 0x0284c7,
+    emissiveIntensity: 1.35,
+    transparent: true,
+    opacity: 0.32,
+    side: THREE.DoubleSide,
+    depthWrite: false,
   });
-  const rpzCrystal = new THREE.Mesh(
-    new THREE.OctahedronGeometry(0.68, 0),
-    rpzCrystalMat
+  const scanCurtain = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.14, 5.05),
+    scanBeamMat
   );
-  rpzCrystal.position.set(0, 2.15, 0);
-  addAnimeInkEdges(rpzCrystal, materials.inkLineMaterial, 24);
-  rightVault.add(rpzCrystal);
+  scanCurtain.rotation.y = Math.PI / 2;
+  scanCurtain.position.set(0, 2.75, 0);
+  scanCarriage.add(scanCurtain);
 
-  const rpzNetRing = new THREE.Mesh(
-    new THREE.CylinderGeometry(1.18, 1.28, 1.55, 12, 1, true),
-    new THREE.MeshBasicMaterial({
-      color: 0x34d399,
-      wireframe: true,
-    })
+  const scanSpine = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.04, 0.04, 5.15, 8),
+    palette.skySensorMat
   );
-  rpzNetRing.position.set(0, 2.15, 0);
-  rightVault.add(rpzNetRing);
+  scanSpine.position.set(0, 2.75, 0);
+  scanCarriage.add(scanSpine);
 
-  // Right Cutaway Glass Hood
-  const rightHoodPivot = new THREE.Group();
-  rightHoodPivot.position.set(0, 2.95, -0.88);
-  rightVault.add(rightHoodPivot);
-
-  const rightHood = new THREE.Mesh(
-    new THREE.BoxGeometry(3.55, 1.6, 1.75),
-    new THREE.MeshBasicMaterial({
-      color: 0x10b981,
-      transparent: true,
-      opacity: 0.22,
-      depthWrite: false,
-    })
+  const scanFloorGlow = new THREE.Mesh(
+    new THREE.BoxGeometry(0.16, 0.05, 4.4),
+    palette.skySensorMat
   );
-  rightHood.position.set(0, -0.8, 0.88);
-  rightHoodPivot.add(rightHood);
+  scanFloorGlow.position.set(0, 0.34, 0);
+  scanCarriage.add(scanFloorGlow);
 
-  // --- PROP 3: Sweeping Sky-Blue Memory Forensics & Zeek Reconstruction Beam ---
-  const sweepGroup = new THREE.Group();
-  sweepGroup.position.set(0, 2.2, 0.2);
-  root.add(sweepGroup);
-
-  const sweepCurtain = new THREE.Mesh(
-    new THREE.BoxGeometry(0.14, 4.4, 2.7),
-    new THREE.MeshBasicMaterial({
-      color: 0x38bdf8,
-      transparent: true,
-      opacity: 0.34,
-      depthWrite: false,
-    })
-  );
-  sweepGroup.add(sweepCurtain);
-
-  const sweepCap = new THREE.Mesh(
-    new THREE.BoxGeometry(0.55, 0.26, 2.85),
-    materials.createToonMaterial(0x38bdf8, {
-      emissive: 0x38bdf8,
-      emissiveIntensity: 0.9,
-    })
-  );
-  sweepCap.position.y = 2.25;
-  addAnimeInkEdges(sweepCap, materials.inkLineMaterial, 24);
-  sweepGroup.add(sweepCap);
+  root.add(scanCarriage);
 
   const primaryAnchor = new THREE.Object3D();
-  primaryAnchor.position.set(-3.25, 3.65, 0.25);
+  primaryAnchor.position.set(-3.2, 3.35, 0.2);
   root.add(primaryAnchor);
 
   const secondaryAnchor = new THREE.Object3D();
-  secondaryAnchor.position.set(3.25, 3.65, 0.25);
+  secondaryAnchor.position.set(3.2, 4.95, 0.2);
   root.add(secondaryAnchor);
 
   return {
@@ -221,35 +191,62 @@ export function buildDnstunMemoryDiffScene(
     defaultCameraTarget: new THREE.Vector3(0.0, 2.55, 0.0),
     primaryAnchor,
     secondaryAnchor,
-    particleCenter: new THREE.Vector3(0, 2.2, 0.2),
-    update: (timeSec, _phaseIndex, _isDark, cutawayMode: StandardCutawayMode = 'AUTO') => {
+    particleCenter: new THREE.Vector3(0.0, 2.6, 0.2),
+    update: (timeSec, _phaseIndex, _isDark, cutawayMode) => {
       const tNorm =
-        (((timeSec % DNSTUN_STEP_DURATION_SEC) + DNSTUN_STEP_DURATION_SEC) %
-          DNSTUN_STEP_DURATION_SEC) /
+        ((timeSec % DNSTUN_STEP_DURATION_SEC) + DNSTUN_STEP_DURATION_SEC) %
+        DNSTUN_STEP_DURATION_SEC /
         DNSTUN_STEP_DURATION_SEC;
-      const frame = evaluateDnstunMemoryDiffState(tNorm, cutawayMode);
+      const st = evaluateDnstunMemoryDiffState(tNorm, cutawayMode);
 
-      leftHoodPivot.rotation.x = -frame.cutawayOpen * 1.18;
-      rightHoodPivot.rotation.x = -frame.cutawayOpen * 1.18;
+      // Animated open sea & reef surf
+      palette.waterTexture.offset.set(timeSec * 0.025, timeSec * 0.015);
+      world.buoyGroup.position.y = 0.05 + Math.sin(timeSec * 2.0) * 0.06;
+      const foamScale = 1 + Math.sin(timeSec * 2.4) * 0.045;
+      rightLighthouse.surfFoamRing.scale.set(foamScale, foamScale, 1);
 
-      churnSlips.forEach((s, i) => {
-        s.position.y = 1.88 + Math.max(0, Math.sin(timeSec * 4.0 + i * 1.3)) * 0.34;
-        s.rotation.y = Math.sin(timeSec * 2.4 + i) * 0.32;
+      // Left Staging Desk: Open cutaway hood, active clerk slicing hex slips & orbiting TTL=0 Dnscache envelopes
+      leftDesk.cutawayRoof.rotation.x = -st.cutawayOpen * 1.18;
+      const chop = Math.sin(timeSec * 4.4) * 0.5 + 0.5;
+      leftDesk.guillotineArm.rotation.x = -0.06 - chop * 0.52;
+      leftDesk.clerkRightArm.rotation.x = -chop * 0.28;
+      leftDesk.ledgerSlips.forEach((slip, i) => {
+        slip.position.y =
+          1.28 +
+          st.stagingChurnPulse * (0.38 + i * 0.22) +
+          Math.sin(timeSec * 3.4 + i) * 0.08;
       });
 
-      rpzCrystal.rotation.y = timeSec * 1.3;
-      rpzNetRing.rotation.y = -timeSec * 0.65;
-      rpzCrystalMat.emissiveIntensity = 0.55 + frame.rpzSinkholeGlow * 0.85;
+      churnEnvelopes.forEach((env, i) => {
+        const a = timeSec * 1.55 + (i / 4) * Math.PI * 2;
+        env.position.set(
+          -3.55 + Math.cos(a) * 1.68,
+          2.65 + Math.sin(a * 2 + i) * 0.28,
+          0.2 + Math.sin(a) * 0.85
+        );
+        env.rotation.y = -a + Math.PI * 0.5;
+      });
 
-      sweepGroup.position.x = -4.2 + frame.forensicBeamSweep * 8.4;
+      // Forensic Scan Beam: strictly centered at x = 0 at t = 0 (forensicBeamSweep === 0), sweeps smoothly across both stations
+      const sweepX =
+        st.forensicBeamSweep <= 0.001
+          ? 0
+          : Math.sin(st.forensicBeamSweep * Math.PI * 2) * 3.85;
+      scanCarriage.position.x = sweepX;
+      scanBeamMat.opacity = 0.24 + st.forensicBeamSweep * 0.24;
+
+      // Right RPZ Sinkhole State: Rotating woven emerald harbor net keeps offshore lighthouse permanently dark
+      rightLighthouse.sinkholeNet.rotation.y = timeSec * 0.48;
+      const glowPulse = 0.85 + st.rpzSinkholeGlow * 0.75;
+      palette.emeraldRpzMat.emissiveIntensity = glowPulse;
 
       return {
-        glitchIntensity: frame.stagingChurnPulse * 0.35,
-        magicDustIntensity: 0.28 + frame.forensicBeamSweep * 0.38,
-        stasisIntensity: frame.rpzSinkholeGlow * 0.45,
-        brakeReleaseBoost: 0.16,
+        glitchIntensity: st.stagingChurnPulse * 0.34,
+        magicDustIntensity: 0.26 + st.forensicBeamSweep * 0.45,
+        stasisIntensity: 0.35 + st.rpzSinkholeGlow * 0.55,
+        brakeReleaseBoost: 0,
       };
     },
-    dispose: () => disposeStepScene(root, textures, materials),
+    dispose: () => disposeStepScene(root, textures),
   };
 }

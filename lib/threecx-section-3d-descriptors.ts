@@ -48,7 +48,7 @@ export const THREECX_SECTION_SCENES: Partial<
     ],
     accentHex: '#10B981',
     secondaryHex: '#E11D48',
-    durationSec: 20,
+    durationSec: 45,
     callouts: [
       {
         id: 'gold-press',
@@ -77,7 +77,7 @@ export const THREECX_SECTION_SCENES: Partial<
           'Lazarus pivots from X_TRADER into the 3CX build server and swaps in trojanized ffmpeg.dll and oversized d3dcompiler_47.dll.',
         accentHex: '#E11D48',
         startSec: 0,
-        endSec: 4.0,
+        endSec: 9.0,
       },
       {
         id: 1,
@@ -89,8 +89,8 @@ export const THREECX_SECTION_SCENES: Partial<
         technicalParallel:
           '3CX CI/CD signs v18.12.407 with its genuine EV Authenticode certificate, passing standard signature checks on WKS-TRD-14.',
         accentHex: '#10B981',
-        startSec: 4.0,
-        endSec: 7.6,
+        startSec: 9.0,
+        endSec: 17.1,
       },
       {
         id: 2,
@@ -102,8 +102,8 @@ export const THREECX_SECTION_SCENES: Partial<
         technicalParallel:
           'ffmpeg.dll reads 0xFEEDFACE inside d3dcompiler_47.dll and RC4-decrypts 312 KB shellcode into unbacked RWX RAM (0x000001C948200000).',
         accentHex: '#D97706',
-        startSec: 7.6,
-        endSec: 12.4,
+        startSec: 17.1,
+        endSec: 27.9,
       },
       {
         id: 3,
@@ -115,8 +115,8 @@ export const THREECX_SECTION_SCENES: Partial<
         technicalParallel:
           '3CXDesktopApp.exe fetches GitHub IconStorages/images/main/icon12.ico (EID 22/3) and parses the hidden Base64 C2 trailer past EOF.',
         accentHex: '#0284C7',
-        startSec: 12.4,
-        endSec: 16.8,
+        startSec: 27.9,
+        endSec: 37.8,
       },
       {
         id: 4,
@@ -128,8 +128,8 @@ export const THREECX_SECTION_SCENES: Partial<
         technicalParallel:
           'ICONICSTEALER reads Chrome Login Data and receives selective Gopuram C2, caught by CrowdStrike behavioral EDR.',
         accentHex: '#7C3AED',
-        startSec: 16.8,
-        endSec: 20.0,
+        startSec: 37.8,
+        endSec: 45,
       },
     ],
     cameraPresets: [
@@ -158,7 +158,7 @@ export const THREECX_SECTION_SCENES: Partial<
     ],
     accentHex: '#F59E0B',
     secondaryHex: '#10B981',
-    durationSec: 14,
+    durationSec: 24,
     callouts: [
       { id: 'arm', tag: 'BEFORE SIGNING', title: 'Covert Upstream Arm', subtitle: 'Build Server Swaps ffmpeg.dll & d3dcompiler_47.dll', tone: 'rose' },
       { id: 'press', tag: 'REAL CERTIFICATE', title: 'Gold Hologram Press', subtitle: 'Valid 3CX Ltd. Authenticode EV Seal', tone: 'emerald' },
@@ -173,7 +173,7 @@ export const THREECX_SECTION_SCENES: Partial<
         technicalParallel: 'Attackers replace ffmpeg.dll and d3dcompiler_47.dll inside the 3CX build workspace prior to installer signing.',
         accentHex: '#E11D48',
         startSec: 0,
-        endSec: 4.8,
+        endSec: 8,
       },
       {
         id: 1,
@@ -183,8 +183,8 @@ export const THREECX_SECTION_SCENES: Partial<
         storyExcerpt: 'The lid snaps shut and the brass press embosses an authentic gleaming emerald-gold factory seal right onto the top.',
         technicalParallel: 'Automated release signing applies 3CX Ltd. EV Authenticode certificate to 3CXDesktopApp.exe v18.12.407.',
         accentHex: '#F59E0B',
-        startSec: 4.8,
-        endSec: 9.6,
+        startSec: 8,
+        endSec: 16,
       },
       {
         id: 2,
@@ -194,8 +194,8 @@ export const THREECX_SECTION_SCENES: Partial<
         storyExcerpt: 'Seeing a completely real factory hologram on the outside box, the quality inspector flashes green and waves the unit out.',
         technicalParallel: 'WKS-TRD-14 installs the update cleanly; Sysmon EID 7 catches unsigned ffmpeg.dll inside the signed parent.',
         accentHex: '#10B981',
-        startSec: 9.6,
-        endSec: 14.0,
+        startSec: 16,
+        endSec: 24,
       },
     ],
     cameraPresets: [
@@ -224,7 +224,7 @@ export const THREECX_SECTION_SCENES: Partial<
     ],
     accentHex: '#D97706',
     secondaryHex: '#E11D48',
-    durationSec: 14,
+    durationSec: 24,
     callouts: [
       { id: 'gear', tag: 'SIDE-LOAD TRIGGER', title: 'Rigged Audio Gear', subtitle: 'ffmpeg.dll Reads Neighbor d3dcompiler_47.dll', tone: 'rose' },
       { id: 'core', tag: 'HIDDEN CIPHER', title: 'Cracked Amber Core', subtitle: '0xFEEDFACE RC4 -> VirtualAlloc RWX 0x000001C948200000', tone: 'amber' },
@@ -239,7 +239,7 @@ export const THREECX_SECTION_SCENES: Partial<
         technicalParallel: 'Signed 3CXDesktopApp.exe (PID 7120) loads co-located unsigned ffmpeg.dll via Windows DLL search order.',
         accentHex: '#E11D48',
         startSec: 0,
-        endSec: 4.5,
+        endSec: 8,
       },
       {
         id: 1,
@@ -249,8 +249,8 @@ export const THREECX_SECTION_SCENES: Partial<
         storyExcerpt: 'The crystal prism lifts off its base plate, exposing the glowing amber wax capsule concealed inside its oversized housing.',
         technicalParallel: 'ffmpeg.dll parses d3dcompiler_47.dll until it finds magic marker FE ED FA CE (0xFEEDFACE).',
         accentHex: '#F59E0B',
-        startSec: 4.5,
-        endSec: 9.2,
+        startSec: 8,
+        endSec: 16,
       },
       {
         id: 2,
@@ -260,8 +260,8 @@ export const THREECX_SECTION_SCENES: Partial<
         storyExcerpt: 'A luminous golden ring unspools upward until an unattached holographic radio hovers mid-air inside the phone bay.',
         technicalParallel: 'RC4 decrypts 312 KB SmoothOperator shellcode into unbacked MEM_PRIVATE RWX memory at 0x000001C948200000.',
         accentHex: '#0284C7',
-        startSec: 9.2,
-        endSec: 14.0,
+        startSec: 16,
+        endSec: 24,
       },
     ],
     cameraPresets: [
@@ -290,7 +290,7 @@ export const THREECX_SECTION_SCENES: Partial<
     ],
     accentHex: '#0284C7',
     secondaryHex: '#E11D48',
-    durationSec: 12,
+    durationSec: 24,
     callouts: [
       { id: 'wall', tag: 'PUBLIC DEAD-DROP', title: 'Framed Gallery Tiles', subtitle: 'GitHub IconStorages/images/main/icon12.ico', tone: 'sky' },
       { id: 'strip', tag: 'HIDDEN FOOTER', title: 'Peeled Red Border Strip', subtitle: 'Encrypted Base64 C2 URL Past Image EOF', tone: 'rose' },
@@ -305,7 +305,7 @@ export const THREECX_SECTION_SCENES: Partial<
         technicalParallel: '3CXDesktopApp.exe queries raw.githubusercontent.com/IconStorages/images/main/icon12.ico (Sysmon EID 22).',
         accentHex: '#0284C7',
         startSec: 0,
-        endSec: 4,
+        endSec: 8,
       },
       {
         id: 1,
@@ -315,8 +315,8 @@ export const THREECX_SECTION_SCENES: Partial<
         storyExcerpt: 'Portrait tile four tilts slightly forward as a glowing red paper strip peels cleanly away beneath its bottom wooden edge.',
         technicalParallel: 'Loader skips valid ICO image bytes and extracts the encrypted Base64 string appended after image EOF.',
         accentHex: '#E11D48',
-        startSec: 4,
-        endSec: 8,
+        startSec: 8,
+        endSec: 16,
       },
       {
         id: 2,
@@ -326,8 +326,8 @@ export const THREECX_SECTION_SCENES: Partial<
         storyExcerpt: 'With the secret coordinates peeled free, the desk telephone locks onto its hidden external control destination.',
         technicalParallel: 'Decoded Base64 resolves akamaitechcloudservices[.]com for Stage-2 HTTPS staging (Sysmon EID 3).',
         accentHex: '#F59E0B',
-        startSec: 8,
-        endSec: 12,
+        startSec: 16,
+        endSec: 24,
       },
     ],
     cameraPresets: [
@@ -356,7 +356,7 @@ export const THREECX_SECTION_SCENES: Partial<
     ],
     accentHex: '#7C3AED',
     secondaryHex: '#E11D48',
-    durationSec: 12,
+    durationSec: 24,
     callouts: [
       { id: 'cards', tag: 'ANOMALOUS ACCESS', title: 'Siphoned Desk Keycards', subtitle: 'Signed VoIP App Reading Chrome Login Data', tone: 'sky' },
       { id: 'vip', tag: 'SELECTIVE STAGE 2', title: 'Crimson VIP Vault', subtitle: 'Gopuram Backdoor + CrowdStrike Behavioral Catch', tone: 'rose' },
@@ -371,7 +371,7 @@ export const THREECX_SECTION_SCENES: Partial<
         technicalParallel: 'ICONICSTEALER inside 3CXDesktopApp.exe (PID 7120) opens Chrome and Edge User Data\\Default\\Login Data.',
         accentHex: '#38BDF8',
         startSec: 0,
-        endSec: 4,
+        endSec: 8,
       },
       {
         id: 1,
@@ -381,8 +381,8 @@ export const THREECX_SECTION_SCENES: Partial<
         storyExcerpt: 'Recognizing a high-value trading office, an elevated golden-crowned crimson vault opens a dedicated line right into the phone.',
         technicalParallel: 'Lazarus C2 selectively deploys the Stage-2 Gopuram modular backdoor to crypto and financial enterprises.',
         accentHex: '#E11D48',
-        startSec: 4,
-        endSec: 8,
+        startSec: 8,
+        endSec: 16,
       },
       {
         id: 2,
@@ -392,8 +392,8 @@ export const THREECX_SECTION_SCENES: Partial<
         storyExcerpt: 'Even with a genuine gold seal on the phone, the overhead watch flashes alert because a desk telephone has zero reason to raid a password tray.',
         technicalParallel: 'CrowdStrike Falcon OverWatch alerts on signed 3CXDesktopApp.exe reading Chromium vaults and beaconing to Gopuram C2.',
         accentHex: '#7C3AED',
-        startSec: 8,
-        endSec: 12,
+        startSec: 16,
+        endSec: 24,
       },
     ],
     cameraPresets: [
@@ -422,7 +422,7 @@ export const THREECX_SECTION_SCENES: Partial<
     ],
     accentHex: '#E11D48',
     secondaryHex: '#F59E0B',
-    durationSec: 12,
+    durationSec: 24,
     callouts: [
       { id: 'clean-prism', tag: 'EXPECTED BASELINE', title: 'Clean Stock Prism', subtitle: 'Standard Microsoft d3dcompiler_47.dll · Clean EOF', tone: 'emerald' },
       { id: 'dirty-prism', tag: 'FORENSIC PROOF', title: 'Amber Trailer + Floating Core', subtitle: '0xFEEDFACE Overlay -> Unbacked RWX 0x000001C948200000', tone: 'rose' },
@@ -437,7 +437,7 @@ export const THREECX_SECTION_SCENES: Partial<
         technicalParallel: 'Legitimate Microsoft d3dcompiler_47.dll carries clean Direct3D sections and valid catalog signature with no overlay.',
         accentHex: '#10B981',
         startSec: 0,
-        endSec: 4,
+        endSec: 8,
       },
       {
         id: 1,
@@ -447,8 +447,8 @@ export const THREECX_SECTION_SCENES: Partial<
         storyExcerpt: 'The scanning laser sweeps right and flags an extra amber wax block bolted directly under the oversized prism.',
         technicalParallel: 'Trojanized d3dcompiler_47.dll @ 0x7FF8A1000000 appends magic marker FE ED FA CE followed by 312 KB RC4 ciphertext.',
         accentHex: '#F59E0B',
-        startSec: 4,
-        endSec: 8,
+        startSec: 8,
+        endSec: 16,
       },
       {
         id: 2,
@@ -458,8 +458,8 @@ export const THREECX_SECTION_SCENES: Partial<
         storyExcerpt: 'Beside the tampered prism, a spinning crimson core hovers freely in mid-air with zero pedestal holding it up.',
         technicalParallel: 'Unbacked MEM_PRIVATE RWX allocations at 0x000001C948200000 (loader) and 0x000001C948280000 (ICONICSTEALER/Gopuram).',
         accentHex: '#E11D48',
-        startSec: 8,
-        endSec: 12,
+        startSec: 16,
+        endSec: 24,
       },
     ],
     cameraPresets: [

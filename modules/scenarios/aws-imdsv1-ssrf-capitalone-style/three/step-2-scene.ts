@@ -1,139 +1,145 @@
 import * as THREE from 'three';
-import {
-  addAnimeInkEdges,
-  type AnimeMaterialLibrary,
-} from '@/components/three/anime-toon-materials';
+import type { AnimeMaterialLibrary } from '@/components/three/anime-toon-materials';
 import type { StandardCutawayMode } from '@/lib/section-3d-registry';
 import type { BespokeSection3DScene } from '@/modules/scenarios/process-hollowing/three/step-scene-builders';
-import {
-  buildStepRoomShell,
-  createContactDisc,
-  createPlaqueTexture,
-  disposeStepScene,
-} from '@/components/three/step-stage-primitives';
+import { disposeStepScene } from '@/components/three/step-stage-primitives';
 import { IMDS_STEP_DURATION_SEC, evaluateImdsStep2State } from '../choreography';
+import {
+  addConciergeContactShadow,
+  buildConciergeLobbyArchitecture,
+  buildPbrKeycardKiosk,
+  createConciergePbrPalette,
+  createConciergePlaqueTexture,
+  createConciergeTelemetryTexture,
+} from './pbr-concierge-assets';
 
 export function buildImdsStep2Scene(
-  materials: AnimeMaterialLibrary
+  _materials: AnimeMaterialLibrary,
+  isSoftwareGl = false
 ): BespokeSection3DScene {
   const root = new THREE.Group();
   const textures: THREE.Texture[] = [];
+  const palette = createConciergePbrPalette(textures);
 
-  const shell = buildStepRoomShell(materials, {
-    floorColor: 0x0e1824,
-    floorTrimHex: 0xf59e0b,
-    wallColor: 0x192536,
-    pillarColor: 0x263950,
-    gridColor: 0x2b415c,
-    signTitle: 'STEP 2 · UNAUTHENTICATED IMDSV1 STS CREDENTIAL HARVEST',
-    signSubtitle: 'GET /IAM/SECURITY-CREDENTIALS/ISRM-WAF-ROLE -> 1,342B JSON (0 CLOUDTRAIL)',
-    signBgHex: '#201506',
-    signBorderHex: '#F59E0B',
-    signTitleHex: '#FEF3C7',
-    signSubHex: '#FCD34D',
-    width: 15.0,
-    depth: 10.4,
-    wallZ: -3.5,
+  buildConciergeLobbyArchitecture(root, palette, 16.4, 11.0, 6.2);
+
+  const plaqueTex = createConciergePlaqueTexture(
+    'STEP 2 · UNAUTHENTICATED IMDSv1 STS HARVEST',
+    'GET .../ISRM-WAF-ROLE → 6-HOUR STS ACCESSKEYID + TOKEN',
+    textures
+  );
+  const plaque = new THREE.Mesh(
+    new THREE.PlaneGeometry(7.2, 1.16),
+    new THREE.MeshStandardMaterial({ map: plaqueTex, roughness: 0.34, metalness: 0.3 })
+  );
+  plaque.position.set(0, 5.18, -4.64);
+  root.add(plaque);
+
+  // Left: Role Request Relay Pedestal
+  const relayGroup = new THREE.Group();
+  relayGroup.position.set(-4.1, 0, 0.25);
+  addConciergeContactShadow(relayGroup, palette.contactShadowTex, 2.6, 2.0);
+  const relayBase = new THREE.Mesh(new THREE.BoxGeometry(1.85, 1.55, 1.25), palette.walnutWood);
+  relayBase.position.y = 0.775;
+  relayBase.castShadow = !isSoftwareGl;
+  relayGroup.add(relayBase);
+  const leverPivot = new THREE.Group();
+  leverPivot.position.set(0, 1.62, 0);
+  const leverArm = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.1, 12), palette.brushedBrass);
+  leverArm.position.y = 0.55;
+  leverPivot.add(leverArm);
+  const leverKnob = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 12), palette.crimsonLacquer);
+  leverKnob.position.y = 1.12;
+  leverPivot.add(leverKnob);
+  relayGroup.add(leverPivot);
+  root.add(relayGroup);
+
+  // Center: Brass Keycard Dispenser Kiosk
+  const kiosk = buildPbrKeycardKiosk(palette, isSoftwareGl);
+  kiosk.group.position.set(0, 0, 0.25);
+  addConciergeContactShadow(kiosk.group, palette.contactShadowTex, 3.6, 2.4);
+  root.add(kiosk.group);
+
+  // Right: Silent Exit Chute & Envelope Tray (Zero CloudTrail)
+  const chuteGroup = new THREE.Group();
+  chuteGroup.position.set(4.2, 0, 0.25);
+  addConciergeContactShadow(chuteGroup, palette.contactShadowTex, 2.8, 2.0);
+  const chuteBody = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.85, 1.32), palette.anodizedBronze);
+  chuteBody.position.y = 0.925;
+  chuteBody.castShadow = !isSoftwareGl;
+  chuteGroup.add(chuteBody);
+  const trayLip = new THREE.Mesh(new THREE.BoxGeometry(2.26, 0.12, 1.48), palette.brushedBrass);
+  trayLip.position.y = 1.9;
+  chuteGroup.add(trayLip);
+  const waxSealMat = new THREE.MeshStandardMaterial({
+    color: 0xf59e0b,
+    emissive: 0xd97706,
+    emissiveIntensity: 0.45,
+    roughness: 0.25,
+    metalness: 0.75,
   });
-  textures.push(...shell.textures);
-  root.add(shell.group);
+  const waxSeal = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.14, 20), waxSealMat);
+  waxSeal.position.set(0, 2.06, 0);
+  chuteGroup.add(waxSeal);
+  root.add(chuteGroup);
 
-  const kiosk = new THREE.Group();
-  kiosk.position.set(0, 0, 0.25);
-  root.add(kiosk);
-  kiosk.add(createContactDisc(materials, 2.25, 0.018));
-
-  const body = new THREE.Mesh(
-    new THREE.BoxGeometry(3.6, 2.4, 1.7),
-    materials.createToonMaterial(0x78350f)
+  // Back wall STS JSON screen
+  const screenTex = createConciergeTelemetryTexture(
+    'IMDSV1 HTTP 200 · 1,342 BYTES',
+    [
+      { text: 'AccessKeyId:     ASIA5LABEXAMPLE9Q2W', color: '#fde68a' },
+      { text: 'SecretAccessKey: wJalrXUtnFEMI/K7MDENG...', color: '#fda4af' },
+      { text: 'SessionToken:    IQoJb3JpZ2luX2Vj... (6H)', color: '#7dd3fc' },
+      { text: 'CloudTrail Log:  NONE (LOCAL LINK-LOCAL)', color: '#fb7185' },
+    ],
+    'ROSE',
+    textures
   );
-  body.position.y = 1.2;
-  addAnimeInkEdges(body, materials.inkLineMaterial, 24);
-  kiosk.add(body);
-
-  const kTex = createPlaqueTexture('IMDSv1 KEYCARD KIOSK', 'No PUT Token Required', '#2E1905', '#F59E0B', '#FEF08A');
-  textures.push(kTex);
-  const kFace = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 0.9), new THREE.MeshBasicMaterial({ map: kTex }));
-  kFace.position.set(0, 1.3, 0.87);
-  kiosk.add(kFace);
-
-  const hoodPivot = new THREE.Group();
-  hoodPivot.position.set(0, 2.4, -0.85);
-  kiosk.add(hoodPivot);
-  const hood = new THREE.Mesh(
-    new THREE.BoxGeometry(3.5, 1.25, 1.65),
-    new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.22, depthWrite: false })
+  const monFrame = new THREE.Mesh(new THREE.BoxGeometry(4.6, 2.12, 0.16), palette.anodizedBronze);
+  monFrame.position.set(0, 3.22, -4.75);
+  root.add(monFrame);
+  const monFace = new THREE.Mesh(
+    new THREE.PlaneGeometry(4.36, 1.9),
+    new THREE.MeshStandardMaterial({ map: screenTex, roughness: 0.28, metalness: 0.1 })
   );
-  hood.position.set(0, -0.62, 0.85);
-  hoodPivot.add(hood);
-
-  const keycard = new THREE.Mesh(
-    new THREE.BoxGeometry(1.5, 0.16, 0.88),
-    materials.createToonMaterial(0xfbbf24, { emissive: 0xf59e0b, emissiveIntensity: 0.9 })
-  );
-  keycard.position.set(0, 2.55, 0.3);
-  addAnimeInkEdges(keycard, materials.inkLineMaterial, 24);
-  kiosk.add(keycard);
-
-  const leftMon = new THREE.Group();
-  leftMon.position.set(-4.3, 0, 0.25);
-  root.add(leftMon);
-  leftMon.add(createContactDisc(materials, 1.2, 0.018));
-  const lBox = new THREE.Mesh(new THREE.BoxGeometry(1.9, 2.2, 1.0), materials.createToonMaterial(0x1e293b));
-  lBox.position.y = 1.1;
-  addAnimeInkEdges(lBox, materials.inkLineMaterial, 24);
-  leftMon.add(lBox);
-  const lTex = createPlaqueTexture('STS BUNDLE', 'ASIA5LABEXAMPLE9Q2W', '#3B0A18', '#E11D48', '#FFE4E6');
-  textures.push(lTex);
-  const lFace = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.88), new THREE.MeshBasicMaterial({ map: lTex }));
-  lFace.position.set(0, 1.45, 0.52);
-  leftMon.add(lFace);
-
-  const rightMon = new THREE.Group();
-  rightMon.position.set(4.3, 0, 0.25);
-  root.add(rightMon);
-  rightMon.add(createContactDisc(materials, 1.2, 0.018));
-  const rBox = new THREE.Mesh(new THREE.BoxGeometry(1.9, 2.2, 1.0), materials.createToonMaterial(0x1e293b));
-  rBox.position.y = 1.1;
-  addAnimeInkEdges(rBox, materials.inkLineMaterial, 24);
-  rightMon.add(rBox);
-  const rTex = createPlaqueTexture('CLOUDTRAIL LOGS', '0 EVENTS ON IMDS READ', '#082F49', '#38BDF8', '#E0F2FE');
-  textures.push(rTex);
-  const rFace = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.88), new THREE.MeshBasicMaterial({ map: rTex }));
-  rFace.position.set(0, 1.45, 0.52);
-  rightMon.add(rFace);
+  monFace.position.set(0, 3.22, -4.65);
+  root.add(monFace);
 
   const primaryAnchor = new THREE.Object3D();
-  primaryAnchor.position.set(0, 3.1, 0.4);
+  primaryAnchor.position.set(0, 3.55, 0.35);
   root.add(primaryAnchor);
   const secondaryAnchor = new THREE.Object3D();
-  secondaryAnchor.position.set(4.1, 2.5, 0.3);
+  secondaryAnchor.position.set(4.2, 2.95, 0.35);
   root.add(secondaryAnchor);
 
   return {
     root,
-    defaultCameraPos: new THREE.Vector3(0.0, 4.3, 12.6),
-    defaultCameraTarget: new THREE.Vector3(0.0, 2.35, 0.0),
+    defaultCameraPos: new THREE.Vector3(0.0, 4.6, 13.4),
+    defaultCameraTarget: new THREE.Vector3(0.0, 2.1, -0.2),
     primaryAnchor,
     secondaryAnchor,
-    particleCenter: new THREE.Vector3(0, 2.3, 0.25),
-    update: (timeSec, _phaseIndex, _isDark, cutawayMode: StandardCutawayMode = 'AUTO') => {
+    particleCenter: new THREE.Vector3(0, 2.1, 0.25),
+    update: (timeSec, _p, _d, cutawayMode: StandardCutawayMode = 'AUTO') => {
       const tNorm =
         (((timeSec % IMDS_STEP_DURATION_SEC) + IMDS_STEP_DURATION_SEC) % IMDS_STEP_DURATION_SEC) /
         IMDS_STEP_DURATION_SEC;
       const frame = evaluateImdsStep2State(tNorm, cutawayMode);
-      hoodPivot.rotation.x = -frame.cutawayOpen * 1.1;
-      keycard.position.y = 2.55 + frame.keycardEjectHeight * 1.05;
-      keycard.rotation.y = Math.sin(timeSec * 2.4) * 0.35;
-      (keycard.material as THREE.MeshToonMaterial).emissiveIntensity =
-        0.5 + frame.tokenEnvelopeGlow * 0.9;
+
+      leverPivot.rotation.z = -frame.kioskRequestProgress * 0.72;
+      kiosk.cutawayHoodPivot.rotation.x = -frame.cutawayOpen * 1.1;
+      kiosk.brassKeycard.position.y = 1.74 + frame.keycardEjectHeight * 1.15;
+      kiosk.brassKeycard.position.x = frame.tokenEnvelopeGlow * 4.15;
+      kiosk.brassKeycard.rotation.y = frame.tokenEnvelopeGlow * Math.PI * 0.5;
+      waxSealMat.emissiveIntensity = 0.35 + frame.tokenEnvelopeGlow * 1.15;
+      waxSeal.rotation.y = timeSec * 1.2;
+
       return {
-        glitchIntensity: frame.kioskRequestProgress * 0.25,
-        magicDustIntensity: 0.25 + frame.keycardEjectHeight * 0.45,
-        stasisIntensity: frame.tokenEnvelopeGlow * 0.3,
-        brakeReleaseBoost: 0.16,
+        glitchIntensity: frame.keycardEjectHeight * 0.26,
+        magicDustIntensity: 0.22 + frame.tokenEnvelopeGlow * 0.32,
+        stasisIntensity: 0.1,
+        brakeReleaseBoost: frame.kioskRequestProgress * 0.25,
       };
     },
-    dispose: () => disposeStepScene(root, textures, materials),
+    dispose: () => disposeStepScene(root, textures),
   };
 }
