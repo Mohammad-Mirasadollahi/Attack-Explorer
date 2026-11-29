@@ -12,38 +12,38 @@ const BEATS = [
   {
     id: 0,
     tag: '01',
-    title: 'On the surface, clean and backdoored Orion DLLs share identical certificates and metadata',
-    story: 'Side by side under normal light, both bronze printing plates look indistinguishable.',
-    technical: 'Both assemblies carry valid SolarWinds Authenticode signatures, matching namespaces, and clean PDB links.',
+    title: 'Left baseline BusinessLayer.dll (960 KB @ 0x7FF8D4100000) and right trojanized DLL carry identical gold seals',
+    story: 'Both royal-sealed brass plates rest side by side carrying the exact same golden wax crest on their lids.',
+    technical: 'Clean 960 KB build executes RefreshInternal() cleanly alongside verified SLSA-3 posture (0x000001A420190000).',
   },
   {
     id: 1,
     tag: '02',
-    title: 'Disassembling MSIL reveals an extra background thread hook inside RefreshInternal()',
-    story: 'Under an X-ray bench lamp, an unauthorized hidden gear assembly glows inside the right plate.',
-    technical: 'IL diff flags a single added call to OrionImprovementBusinessLayer.Initialize() spawning the SUNBURST thread.',
+    title: 'Emerald caliper sweep exposes OrionImprovementBusinessLayer.Initialize() at 0x000001A420100000',
+    story: 'As the emerald inspection gantry glides right, a glowing crimson gear flares straight out of the tampered plate.',
+    technical: 'Trojanized 1,024 KB DLL (0x7FF8D4220000) maps 128 KB R-X MSIL: 4F 72 69 6F 6E... OrionImprovement + FNV-1a blocklist.',
   },
   {
     id: 2,
     tag: '03',
-    title: 'Static string & FNV-1a hash tables expose the 4,000-line backdoor and AV/EDR blocklist',
-    story: 'Magnifying the hidden gears shows dozens of security-tool watchdogs engraved on an exclusion dial.',
-    technical: 'SUNBURST hashes running process/service/driver names with FNV-1a+XOR to stay dormant on security-monitored hosts.',
+    title: 'On selected targets, TEARDROP maps an unbacked 256 KB RWX Beacon region at 0x000001A420140000',
+    story: 'Floating beside the hidden gear sits a memory-only crimson thief decoded directly from a counterfeit picture.',
+    technical: 'Unbacked RWX memory holds 54 45 41 52 44 52 4F 50 5F 4D 45 4D 5F 42 43 4E (TEARDROP_MEM_BCN) pivoting to ADFS-01.',
   },
   {
     id: 3,
     tag: '04',
-    title: 'Reproducible MSIL diffing and YARA rules catch supply-chain implants before rollout',
-    story: 'Automated plate-to-blueprint inspection stops trojanized releases at the factory door.',
-    technical: 'Match ilspy/dnSpy AST diffs and YARA SUNBURST signatures against known-good Git builds.',
+    title: 'Reproducible SLSA-3 build diffs and YARA MSIL byte scans defeat trusted-signature evasion',
+    story: 'Checking every engraved tooth beneath the wax seal stops tampered releases before they ever leave the foundry.',
+    technical: 'Compare shipped DLLs against SLSA_L3_VERIFIED hashes (0x000001A420190000) and run YARA MSIL + RWX memory hunts.',
   },
 ];
 
 const CAMERAS = [
   { id: 'WIDE', transform: 'scale(1)' },
-  { id: 'CLEAN IL', transform: 'scale(1.24) translate(100px, -20px)' },
-  { id: 'SUNBURST IL', transform: 'scale(1.24) translate(-100px, -20px)' },
-  { id: 'YARA DIFF', transform: 'scale(1.24) translate(-40px, -110px)' },
+  { id: 'CLEAN 960KB', transform: 'scale(1.22) translate(105px, -10px)' },
+  { id: 'SUNBURST IL', transform: 'scale(1.22) translate(-105px, -10px)' },
+  { id: 'YARA & SLSA', transform: 'scale(1.22) translate(-35px, -115px)' },
 ];
 
 export function SunburstMemoryIlDiffClip() {
@@ -51,24 +51,30 @@ export function SunburstMemoryIlDiffClip() {
     const q = (sel: string) => root.querySelectorAll(sel);
     const tl = gsap.timeline();
 
-    tl.set(q('.sunbm-scan'), { x: -240, opacity: 0.7 });
-    tl.set(q('.sunbm-hook'), { opacity: 0.2, scale: 0.96, transformOrigin: '240px 44px' });
-    tl.set(q('.sunbm-hash'), { opacity: 0.2, y: 12 });
+    tl.set(q('.sunbm-caliper-head'), { x: -290 });
+    tl.set(q('.sunbm-clean-box'), { opacity: 0.45 });
+    tl.set(q('.sunbm-hook-region'), { opacity: 0.2, scale: 0.96, transformOrigin: '50% 50%' });
+    tl.set(q('.sunbm-rwx-region'), { opacity: 0.18, y: 12 });
     tl.set(q('.sunbm-bar'), { opacity: 0.25, y: 12 });
 
+    // Beat 0: Caliper inspects left Clean 960 KB baseline plate
     tl.addLabel('b0').call(() => setBeat(0), [], 'b0');
-    tl.to(q('.sunbm-scan'), { x: 0, duration: clipPace.travel, ease: 'power2.inOut' }, 'b0');
+    tl.to(q('.sunbm-clean-box'), { opacity: 1, duration: 0.55, ease: 'power2.out' }, 'b0');
+    tl.to(q('.sunbm-caliper-head'), { x: 0, duration: clipPace.travel, ease: 'power2.inOut' }, 'b0');
     tl.to({}, { duration: clipPace.hold });
 
+    // Beat 1: Caliper sweeps right -> exposes 0x000001A420100000 OrionImprovementBusinessLayer MSIL hook
     tl.addLabel('b1').call(() => setBeat(1), [], 'b1');
-    tl.to(q('.sunbm-scan'), { x: 240, duration: clipPace.travel, ease: 'power2.inOut' }, 'b1');
-    tl.to(q('.sunbm-hook'), { opacity: 1, scale: 1, duration: clipPace.teach, ease: 'back.out(1.4)' }, 'b1+=0.2');
+    tl.to(q('.sunbm-caliper-head'), { x: 290, duration: clipPace.travel, ease: 'power2.inOut' }, 'b1');
+    tl.to(q('.sunbm-hook-region'), { opacity: 1, scale: 1, duration: clipPace.teach * 0.8, ease: 'back.out(1.4)' }, 'b1+=0.25');
     tl.to({}, { duration: clipPace.hold });
 
+    // Beat 2: Unbacked 256 KB RWX TEARDROP Beacon region lights up at 0x000001A420140000
     tl.addLabel('b2').call(() => setBeat(2), [], 'b2');
-    tl.to(q('.sunbm-hash'), { opacity: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'b2');
+    tl.to(q('.sunbm-rwx-region'), { opacity: 1, y: 0, duration: clipPace.teach * 0.85, ease: 'back.out(1.4)' }, 'b2');
     tl.to({}, { duration: clipPace.hold });
 
+    // Beat 3: YARA + SLSA-3 verdict bar
     tl.addLabel('b3').call(() => setBeat(3), [], 'b3');
     tl.to(q('.sunbm-bar'), { opacity: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'b3');
     tl.to({}, { duration: clipPace.end });
@@ -88,127 +94,163 @@ export function SunburstMemoryIlDiffClip() {
         viewBox="0 0 1200 640"
         className="block h-full w-full"
         role="img"
-        aria-label="MSIL binary diff comparing clean SolarWinds.Orion.Core.BusinessLayer.dll against SUNBURST trojanized build"
+        aria-label="Virtual memory and MSIL bytecode comparison between clean 960 KB BusinessLayer.dll at 0x7FF8D4100000 and trojanized 1024 KB SUNBURST DLL with OrionImprovementBusinessLayer and TEARDROP RWX Beacon"
       >
         <defs>
           <linearGradient id="sunbm-slate" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#1e293b" />
-            <stop offset="100%" stopColor="#0b1220" />
+            <stop offset="100%" stopColor="#09101d" />
+          </linearGradient>
+          <linearGradient id="sunbm-gold" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#fef08a" />
+            <stop offset="55%" stopColor="#eab308" />
+            <stop offset="100%" stopColor="#854d0e" />
           </linearGradient>
         </defs>
 
         <FilmBackdrop prefix="sunbm" />
 
-        <text x="28" y="30" fill="#94a3b8" fontSize="12" fontFamily={FONT} letterSpacing="0.12em">
-          .NET MSIL FORENSIC DIFF · CLEAN BUILD VS. SUNBURST TROJANIZED DLL
+        {/* Header */}
+        <text x="32" y="32" fill="#94a3b8" fontSize="12" fontWeight="700" fontFamily={FONT} letterSpacing="0.08em">
+          VIRTUAL MEMORY &amp; .NET MSIL DIFF · CLEAN 960 KB VS. TROJANIZED 1,024 KB
         </text>
-        <text x="1172" y="30" textAnchor="end" fill="#64748b" fontSize="12" fontFamily={FONT}>
-          ILSPY AST DIFF · FNV-1A TABLE
-        </text>
-
-        {/* Left Panel: Clean Assembly */}
-        <rect x="48" y="96" width="516" height="378" rx="16" fill="url(#sunbm-slate)" stroke="#22c55e" strokeWidth="2.4" />
-        <rect x="66" y="110" width="480" height="34" rx="6" fill="#052e16" stroke="#22c55e" strokeWidth="1.2" />
-        <text x="306" y="132" textAnchor="middle" fill="#86efac" fontSize="12" fontWeight="700" fontFamily={FONT}>
-          CLEAN GIT BUILD · InventoryManager.RefreshInternal()
+        <text x="1168" y="32" textAnchor="end" fill="#34d399" fontSize="11.5" fontWeight="700" fontFamily={FONT}>
+          BUSINESSLAYERHOST.EXE (PID 4120)
         </text>
 
-        <rect x="68" y="164" width="476" height="148" rx="10" fill="#090f1a" stroke="#334155" strokeWidth="1.6" />
-        <text x="86" y="194" fill="#94a3b8" fontSize="11" fontFamily={FONT}>
-          IL_0000: ldarg.0
-        </text>
-        <text x="86" y="220" fill="#86efac" fontSize="11" fontFamily={FONT}>
-          IL_0001: call instance void Base::Refresh()
-        </text>
-        <text x="86" y="246" fill="#94a3b8" fontSize="11" fontFamily={FONT}>
-          IL_0006: ldc.i4.1
-        </text>
-        <text x="86" y="272" fill="#94a3b8" fontSize="11" fontFamily={FONT}>
-          IL_0007: stfld bool isRefreshed
-        </text>
-        <text x="86" y="298" fill="#86efac" fontSize="11" fontFamily={FONT}>
-          IL_000C: ret  // Zero background threads spawned
-        </text>
-
-        <rect x="68" y="330" width="476" height="124" rx="10" fill="#052e16" stroke="#22c55e" strokeWidth="1.4" />
-        <text x="306" y="362" textAnchor="middle" fill="#86efac" fontSize="11.5" fontWeight="700" fontFamily={FONT}>
-          VERIFIED BASELINE CHARACTERISTICS
-        </text>
-        <text x="306" y="390" textAnchor="middle" fill="#e2e8f0" fontSize="10.5" fontFamily={FONT}>
-          Authenticode: Valid · Size: 984 KB
-        </text>
-        <text x="306" y="416" textAnchor="middle" fill="#cbd5e1" fontSize="10.5" fontFamily={FONT}>
-          No OrionImprovementBusinessLayer class present
-        </text>
-
-        {/* Right Panel: Trojanized Assembly */}
-        <rect x="636" y="96" width="516" height="378" rx="16" fill="url(#sunbm-slate)" stroke="#f43f5e" strokeWidth="2.4" />
-        <rect x="654" y="110" width="480" height="34" rx="6" fill="#450a0a" stroke="#f43f5e" strokeWidth="1.2" />
-        <text x="894" y="132" textAnchor="middle" fill="#fda4af" fontSize="12" fontWeight="700" fontFamily={FONT}>
-          SHIPPED DLL · +SUNBURST MSIL IMPLANT
-        </text>
-
-        <rect x="656" y="164" width="476" height="148" rx="10" fill="#090f1a" stroke="#e11d48" strokeWidth="1.8" />
-        <text x="674" y="194" fill="#94a3b8" fontSize="11" fontFamily={FONT}>
-          IL_0000: ldarg.0
-        </text>
-        <text x="674" y="220" fill="#cbd5e1" fontSize="11" fontFamily={FONT}>
-          IL_0001: call instance void Base::Refresh()
-        </text>
-
-        <g transform="translate(664, 232)">
-          <g className="sunbm-hook">
-            <rect x="0" y="0" width="460" height="68" rx="8" fill="#450a0a" stroke="#fb7185" strokeWidth="2" />
-            <text x="14" y="26" fill="#fef08a" fontSize="11" fontWeight="700" fontFamily={FONT}>
-              + IL_0006: newobj ThreadStart(Initialize)
+        {/* OVERHEAD EMERALD VERIFICATION CALIPER RAIL (y=50..96) */}
+        <rect x="44" y="54" width="1112" height="14" rx="7" fill="#1e293b" stroke="#475569" strokeWidth="1.5" />
+        <g transform="translate(600, 48)">
+          <g className="sunbm-caliper-head">
+            <rect x="-86" y="0" width="172" height="28" rx="6" fill="#059669" stroke="#6ee7b7" strokeWidth="2" />
+            <text x="0" y="18" textAnchor="middle" fill="#ecfdf5" fontSize="10.2" fontWeight="800" fontFamily={FONT}>
+              EMERALD CALIPER SCAN
             </text>
-            <text x="14" y="50" fill="#fda4af" fontSize="10.5" fontWeight="700" fontFamily={FONT}>
-              + call OrionImprovementBusinessLayer::Initialize()
+            <rect x="-4" y="28" width="8" height="416" fill="#34d399" opacity="0.34" />
+          </g>
+        </g>
+
+        {/* LEFT BENCH: CLEAN BASELINE PLATE (960 KB · 0x7FF8D4100000) */}
+        <g transform="translate(36, 98)">
+          <g className="sunbm-clean-box">
+            <rect x="0" y="0" width="532" height="388" rx="16" fill="url(#sunbm-slate)" stroke="#22c55e" strokeWidth="2.4" />
+            <rect x="16" y="14" width="388" height="32" rx="6" fill="#052e16" stroke="#22c55e" strokeWidth="1.2" />
+            <text x="210" y="35" textAnchor="middle" fill="#86efac" fontSize="11.5" fontWeight="700" fontFamily={FONT}>
+              CLEAN BASELINE · 960 KB · 0x7FF8D4100000
+            </text>
+            {/* Matching Valid Gold Seal Badge */}
+            <rect x="414" y="14" width="102" height="32" rx="6" fill="url(#sunbm-gold)" stroke="#fef9c3" strokeWidth="1.4" />
+            <text x="465" y="34" textAnchor="middle" fill="#1c1917" fontSize="10" fontWeight="800" fontFamily={FONT}>
+              VALID SEAL
+            </text>
+
+            {/* Clean MSIL Disassembly Block */}
+            <rect x="18" y="60" width="496" height="148" rx="10" fill="#090f1a" stroke="#334155" strokeWidth="1.6" />
+            <text x="34" y="84" fill="#86efac" fontSize="11" fontWeight="700" fontFamily={FONT}>
+              InventoryManager.RefreshInternal() · CLEAN MSIL
+            </text>
+            <text x="34" y="110" fill="#94a3b8" fontSize="10.6" fontFamily={FONT}>
+              IL_0000: ldarg.0
+            </text>
+            <text x="34" y="134" fill="#cbd5e1" fontSize="10.6" fontFamily={FONT}>
+              IL_0001: call instance void Base::Refresh()
+            </text>
+            <text x="34" y="158" fill="#94a3b8" fontSize="10.6" fontFamily={FONT}>
+              IL_0006: ldc.i4.1  |  stfld bool isRefreshed
+            </text>
+            <text x="34" y="184" fill="#86efac" fontSize="10.6" fontWeight="700" fontFamily={FONT}>
+              IL_000C: ret  // Zero background threads · No extra gear
+            </text>
+
+            {/* Clean Verified SLSA-3 Posture Memory Region (0x000001A420190000) */}
+            <rect x="18" y="224" width="496" height="146" rx="10" fill="#052e16" stroke="#22c55e" strokeWidth="1.8" />
+            <text x="34" y="250" fill="#bbf7d0" fontSize="11.2" fontWeight="800" fontFamily={FONT}>
+              0x000001A420190000 · R-- · 32 KB · CLEAN
+            </text>
+            <text x="34" y="274" fill="#e2e8f0" fontSize="10.2" fontFamily={FONT}>
+              Reproducible SLSA-3 Build &amp; HSM SAML Verification Posture
+            </text>
+            <rect x="34" y="290" width="464" height="34" rx="6" fill="#09101d" stroke="#10b981" />
+            <text x="266" y="311" textAnchor="middle" fill="#86efac" fontSize="10.2" fontWeight="700" fontFamily={FONT}>
+              53 4C 53 41 5F 4C 33 5F 56 45 52 49 46 49 45 44  SLSA_L3_VERIFIED
+            </text>
+            <text x="34" y="352" fill="#cbd5e1" fontSize="9.8" fontFamily={FONT}>
+              Matches verified Git commit · Zero unbacked RWX memory pages
             </text>
           </g>
         </g>
 
-        <g transform="translate(656, 330)">
-          <g className="sunbm-hash">
-            <rect x="0" y="0" width="476" height="124" rx="10" fill="#180710" stroke="#f59e0b" strokeWidth="1.8" />
-            <text x="238" y="30" textAnchor="middle" fill="#fde68a" fontSize="11.5" fontWeight="700" fontFamily={FONT}>
-              EMBEDDED FNV-1A + XOR BLOCKLIST
+        {/* RIGHT BENCH: TROJANIZED SIGNED PLATE (1,024 KB · 0x7FF8D4220000) + TEARDROP RWX */}
+        <rect x="632" y="98" width="532" height="388" rx="16" fill="url(#sunbm-slate)" stroke="#f43f5e" strokeWidth="2.4" />
+        <rect x="648" y="112" width="388" height="32" rx="6" fill="#450a0a" stroke="#f43f5e" strokeWidth="1.2" />
+        <text x="842" y="133" textAnchor="middle" fill="#fda4af" fontSize="11.5" fontWeight="700" fontFamily={FONT}>
+          TROJANIZED DLL · 1,024 KB · 0x7FF8D4220000
+        </text>
+        {/* Identical Valid Gold Seal Badge! */}
+        <rect x="1046" y="112" width="102" height="32" rx="6" fill="url(#sunbm-gold)" stroke="#fef9c3" strokeWidth="1.4" />
+        <text x="1097" y="132" textAnchor="middle" fill="#1c1917" fontSize="10" fontWeight="800" fontFamily={FONT}>
+          VALID SEAL
+        </text>
+
+        {/* Memory Block 1: 0x000001A420100000 (R-X · 128 KB · SUNBURST MSIL Hook) */}
+        <g transform="translate(650, 158)">
+          <g className="sunbm-hook-region">
+            <rect x="0" y="0" width="496" height="148" rx="10" fill="#2b0711" stroke="#fb7185" strokeWidth="2.2" />
+            <text x="16" y="25" fill="#fef08a" fontSize="11.2" fontWeight="800" fontFamily={FONT}>
+              0x000001A420100000 · R-X · 128 KB · INJECTED MSIL
             </text>
-            <text x="238" y="58" textAnchor="middle" fill="#fda4af" fontSize="10.2" fontFamily={FONT}>
-              104 hashed AV/EDR/Forensics process &amp; driver names
+            <text x="16" y="50" fill="#fda4af" fontSize="10.4" fontWeight="700" fontFamily={FONT}>
+              + call OrionImprovementBusinessLayer.Initialize()
             </text>
-            <text x="238" y="84" textAnchor="middle" fill="#e2e8f0" fontSize="10.2" fontFamily={FONT}>
-              Size delta: +48 KB MSIL · Still validly signed!
+            <text x="16" y="72" fill="#cbd5e1" fontSize="9.8" fontFamily={FONT}>
+              Embeds 12–14d dormancy timer + FNV-1a EDR blocklist (+64 KB delta)
             </text>
-            <text x="238" y="108" textAnchor="middle" fill="#7dd3fc" fontSize="10" fontFamily={FONT}>
-              C2 DGA base domain XOR-compressed in resource blob
+            <rect x="16" y="86" width="464" height="34" rx="6" fill="#09101d" stroke="#f43f5e" />
+            <text x="248" y="107" textAnchor="middle" fill="#fef08a" fontSize="10" fontWeight="700" fontFamily={FONT}>
+              4F 72 69 6F 6E 49 6D 70 72 6F 76 65 6D 65 6E 74  OrionImprovement
+            </text>
+            <text x="16" y="138" fill="#fde68a" fontSize="9.4" fontFamily={FONT}>
+              Hidden crimson gear etched inside validly signed DLL
             </text>
           </g>
         </g>
 
-        {/* Center Scan Sweep Bar */}
-        <g transform="translate(596, 86)">
-          <g className="sunbm-scan">
-            <rect x="-4" y="0" width="8" height="398" rx="4" fill="#38bdf8" opacity="0.55" />
+        {/* Memory Block 2: 0x000001A420140000 (RWX · 256 KB · TEARDROP In-Memory Dropper) */}
+        <g transform="translate(650, 322)">
+          <g className="sunbm-rwx-region">
+            <rect x="0" y="0" width="496" height="146" rx="10" fill="#180710" stroke="#f59e0b" strokeWidth="2.2" />
+            <text x="16" y="26" fill="#fde68a" fontSize="11.2" fontWeight="800" fontFamily={FONT}>
+              0x000001A420140000 · RWX · 256 KB · SHELLCODE
+            </text>
+            <text x="16" y="50" fill="#fda4af" fontSize="10.4" fontWeight="700" fontFamily={FONT}>
+              TEARDROP In-Memory Dropper · Unbacked Cobalt Strike Beacon
+            </text>
+            <rect x="16" y="66" width="464" height="34" rx="6" fill="#09101d" stroke="#f59e0b" />
+            <text x="248" y="87" textAnchor="middle" fill="#fda4af" fontSize="9.8" fontWeight="700" fontFamily={FONT}>
+              54 45 41 52 44 52 4F 50 5F 4D 45 4D 5F 42 43 4E  TEARDROP_MEM_BCN
+            </text>
+            <text x="16" y="124" fill="#cbd5e1" fontSize="9.8" fontFamily={FONT}>
+              Decoded from fake JPG in RAM to pivot to ADFS-01 token-signing key
+            </text>
           </g>
         </g>
 
-        {/* Bottom Telemetry Bar */}
-        <g transform="translate(88, 506)">
+        {/* BOTTOM YARA + SLSA-3 VERDICT BAR (y=506..604) */}
+        <g transform="translate(32, 506)">
           <g className="sunbm-bar">
-            <rect x="0" y="0" width="1024" height="90" rx="12" fill="#1e1b4b" stroke="#818cf8" strokeWidth="2.4" />
-            <rect x="18" y="18" width="154" height="54" rx="8" fill="#312e81" stroke="#a5b4fc" strokeWidth="1.6" />
-            <text x="95" y="42" textAnchor="middle" fill="#e0e7ff" fontSize="12" fontWeight="700" fontFamily={FONT}>
-              MSIL DIFF
+            <rect x="0" y="0" width="1136" height="96" rx="12" fill="#0f172a" stroke="#10b981" strokeWidth="2.4" />
+            <rect x="18" y="18" width="176" height="60" rx="8" fill="#052e16" stroke="#34d399" strokeWidth="1.6" />
+            <text x="106" y="43" textAnchor="middle" fill="#86efac" fontSize="12" fontWeight="800" fontFamily={FONT}>
+              MSIL + RAM DIFF
             </text>
-            <text x="95" y="60" textAnchor="middle" fill="#fde68a" fontSize="10" fontFamily={FONT}>
-              FORENSICS
+            <text x="106" y="64" textAnchor="middle" fill="#fde68a" fontSize="10.2" fontWeight="700" fontFamily={FONT}>
+              SLSA-3 &amp; YARA
             </text>
-            <text x="194" y="40" fill="#e0e7ff" fontSize="13.5" fontWeight="700" fontFamily={FONT}>
-              FORENSIC PROOF: Single added call in RefreshInternal() + FNV-1a blocklist uniquely identify SUNBURST
+            <text x="216" y="42" fill="#f8fafc" fontSize="13.2" fontWeight="700" fontFamily={FONT}>
+              FORENSIC PROOF: Matching gold seals mask +64 KB OrionImprovement MSIL &amp; 256 KB unbacked RWX TEARDROP
             </text>
-            <text x="194" y="66" fill="#fde68a" fontSize="11.5" fontFamily={FONT}>
-              Compare shipped signed binaries against clean reproducible builds from Git to catch CI-injected implants
+            <text x="216" y="69" fill="#fde68a" fontSize="11.5" fontFamily={FONT}>
+              AUDIT: Run YARA APT29_SUNBURST_Orion_BusinessLayer_Backdoor &amp; verify reproducible SLSA-3 hashes against Git
             </text>
           </g>
         </g>

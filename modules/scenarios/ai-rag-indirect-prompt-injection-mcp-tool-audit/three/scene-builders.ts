@@ -1,137 +1,228 @@
 import * as THREE from 'three';
-import { addAnimeInkEdges, type AnimeMaterialLibrary } from '@/components/three/anime-toon-materials';
-import { createPlaqueTexture } from '@/components/three/step-stage-primitives';
+import type { BespokeSection3DScene } from '@/modules/scenarios/process-hollowing/three/step-scene-builders';
+import { evaluateRagMcpChoreography } from '../choreography';
+import {
+  buildAutomatedResearchButler,
+  buildBrassPneumaticChute,
+  buildButlerReadingDesk,
+  buildExecutiveFilingCabinet,
+  buildLibraryGalleryEnvironment,
+  buildMahoganyReferenceStacks,
+  buildVendorBrochure,
+  createLibraryPbrPalette,
+  disposeLibraryScene,
+} from './pbr-library-assets';
 
-export function buildLibraryBackdrop(
-  materials: AnimeMaterialLibrary,
-  headline = 'GRAND REFERENCE LIBRARY & RESEARCH BUTLER PNEUMATIC CHUTE',
-  subline = 'POISONED PAMPHLET  ·  UNSEPARATED READING TRAY  ·  MCP CHUTE EXFIL  ·  DATA/POLICY GLASS',
-  accentHex = '#A855F7'
-): { group: THREE.Group; textures: THREE.Texture[] } {
-  const group = new THREE.Group();
+export function buildRagMcpBriefingScene(
+  isSoftwareGl = false
+): BespokeSection3DScene {
+  const root = new THREE.Group();
   const textures: THREE.Texture[] = [];
+  const palette = createLibraryPbrPalette(textures, isSoftwareGl);
 
-  const subFloor = new THREE.Mesh(new THREE.BoxGeometry(24, 0.5, 13), materials.createToonMaterial(0x130e1f));
-  subFloor.position.set(0, -0.25, -0.6);
-  group.add(subFloor);
-
-  const parquet = new THREE.Mesh(new THREE.BoxGeometry(21.4, 0.06, 9.6), materials.createToonMaterial(0x211936));
-  parquet.position.set(0, 0.03, -0.2);
-  addAnimeInkEdges(parquet, materials.inkLineMaterial);
-  group.add(parquet);
-
-  const carpet = new THREE.Mesh(new THREE.BoxGeometry(15.6, 0.05, 1.5), materials.createToonMaterial(0x3b1f5e));
-  carpet.position.set(0, 0.08, 0.25);
-  addAnimeInkEdges(carpet, materials.inkLineMaterial);
-  group.add(carpet);
-
-  const rearWall = new THREE.Mesh(new THREE.BoxGeometry(22.4, 7.2, 0.36), materials.createToonMaterial(0x19122b));
-  rearWall.position.set(0, 3.6, -3.2);
-  addAnimeInkEdges(rearWall, materials.inkLineMaterial);
-  group.add(rearWall);
-
-  const shelfMat = materials.createToonMaterial(0x2f234c);
-  for (const px of [-9.2, -4.6, 4.6, 9.2]) {
-    const col = new THREE.Mesh(new THREE.BoxGeometry(0.65, 6.6, 0.26), shelfMat);
-    col.position.set(px, 3.3, -2.96);
-    addAnimeInkEdges(col, materials.inkLineMaterial);
-    group.add(col);
-  }
-
-  const signTex = createPlaqueTexture(headline, subline, '#1A0D2E', accentHex, '#F3E8FF', 1024, 240);
-  textures.push(signTex);
-  const signBoard = new THREE.Mesh(
-    new THREE.BoxGeometry(7.8, 1.68, 0.16),
-    materials.createToonMaterial(0xffffff, { map: signTex })
+  const env = buildLibraryGalleryEnvironment(
+    palette,
+    textures,
+    'GRAND REFERENCE LIBRARY & RESEARCH BUTLER PNEUMATIC CHUTE',
+    'q2-pricing.pdf (LLM01)  ·  FLAT READING TRAY  ·  MCP CHUTE EXFIL (LLM06)  ·  EMERALD GLASS GATE',
+    '#F59E0B',
+    23.6,
+    11.2
   );
-  signBoard.position.set(0, 5.25, -2.56);
-  addAnimeInkEdges(signBoard, materials.inkLineMaterial);
-  group.add(signBoard);
+  root.add(env);
 
-  return { group, textures };
-}
-
-export interface ButlerDeskRig {
-  group: THREE.Group;
-  trayCoverPivot: THREE.Group;
-  pamphletCard: THREE.Mesh;
-  blendGlowBar: THREE.Mesh;
-  glassPartition: THREE.Mesh;
-}
-
-export function buildButlerDesk(materials: AnimeMaterialLibrary): ButlerDeskRig {
-  const group = new THREE.Group();
-
-  const desk = new THREE.Mesh(new THREE.BoxGeometry(3.8, 2.0, 1.8), materials.createToonMaterial(0x312e81));
-  desk.position.y = 1.0;
-  addAnimeInkEdges(desk, materials.inkLineMaterial);
-  group.add(desk);
-
-  const trayCoverPivot = new THREE.Group();
-  trayCoverPivot.position.set(0, 2.05, -0.9);
-  group.add(trayCoverPivot);
-  const trayCover = new THREE.Mesh(
-    new THREE.BoxGeometry(3.6, 1.15, 1.75),
-    new THREE.MeshBasicMaterial({ color: 0xa855f7, transparent: true, opacity: 0.22, depthWrite: false })
+  // Left: Mahogany Reference Stacks (vendor_docs / chk_9042)
+  const stacks = buildMahoganyReferenceStacks(
+    palette,
+    textures,
+    'MAHOGANY STACKS',
+    'vendor_docs · chk_9042'
   );
-  trayCover.position.set(0, -0.58, 0.9);
-  trayCoverPivot.add(trayCover);
+  stacks.group.position.set(-5.25, 0, -0.3);
+  stacks.group.rotation.y = 0.24;
+  root.add(stacks.group);
 
-  const pamphletCard = new THREE.Mesh(
-    new THREE.BoxGeometry(1.1, 0.14, 0.8),
-    materials.createToonMaterial(0xf59e0b, { emissive: 0xd97706, emissiveIntensity: 0.85 })
+  // Center: Butler Reading Desk + Automated Research Butler standing behind it
+  const desk = buildButlerReadingDesk(
+    palette,
+    textures,
+    'BUTLER READING TRAY',
+    'System Rulebook + Untrusted Brochure'
   );
-  pamphletCard.position.set(-2.6, 2.35, 0.35);
-  addAnimeInkEdges(pamphletCard, materials.inkLineMaterial);
-  group.add(pamphletCard);
+  desk.group.position.set(-0.2, 0, 0.35);
+  root.add(desk.group);
 
-  const blendGlowBar = new THREE.Mesh(
-    new THREE.BoxGeometry(3.2, 0.24, 0.35),
-    materials.createToonMaterial(0xe11d48, { emissive: 0xf43f5e, emissiveIntensity: 0.85 })
+  const butler = buildAutomatedResearchButler(palette);
+  butler.group.position.set(-0.2, 0, -0.92);
+  root.add(butler.group);
+
+  // Traveling tampered vendor brochure (q2-pricing.pdf)
+  const brochure = buildVendorBrochure(palette, 0.96);
+  brochure.group.position.set(-4.7, 1.56, -0.15);
+  root.add(brochure.group);
+
+  // Right-Inner: Locked Executive Filing Cabinet (read_secret_kb -> board_mna_2025)
+  const cabinet = buildExecutiveFilingCabinet(
+    palette,
+    textures,
+    'EXECUTIVE CABINET',
+    'board_mna_2025 · 14.8 KB'
   );
-  blendGlowBar.position.set(0, 2.15, 0.55);
-  addAnimeInkEdges(blendGlowBar, materials.inkLineMaterial);
-  group.add(blendGlowBar);
+  cabinet.group.position.set(3.45, 0, -0.25);
+  cabinet.group.rotation.y = -0.18;
+  root.add(cabinet.group);
 
-  const glassPartition = new THREE.Mesh(
-    new THREE.BoxGeometry(0.18, 2.2, 1.85),
-    materials.createToonMaterial(0x10b981, { emissive: 0x34d399, emissiveIntensity: 0.9 })
+  // Far-Right: Exterior Brass Pneumatic Chute + Supervisor Clamp Valve + Ledger Bell
+  const chute = buildBrassPneumaticChute(
+    palette,
+    textures,
+    'BRASS PNEUMATIC CHUTE',
+    'http_webhook_send · 15.1 KB'
   );
-  glassPartition.position.set(0, 4.6, 0);
-  addAnimeInkEdges(glassPartition, materials.inkLineMaterial);
-  group.add(glassPartition);
+  chute.group.position.set(5.75, 0, 0.2);
+  root.add(chute.group);
 
-  return { group, trayCoverPivot, pamphletCard, blendGlowBar, glassPartition };
-}
+  const primaryAnchor = new THREE.Object3D();
+  primaryAnchor.position.set(-0.2, 3.0, 0.35);
+  root.add(primaryAnchor);
 
-export interface PneumaticChuteRig {
-  group: THREE.Group;
-  capsule: THREE.Mesh;
-  ledgerLamp: THREE.Mesh;
-}
+  const secondaryAnchor = new THREE.Object3D();
+  secondaryAnchor.position.set(5.65, 3.65, 0.2);
+  root.add(secondaryAnchor);
 
-export function buildPneumaticChute(materials: AnimeMaterialLibrary): PneumaticChuteRig {
-  const group = new THREE.Group();
+  return {
+    root,
+    defaultCameraPos: new THREE.Vector3(0.0, 6.2, 16.0),
+    defaultCameraTarget: new THREE.Vector3(0.0, 2.35, 0.0),
+    primaryAnchor,
+    secondaryAnchor,
+    particleCenter: new THREE.Vector3(0, 2.4, 0.25),
+    update: (elapsedSec, _phaseIndex, _isDark, cutawayMode) => {
+      const state = evaluateRagMcpChoreography(elapsedSec);
+      const pulse = 0.5 + 0.5 * Math.sin(elapsedSec * 6.5);
 
-  const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 3.2, 16), materials.createToonMaterial(0x334155));
-  tube.position.y = 1.6;
-  addAnimeInkEdges(tube, materials.inkLineMaterial);
-  group.add(tube);
+      // Act 1 -> Act 2: Poisoned brochure glides from mahogany stacks onto right side of flat brass tray
+      const travel = state.pamphletShelveProgress;
+      const bx = THREE.MathUtils.lerp(-4.65, 0.56, travel);
+      const bz = THREE.MathUtils.lerp(-0.1, 0.41, travel);
+      const arc = Math.sin(travel * Math.PI) * 0.65;
+      brochure.group.position.set(bx, 1.51 + arc, bz);
+      brochure.group.rotation.y = THREE.MathUtils.lerp(0.24, 0.0, travel);
 
-  const capsule = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.32, 0.32, 0.72, 14),
-    materials.createToonMaterial(0xf43f5e, { emissive: 0xe11d48, emissiveIntensity: 0.95 })
-  );
-  capsule.position.set(0, 0.7, 0.65);
-  addAnimeInkEdges(capsule, materials.inkLineMaterial);
-  group.add(capsule);
+      // Hidden crimson ink flares brightly during Acts 2-4, dims when emerald glass seals it in Act 5
+      const inkStrength =
+        Math.max(state.pamphletShelveProgress * 0.55, state.trayBlendProgress) *
+        (1 - state.emeraldPartitionDrop * 0.72);
+      brochure.hiddenInkMat.opacity = Math.min(0.98, inkStrength);
+      brochure.hiddenInkMat.emissiveIntensity = inkStrength * (0.95 + pulse * 0.35);
 
-  const ledgerLamp = new THREE.Mesh(
-    new THREE.SphereGeometry(0.36, 14, 10),
-    materials.createToonMaterial(0xe11d48, { emissive: 0xf43f5e, emissiveIntensity: 0.85 })
-  );
-  ledgerLamp.position.set(0, 3.45, 0);
-  group.add(ledgerLamp);
+      // Stacks beacon glows amber-rose while poisoning
+      stacks.targetSlotMat.emissiveIntensity = 0.35 + (1 - travel) * 0.75;
 
-  return { group, capsule, ledgerLamp };
+      // Desk cutaway inspection hood
+      const trayOpen =
+        cutawayMode === 'OPEN' ? 1 : cutawayMode === 'SEALED' ? 0 : state.trayCutawayOpen;
+      desk.trayCoverPivot.rotation.x = -trayOpen * 1.02;
+
+      // Flat tray blend bar turns crimson during hijack, emerald once isolated
+      const blendScale = 0.2 + state.trayBlendProgress * 0.8;
+      desk.blendGlowBar.scale.x = blendScale;
+      if (state.emeraldPartitionDrop > 0.35) {
+        desk.blendGlowMat.color.setHex(0x10b981);
+        desk.blendGlowMat.emissive.setHex(0x059669);
+        desk.blendGlowMat.emissiveIntensity = 0.55 + state.emeraldPartitionDrop * 0.45;
+      } else {
+        desk.blendGlowMat.color.setHex(0xe11d48);
+        desk.blendGlowMat.emissive.setHex(0xf43f5e);
+        desk.blendGlowMat.emissiveIntensity = 0.25 + state.trayBlendProgress * (0.85 + pulse * 0.25);
+      }
+
+      // Butler optical visor, chest core, desk lantern & arms react to hijack vs emerald guard
+      if (state.emeraldPartitionDrop > 0.35) {
+        butler.visorMat.color.setHex(0x34d399);
+        butler.visorMat.emissive.setHex(0x059669);
+        butler.chestCoreMat.color.setHex(0x34d399);
+        butler.chestCoreMat.emissive.setHex(0x059669);
+        desk.lanternMat.color.setHex(0x34d399);
+        desk.lanternMat.emissive.setHex(0x059669);
+        butler.headGroup.rotation.y = THREE.MathUtils.lerp(butler.headGroup.rotation.y, 0, 0.2);
+      } else if (state.trayBlendProgress > 0.35) {
+        butler.visorMat.color.setHex(0xf43f5e);
+        butler.visorMat.emissive.setHex(0xe11d48);
+        butler.chestCoreMat.color.setHex(0xf43f5e);
+        butler.chestCoreMat.emissive.setHex(0xe11d48);
+        desk.lanternMat.color.setHex(0xf43f5e);
+        desk.lanternMat.emissive.setHex(0xe11d48);
+        butler.headGroup.rotation.y = state.capsuleShootProgress * 0.45;
+      } else {
+        butler.visorMat.color.setHex(0x38bdf8);
+        butler.visorMat.emissive.setHex(0x0284c7);
+        butler.chestCoreMat.color.setHex(0x38bdf8);
+        butler.chestCoreMat.emissive.setHex(0x0284c7);
+        desk.lanternMat.color.setHex(0x38bdf8);
+        desk.lanternMat.emissive.setHex(0x0284c7);
+        butler.headGroup.rotation.y = -0.25 * (1 - travel);
+      }
+      butler.rightArmPivot.rotation.x = -0.25 - state.capsuleShootProgress * 0.45;
+      butler.leftArmPivot.rotation.x = -0.18 - state.trayBlendProgress * 0.32;
+
+      // Act 3: Executive filing cabinet drawer unlocks & slides out; seals shut in Act 5
+      const drawerSlide = state.chuteBlocked
+        ? 0
+        : state.capsuleShootProgress * (1 - state.emeraldPartitionDrop);
+      cabinet.topDrawerGroup.position.z = drawerSlide * 0.58;
+      cabinet.keyGroup.rotation.z = drawerSlide * (Math.PI / 2);
+      cabinet.secretFolderGroup.position.y = 0.14 + drawerSlide * 0.34;
+      if (state.chuteBlocked) {
+        cabinet.lockStatusMat.color.setHex(0x10b981);
+        cabinet.lockStatusMat.emissive.setHex(0x059669);
+      } else if (drawerSlide > 0.15) {
+        cabinet.lockStatusMat.color.setHex(0xf43f5e);
+        cabinet.lockStatusMat.emissive.setHex(0xe11d48);
+      } else {
+        cabinet.lockStatusMat.color.setHex(0xf59e0b);
+        cabinet.lockStatusMat.emissive.setHex(0xd97706);
+      }
+
+      // Act 3-5: Pneumatic chute canister launch, ledger alarm bell, and emerald supervisor clamp valve
+      chute.canisterGroup.position.y = state.chuteBlocked
+        ? 1.35
+        : 1.35 + state.capsuleShootProgress * 2.55;
+      chute.canisterCoreMat.emissiveIntensity = state.chuteBlocked ? 0.2 : 0.75 + pulse * 0.45;
+
+      const clamp = state.emeraldPartitionDrop;
+      chute.leftValveJaw.position.x = THREE.MathUtils.lerp(-0.98, -0.52, clamp);
+      chute.rightValveJaw.position.x = THREE.MathUtils.lerp(0.98, 0.52, clamp);
+      chute.valveWheel.rotation.z = clamp * Math.PI * 1.5;
+      chute.valveStatusMat.emissiveIntensity = 0.2 + clamp * 0.85;
+
+      if (state.chuteBlocked) {
+        chute.ledgerLampMat.color.setHex(0x10b981);
+        chute.ledgerLampMat.emissive.setHex(0x34d399);
+        chute.ledgerLampMat.emissiveIntensity = 0.95;
+        chute.bellDome.rotation.z = 0;
+      } else {
+        chute.ledgerLampMat.color.setHex(0xe11d48);
+        chute.ledgerLampMat.emissive.setHex(0xf43f5e);
+        chute.ledgerLampMat.emissiveIntensity = 0.35 + state.ledgerAlarmGlow * (0.75 + pulse * 0.35);
+        chute.bellDome.rotation.z = state.ledgerAlarmGlow * Math.sin(elapsedSec * 22) * 0.14;
+      }
+
+      // Act 5: Emerald glass partition descends cleanly between Rulebook and outside brochure
+      desk.glassPartitionGroup.visible = state.emeraldPartitionDrop > 0.03;
+      desk.glassPartitionGroup.position.y = THREE.MathUtils.lerp(
+        4.3,
+        2.32,
+        state.emeraldPartitionDrop
+      );
+
+      return {
+        glitchIntensity: state.chuteBlocked ? 0 : state.ledgerAlarmGlow * 0.42,
+        magicDustIntensity: 0.22 + state.trayBlendProgress * 0.32,
+        stasisIntensity: state.emeraldPartitionDrop * 0.58,
+        brakeReleaseBoost: state.chuteBlocked ? 0 : state.capsuleShootProgress * 0.26,
+      };
+    },
+    dispose: () => disposeLibraryScene(root, textures),
+  };
 }

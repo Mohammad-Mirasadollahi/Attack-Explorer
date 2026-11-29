@@ -28,116 +28,128 @@ export function buildAmsiStep2Scene(
     buildWorkshopEnvironment(
       palette,
       textures,
-      16.2,
-      10.8,
+      24.4,
+      13.6,
       'STEP #2 · VIRTUALPROTECT PAGE UNLOCK (0x20 RX -> 0x40 RWX)',
-      '0x7FF9C2142840 COPY-ON-WRITE PRIVATE FORK · KERNEL ETWTILOGPROTECTVM'
+      '0x7FF9C2142840 COPY-ON-WRITE PRIVATE FORK · KERNEL ETWTILOGPROTECTVM',
+      '#f59e0b'
     )
   );
 
-  // CENTER: Open-Cavity X-Ray Side Circuit Cabinet (walls wrap AROUND the fuses cleanly)
+  // CENTER-LEFT: Open-Cavity X-Ray Side Circuit Cabinet
   const cabinetGroup = new THREE.Group();
-  cabinetGroup.position.set(-0.45, 0, 0.25);
-  cabinetGroup.add(createContactShadow(2.55, 1.55, textures, 0.44));
+  cabinetGroup.position.set(-0.75, 0, 0.25);
+  cabinetGroup.add(createContactShadow(2.75, 1.65, textures, 0.48));
 
-  // Pedestal base
   const basePedestal = new THREE.Mesh(
-    new THREE.BoxGeometry(3.85, 1.05, 1.85),
+    new THREE.BoxGeometry(4.05, 1.08, 1.96),
     palette.gunmetalMat
   );
-  basePedestal.position.y = 0.525;
+  basePedestal.position.y = 0.54;
   cabinetGroup.add(basePedestal);
 
-  // Recessed interior cavity walls (rear + left + right + liftable top cap)
+  const baseCurb = new THREE.Mesh(
+    new THREE.BoxGeometry(4.18, 0.1, 2.08),
+    palette.hazardStripeMat
+  );
+  baseCurb.position.y = 0.05;
+  cabinetGroup.add(baseCurb);
+
   const backPanel = new THREE.Mesh(
-    new THREE.BoxGeometry(3.85, 2.0, 0.22),
+    new THREE.BoxGeometry(4.05, 2.08, 0.22),
     palette.anodizedSteelMat
   );
-  backPanel.position.set(0, 2.02, -0.8);
+  backPanel.position.set(0, 2.1, -0.84);
   cabinetGroup.add(backPanel);
 
-  for (const sx of [-1.82, 1.82]) {
+  for (const sx of [-1.92, 1.92]) {
     const sideWall = new THREE.Mesh(
-      new THREE.BoxGeometry(0.22, 2.0, 1.82),
+      new THREE.BoxGeometry(0.22, 2.08, 1.92),
       palette.anodizedSteelMat
     );
-    sideWall.position.set(sx, 2.02, 0);
+    sideWall.position.set(sx, 2.1, 0);
     cabinetGroup.add(sideWall);
   }
 
   const topRoof = new THREE.Mesh(
-    new THREE.BoxGeometry(3.96, 0.24, 1.9),
+    new THREE.BoxGeometry(4.18, 0.26, 2.02),
     palette.gunmetalMat
   );
-  topRoof.position.set(0, 3.12, 0);
+  topRoof.position.set(0, 3.24, 0);
   cabinetGroup.add(topRoof);
 
-  // 6 Live Copper Inspection Fuses inside the cavity
-  const fuseRig = buildSixPinFuseBlock(palette, false);
-  fuseRig.group.position.set(0, 1.24, 0.08);
-  fuseRig.group.scale.setScalar(1.06);
+  // 6 Live Copper Inspection Fuses with silkscreened 4C 8B DC 49 89 5B bed
+  const fuseRig = buildSixPinFuseBlock(palette, false, textures);
+  fuseRig.group.position.set(0, 1.28, 0.08);
+  fuseRig.group.scale.setScalar(1.1);
   cabinetGroup.add(fuseRig.group);
 
-  // Amber unlocked RWX cavity illumination bar
+  // Amber unlocked 0x40 RWX cavity illumination bar
   const rwxGlowMat = palette.amberRwxMat.clone();
   const rwxLightBar = new THREE.Mesh(
-    new THREE.BoxGeometry(3.2, 0.14, 0.18),
+    new THREE.BoxGeometry(3.45, 0.14, 0.2),
     rwxGlowMat
   );
-  rwxLightBar.position.set(0, 2.84, 0.45);
+  rwxLightBar.position.set(0, 2.94, 0.48);
   cabinetGroup.add(rwxLightBar);
 
   // Hinged Bolted Blue Glass Safety Hatch (swings outward on left hinge)
   const hatchPivot = new THREE.Group();
-  hatchPivot.position.set(-1.68, 2.02, 0.94);
+  hatchPivot.position.set(-1.78, 2.1, 0.98);
 
   const glassPane = new THREE.Mesh(
-    new THREE.BoxGeometry(3.36, 1.82, 0.1),
+    new THREE.BoxGeometry(3.56, 1.88, 0.1),
     palette.blueSafetyGlassMat
   );
-  glassPane.position.x = 1.68;
+  glassPane.position.x = 1.78;
   hatchPivot.add(glassPane);
 
-  // Perimeter steel sash bars
-  for (const fy of [-0.88, 0.88]) {
+  for (const fy of [-0.9, 0.9]) {
     const bar = new THREE.Mesh(
-      new THREE.BoxGeometry(3.42, 0.1, 0.14),
+      new THREE.BoxGeometry(3.62, 0.1, 0.14),
       palette.brushedChromeMat
     );
-    bar.position.set(1.68, fy, 0);
+    bar.position.set(1.78, fy, 0);
     hatchPivot.add(bar);
   }
 
-  // Right-side brass hex bolt & blue tamper seal strip
+  // Right-side brass hex bolt
   const hexBolt = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.18, 0.18, 0.24, 6),
+    new THREE.CylinderGeometry(0.19, 0.19, 0.26, 6),
     palette.brassJumperMat
   );
   hexBolt.rotation.x = Math.PI / 2;
-  hexBolt.position.set(3.16, 0, 0.1);
+  hexBolt.position.set(3.34, 0, 0.1);
   hatchPivot.add(hexBolt);
 
-  const sealMat = palette.cyanXrayMat.clone();
-  const tamperSeal = new THREE.Mesh(
-    new THREE.BoxGeometry(0.45, 0.16, 0.14),
-    sealMat
+  // Two-piece fracturing blue security tamper seal across hatch seam
+  const sealLeft = new THREE.Mesh(
+    new THREE.BoxGeometry(0.24, 0.16, 0.15),
+    palette.cyanXrayMat
   );
-  tamperSeal.position.set(3.22, -0.42, 0.1);
-  hatchPivot.add(tamperSeal);
+  sealLeft.position.set(3.26, -0.44, 0.1);
+  hatchPivot.add(sealLeft);
+
+  const sealRight = new THREE.Mesh(
+    new THREE.BoxGeometry(0.24, 0.16, 0.15),
+    palette.cyanXrayMat
+  );
+  sealRight.position.set(3.52, -0.44, 0.1);
+  hatchPivot.add(sealRight);
   cabinetGroup.add(hatchPivot);
 
   // Forged Brass Master Wrench engaged on the hex bolt
   const wrench = buildBrassMasterWrench(palette);
-  wrench.position.set(1.52, 2.02, 1.24);
+  wrench.position.set(1.56, 2.1, 1.28);
   cabinetGroup.add(wrench);
 
-  // Violet UV Hinge Sensor Beacon + upward laser beam to Ring 0 monitor
+  // Violet UV Hinge Sensor Beacon + upward laser beam to Ring 0 ETW-Ti monitor
   const uvMat = palette.violetUvMat.clone();
   const uvBeacon = new THREE.Mesh(
-    new THREE.SphereGeometry(0.28, 16, 16),
+    new THREE.SphereGeometry(0.3, 18, 16),
     uvMat
   );
-  uvBeacon.position.set(-1.82, 3.36, 0.88);
+  uvBeacon.position.set(-1.92, 3.5, 0.92);
   cabinetGroup.add(uvBeacon);
 
   const uvBeamMat = new THREE.MeshBasicMaterial({
@@ -147,17 +159,16 @@ export function buildAmsiStep2Scene(
     depthWrite: false,
   });
   const uvBeam = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.06, 0.22, 2.4, 14),
+    new THREE.CylinderGeometry(0.07, 0.24, 2.9, 14),
     uvBeamMat
   );
-  uvBeam.position.set(-2.55, 3.3, -0.4);
-  uvBeam.rotation.z = 0.55;
-  uvBeam.rotation.x = -0.45;
+  uvBeam.position.set(-2.95, 3.35, -0.85);
+  uvBeam.rotation.z = 0.56;
+  uvBeam.rotation.x = -0.58;
   cabinetGroup.add(uvBeam);
-
   root.add(cabinetGroup);
 
-  // LEFT-BACK TELEMETRY: Ring 0 ETW-Ti Witness Monitor
+  // LEFT-BACK TELEMETRY: Ring 0 ETW-Ti Witness Monitor (positioned low enough to clear top-left HUD)
   const etwScreen = createTelemetryScreen(
     'RING 0 :: ETW-TI WITNESS',
     [
@@ -168,25 +179,56 @@ export function buildAmsiStep2Scene(
     ],
     '#a855f7',
     textures,
-    2.9,
-    1.55
+    3.1,
+    1.62
   );
-  etwScreen.position.set(-4.35, 2.95, -2.05);
+  etwScreen.position.set(-4.95, 2.6, -2.55);
   etwScreen.rotation.y = 0.24;
   root.add(etwScreen);
 
-  // RIGHT: Private Copy-on-Write 4 KB RAM Fork Tray sliding out on steel rails
-  const cowRail = new THREE.Mesh(
-    new THREE.BoxGeometry(3.6, 0.14, 1.35),
+  // RIGHT: Dual-Layer Copy-on-Write 4 KB RAM Fork Station
+  // Stationary emerald shared System32\amsi.dll plate (untouched for all other processes)
+  const sharedPlate = new THREE.Group();
+  sharedPlate.position.set(3.95, 0.44, -0.88);
+  const sharedBody = new THREE.Mesh(
+    new THREE.BoxGeometry(2.55, 0.52, 0.92),
+    palette.emeraldSafeMat
+  );
+  sharedPlate.add(sharedBody);
+  const sharedPlaque = createWorkshopPlaque(
+    'SHARED SEC_IMAGE (RX)',
+    'OTHER PROCS · CLEAN 0x20',
+    '#10b981',
+    textures,
+    2.36,
+    0.42
+  );
+  sharedPlaque.position.set(0, 0.02, 0.48);
+  sharedPlate.add(sharedPlaque);
+  root.add(sharedPlate);
+
+  // Twin chrome guide rails for the private Copy-on-Write 4 KB cartridge
+  const cowRailBase = new THREE.Mesh(
+    new THREE.BoxGeometry(4.1, 0.14, 1.48),
     palette.gunmetalMat
   );
-  cowRail.position.set(3.45, 0.08, 0.25);
-  root.add(cowRail);
+  cowRailBase.position.set(3.75, 0.08, 0.45);
+  root.add(cowRailBase);
+
+  for (const rz of [0.05, 0.85]) {
+    const rail = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.05, 0.05, 3.9, 10),
+      palette.brushedChromeMat
+    );
+    rail.rotation.z = Math.PI / 2;
+    rail.position.set(3.75, 0.2, rz);
+    root.add(rail);
+  }
 
   const cowSlab = new THREE.Group();
-  cowSlab.position.set(1.6, 0.52, 0.25);
+  cowSlab.position.set(2.0, 0.54, 0.45);
   const slabBody = new THREE.Mesh(
-    new THREE.BoxGeometry(2.3, 0.58, 1.32),
+    new THREE.BoxGeometry(2.55, 0.62, 1.38),
     palette.amberRwxMat
   );
   cowSlab.add(slabBody);
@@ -195,10 +237,10 @@ export function buildAmsiStep2Scene(
     'PID 5412 ONLY · 0x40 RWX',
     '#f59e0b',
     textures,
-    2.12,
-    0.46
+    2.36,
+    0.48
   );
-  slabPlaque.position.set(0, 0.02, 0.68);
+  slabPlaque.position.set(0, 0.02, 0.71);
   cowSlab.add(slabPlaque);
   root.add(cowSlab);
 
@@ -213,28 +255,28 @@ export function buildAmsiStep2Scene(
     ],
     '#f59e0b',
     textures,
-    2.8,
-    1.5
+    3.1,
+    1.62
   );
-  cowScreen.position.set(4.15, 2.95, -2.05);
+  cowScreen.position.set(4.55, 3.18, -2.55);
   cowScreen.rotation.y = -0.22;
   root.add(cowScreen);
 
   const primaryAnchor = new THREE.Object3D();
-  primaryAnchor.position.set(-0.45, 2.05, 0.35);
+  primaryAnchor.position.set(-0.75, 2.1, 0.35);
   root.add(primaryAnchor);
 
   const secondaryAnchor = new THREE.Object3D();
-  secondaryAnchor.position.set(-2.25, 3.36, 0.9);
+  secondaryAnchor.position.set(-2.65, 3.75, 0.9);
   root.add(secondaryAnchor);
 
   return {
     root,
-    defaultCameraPos: new THREE.Vector3(1.4, 3.9, 8.6),
-    defaultCameraTarget: new THREE.Vector3(0.0, 2.2, 0.3),
+    defaultCameraPos: new THREE.Vector3(0.6, 4.4, 12.6),
+    defaultCameraTarget: new THREE.Vector3(0.2, 2.1, 0.1),
     primaryAnchor,
     secondaryAnchor,
-    particleCenter: new THREE.Vector3(0, 2.0, 0.2),
+    particleCenter: new THREE.Vector3(0, 2.05, 0.2),
     update: (elapsedSec, _phaseIndex, _isDark, cutawayMode) => {
       const t =
         (((elapsedSec % AMSI_STEP_DURATION_SEC) + AMSI_STEP_DURATION_SEC) %
@@ -243,15 +285,24 @@ export function buildAmsiStep2Scene(
       const s = evaluateAmsiStep2State(t, cutawayMode);
 
       wrench.rotation.z = s.wrenchAngle;
-      wrench.position.z = 1.24 + s.hatchOpenRad * 0.25;
+      wrench.position.z = 1.28 + s.hatchOpenRad * 0.25;
       wrench.visible = s.hatchOpenRad < 1.35;
 
-      // Tamper seal fractures and dims once bolt twists past threshold
-      tamperSeal.visible = s.hatchOpenRad < 0.28;
+      // Two-piece tamper seal snaps apart cleanly once bolt twists past threshold
+      const crack = Math.max(0, Math.min(1, (s.hatchOpenRad - 0.1) * 3.5));
+      sealLeft.position.x = 3.26 - crack * 0.18;
+      sealLeft.position.y = -0.44 - crack * 0.45;
+      sealLeft.rotation.z = crack * 0.65;
+      sealRight.position.x = 3.52 + crack * 0.2;
+      sealRight.position.y = -0.44 - crack * 0.45;
+      sealRight.rotation.z = -crack * 0.65;
+      sealLeft.visible = crack < 0.95;
+      sealRight.visible = crack < 0.95;
+
       hatchPivot.rotation.y = -s.hatchOpenRad;
 
-      // Private Copy-on-Write 4 KB page slides cleanly out to the right
-      cowSlab.position.x = 1.75 + s.cowForkSlide * 2.25;
+      // Private Copy-on-Write 4 KB page slides cleanly out along chrome rails
+      cowSlab.position.x = 2.0 + s.cowForkSlide * 2.25;
       rwxGlowMat.emissiveIntensity = 0.15 + s.rwxGlow * 1.15;
 
       // Violet UV Hinge Sensor flashes Ring 0 EtwTiLogProtectVM beacon
@@ -259,7 +310,7 @@ export function buildAmsiStep2Scene(
       uvBeacon.scale.setScalar(0.85 + s.ring0Beacon * 0.45);
       uvBeamMat.opacity = s.ring0Beacon * 0.42;
 
-      topRoof.position.y = 3.12 + s.cutawayLift * 0.42;
+      topRoof.position.y = 3.24 + s.cutawayLift * 0.45;
 
       return {
         glitchIntensity: s.rwxGlow * 0.36,

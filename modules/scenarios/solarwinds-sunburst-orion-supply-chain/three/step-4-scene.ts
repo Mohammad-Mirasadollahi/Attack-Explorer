@@ -6,8 +6,11 @@ import {
   evaluateSunburstStep4State,
 } from '../choreography';
 import {
+  alignBeamBetween,
+  buildAdfsSignetVault,
+  buildCloudReadingRoomGate,
+  buildForgeryWorkbench,
   buildFoundryEnvironment,
-  createContactShadow,
   createFoundryPbrPalette,
   createFoundryPlaque,
   disposeStepScene,
@@ -15,135 +18,100 @@ import {
 
 export function buildSunburstStep4Scene(
   _materials?: AnimeMaterialLibrary,
-  _isSoftwareGl = false
+  isSoftwareGl = false
 ): BespokeSection3DScene {
   const root = new THREE.Group();
   const textures: THREE.Texture[] = [];
-  const palette = createFoundryPbrPalette(textures);
+  const palette = createFoundryPbrPalette(textures, isSoftwareGl);
 
   root.add(
     buildFoundryEnvironment(
       palette,
       textures,
-      15.0,
-      10.5,
-      'STEP #4 · ADFS TOKEN SIGNING & GOLDEN SAML',
-      'EXPORTED SIGNING KEY · OFFLINE FORGED ASSERTION'
+      16.6,
+      10.8,
+      'STEP #4 · TEARDROP & AD FS GOLDEN SAML FORGERY',
+      'STOLEN SIGNET KEY -> OFFLINE PASS -> ZERO ADFS EID 1200'
     )
   );
 
-  // Left: On-Prem ADFS Signing Vault
-  const adfsGroup = new THREE.Group();
-  adfsGroup.position.set(-3.3, 0, 0.2);
-  adfsGroup.add(createContactShadow(1.6, 1.3, textures, 0.42));
-
-  const vaultBody = new THREE.Mesh(
-    new THREE.BoxGeometry(2.5, 2.5, 1.9),
-    palette.castIronMat
-  );
-  vaultBody.position.y = 1.25;
-  adfsGroup.add(vaultBody);
-
-  const vaultDoor = new THREE.Mesh(
-    new THREE.BoxGeometry(1.75, 1.75, 0.16),
-    palette.frostedGlassMat
-  );
-  vaultDoor.position.set(0, 1.3, 0.98);
-  adfsGroup.add(vaultDoor);
-
-  const tokenSigningKey = new THREE.Mesh(
-    new THREE.OctahedronGeometry(0.46, 0),
-    palette.goldBrassMat
-  );
-  tokenSigningKey.position.set(0, 1.4, 0.2);
-  adfsGroup.add(tokenSigningKey);
+  // Left: On-Premises ADFS-01 Signet Vault with TEARDROP Memory Orb & Brass Chief Signet Stamp
+  const vaultRig = buildAdfsSignetVault(palette, textures);
+  vaultRig.group.position.set(-4.0, 0, 0.2);
+  root.add(vaultRig.group);
 
   const leftPlaque = createFoundryPlaque(
-    'ADFS SIGNING VAULT',
-    'TOKEN-SIGNING CERT',
+    'ADFS-01 SIGNET VAULT',
+    'TEARDROP -> SIGNING KEY',
     '#f59e0b',
     textures,
-    2.5,
-    0.54
+    2.65,
+    0.56
   );
-  leftPlaque.position.set(0, 3.45, -1.4);
-  adfsGroup.add(leftPlaque);
-  root.add(adfsGroup);
+  leftPlaque.position.set(-4.0, 0.44, 1.56);
+  leftPlaque.rotation.x = -0.22;
+  root.add(leftPlaque);
 
-  // Flying Forged SAML Assertion Pass
-  const forgedPass = new THREE.Group();
-  forgedPass.position.set(-1.5, 2.0, 0.35);
-  const passPlate = new THREE.Mesh(
-    new THREE.BoxGeometry(1.25, 0.72, 0.12),
-    palette.goldBrassMat
-  );
-  forgedPass.add(passPlate);
-  const passSeal = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.2, 0.2, 0.16, 16),
-    palette.crimsonHookMat
-  );
-  passSeal.rotation.x = Math.PI / 2;
-  passSeal.position.set(0.32, 0, 0.05);
-  forgedPass.add(passSeal);
-  root.add(forgedPass);
+  // Center: Outside Forgery Press Workbench stamping Golden SAML Pass
+  const forgeRig = buildForgeryWorkbench(palette, textures);
+  forgeRig.group.position.set(-0.1, 0, 0.2);
+  root.add(forgeRig.group);
 
-  // Right: Cloud Federation Turnstile + Audit Gap Alarm
-  const cloudGroup = new THREE.Group();
-  cloudGroup.position.set(3.2, 0, 0.2);
-  cloudGroup.add(createContactShadow(1.7, 1.3, textures, 0.42));
+  // Detach forgedPass to root so it can fly cleanly from the Forgery Desk into the Cloud Reading Room Gate
+  root.add(forgeRig.forgedPass);
 
-  const gateBase = new THREE.Mesh(
-    new THREE.BoxGeometry(2.8, 0.7, 2.0),
-    palette.slateSteelMat
-  );
-  gateBase.position.y = 0.35;
-  cloudGroup.add(gateBase);
-
-  for (const px of [-1.05, 1.05]) {
-    const pillar = new THREE.Mesh(
-      new THREE.BoxGeometry(0.32, 2.6, 0.36),
-      palette.castIronMat
-    );
-    pillar.position.set(px, 1.65, -0.55);
-    cloudGroup.add(pillar);
-  }
-  const archTop = new THREE.Mesh(
-    new THREE.BoxGeometry(2.6, 0.34, 0.7),
-    palette.cyanBeaconMat
-  );
-  archTop.position.set(0, 2.95, -0.55);
-  cloudGroup.add(archTop);
-
-  const alarmBeacon = new THREE.Mesh(
-    new THREE.SphereGeometry(0.28, 16, 16),
-    palette.crimsonHookMat
-  );
-  alarmBeacon.position.set(0, 3.45, -0.55);
-  cloudGroup.add(alarmBeacon);
-
-  const rightPlaque = createFoundryPlaque(
-    'CLOUD FEDERATION GATE',
-    'ZERO ON-PREM LOGIN LOG',
+  const midPlaque = createFoundryPlaque(
+    'OFFLINE FORGERY DESK',
+    'GOLDEN SAML · MFA BYPASSED',
     '#e11d48',
     textures,
-    2.6,
-    0.54
+    2.7,
+    0.56
   );
-  rightPlaque.position.set(0, 4.15, -1.4);
-  cloudGroup.add(rightPlaque);
-  root.add(cloudGroup);
+  midPlaque.position.set(-0.1, 0.44, 1.56);
+  midPlaque.rotation.x = -0.22;
+  root.add(midPlaque);
+
+  // Key Exfiltration Beam connecting ADFS-01 Vault -> Outside Forgery Desk
+  const keyBeam = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.055, 0.055, 1, 12),
+    palette.amberWaxMat
+  );
+  alignBeamBetween(
+    keyBeam,
+    new THREE.Vector3(-4.0, 2.45, 0.45),
+    new THREE.Vector3(-0.1, 2.05, 0.45)
+  );
+  root.add(keyBeam);
+
+  // Right: Cloud Reading Room Gate (Entra ID / Exchange Online) + Empty Front-Gate Ledger (AD FS EID 1200 = 0)
+  const cloudRig = buildCloudReadingRoomGate(palette, textures);
+  cloudRig.group.position.set(3.8, 0, 0.2);
+  root.add(cloudRig.group);
+
+  const rightPlaque = createFoundryPlaque(
+    'CLOUD GATE & LEDGER GAP',
+    'KQL LEFT-ANTI · 0 EID 1200',
+    '#10b981',
+    textures,
+    2.85,
+    0.56
+  );
+  rightPlaque.position.set(3.8, 0.44, 1.56);
+  rightPlaque.rotation.x = -0.22;
+  root.add(rightPlaque);
 
   const primaryAnchor = new THREE.Object3D();
-  primaryAnchor.position.set(0, 2.0, 0.2);
+  primaryAnchor.position.set(-0.1, 2.25, 0.2);
   root.add(primaryAnchor);
 
   const secondaryAnchor = new THREE.Object3D();
-  secondaryAnchor.position.set(3.2, 2.2, 0.2);
+  secondaryAnchor.position.set(3.8, 2.35, 0.2);
   root.add(secondaryAnchor);
 
   return {
     root,
-    defaultCameraPos: new THREE.Vector3(0, 4.6, 10.8),
+    defaultCameraPos: new THREE.Vector3(0, 4.95, 11.6),
     defaultCameraTarget: new THREE.Vector3(0, 1.9, 0.2),
     primaryAnchor,
     secondaryAnchor,
@@ -155,23 +123,49 @@ export function buildSunburstStep4Scene(
         SUNBURST_STEP_DURATION_SEC;
       const s = evaluateSunburstStep4State(t, cutawayMode);
 
-      vaultDoor.position.y = 1.3 + s.cutawayOpen * 0.9;
-      tokenSigningKey.position.y = 1.4 + s.keyExportProgress * 1.1;
-      tokenSigningKey.rotation.y = elapsedSec * 2.0;
+      // Phase 1: TEARDROP pulses & lifts Brass Signet Stamp out of ADFS-01 vault toward forgery desk
+      vaultRig.vaultDoor.position.y = 1.48 + s.cutawayOpen * 0.96;
+      vaultRig.teardropOrb.rotation.y = elapsedSec * 2.8;
+      vaultRig.teardropOrb.position.y = 2.35 + Math.sin(elapsedSec * 3.0) * 0.14;
 
-      forgedPass.position.x = -2.4 + s.forgedPassFly * 5.2;
-      forgedPass.position.y = 1.9 + Math.sin(s.forgedPassFly * Math.PI) * 0.85;
-      forgedPass.rotation.y = Math.sin(elapsedSec * 2.2) * 0.25;
+      vaultRig.signetStamp.position.y = 1.4 + s.keyExportProgress * 1.25;
+      vaultRig.signetStamp.position.x = s.keyExportProgress * 1.65;
+      vaultRig.signetStamp.rotation.y = elapsedSec * 1.8;
+      keyBeam.visible = s.keyExportProgress > 0.15;
+      if (keyBeam.visible) {
+        alignBeamBetween(
+          keyBeam,
+          new THREE.Vector3(
+            -4.0 + vaultRig.signetStamp.position.x,
+            vaultRig.signetStamp.position.y,
+            0.55
+          ),
+          new THREE.Vector3(-0.1, 1.98, 0.55)
+        );
+      }
 
-      const pulse = 0.35 + s.auditGapAlarm * (0.65 + Math.sin(elapsedSec * 7.0) * 0.25);
-      palette.crimsonHookMat.emissiveIntensity = pulse;
-      alarmBeacon.scale.setScalar(0.85 + s.auditGapAlarm * 0.35);
+      // Phase 2: Offline Forgery Press stamps Golden SAML Pass & launches it straight into Cloud Reading Room
+      forgeRig.pressLever.rotation.x =
+        Math.sin(Math.min(1, s.keyExportProgress * 1.2) * Math.PI) * 0.42;
+
+      forgeRig.forgedPass.position.x = -0.1 + s.forgedPassFly * 3.85;
+      forgeRig.forgedPass.position.y =
+        1.48 + Math.sin(s.forgedPassFly * Math.PI) * 1.25 + s.forgedPassFly * 0.45;
+      forgeRig.forgedPass.position.z = 0.42;
+      forgeRig.forgedPass.rotation.y = Math.sin(elapsedSec * 2.2) * 0.22;
+
+      // Phase 3: Emerald Ledger Gap Auditor floods empty AD FS EID 1200 parchment ledger
+      const auditPulse =
+        0.38 + s.auditGapAlarm * (0.68 + Math.sin(elapsedSec * 6.5) * 0.22);
+      palette.emeraldCaliperMat.emissiveIntensity = auditPulse;
+      cloudRig.alarmBeacon.scale.setScalar(0.85 + s.auditGapAlarm * 0.42);
+      cloudRig.auditorBeam.visible = s.auditGapAlarm > 0.08;
 
       return {
-        glitchIntensity: s.auditGapAlarm * 0.38,
+        glitchIntensity: s.auditGapAlarm * 0.34,
         magicDustIntensity: 0.24 + s.forgedPassFly * 0.36,
-        stasisIntensity: 0.2,
-        brakeReleaseBoost: s.forgedPassFly * 0.3,
+        stasisIntensity: s.auditGapAlarm * 0.35,
+        brakeReleaseBoost: s.forgedPassFly * 0.32,
       };
     },
     dispose: () => disposeStepScene(root, textures),

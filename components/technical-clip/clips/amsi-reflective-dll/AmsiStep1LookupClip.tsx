@@ -41,9 +41,9 @@ const BEATS = [
 
 const CAMERAS = [
   { id: 'WIDE', transform: 'scale(1)' },
-  { id: 'MAIL CHUTE', transform: 'scale(1.24) translate(115px, -16px)' },
-  { id: 'X-RAY PLAQUE', transform: 'scale(1.28) translate(-6px, -16px)' },
-  { id: 'EID 4104 TAPE', transform: 'scale(1.25) translate(-115px, -22px)' },
+  { id: 'MAIL CHUTE', transform: 'scale(1.24) translate(110px, -14px)' },
+  { id: 'EXPORT TABLE', transform: 'scale(1.26) translate(-6px, -14px)' },
+  { id: 'EID 4104 TAPE', transform: 'scale(1.24) translate(-110px, -14px)' },
 ];
 
 export function AmsiStep1LookupClip() {
@@ -51,30 +51,38 @@ export function AmsiStep1LookupClip() {
     const q = (sel: string) => root.querySelectorAll(sel);
     const tl = gsap.timeline();
 
-    tl.set(q('.amsi1-doc'), { y: -38, opacity: 0.2 });
-    tl.set(q('.amsi1-mag'), { x: -84, y: 0, opacity: 0.92 });
-    tl.set(q('.amsi1-lock'), { scale: 0.78, opacity: 0, transformOrigin: '146px 26px' });
-    tl.set(q('.amsi1-w1, .amsi1-w2'), { strokeDasharray: 200, strokeDashoffset: 200 });
-    tl.set(q('.amsi1-tape'), { y: 120 });
-    tl.set(q('.amsi1-bar'), { opacity: 0.25, y: 12 });
+    tl.set(q('.amsi1-doc'), { y: -32, opacity: 0.25 });
+    tl.set(q('.amsi1-proc-arrow'), { strokeDasharray: 140, strokeDashoffset: 140 });
+    tl.set(q('.amsi1-mag'), { x: -115, opacity: 0.94 });
+    tl.set(q('.amsi1-lock'), { scale: 0.82, opacity: 0, transformOrigin: '200px 26px' });
+    tl.set(q('.amsi1-link-tape'), { strokeDasharray: 180, strokeDashoffset: 180 });
+    tl.set(q('.amsi1-tape-scroll'), { y: 120 });
+    tl.set(q('.amsi1-sigma'), { opacity: 0.28, y: 10 });
 
+    // Beat 01: Word macro chute spawns hidden powershell.exe (PID 5412)
     tl.addLabel('b0').call(() => setBeat(0), [], 'b0');
-    tl.to(q('.amsi1-doc'), { y: 0, opacity: 1, duration: clipPace.travel, ease: 'back.out(1.4)' }, 'b0');
-    tl.to(q('.amsi1-w1'), { strokeDashoffset: 0, duration: clipPace.travel, ease: 'none' }, 'b0+=0.15');
-    tl.to({}, { duration: clipPace.hold });
+    tl.to(q('.amsi1-doc'), { y: 0, opacity: 1, duration: clipPace.travel, ease: 'power2.out' }, 'b0');
+    tl.to(
+      q('.amsi1-proc-arrow'),
+      { strokeDashoffset: 0, duration: clipPace.travel, stagger: 0.2, ease: 'power2.out' },
+      'b0+=0.25'
+    );
 
-    tl.addLabel('b1').call(() => setBeat(1), [], 'b1');
-    tl.to(q('.amsi1-mag'), { x: 46, y: 18, duration: clipPace.travel, ease: 'power2.inOut' }, 'b1');
-    tl.to({}, { duration: clipPace.hold });
+    // Beat 02: Brass magnifier sweeps across amsi.dll export table
+    tl.addLabel('b1', `+=${clipPace.hold}`).call(() => setBeat(1), [], 'b1');
+    tl.to(q('.amsi1-mag'), { x: -24, duration: clipPace.teach, ease: 'power2.inOut' }, 'b1');
 
-    tl.addLabel('b2').call(() => setBeat(2), [], 'b2');
-    tl.to(q('.amsi1-lock'), { scale: 1, opacity: 1, duration: clipPace.teach, ease: 'back.out(1.6)' }, 'b2');
-    tl.to(q('.amsi1-w2'), { strokeDashoffset: 0, duration: 0.7, ease: 'none' }, 'b2+=0.2');
-    tl.to({}, { duration: clipPace.hold });
+    // Beat 03: Address locks onto 0x7FF9C2142840
+    tl.addLabel('b2', `+=${clipPace.hold}`).call(() => setBeat(2), [], 'b2');
+    tl.to(q('.amsi1-mag'), { x: 42, duration: clipPace.travel, ease: 'power3.out' }, 'b2');
+    tl.to(q('.amsi1-lock'), { scale: 1, opacity: 1, duration: 0.75, ease: 'back.out(1.7)' }, 'b2+=0.25');
 
-    tl.addLabel('b3').call(() => setBeat(3), [], 'b3');
-    tl.to(q('.amsi1-tape'), { y: 0, duration: clipPace.travel, ease: 'power2.out' }, 'b3');
-    tl.to(q('.amsi1-bar'), { opacity: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'b3+=0.2');
+    // Beat 04: Paper-tape printer captures pre-bypass EID 4104 + Sigma hit
+    tl.addLabel('b3', `+=${clipPace.hold}`).call(() => setBeat(3), [], 'b3');
+    tl.to(q('.amsi1-link-tape'), { strokeDashoffset: 0, duration: clipPace.travel, ease: 'power2.out' }, 'b3');
+    tl.to(q('.amsi1-tape-scroll'), { y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'b3+=0.2');
+    tl.to(q('.amsi1-sigma'), { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out' }, 'b3+=0.5');
+
     tl.to({}, { duration: clipPace.end });
     return tl;
   }, []);
@@ -82,238 +90,322 @@ export function AmsiStep1LookupClip() {
   return (
     <AnimeClipStage
       testId="technical-clip-amsi-step1"
-      stageLabel="STEP #1"
+      stageLabel="STEP 01 · IN-PROCESS AMSISCANBUFFER LOOKUP"
       mitreId="T1059.001"
       beats={BEATS}
       cameras={CAMERAS}
       build={build}
     >
-      <svg
-        viewBox="0 0 1200 640"
-        className="block h-full w-full"
-        role="img"
-        aria-label="Precision workshop cross-section showing executive mail chute spawning hidden PowerShell PID 5412, brass magnifier locking onto AmsiScanBuffer at 0x7FF9C2142840 inside the X-Ray scanner cabinet, and mechanical paper-tape printer logging Event ID 4104"
-      >
+      <svg viewBox="0 0 1200 640" className="w-full h-full select-none" aria-label="Step 1 AMSI export lookup technical blueprint">
         <defs>
-          <linearGradient id="amsi1-wall" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#162033" />
-            <stop offset="100%" stopColor="#0a101d" />
-          </linearGradient>
-          <linearGradient id="amsi1-steel" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#475569" />
-            <stop offset="100%" stopColor="#1e293b" />
-          </linearGradient>
           <linearGradient id="amsi1-brass" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#fef08a" />
-            <stop offset="50%" stopColor="#f59e0b" />
-            <stop offset="100%" stopColor="#92400e" />
+            <stop offset="0%" stopColor="#fde047" />
+            <stop offset="55%" stopColor="#ca8a04" />
+            <stop offset="100%" stopColor="#854d0e" />
           </linearGradient>
-          <pattern id="amsi1-hazard" width="24" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)">
-            <rect width="12" height="14" fill="#f59e0b" />
-            <rect x="12" width="12" height="14" fill="#0f172a" />
-          </pattern>
           <clipPath id="amsi1-tape-clip">
-            <rect x="0" y="0" width="224" height="154" rx="6" />
+            <rect x="852" y="138" width="278" height="288" rx="6" />
           </clipPath>
         </defs>
 
         <FilmBackdrop prefix="amsi1" />
 
-        {/* Glass-Walled Precision Workshop Hall Backdrop */}
-        <rect x="24" y="48" width="1152" height="436" rx="14" fill="url(#amsi1-wall)" stroke="#334155" strokeWidth="2" />
-        <line x1="28" y1="74" x2="1172" y2="74" stroke="#334155" strokeWidth="5" />
-        {[195, 600, 1005].map((lx) => (
-          <g key={lx} transform={`translate(${lx}, 74)`}>
-            <polygon points="-24,0 24,0 34,15 -34,15" fill="#1e293b" stroke="#475569" strokeWidth="1.4" />
-            <rect x="-26" y="15" width="52" height="5" rx="2.5" fill="#fde68a" opacity="0.88" />
+        {/* TOP TELEMETRY BANNER */}
+        <g transform="translate(28, 20)">
+          <rect width="1144" height="44" rx="8" fill="#0d182b" stroke="#1e3a5f" strokeWidth="1.5" />
+          <rect x="0" y="0" width="8" height="44" rx="4" fill="#38bdf8" />
+          <text x="22" y="27" fill="#f8fafc" fontFamily={FONT} fontSize="13.5" fontWeight="700">
+            HOST: WKS-FIN-09 (10.10.4.27)  ·  USER: CORP\a.miller (Medium Integrity)
+          </text>
+          <text x="1124" y="27" textAnchor="end" fill="#7dd3fc" fontFamily={FONT} fontSize="12.5" fontWeight="700">
+            MITRE T1059.001 · SAME-PROCESS RING 3 LOOKUP
+          </text>
+        </g>
+
+        {/* LEFT COLUMN: EXECUTIVE MAIL CHUTE & PROCESS SPAWN CHAIN */}
+        <g transform="translate(28, 82)">
+          <rect width="318" height="432" rx="10" fill="#0d1729" stroke="#334155" strokeWidth="1.5" />
+          <rect width="318" height="32" rx="10" fill="#17253d" />
+          <text x="14" y="21" fill="#fbbf24" fontFamily={FONT} fontSize="12" fontWeight="700">
+            1 · MAIL CHUTE &amp; PROCESS ANCESTRY
+          </text>
+
+          {/* Explorer 2188 */}
+          <g transform="translate(18, 48)">
+            <rect width="282" height="58" rx="7" fill="#111f35" stroke="#475569" strokeWidth="1.2" />
+            <text x="12" y="22" fill="#94a3b8" fontFamily={FONT} fontSize="10.5" fontWeight="700">
+              GRANDPARENT PROCESS
+            </text>
+            <text x="12" y="43" fill="#e2e8f0" fontFamily={FONT} fontSize="13" fontWeight="700">
+              explorer.exe (PID 2188)
+            </text>
           </g>
-        ))}
-        <rect x="28" y="118" width="1144" height="6" fill="#0284c7" opacity="0.45" />
-        <rect x="28" y="130" width="1144" height="5" fill="#b45309" opacity="0.4" />
-        <rect x="26" y="424" width="1148" height="58" fill="#0f172a" />
-        <rect x="26" y="418" width="1148" height="10" fill="url(#amsi1-hazard)" opacity="0.85" />
 
-        {/* Header */}
-        <text x="28" y="30" fill="#94a3b8" fontSize="12" fontFamily={FONT} letterSpacing="0.12em">
-          WKS-FIN-09 · ENCODED POWERSHELL STAGER &amp; AMSISCANBUFFER ADDRESS LOOKUP
-        </text>
-        <text x="1172" y="30" textAnchor="end" fill="#38bdf8" fontSize="12" fontFamily={FONT}>
-          WINWORD 3820 → PWSH 5412 · 0x7FF9C2142840
-        </text>
+          <path className="amsi1-proc-arrow" d="M159 106 L159 138" stroke="#f59e0b" strokeWidth="2.5" fill="none" />
+          <polygon points="153,134 165,134 159,144" fill="#f59e0b" />
 
-        {/* LEFT BAY: Executive Mail Chute (winword.exe PID 3820) + Shared Workbench */}
-        <g transform="translate(56, 118)">
-          {/* Vertical mail chute duct */}
-          <rect x="78" y="0" width="124" height="84" rx="4" fill="url(#amsi1-steel)" stroke="#64748b" strokeWidth="2" />
-          <text x="140" y="28" textAnchor="middle" fill="#cbd5e1" fontSize="10" fontWeight="700" fontFamily={FONT}>
-            MAIL CHUTE
-          </text>
-          <text x="140" y="46" textAnchor="middle" fill="#fda4af" fontSize="9.5" fontFamily={FONT}>
-            winword.exe (3820)
-          </text>
-          <text x="140" y="64" textAnchor="middle" fill="#fde68a" fontSize="8.8" fontFamily={FONT}>
-            Q4_Budget_Review.docm
-          </text>
-
-          {/* Animated encoded macro packet dropping into workshop console */}
-          <g transform="translate(88, 92)">
+          {/* Winword 3820 + Macro Slip */}
+          <g transform="translate(18, 146)">
+            <rect width="282" height="86" rx="7" fill="#1c1820" stroke="#f59e0b" strokeWidth="1.4" />
+            <text x="12" y="21" fill="#fbbf24" fontFamily={FONT} fontSize="10.5" fontWeight="700">
+              MAIL CHUTE · MACRO HOST
+            </text>
+            <text x="12" y="42" fill="#f8fafc" fontFamily={FONT} fontSize="13" fontWeight="700">
+              winword.exe (PID 3820)
+            </text>
             <g className="amsi1-doc">
-              <rect x="0" y="0" width="104" height="36" rx="6" fill="#450a0a" stroke="#fb7185" strokeWidth="2" />
-              <text x="52" y="16" textAnchor="middle" fill="#fef08a" fontSize="9.5" fontWeight="800" fontFamily={FONT}>
-                -NoP -W Hidden
-              </text>
-              <text x="52" y="30" textAnchor="middle" fill="#fda4af" fontSize="9" fontFamily={FONT}>
-                -Enc Base64
+              <rect x="12" y="52" width="258" height="24" rx="4" fill="#7f1d1d" stroke="#f43f5e" strokeWidth="1" />
+              <text x="20" y="68" fill="#fecdd3" fontFamily={FONT} fontSize="11" fontWeight="700">
+                DOCM: Q4_Budget_Review.docm
               </text>
             </g>
           </g>
 
-          {/* Shared Workshop Console (powershell.exe PID 5412) */}
-          <rect x="0" y="140" width="280" height="160" rx="10" fill="url(#amsi1-steel)" stroke="#f59e0b" strokeWidth="2.2" />
-          <rect x="14" y="152" width="252" height="30" rx="5" fill="#451a03" stroke="#f59e0b" strokeWidth="1.2" />
-          <text x="140" y="171" textAnchor="middle" fill="#fde68a" fontSize="11" fontWeight="700" fontFamily={FONT}>
-            WORKBENCH · POWERSHELL (5412)
-          </text>
-          <rect x="16" y="192" width="248" height="94" rx="6" fill="#090f1a" stroke="#475569" strokeWidth="1.4" />
-          <text x="140" y="216" textAnchor="middle" fill="#fef08a" fontSize="10.2" fontWeight="700" fontFamily={FONT}>
-            LoadLibrary(&quot;amsi.dll&quot;)
-          </text>
-          <text x="140" y="238" textAnchor="middle" fill="#fda4af" fontSize="10" fontWeight="700" fontFamily={FONT}>
-            GetProcAddress(hAmsi,
-          </text>
-          <text x="140" y="258" textAnchor="middle" fill="#fda4af" fontSize="10" fontWeight="700" fontFamily={FONT}>
-            &quot;AmsiScanBuffer&quot;)
-          </text>
-          <text x="140" y="278" textAnchor="middle" fill="#7dd3fc" fontSize="9" fontFamily={FONT}>
-            Same Ring 3 room · No admin needed
+          <path className="amsi1-proc-arrow" d="M159 232 L159 266" stroke="#f43f5e" strokeWidth="2.5" fill="none" />
+          <polygon points="153,262 165,262 159,272" fill="#f43f5e" />
+
+          {/* PowerShell 5412 */}
+          <g transform="translate(18, 274)">
+            <rect width="282" height="106" rx="7" fill="#1f1224" stroke="#f43f5e" strokeWidth="1.6" />
+            <text x="12" y="21" fill="#fb7185" fontFamily={FONT} fontSize="10.5" fontWeight="700">
+              SPAWNED ENGINE · SYSMON EID 1
+            </text>
+            <text x="12" y="42" fill="#ffffff" fontFamily={FONT} fontSize="13.5" fontWeight="700">
+              powershell.exe (PID 5412)
+            </text>
+            <text x="12" y="63" fill="#fda4af" fontFamily={FONT} fontSize="11">
+              -NoP -W Hidden -Enc JAB...
+            </text>
+            <rect x="12" y="74" width="258" height="22" rx="4" fill="#0f172a" stroke="#38bdf8" strokeWidth="1" />
+            <text x="20" y="89" fill="#7dd3fc" fontFamily={FONT} fontSize="10.5" fontWeight="700">
+              SHARED ROOM: amsi.dll LOADED IN-PROC
+            </text>
+          </g>
+
+          {/* Bottom note */}
+          <text x="18" y="410" fill="#94a3b8" fontFamily={FONT} fontSize="10.5">
+            No Admin / UAC needed: user owns PID 5412 RAM
           </text>
         </g>
 
-        {/* Connector 1 */}
-        <line x1="338" y1="306" x2="394" y2="306" stroke="#334155" strokeWidth="8" strokeLinecap="round" />
-        <line className="amsi1-w1" x1="340" y1="306" x2="392" y2="306" stroke="#f59e0b" strokeWidth="4" strokeDasharray="10 6" />
-
-        {/* CENTER BAY: X-Ray Inspection Belt Cabinet & Brass Serial Plaque */}
-        <g transform="translate(396, 136)">
-          {/* Cabinet frame & X-Ray tunnel arch */}
-          <rect x="0" y="0" width="400" height="282" rx="12" fill="url(#amsi1-steel)" stroke="#38bdf8" strokeWidth="2.4" />
-          <rect x="16" y="14" width="368" height="32" rx="6" fill="#082f49" stroke="#38bdf8" strokeWidth="1.2" />
-          <text x="200" y="34" textAnchor="middle" fill="#7dd3fc" fontSize="11.5" fontWeight="700" fontFamily={FONT}>
-            X-RAY CABINET · AMSI.DLL EXPORT TABLE
+        {/* CENTER COLUMN: X-RAY CABINET EXPORT TABLE & BRASS MAGNIFIER */}
+        <g transform="translate(364, 82)">
+          <rect width="446" height="432" rx="10" fill="#0d1729" stroke="#0284c7" strokeWidth="1.6" />
+          <rect width="446" height="32" rx="10" fill="#0e2942" />
+          <text x="14" y="21" fill="#38bdf8" fontFamily={FONT} fontSize="12" fontWeight="700">
+            2 · X-RAY CABINET SERIAL PLAQUE (amsi.dll EXPORTS)
           </text>
 
-          {/* Conveyor belt rollers along bottom of cabinet */}
-          <rect x="18" y="242" width="364" height="26" rx="5" fill="#0f172a" stroke="#475569" strokeWidth="1.5" />
-          {[42, 92, 142, 192, 242, 292, 342].map((rx) => (
-            <circle key={rx} cx={rx} cy="255" r="7" fill="#64748b" stroke="#cbd5e1" strokeWidth="1.2" />
-          ))}
+          {/* P/Invoke API Call Box */}
+          <g transform="translate(18, 46)">
+            <rect width="410" height="72" rx="7" fill="#091322" stroke="#1e3a5f" strokeWidth="1.2" />
+            <text x="12" y="21" fill="#7dd3fc" fontFamily={FONT} fontSize="11" fontWeight="700">
+              IN-PROCESS P/INVOKE RESOLUTION (kernel32.dll)
+            </text>
+            <text x="12" y="42" fill="#e2e8f0" fontFamily={FONT} fontSize="11.5">
+              $h = LoadLibrary(&quot;amsi.dll&quot;)
+            </text>
+            <text x="12" y="60" fill="#fde047" fontFamily={FONT} fontSize="11.5" fontWeight="700">
+              $ptr = GetProcAddress($h, &quot;AmsiScanBuffer&quot;)
+            </text>
+          </g>
 
-          {/* Export Directory Brass Plaque */}
-          <rect x="24" y="60" width="352" height="168" rx="8" fill="#090f1a" stroke="#d97706" strokeWidth="2" />
-          <text x="44" y="88" fill="#94a3b8" fontSize="10.2" fontFamily={FONT}>
-            0x0010 · AmsiInitialize    → 0x7FF9C2141E20
-          </text>
-          <text x="44" y="114" fill="#94a3b8" fontSize="10.2" fontFamily={FONT}>
-            0x0011 · AmsiOpenSession   → 0x7FF9C2142190
-          </text>
+          {/* Stamped Brass Export Table Plaque */}
+          <g transform="translate(18, 134)">
+            <rect width="410" height="226" rx="8" fill="#0b1220" stroke="url(#amsi1-brass)" strokeWidth="2.4" />
+            <rect x="8" y="8" width="394" height="26" rx="4" fill="#17253d" />
+            <text x="18" y="25" fill="#94a3b8" fontFamily={FONT} fontSize="10.5" fontWeight="700">
+              EXPORT SYMBOL
+            </text>
+            <text x="218" y="25" fill="#94a3b8" fontFamily={FONT} fontSize="10.5" fontWeight="700">
+              LIVE VIRTUAL ADDR
+            </text>
+            <text x="355" y="25" fill="#94a3b8" fontFamily={FONT} fontSize="10.5" fontWeight="700">
+              PROT
+            </text>
 
-          {/* Highlighted Target Row: AmsiScanBuffer @ 0x7FF9C2142840 */}
-          <rect x="34" y="128" width="332" height="52" rx="7" fill="#1e293b" stroke="#475569" strokeWidth="1.4" />
-          <g transform="translate(34, 128)">
-            <g className="amsi1-lock">
-              <rect x="0" y="0" width="332" height="52" rx="7" fill="#451a03" stroke="#fbbf24" strokeWidth="2.4" />
-              <text x="166" y="22" textAnchor="middle" fill="#fef08a" fontSize="11.5" fontWeight="800" fontFamily={FONT}>
-                0x0012 · AmsiScanBuffer → 0x7FF9C2142840
+            {/* Row 1 */}
+            <text x="18" y="58" fill="#cbd5e1" fontFamily={FONT} fontSize="11.5">
+              AmsiInitialize
+            </text>
+            <text x="218" y="58" fill="#94a3b8" fontFamily={FONT} fontSize="11.5">
+              0x7FF9C2141E20
+            </text>
+            <text x="355" y="58" fill="#38bdf8" fontFamily={FONT} fontSize="11">
+              0x20 RX
+            </text>
+            <line x1="12" y1="70" x2="398" y2="70" stroke="#1e293b" strokeWidth="1" />
+
+            {/* Row 2 */}
+            <text x="18" y="94" fill="#cbd5e1" fontFamily={FONT} fontSize="11.5">
+              AmsiOpenSession
+            </text>
+            <text x="218" y="94" fill="#94a3b8" fontFamily={FONT} fontSize="11.5">
+              0x7FF9C2142310
+            </text>
+            <text x="355" y="94" fill="#38bdf8" fontFamily={FONT} fontSize="11">
+              0x20 RX
+            </text>
+            <line x1="12" y1="106" x2="398" y2="106" stroke="#1e293b" strokeWidth="1" />
+
+            {/* Row 3: TARGET AmsiScanBuffer */}
+            <g transform="translate(8, 114)">
+              <rect width="394" height="52" rx="6" fill="#23190d" stroke="#f59e0b" strokeWidth="1.6" />
+              <g className="amsi1-lock">
+                <rect x="-3" y="-3" width="400" height="58" rx="8" fill="none" stroke="#fde047" strokeWidth="2.4" />
+              </g>
+              <text x="12" y="22" fill="#fef08a" fontFamily={FONT} fontSize="12.5" fontWeight="700">
+                AmsiScanBuffer
               </text>
-              <text x="166" y="41" textAnchor="middle" fill="#fda4af" fontSize="9.8" fontWeight="700" fontFamily={FONT}>
-                LOCKED: PAGE_EXECUTE_READ (0x20) · 4C 8B DC 49 89 5B
+              <text x="210" y="22" fill="#f59e0b" fontFamily={FONT} fontSize="12.5" fontWeight="700">
+                0x7FF9C2142840
               </text>
+              <text x="346" y="22" fill="#38bdf8" fontFamily={FONT} fontSize="11" fontWeight="700">
+                0x20 RX
+              </text>
+              <text x="12" y="42" fill="#94a3b8" fontFamily={FONT} fontSize="10.5">
+                PROLOGUE: <tspan fill="#7dd3fc" fontWeight="700">4C 8B DC 49 89 5B</tspan> (mov r11, rsp)
+              </text>
+            </g>
+
+            {/* Row 4 */}
+            <text x="18" y="192" fill="#cbd5e1" fontFamily={FONT} fontSize="11.5">
+              AmsiCloseSession
+            </text>
+            <text x="218" y="192" fill="#94a3b8" fontFamily={FONT} fontSize="11.5">
+              0x7FF9C2142C90
+            </text>
+            <text x="355" y="192" fill="#38bdf8" fontFamily={FONT} fontSize="11">
+              0x20 RX
+            </text>
+
+            {/* Sliding Brass Optical Magnifier Reticle (outer group positions, inner group animates) */}
+            <g transform="translate(226, 140)">
+              <g className="amsi1-mag">
+                <circle cx="0" cy="0" r="34" fill="#38bdf8" fillOpacity="0.14" stroke="url(#amsi1-brass)" strokeWidth="5.5" />
+                <line x1="-22" y1="0" x2="22" y2="0" stroke="#fde047" strokeWidth="1.2" strokeDasharray="4 3" />
+                <line x1="0" y1="-22" x2="0" y2="22" stroke="#fde047" strokeWidth="1.2" strokeDasharray="4 3" />
+                <line x1="24" y1="24" x2="50" y2="50" stroke="#854d0e" strokeWidth="9" strokeLinecap="round" />
+                <line x1="24" y1="24" x2="48" y2="48" stroke="#eab308" strokeWidth="4" strokeLinecap="round" />
+              </g>
             </g>
           </g>
 
-          <text x="44" y="206" fill="#94a3b8" fontSize="10.2" fontFamily={FONT}>
-            0x0013 · AmsiScanString    → 0x7FF9C2142B10
-          </text>
-
-          {/* Animated Brass Optical Magnifier */}
-          <g transform="translate(154, 114)">
-            <g className="amsi1-mag">
-              <circle cx="0" cy="0" r="34" fill="#38bdf8" fillOpacity="0.16" stroke="url(#amsi1-brass)" strokeWidth="7" />
-              <line x1="24" y1="24" x2="54" y2="54" stroke="url(#amsi1-brass)" strokeWidth="10" strokeLinecap="round" />
-              <line x1="-14" y1="0" x2="14" y2="0" stroke="#fef08a" strokeWidth="1.6" />
-              <line x1="0" y1="-14" x2="0" y2="14" stroke="#fef08a" strokeWidth="1.6" />
-            </g>
+          {/* Bottom Memory Summary Strip */}
+          <g transform="translate(18, 374)">
+            <rect width="410" height="42" rx="6" fill="#0b1d2e" stroke="#0284c7" strokeWidth="1" />
+            <text x="14" y="18" fill="#7dd3fc" fontFamily={FONT} fontSize="10.5" fontWeight="700">
+              MODULE: C:\Windows\System32\amsi.dll  ·  SIZE: 4 KB PAGE
+            </text>
+            <text x="14" y="34" fill="#cbd5e1" fontFamily={FONT} fontSize="10.5">
+              STATUS: Read/Execute Locked · Direct write raises 0xC0000005
+            </text>
           </g>
         </g>
 
-        {/* Connector 2 */}
-        <line x1="798" y1="306" x2="854" y2="306" stroke="#334155" strokeWidth="8" strokeLinecap="round" />
-        <line className="amsi1-w2" x1="800" y1="306" x2="852" y2="306" stroke="#10b981" strokeWidth="4" strokeDasharray="10 6" />
+        {/* CONNECTOR TO PAPER-TAPE PRINTER */}
+        <path
+          className="amsi1-link-tape"
+          d="M810 250 L840 250"
+          stroke="#10b981"
+          strokeWidth="3"
+          fill="none"
+        />
+        <polygon points="834,244 834,256 844,250" fill="#10b981" />
 
-        {/* RIGHT BAY: Overhead Mechanical Paper-Tape Printer (PowerShell EID 4104) */}
-        <g transform="translate(856, 136)">
-          <rect x="0" y="0" width="292" height="282" rx="12" fill="url(#amsi1-steel)" stroke="#10b981" strokeWidth="2.4" />
-          <rect x="16" y="14" width="260" height="32" rx="6" fill="#052e16" stroke="#10b981" strokeWidth="1.2" />
-          <text x="146" y="34" textAnchor="middle" fill="#86efac" fontSize="11.2" fontWeight="700" fontFamily={FONT}>
-            PAPER-TAPE PRINTER · EID 4104
+        {/* RIGHT COLUMN: MECHANICAL PAPER-TAPE PRINTER (EID 4104) */}
+        <g transform="translate(840, 82)">
+          <rect width="332" height="432" rx="10" fill="#0d1729" stroke="#10b981" strokeWidth="1.6" />
+          <rect width="332" height="32" rx="10" fill="#0d2b24" />
+          <text x="14" y="21" fill="#34d399" fontFamily={FONT} fontSize="12" fontWeight="700">
+            3 · PAPER-TAPE PRINTER (EID 4104)
           </text>
 
-          {/* Brass feed roller */}
-          <rect x="26" y="216" width="240" height="14" rx="7" fill="url(#amsi1-brass)" />
-          <rect x="18" y="230" width="256" height="38" rx="6" fill="#0f172a" stroke="#475569" />
-          <text x="146" y="253" textAnchor="middle" fill="#86efac" fontSize="10" fontWeight="700" fontFamily={FONT}>
-            PRE-BYPASS TRANSCRIPT ACTIVE
-          </text>
+          {/* Brass Feed Roller Top */}
+          <rect x="18" y="42" width="296" height="14" rx="7" fill="url(#amsi1-brass)" />
 
-          {/* Clipped unrolling paper tape */}
-          <g transform="translate(34, 56)" clipPath="url(#amsi1-tape-clip)">
-            <rect x="0" y="0" width="224" height="154" rx="6" fill="#060c17" stroke="#334155" />
-            <g className="amsi1-tape">
-              <rect x="10" y="8" width="204" height="142" rx="4" fill="#fef9c3" stroke="#ca8a04" strokeWidth="1.5" />
-              {[24, 50, 76, 102, 128].map((hy) => (
-                <g key={hy}>
-                  <circle cx="20" cy={hy} r="3.2" fill="#64748b" />
-                  <circle cx="204" cy={hy} r="3.2" fill="#64748b" />
-                </g>
-              ))}
-              <text x="112" y="32" textAnchor="middle" fill="#065f46" fontSize="10.2" fontWeight="800" fontFamily={FONT}>
-                PS Operational EID 4104
-              </text>
-              <text x="112" y="54" textAnchor="middle" fill="#1e293b" fontSize="9.4" fontWeight="700" fontFamily={FONT}>
-                PID 5412 · WKS-FIN-09
-              </text>
-              <text x="112" y="78" textAnchor="middle" fill="#b91c1c" fontSize="9.4" fontWeight="700" fontFamily={FONT}>
-                LoadLibrary(&quot;amsi.dll&quot;)
-              </text>
-              <text x="112" y="100" textAnchor="middle" fill="#b91c1c" fontSize="9.4" fontWeight="700" fontFamily={FONT}>
-                GetProcAddress(AmsiScanBuf)
-              </text>
-              <text x="112" y="122" textAnchor="middle" fill="#0f172a" fontSize="9.2" fontWeight="700" fontFamily={FONT}>
-                VA: 0x7FF9C2142840
-              </text>
-              <text x="112" y="142" textAnchor="middle" fill="#065f46" fontSize="8.8" fontWeight="700" fontFamily={FONT}>
-                DECODED BEFORE PATCH ✓
-              </text>
+          {/* Tractor-Feed Paper Ribbon Window */}
+          <rect x="12" y="56" width="308" height="296" rx="6" fill="#09131f" stroke="#1e3a32" strokeWidth="1.2" />
+          <g clipPath="url(#amsi1-tape-clip)" transform="translate(-840, -82)">
+            <g transform="translate(856, 142)">
+              <g className="amsi1-tape-scroll">
+                <rect width="270" height="280" rx="4" fill="#fef9c3" stroke="#ca8a04" strokeWidth="1.5" />
+                {/* Sprocket feed holes */}
+                {[18, 46, 74, 102, 130, 158, 186, 214, 242, 266].map((cy) => (
+                  <g key={cy}>
+                    <circle cx="12" cy={cy} r="3.5" fill="#64748b" />
+                    <circle cx="258" cy={cy} r="3.5" fill="#64748b" />
+                  </g>
+                ))}
+                <text x="26" y="24" fill="#065f46" fontFamily={FONT} fontSize="11" fontWeight="700">
+                  PowerShell Operational EID 4104
+                </text>
+                <line x1="26" y1="33" x2="244" y2="33" stroke="#065f46" strokeWidth="1" />
+                <text x="26" y="52" fill="#0f172a" fontFamily={FONT} fontSize="10.5">
+                  Host: WKS-FIN-09  PID: 5412
+                </text>
+                <text x="26" y="72" fill="#0f172a" fontFamily={FONT} fontSize="10.5">
+                  Decoded -Enc Script Block:
+                </text>
+                <text x="26" y="96" fill="#991b1b" fontFamily={FONT} fontSize="11" fontWeight="700">
+                  LoadLibrary(&quot;amsi.dll&quot;)
+                </text>
+                <text x="26" y="118" fill="#991b1b" fontFamily={FONT} fontSize="11" fontWeight="700">
+                  GetProcAddress(
+                </text>
+                <text x="34" y="138" fill="#991b1b" fontFamily={FONT} fontSize="11" fontWeight="700">
+                  &quot;AmsiScanBuffer&quot;)
+                </text>
+                <text x="26" y="162" fill="#b45309" fontFamily={FONT} fontSize="11" fontWeight="700">
+                  VA = 0x7FF9C2142840
+                </text>
+                <text x="26" y="186" fill="#991b1b" fontFamily={FONT} fontSize="11" fontWeight="700">
+                  VirtualProtect(..., 0x40)
+                </text>
+                <text x="26" y="210" fill="#991b1b" fontFamily={FONT} fontSize="11" fontWeight="700">
+                  Marshal.Copy(6B Patch)
+                </text>
+                <rect x="24" y="226" width="222" height="36" rx="4" fill="#065f46" />
+                <text x="135" y="248" textAnchor="middle" fill="#ecfdf5" fontFamily={FONT} fontSize="10.5" fontWeight="700">
+                  CAPTURED BEFORE BYPASS
+                </text>
+              </g>
             </g>
+          </g>
+
+          {/* Printer Status Footer */}
+          <g transform="translate(14, 364)">
+            <rect width="304" height="52" rx="6" fill="#0a241f" stroke="#10b981" strokeWidth="1.2" />
+            <circle cx="18" cy="26" r="6" fill="#10b981" />
+            <text x="32" y="21" fill="#6ee7b7" fontFamily={FONT} fontSize="11" fontWeight="700">
+              PRE-BYPASS TELEMETRY INTACT
+            </text>
+            <text x="32" y="39" fill="#cbd5e1" fontFamily={FONT} fontSize="10.5">
+              Decoded plaintext logged automatically
+            </text>
           </g>
         </g>
 
-        {/* Bottom Forensic Telemetry Bar */}
-        <g transform="translate(88, 506)">
-          <g className="amsi1-bar">
-            <rect x="0" y="0" width="1024" height="90" rx="12" fill="#0f172a" stroke="#38bdf8" strokeWidth="2.4" />
-            <rect x="18" y="18" width="166" height="54" rx="8" fill="#082f49" stroke="#38bdf8" strokeWidth="1.6" />
-            <text x="101" y="41" textAnchor="middle" fill="#7dd3fc" fontSize="11.5" fontWeight="800" fontFamily={FONT}>
-              SYSMON 1 + 4104
+        {/* BOTTOM SIGMA DETECTION RULE BAR */}
+        <g transform="translate(28, 530)">
+          <g className="amsi1-sigma">
+            <rect width="1144" height="88" rx="10" fill="#0b1726" stroke="#10b981" strokeWidth="1.5" />
+            <rect x="0" y="0" width="176" height="88" rx="10" fill="#064e3b" />
+            <text x="88" y="38" textAnchor="middle" fill="#6ee7b7" fontFamily={FONT} fontSize="12" fontWeight="700">
+              SIGMA DETECTION
             </text>
-            <text x="101" y="60" textAnchor="middle" fill="#fde68a" fontSize="10" fontFamily={FONT}>
-              MITRE T1059.001
+            <text x="88" y="58" textAnchor="middle" fill="#ecfdf5" fontFamily={FONT} fontSize="11">
+              EID 4104 + SYSMON 1
             </text>
-            <text x="204" y="40" fill="#f8fafc" fontSize="13.2" fontWeight="700" fontFamily={FONT}>
-              PRE-BYPASS WITNESS: PowerShell EID 4104 logs de-obfuscated P/Invoke lookup of 0x7FF9C2142840
+
+            <text x="196" y="28" fill="#fde047" fontFamily={FONT} fontSize="12" fontWeight="700">
+              selection_amsi: ScriptBlockText|contains|all: [&apos;amsi.dll&apos;, &apos;AmsiScanBuffer&apos;]
             </text>
-            <text x="204" y="66" fill="#fde68a" fontSize="11.2" fontFamily={FONT}>
-              Correlate Sysmon EID 1 (winword.exe 3820 → powershell.exe -Enc 5412) with EID 4104 amsi.dll references
+            <text x="196" y="50" fill="#7dd3fc" fontFamily={FONT} fontSize="12" fontWeight="700">
+              selection_api:  ScriptBlockText|contains|all: [&apos;GetProcAddress&apos;, &apos;VirtualProtect&apos;]
+            </text>
+            <text x="196" y="72" fill="#cbd5e1" fontFamily={FONT} fontSize="11.5">
+              ParentImage|endswith: &apos;\winword.exe&apos;  -&gt;  Image|endswith: &apos;\powershell.exe&apos; (-NoP -W Hidden -Enc)
             </text>
           </g>
         </g>

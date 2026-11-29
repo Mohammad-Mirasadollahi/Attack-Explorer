@@ -12,38 +12,38 @@ const BEATS = [
   {
     id: 0,
     tag: '01',
-    title: 'SUNSPOT watches the build server process list every second for msbuild.exe',
-    story: 'A silent saboteur hides beside the printing press conveyor waiting for the Orion blueprint run.',
-    technical: 'SUNSPOT registers as a persistent Windows service polling CreateToolhelp32Snapshot for msbuild.exe.',
+    title: 'SUNSPOT (taskhostsvc.exe PID 3912) polls BLD-ORION-02 every 1s for MsBuild.exe',
+    story: 'Hidden beside the humming foundry conveyor, the factory ghost watches every second for the master blueprint press to spin up.',
+    technical: 'SUNSPOT calls CreateToolhelp32Snapshot() on BLD-ORION-02, reading MsBuild.exe memory to detect Orion Core builds.',
   },
   {
     id: 1,
     tag: '02',
-    title: 'During compilation, SUNSPOT swaps InventoryManager.cs on disk for 400 milliseconds',
-    story: 'While the press rollers spin, the saboteur slides a counterfeit copper plate onto the cylinder.',
-    technical: 'Original source is backed up as .bk, overwritten with AES-decrypted SUNBURST C#, then restored after csc.exe reads it.',
+    title: 'After MD5 check, ReplaceFileW swaps InventoryManager.cs on disk for 4.2 seconds',
+    story: 'The ghost lifts the genuine brass plate aside and slides in a rigged plate hiding one secret crimson gear mid-press.',
+    technical: 'Verifying MD5 prevents compile errors; D:\\Builds\\OrionCore\\InventoryManager.cs carries OrionImprovementBusinessLayer.Initialize().',
   },
   {
     id: 2,
     tag: '03',
-    title: 'MSBuild compiles the trojanized C# directly into SolarWinds.Orion.Core.BusinessLayer.dll',
-    story: 'The press stamps the hidden backdoor straight into the master bronze plate without tripping a single build error.',
-    technical: 'Because injection happens pre-compile, Git repositories and static PR reviews show zero malicious commits.',
+    title: 'MsBuild compiles the trojanized DLL while SUNSPOT restores the clean .cs with zero Git diff',
+    story: 'Four seconds later, the untouched original plate sits right back on the rack while the compiled plate rolls out carrying the gear.',
+    technical: 'Compiled SolarWinds.Orion.Core.BusinessLayer.dll embeds SUNBURST while GitDiff=NONE leaves PR reviews completely blind.',
   },
   {
     id: 3,
     tag: '04',
-    title: 'Reproducible builds and file-integrity monitoring on build agents expose the swap',
-    story: 'Comparing the finished plate against a clean vault master reveals extra engraved gears.',
-    technical: 'Verify build artifacts via SLSA provenance, hermetic ephemeral runners, and Sysmon EID 11 on CI workspaces.',
+    title: 'Sysmon Event ID 11 file monitoring & SLSA Level 3 hermetic builds catch transient swaps',
+    story: 'Watching who touches plates during the press run and checking finished plates against a clean vault master stops the ghost.',
+    technical: 'Sigma alerts on Sysmon EID 11 .cs writes by non-VCS processes (not git.exe/devenv.exe/msbuild.exe) plus SLSA-3 build hashing.',
   },
 ];
 
 const CAMERAS = [
   { id: 'WIDE', transform: 'scale(1)' },
-  { id: 'SUNSPOT', transform: 'scale(1.24) translate(105px, -20px)' },
-  { id: 'MSBUILD', transform: 'scale(1.26) translate(-10px, -20px)' },
-  { id: 'SLSA AUDIT', transform: 'scale(1.24) translate(-40px, -110px)' },
+  { id: 'POLLING', transform: 'scale(1.22) translate(95px, 28px)' },
+  { id: '4.2S SWAP', transform: 'scale(1.24) translate(-10px, -48px)' },
+  { id: 'SYSMON 11', transform: 'scale(1.22) translate(-35px, -115px)' },
 ];
 
 export function SunburstStep1SunspotClip() {
@@ -51,32 +51,47 @@ export function SunburstStep1SunspotClip() {
     const q = (sel: string) => root.querySelectorAll(sel);
     const tl = gsap.timeline();
 
-    tl.set(q('.sunb1-radar'), { rotation: 0, transformOrigin: '60px 60px' });
-    tl.set(q('.sunb1-w1, .sunb1-w2'), { strokeDasharray: 220, strokeDashoffset: 220 });
-    tl.set(q('.sunb1-clean-src'), { y: 0, opacity: 1 });
-    tl.set(q('.sunb1-evil-src'), { y: -36, opacity: 0 });
-    tl.set(q('.sunb1-right'), { opacity: 0.28 });
-    tl.set(q('.sunb1-dll-badge'), { scale: 0.85, opacity: 0, transformOrigin: '108px 42px' });
+    tl.set(q('.sunb1-poll-needle'), { rotation: 0, transformOrigin: '50% 50%' });
+    tl.set(q('.sunb1-pipe-1, .sunb1-pipe-2, .sunb1-pipe-3'), {
+      strokeDasharray: 180,
+      strokeDashoffset: 180,
+    });
+    tl.set(q('.sunb1-clean-plate'), { y: 0, opacity: 1 });
+    tl.set(q('.sunb1-rigged-plate'), { y: -32, opacity: 0 });
+    tl.set(q('.sunb1-crimson-gear'), { rotation: 0, transformOrigin: '50% 50%' });
+    tl.set(q('.sunb1-swap-cursor'), { x: 0 });
+    tl.set(q('.sunb1-swap-window'), { opacity: 0.25 });
+    tl.set(q('.sunb1-output-card'), { opacity: 0.25, scale: 0.94, transformOrigin: '50% 50%' });
+    tl.set(q('.sunb1-git-zero'), { opacity: 0.25 });
     tl.set(q('.sunb1-bar'), { opacity: 0.25, y: 12 });
 
+    // Beat 0: SUNSPOT polls every 1s & locks onto MsBuild.exe
     tl.addLabel('b0').call(() => setBeat(0), [], 'b0');
-    tl.to(q('.sunb1-radar'), { rotation: 360, duration: clipPace.travel, ease: 'none' }, 'b0');
-    tl.to(q('.sunb1-w1'), { strokeDashoffset: 0, duration: clipPace.travel, ease: 'none' }, 'b0');
+    tl.to(q('.sunb1-poll-needle'), { rotation: 360, duration: clipPace.travel, ease: 'none' }, 'b0');
+    tl.to(q('.sunb1-pipe-1'), { strokeDashoffset: 0, duration: clipPace.travel * 0.85, ease: 'none' }, 'b0');
     tl.to({}, { duration: clipPace.hold });
 
+    // Beat 1: 4.2s ReplaceFileW swap on disk + timeline cursor sweep
     tl.addLabel('b1').call(() => setBeat(1), [], 'b1');
-    tl.to(q('.sunb1-clean-src'), { y: 42, opacity: 0.25, duration: clipPace.teach * 0.6, ease: 'power2.inOut' }, 'b1');
-    tl.to(q('.sunb1-evil-src'), { y: 0, opacity: 1, duration: clipPace.teach * 0.7, ease: 'back.out(1.4)' }, 'b1+=0.2');
+    tl.to(q('.sunb1-pipe-2'), { strokeDashoffset: 0, duration: 0.55, ease: 'none' }, 'b1');
+    tl.to(q('.sunb1-clean-plate'), { y: 42, opacity: 0.22, duration: clipPace.teach * 0.55, ease: 'power2.inOut' }, 'b1+=0.1');
+    tl.to(q('.sunb1-rigged-plate'), { y: 0, opacity: 1, duration: clipPace.teach * 0.65, ease: 'back.out(1.4)' }, 'b1+=0.2');
+    tl.to(q('.sunb1-crimson-gear'), { rotation: 240, duration: clipPace.teach * 1.1, ease: 'none' }, 'b1+=0.2');
+    tl.to(q('.sunb1-swap-window'), { opacity: 1, duration: 0.4 }, 'b1+=0.15');
+    tl.to(q('.sunb1-swap-cursor'), { x: 430, duration: clipPace.teach * 1.1, ease: 'power1.inOut' }, 'b1+=0.15');
     tl.to({}, { duration: clipPace.hold });
 
+    // Beat 2: Compiled DLL exits with backdoor while clean file is restored (GitDiff=NONE)
     tl.addLabel('b2').call(() => setBeat(2), [], 'b2');
-    tl.to(q('.sunb1-w2'), { strokeDashoffset: 0, duration: 0.75, ease: 'none' }, 'b2');
-    tl.to(q('.sunb1-right'), { opacity: 1, duration: 0.45, ease: 'power2.out' }, 'b2+=0.15');
-    tl.to(q('.sunb1-dll-badge'), { scale: 1, opacity: 1, duration: clipPace.teach, ease: 'back.out(1.5)' }, 'b2+=0.3');
-    tl.to(q('.sunb1-clean-src'), { y: 0, opacity: 1, duration: 0.45, ease: 'power2.out' }, 'b2+=0.5');
-    tl.to(q('.sunb1-evil-src'), { opacity: 0.2, duration: 0.45, ease: 'power2.out' }, 'b2+=0.5');
+    tl.to(q('.sunb1-pipe-3'), { strokeDashoffset: 0, duration: 0.6, ease: 'none' }, 'b2');
+    tl.to(q('.sunb1-output-card'), { opacity: 1, scale: 1, duration: clipPace.teach * 0.75, ease: 'back.out(1.5)' }, 'b2+=0.15');
+    tl.to(q('.sunb1-clean-plate'), { y: 0, opacity: 1, duration: 0.5, ease: 'power2.out' }, 'b2+=0.35');
+    tl.to(q('.sunb1-rigged-plate'), { opacity: 0.18, duration: 0.5, ease: 'power2.out' }, 'b2+=0.35');
+    tl.to(q('.sunb1-swap-cursor'), { x: 640, duration: 0.6, ease: 'power2.out' }, 'b2+=0.35');
+    tl.to(q('.sunb1-git-zero'), { opacity: 1, duration: 0.45 }, 'b2+=0.45');
     tl.to({}, { duration: clipPace.hold });
 
+    // Beat 3: Sysmon EID 11 Sigma & SLSA Level 3 defense bar
     tl.addLabel('b3').call(() => setBeat(3), [], 'b3');
     tl.to(q('.sunb1-bar'), { opacity: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'b3');
     tl.to({}, { duration: clipPace.end });
@@ -96,16 +111,16 @@ export function SunburstStep1SunspotClip() {
         viewBox="0 0 1200 640"
         className="block h-full w-full"
         role="img"
-        aria-label="SUNSPOT build-time source swap injecting SUNBURST into SolarWinds Orion MSBuild pipeline"
+        aria-label="SUNSPOT taskhostsvc.exe PID 3912 swapping InventoryManager.cs for 4.2 seconds during MsBuild.exe compilation on BLD-ORION-02"
       >
         <defs>
           <linearGradient id="sunb1-slate" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#1e293b" />
-            <stop offset="100%" stopColor="#0b1220" />
+            <stop offset="100%" stopColor="#09101d" />
           </linearGradient>
-          <linearGradient id="sunb1-amber" x1="0" y1="0" x2="1" y2="1">
+          <linearGradient id="sunb1-copper" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stopColor="#fde68a" />
-            <stop offset="55%" stopColor="#d97706" />
+            <stop offset="50%" stopColor="#d97706" />
             <stop offset="100%" stopColor="#78350f" />
           </linearGradient>
           <linearGradient id="sunb1-crimson" x1="0" y1="0" x2="1" y2="0">
@@ -116,160 +131,218 @@ export function SunburstStep1SunspotClip() {
 
         <FilmBackdrop prefix="sunb1" />
 
-        <text x="28" y="30" fill="#94a3b8" fontSize="12" fontFamily={FONT} letterSpacing="0.12em">
-          SOLARWINDS ORION BUILD SERVER · SUNSPOT TRANSIENT SOURCE SWAP
+        {/* Header */}
+        <text x="32" y="34" fill="#94a3b8" fontSize="12.5" fontWeight="700" fontFamily={FONT} letterSpacing="0.1em">
+          BLD-ORION-02.BUILD.LOCAL · SUNSPOT MID-COMPILE SOURCE INTERCEPT PIPELINE
         </text>
-        <text x="1172" y="30" textAnchor="end" fill="#64748b" fontSize="12" fontFamily={FONT}>
-          BUILD-AGENT-01 · MSBUILD.EXE
-        </text>
-
-        {/* Left Bay: SUNSPOT Process Watcher */}
-        <rect x="38" y="102" width="292" height="368" rx="16" fill="url(#sunb1-slate)" stroke="#f59e0b" strokeWidth="2.4" />
-        <rect x="54" y="114" width="260" height="34" rx="6" fill="#451a03" stroke="#f59e0b" strokeWidth="1.2" />
-        <text x="184" y="136" textAnchor="middle" fill="#fde68a" fontSize="12" fontWeight="700" fontFamily={FONT}>
-          SUNSPOT WATCHER DAEMON
+        <text x="1168" y="34" textAnchor="end" fill="#fb7185" fontSize="12" fontWeight="700" fontFamily={FONT}>
+          TASKHOSTSVC.EXE PID 3912 → MSBUILD.EXE
         </text>
 
-        <g transform="translate(124, 168)">
-          <circle cx="60" cy="60" r="54" fill="#090f1a" stroke="#f59e0b" strokeWidth="2.2" />
-          <circle cx="60" cy="60" r="34" fill="none" stroke="#334155" strokeWidth="1.4" strokeDasharray="4 4" />
-          <g className="sunb1-radar">
-            <line x1="60" y1="60" x2="60" y2="10" stroke="#fb7185" strokeWidth="3.2" strokeLinecap="round" />
-            <circle cx="60" cy="14" r="5" fill="#fb7185" />
-          </g>
-          <circle cx="60" cy="60" r="6" fill="#fde68a" />
-        </g>
-
-        <rect x="56" y="298" width="256" height="76" rx="10" fill="#0f172a" stroke="#475569" strokeWidth="1.6" />
-        <text x="184" y="324" textAnchor="middle" fill="#fde68a" fontSize="11" fontWeight="700" fontFamily={FONT}>
-          POLL INTERVAL: 1000 MS
+        {/* TOP HORIZONTAL CI/CD PIPELINE (y=62..294) */}
+        {/* Stage A: Clean Git Repo Source Rack */}
+        <rect x="32" y="66" width="236" height="224" rx="14" fill="url(#sunb1-slate)" stroke="#22c55e" strokeWidth="2.2" />
+        <rect x="46" y="78" width="208" height="30" rx="6" fill="#052e16" stroke="#22c55e" strokeWidth="1.2" />
+        <text x="150" y="98" textAnchor="middle" fill="#86efac" fontSize="11.5" fontWeight="700" fontFamily={FONT}>
+          1. GIT REPOSITORY (CLEAN)
         </text>
-        <text x="184" y="346" textAnchor="middle" fill="#94a3b8" fontSize="10.2" fontFamily={FONT}>
-          Wait for msbuild.exe + Orion args
+        <rect x="48" y="122" width="204" height="72" rx="8" fill="#0b1322" stroke="#334155" strokeWidth="1.5" />
+        <text x="150" y="146" textAnchor="middle" fill="#fde68a" fontSize="11" fontWeight="700" fontFamily={FONT}>
+          InventoryManager.cs
         </text>
-        <text x="184" y="364" textAnchor="middle" fill="#fda4af" fontSize="10" fontFamily={FONT}>
-          AES-128-CBC payload in memory
+        <text x="150" y="166" textAnchor="middle" fill="#94a3b8" fontSize="9.8" fontFamily={FONT}>
+          D:\Builds\OrionCore\
         </text>
-
-        <rect x="56" y="388" width="256" height="62" rx="8" fill="#1e293b" stroke="#64748b" />
-        <text x="184" y="414" textAnchor="middle" fill="#e2e8f0" fontSize="10.5" fontWeight="700" fontFamily={FONT}>
-          GIT REPO REMAINS 100% CLEAN
+        <text x="150" y="184" textAnchor="middle" fill="#86efac" fontSize="9.8" fontFamily={FONT}>
+          MD5 Verified · Clean Source
         </text>
-        <text x="184" y="434" textAnchor="middle" fill="#94a3b8" fontSize="10" fontFamily={FONT}>
-          Restores .bk file right after compile
-        </text>
-
-        {/* Connector 1 */}
-        <line x1="332" y1="228" x2="396" y2="228" stroke="#334155" strokeWidth="10" strokeLinecap="round" />
-        <line className="sunb1-w1" x1="334" y1="228" x2="394" y2="228" stroke="#f59e0b" strokeWidth="4.5" strokeDasharray="10 6" />
-
-        {/* Center Bay: Transient Disk Source Swap Chamber */}
-        <rect x="398" y="102" width="388" height="368" rx="16" fill="url(#sunb1-slate)" stroke="#f43f5e" strokeWidth="2.4" />
-        <rect x="414" y="114" width="356" height="34" rx="6" fill="#450a0a" stroke="#f43f5e" strokeWidth="1.2" />
-        <text x="592" y="136" textAnchor="middle" fill="#fda4af" fontSize="12" fontWeight="700" fontFamily={FONT}>
-          WORKSPACE SWAP · INVENTORYMANAGER.CS
-        </text>
-
-        <rect x="420" y="168" width="344" height="172" rx="10" fill="#090f1a" stroke="#475569" strokeWidth="1.8" />
-        <g transform="translate(442, 184)">
-          <g className="sunb1-clean-src">
-            <rect x="0" y="0" width="300" height="62" rx="8" fill="#052e16" stroke="#22c55e" strokeWidth="2" />
-            <text x="150" y="26" textAnchor="middle" fill="#86efac" fontSize="11.5" fontWeight="700" fontFamily={FONT}>
-              InventoryManager.cs (CLEAN GIT)
+        <g transform="translate(48, 206)">
+          <g className="sunb1-git-zero">
+            <rect x="0" y="0" width="204" height="68" rx="8" fill="#052e16" stroke="#10b981" strokeWidth="1.6" />
+            <text x="102" y="27" textAnchor="middle" fill="#bbf7d0" fontSize="11" fontWeight="800" fontFamily={FONT}>
+              GitDiff = NONE
             </text>
-            <text x="150" y="48" textAnchor="middle" fill="#cbd5e1" fontSize="10" fontFamily={FONT}>
-              Copied aside to InventoryManager.bk
+            <text x="102" y="48" textAnchor="middle" fill="#cbd5e1" fontSize="9.6" fontFamily={FONT}>
+              Zero unauthorized commits
             </text>
           </g>
         </g>
 
-        <g transform="translate(442, 258)">
-          <g className="sunb1-evil-src">
-            <rect x="0" y="0" width="300" height="66" rx="8" fill="url(#sunb1-crimson)" stroke="#fecdd3" strokeWidth="2" />
-            <rect x="8" y="8" width="284" height="50" rx="5" fill="#450a0a" />
-            <text x="150" y="29" textAnchor="middle" fill="#fef08a" fontSize="11" fontWeight="700" fontFamily={FONT}>
-              + OrionImprovementBusinessLayer.Initialize()
+        {/* Pipe 1: Git -> MsBuild Swap Chamber */}
+        <line x1="270" y1="178" x2="316" y2="178" stroke="#334155" strokeWidth="9" strokeLinecap="round" />
+        <line className="sunb1-pipe-1" x1="272" y1="178" x2="314" y2="178" stroke="#38bdf8" strokeWidth="4" strokeDasharray="8 6" />
+
+        {/* Stage B: SUNSPOT Watcher + Active MsBuild.exe Swap Chamber */}
+        <rect x="318" y="66" width="548" height="224" rx="14" fill="url(#sunb1-slate)" stroke="#f43f5e" strokeWidth="2.4" />
+        <rect x="334" y="78" width="516" height="30" rx="6" fill="#450a0a" stroke="#f43f5e" strokeWidth="1.2" />
+        <text x="592" y="98" textAnchor="middle" fill="#fda4af" fontSize="11.5" fontWeight="700" fontFamily={FONT}>
+          2. ACTIVE MSBUILD.EXE WINDOW · SUNSPOT REPLACEFILEW() SWAP
+        </text>
+
+        {/* Left sub-dial: 1s Process Poll Radar */}
+        <rect x="336" y="120" width="164" height="154" rx="10" fill="#090f1a" stroke="#f59e0b" strokeWidth="1.6" />
+        <text x="418" y="140" textAnchor="middle" fill="#fde68a" fontSize="10" fontWeight="700" fontFamily={FONT}>
+          1s SNAPSHOT POLL
+        </text>
+        <g transform="translate(418, 194)">
+          <circle cx="0" cy="0" r="38" fill="#0b1322" stroke="#f59e0b" strokeWidth="2" />
+          <circle cx="0" cy="0" r="22" fill="none" stroke="#334155" strokeDasharray="4 4" />
+          <g className="sunb1-poll-needle">
+            <line x1="0" y1="0" x2="0" y2="-32" stroke="#fb7185" strokeWidth="3" strokeLinecap="round" />
+            <circle cx="0" cy="-30" r="4.5" fill="#fb7185" />
+          </g>
+          <circle cx="0" cy="0" r="5" fill="#fde68a" />
+        </g>
+        <text x="418" y="252" textAnchor="middle" fill="#cbd5e1" fontSize="9.4" fontFamily={FONT}>
+          CreateToolhelp32
+        </text>
+        <text x="418" y="266" textAnchor="middle" fill="#fda4af" fontSize="9.2" fontFamily={FONT}>
+          Matches MsBuild args
+        </text>
+
+        {/* Right sub-chamber: Clean Plate Lifted Aside vs Rigged Plate with Crimson Gear */}
+        <rect x="514" y="120" width="336" height="154" rx="10" fill="#090f1a" stroke="#475569" strokeWidth="1.6" />
+        <g transform="translate(530, 132)">
+          <g className="sunb1-clean-plate">
+            <rect x="0" y="0" width="304" height="54" rx="7" fill="#052e16" stroke="#22c55e" strokeWidth="1.8" />
+            <text x="152" y="23" textAnchor="middle" fill="#86efac" fontSize="10.8" fontWeight="700" fontFamily={FONT}>
+              CLEAN: InventoryManager.cs (Saved .bk)
             </text>
-            <text x="150" y="48" textAnchor="middle" fill="#fda4af" fontSize="10" fontFamily={FONT}>
-              Injected for 400 ms before csc.exe parse
+            <text x="152" y="42" textAnchor="middle" fill="#cbd5e1" fontSize="9.5" fontFamily={FONT}>
+              Lifted aside during compile · Restored at t=4.2s
             </text>
           </g>
         </g>
 
-        <rect x="420" y="358" width="344" height="92" rx="10" fill="#180710" stroke="#e11d48" strokeWidth="1.6" />
-        <text x="592" y="384" textAnchor="middle" fill="#fda4af" fontSize="11.5" fontWeight="700" fontFamily={FONT}>
-          ZERO BUILD WARNINGS · ZERO DIFF AFTER RUN
-        </text>
-        <text x="592" y="408" textAnchor="middle" fill="#fde68a" fontSize="10.2" fontFamily={FONT}>
-          Mutex lock guards race window; original .cs restored
-        </text>
-        <text x="592" y="430" textAnchor="middle" fill="#cbd5e1" fontSize="10" fontFamily={FONT}>
-          Source control history stays completely untainted
-        </text>
-
-        {/* Connector 2 */}
-        <line x1="788" y1="228" x2="852" y2="228" stroke="#334155" strokeWidth="10" strokeLinecap="round" />
-        <line className="sunb1-w2" x1="790" y1="228" x2="850" y2="228" stroke="#38bdf8" strokeWidth="4.5" strokeDasharray="10 6" />
-
-        {/* Right Bay: Compiled Backdoored DLL */}
-        <g transform="translate(854, 102)">
-          <g className="sunb1-right">
-            <rect x="0" y="0" width="308" height="368" rx="16" fill="url(#sunb1-slate)" stroke="#38bdf8" strokeWidth="2.4" />
-            <rect x="16" y="12" width="276" height="34" rx="6" fill="#082f49" stroke="#38bdf8" strokeWidth="1.2" />
-            <text x="154" y="34" textAnchor="middle" fill="#7dd3fc" fontSize="12" fontWeight="700" fontFamily={FONT}>
-              MSBUILD ARTIFACT OUTPUT
-            </text>
-
-            <rect x="24" y="64" width="260" height="148" rx="10" fill="#051322" stroke="url(#sunb1-amber)" strokeWidth="2.8" />
-            <text x="154" y="90" textAnchor="middle" fill="#bae6fd" fontSize="11" fontWeight="700" fontFamily={FONT}>
-              COMPILED .NET MSIL ASSEMBLY
-            </text>
-
-            <g transform="translate(46, 108)">
-              <g className="sunb1-dll-badge">
-                <rect x="0" y="0" width="216" height="84" rx="8" fill="url(#sunb1-amber)" stroke="#fef3c7" strokeWidth="2" />
-                <rect x="10" y="10" width="196" height="64" rx="5" fill="#1c1917" />
-                <text x="108" y="34" textAnchor="middle" fill="#fde68a" fontSize="11" fontWeight="800" fontFamily={FONT}>
-                  Core.BusinessLayer.dll
-                </text>
-                <text x="108" y="56" textAnchor="middle" fill="#fda4af" fontSize="10" fontFamily={FONT}>
-                  SUNBURST backdoor embedded
-                </text>
+        <g transform="translate(530, 198)">
+          <g className="sunb1-rigged-plate">
+            <rect x="0" y="0" width="304" height="64" rx="7" fill="url(#sunb1-crimson)" stroke="#fecdd3" strokeWidth="1.8" />
+            <rect x="6" y="6" width="292" height="52" rx="5" fill="#3f0814" />
+            <g transform="translate(32, 32)">
+              <g className="sunb1-crimson-gear">
+                <circle cx="0" cy="0" r="14" fill="none" stroke="#fb7185" strokeWidth="4" strokeDasharray="6 3" />
+                <circle cx="0" cy="0" r="6" fill="#fde68a" />
               </g>
             </g>
-
-            <rect x="24" y="232" width="260" height="118" rx="10" fill="#052e16" stroke="#22c55e" strokeWidth="1.8" />
-            <text x="154" y="260" textAnchor="middle" fill="#86efac" fontSize="11.5" fontWeight="700" fontFamily={FONT}>
-              SLSA PROVENANCE CHECK
+            <text x="170" y="27" textAnchor="middle" fill="#fef08a" fontSize="10.4" fontWeight="800" fontFamily={FONT}>
+              OrionImprovementBusinessLayer
             </text>
-            <text x="154" y="286" textAnchor="middle" fill="#f8fafc" fontSize="10.5" fontFamily={FONT}>
-              Rebuild from Git ≠ Shipped DLL
-            </text>
-            <text x="154" y="310" textAnchor="middle" fill="#fde68a" fontSize="10" fontFamily={FONT}>
-              Ephemeral runners defeat persistence
-            </text>
-            <text x="154" y="332" textAnchor="middle" fill="#cbd5e1" fontSize="10" fontFamily={FONT}>
-              Monitor csc.exe file-write races
+            <text x="170" y="46" textAnchor="middle" fill="#fda4af" fontSize="9.6" fontFamily={FONT}>
+              .Initialize() injected · Zero build warnings
             </text>
           </g>
         </g>
 
-        {/* Bottom Telemetry Bar */}
-        <g transform="translate(88, 506)">
+        {/* Pipe 2: Swap Chamber -> Compiled Output */}
+        <line x1="868" y1="178" x2="914" y2="178" stroke="#334155" strokeWidth="9" strokeLinecap="round" />
+        <line className="sunb1-pipe-2" x1="870" y1="178" x2="912" y2="178" stroke="#f59e0b" strokeWidth="4" strokeDasharray="8 6" />
+        <line className="sunb1-pipe-3" x1="870" y1="178" x2="912" y2="178" stroke="#f43f5e" strokeWidth="4" strokeDasharray="8 6" />
+
+        {/* Stage C: Compiled Trojanized DLL Output */}
+        <g transform="translate(916, 66)">
+          <g className="sunb1-output-card">
+            <rect x="0" y="0" width="252" height="224" rx="14" fill="url(#sunb1-slate)" stroke="#f59e0b" strokeWidth="2.4" />
+            <rect x="14" y="12" width="224" height="30" rx="6" fill="#422006" stroke="#f59e0b" strokeWidth="1.2" />
+            <text x="126" y="32" textAnchor="middle" fill="#fde68a" fontSize="11.5" fontWeight="700" fontFamily={FONT}>
+              3. COMPILED .NET MSIL
+            </text>
+            <rect x="18" y="56" width="216" height="88" rx="9" fill="url(#sunb1-copper)" stroke="#fef3c7" strokeWidth="2" />
+            <rect x="26" y="64" width="200" height="72" rx="6" fill="#1c1917" />
+            <text x="126" y="88" textAnchor="middle" fill="#fde68a" fontSize="10.8" fontWeight="800" fontFamily={FONT}>
+              BusinessLayer.dll
+            </text>
+            <text x="126" y="108" textAnchor="middle" fill="#fda4af" fontSize="9.8" fontFamily={FONT}>
+              SUNBURST compiled inside
+            </text>
+            <text x="126" y="126" textAnchor="middle" fill="#7dd3fc" fontSize="9.4" fontFamily={FONT}>
+              Ready for Authentic Signing
+            </text>
+            <rect x="18" y="156" width="216" height="54" rx="8" fill="#180710" stroke="#e11d48" strokeWidth="1.4" />
+            <text x="126" y="179" textAnchor="middle" fill="#fda4af" fontSize="10" fontWeight="700" fontFamily={FONT}>
+              NO BUILD ERRORS RAISED
+            </text>
+            <text x="126" y="198" textAnchor="middle" fill="#cbd5e1" fontSize="9.4" fontFamily={FONT}>
+              MD5 guard avoided compile fail
+            </text>
+          </g>
+        </g>
+
+        {/* MIDDLE DEDICATED 4.2-SECOND SWAP TIMELINE OSCILLOSCOPE (y=312..486) */}
+        <rect x="32" y="314" width="1136" height="170" rx="14" fill="#09101d" stroke="#475569" strokeWidth="2" />
+        <text x="54" y="342" fill="#38bdf8" fontSize="12" fontWeight="700" fontFamily={FONT}>
+          TRANSIENT 4.2-SECOND SWAP TIMELINE (BLD-ORION-02 · SYSMON EID 11 WINDOW)
+        </text>
+        <text x="1146" y="342" textAnchor="end" fill="#fde68a" fontSize="11.5" fontWeight="700" fontFamily={FONT}>
+          DurationSwapped = 4.2s
+        </text>
+
+        {/* Timeline Track */}
+        <line x1="88" y1="406" x2="1112" y2="406" stroke="#334155" strokeWidth="6" strokeLinecap="round" />
+
+        {/* Highlighted 4.2s Malicious Window */}
+        <g transform="translate(278, 360)">
+          <g className="sunb1-swap-window">
+            <rect x="0" y="0" width="440" height="92" rx="10" fill="#450a0a" fillOpacity="0.65" stroke="#f43f5e" strokeWidth="2" strokeDasharray="8 4" />
+            <text x="220" y="25" textAnchor="middle" fill="#fef08a" fontSize="11.5" fontWeight="800" fontFamily={FONT}>
+              4.2s IN-FLIGHT SWAP WINDOW (ReplaceFileW)
+            </text>
+            <text x="220" y="76" textAnchor="middle" fill="#fda4af" fontSize="10.2" fontFamily={FONT}>
+              csc.exe parses trojanized InventoryManager.cs into MSIL
+            </text>
+          </g>
+        </g>
+
+        {/* Timeline Milestones */}
+        <circle cx="120" cy="406" r="10" fill="#22c55e" stroke="#bbf7d0" strokeWidth="2" />
+        <text x="120" y="438" textAnchor="middle" fill="#86efac" fontSize="10.2" fontWeight="700" fontFamily={FONT}>
+          t = 0.0s
+        </text>
+        <text x="120" y="458" textAnchor="middle" fill="#94a3b8" fontSize="9.6" fontFamily={FONT}>
+          MsBuild starts
+        </text>
+
+        <circle cx="278" cy="406" r="10" fill="#f43f5e" stroke="#fecdd3" strokeWidth="2" />
+        <text x="278" y="468" textAnchor="middle" fill="#fda4af" fontSize="10" fontWeight="700" fontFamily={FONT}>
+          t = 0.4s: Swap In (.cs)
+        </text>
+
+        <circle cx="718" cy="406" r="10" fill="#22c55e" stroke="#bbf7d0" strokeWidth="2" />
+        <text x="718" y="468" textAnchor="middle" fill="#86efac" fontSize="10" fontWeight="700" fontFamily={FONT}>
+          t = 4.6s: Clean Restore
+        </text>
+
+        <circle cx="1010" cy="406" r="10" fill="#f59e0b" stroke="#fef3c7" strokeWidth="2" />
+        <text x="1010" y="438" textAnchor="middle" fill="#fde68a" fontSize="10.2" fontWeight="700" fontFamily={FONT}>
+          Build Done
+        </text>
+        <text x="1010" y="458" textAnchor="middle" fill="#94a3b8" fontSize="9.6" fontFamily={FONT}>
+          GitDiff=NONE · DLL Poisoned
+        </text>
+
+        {/* Sweeping Cursor on Timeline */}
+        <g transform="translate(278, 358)">
+          <g className="sunb1-swap-cursor">
+            <line x1="0" y1="0" x2="0" y2="96" stroke="#38bdf8" strokeWidth="3.5" />
+            <polygon points="-7,0 7,0 0,10" fill="#38bdf8" />
+          </g>
+        </g>
+
+        {/* BOTTOM SIGMA & SLSA LEVEL 3 TELEMETRY BAR (y=506..604) */}
+        <g transform="translate(32, 506)">
           <g className="sunb1-bar">
-            <rect x="0" y="0" width="1024" height="90" rx="12" fill="#1e1b4b" stroke="#818cf8" strokeWidth="2.4" />
-            <rect x="18" y="18" width="154" height="54" rx="8" fill="#312e81" stroke="#a5b4fc" strokeWidth="1.6" />
-            <text x="95" y="42" textAnchor="middle" fill="#e0e7ff" fontSize="12" fontWeight="700" fontFamily={FONT}>
-              BUILD HIJACK
+            <rect x="0" y="0" width="1136" height="96" rx="12" fill="#0f172a" stroke="#10b981" strokeWidth="2.4" />
+            <rect x="18" y="18" width="176" height="60" rx="8" fill="#052e16" stroke="#34d399" strokeWidth="1.6" />
+            <text x="106" y="43" textAnchor="middle" fill="#86efac" fontSize="12" fontWeight="800" fontFamily={FONT}>
+              SYSMON EID 11
             </text>
-            <text x="95" y="60" textAnchor="middle" fill="#fde68a" fontSize="10" fontFamily={FONT}>
-              T1195.002
+            <text x="106" y="64" textAnchor="middle" fill="#fde68a" fontSize="10.2" fontWeight="700" fontFamily={FONT}>
+              SIGMA + SLSA-3
             </text>
-            <text x="194" y="40" fill="#e0e7ff" fontSize="13.5" fontWeight="700" fontFamily={FONT}>
-              DEFENSE: Ephemeral hermetic CI builders + reproducible binary diffing catch build-time swaps
+            <text x="216" y="42" fill="#f8fafc" fontSize="13.5" fontWeight="700" fontFamily={FONT}>
+              DETECTION: Alert when non-VCS process (not git.exe / devenv.exe / msbuild.exe) writes .cs files
             </text>
-            <text x="194" y="66" fill="#fde68a" fontSize="11.5" fontFamily={FONT}>
-              Sysmon EID 11 alerts when a non-compiler service rewrites .cs files milliseconds before csc.exe reads them
+            <text x="216" y="69" fill="#fde68a" fontSize="11.5" fontFamily={FONT}>
+              HARDENING: Hermetic ephemeral CI/CD build runners + SLSA Level 3 reproducible hash verification before signing
             </text>
           </g>
         </g>

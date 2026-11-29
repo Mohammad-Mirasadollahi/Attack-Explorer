@@ -12,38 +12,38 @@ const BEATS = [
   {
     id: 0,
     tag: '01',
-    title: 'The trojanized Orion DLL moves straight into SolarWinds legitimate code-signing pipeline',
-    story: 'The altered bronze printing plate rolls down the conveyor right under the royal wax-seal press.',
-    technical: 'Because SUNSPOT injected pre-compilation, the automated signing step sees an ordinary release artifact.',
+    title: 'SolarWinds signing press stamps trojanized BusinessLayer.dll with a genuine Authenticode cert',
+    story: 'The towering golden wax-seal press drops with a heavy thud, embossing the genuine royal crest straight onto the tampered crate.',
+    technical: 'Release automation signs SolarWinds.Orion.Core.BusinessLayer.dll with valid SolarWinds Worldwide, LLC X.509 certificate.',
   },
   {
     id: 1,
     tag: '02',
-    title: 'Authenticode stamps the backdoored DLL with a valid Symantec SolarWinds certificate',
-    story: 'The heavy gold stamp presses an authentic royal seal directly onto the sabotaged plate.',
-    technical: 'SHA-256 Authenticode signature validates cleanly against Windows trust roots and enterprise allowlists.',
+    title: 'X-Ray inspection shows valid Authenticode outside while OrionImprovementBusinessLayer hides inside',
+    story: 'Sliding the walnut crate open exposes the glowing crimson clockwork gear resting silently beneath the authentic golden wax seal.',
+    technical: 'SHA256=32519b85c0b422e4656de6e6c41878e9... validates SignatureStatus=Valid while carrying malicious .NET MSIL.',
   },
   {
     id: 2,
     tag: '03',
-    title: '18,000+ enterprises download and deploy the signed Orion hotfix from official CDNs',
-    story: 'Security guards wave every sealed crate straight into high-security server rooms without inspecting inside.',
-    technical: 'Signed SolarWinds Orion 2019.4 HF5 through 2020.2.1 installs as privileged SYSTEM monitoring software.',
+    title: 'Official update CDN ships the signed DLL into ~18,000 networks running as SYSTEM',
+    story: 'City gatekeepers wave the royal-sealed shipments straight into core server halls across eighteen thousand treasuries.',
+    technical: 'On ORION-MON-01, SolarWinds.BusinessLayerHost.exe (PID 4120 SYSTEM) loads the signed DLL past AV/EDR trust exclusions.',
   },
   {
     id: 3,
     tag: '04',
-    title: 'Certificate validity proves origin of signing, never behavioral integrity of the binary',
-    story: 'A genuine wax seal only proves which press stamped it—not whether a spy tampered with the ink first.',
-    technical: 'Pair Authenticode checks with behavioral egress allowlisting and post-signing binary transparency logs.',
+    title: 'Pair Sysmon EID 7 SHA-256 hash checks with YARA MSIL namespace scanning & VLAN isolation',
+    story: 'Never judge a shipment solely by its wax crest—verify its exact blueprint hash and inspect the gears inside.',
+    technical: 'YARA rule APT29_SUNBURST_Orion_BusinessLayer_Backdoor flags OrionImprovementBusinessLayer & avsvmcloud.com inside signed DLLs.',
   },
 ];
 
 const CAMERAS = [
   { id: 'WIDE', transform: 'scale(1)' },
-  { id: 'STAMP', transform: 'scale(1.25) translate(80px, -20px)' },
-  { id: 'CDN FLEET', transform: 'scale(1.26) translate(-45px, -20px)' },
-  { id: 'TRUST AUDIT', transform: 'scale(1.24) translate(-40px, -110px)' },
+  { id: 'WAX PRESS', transform: 'scale(1.22) translate(100px, 15px)' },
+  { id: '18K FLEETS', transform: 'scale(1.24) translate(-115px, 10px)' },
+  { id: 'YARA EID 7', transform: 'scale(1.22) translate(-30px, -115px)' },
 ];
 
 export function SunburstStep2SignClip() {
@@ -51,29 +51,34 @@ export function SunburstStep2SignClip() {
     const q = (sel: string) => root.querySelectorAll(sel);
     const tl = gsap.timeline();
 
-    tl.set(q('.sunb2-stamp'), { y: -48 });
-    tl.set(q('.sunb2-seal'), { scale: 0.2, opacity: 0, transformOrigin: '60px 60px' });
-    tl.set(q('.sunb2-w1, .sunb2-w2'), { strokeDasharray: 220, strokeDashoffset: 220 });
-    tl.set(q('.sunb2-right'), { opacity: 0.28 });
-    tl.set(q('.sunb2-node'), { opacity: 0.2, y: 10 });
+    tl.set(q('.sunb2-ram'), { y: -38 });
+    tl.set(q('.sunb2-wax-crest'), { scale: 0.2, opacity: 0, transformOrigin: '50% 50%' });
+    tl.set(q('.sunb2-xray-shutter'), { x: 0 });
+    tl.set(q('.sunb2-msil-gear'), { rotation: 0, transformOrigin: '50% 50%' });
+    tl.set(q('.sunb2-fan-line'), { strokeDasharray: 200, strokeDashoffset: 200 });
+    tl.set(q('.sunb2-fleet-card'), { opacity: 0.22, x: 14 });
     tl.set(q('.sunb2-bar'), { opacity: 0.25, y: 12 });
 
+    // Beat 0: Royal Wax-Seal Press drops & embosses valid SolarWinds Authenticode seal
     tl.addLabel('b0').call(() => setBeat(0), [], 'b0');
-    tl.to(q('.sunb2-w1'), { strokeDashoffset: 0, duration: clipPace.travel, ease: 'none' }, 'b0');
+    tl.to(q('.sunb2-ram'), { y: 0, duration: 0.52, ease: 'power3.in' }, 'b0');
+    tl.to(q('.sunb2-wax-crest'), { scale: 1, opacity: 1, duration: clipPace.teach * 0.7, ease: 'back.out(1.7)' }, 'b0+=0.42');
+    tl.to(q('.sunb2-ram'), { y: -26, duration: 0.42, ease: 'power2.out' }, 'b0+=0.7');
     tl.to({}, { duration: clipPace.hold });
 
+    // Beat 1: X-Ray cutaway shutter slides open revealing crimson MSIL gear under valid gold seal
     tl.addLabel('b1').call(() => setBeat(1), [], 'b1');
-    tl.to(q('.sunb2-stamp'), { y: 0, duration: 0.55, ease: 'power3.in' }, 'b1');
-    tl.to(q('.sunb2-seal'), { scale: 1, opacity: 1, duration: clipPace.teach, ease: 'back.out(1.7)' }, 'b1+=0.45');
-    tl.to(q('.sunb2-stamp'), { y: -32, duration: 0.45, ease: 'power2.out' }, 'b1+=0.75');
+    tl.to(q('.sunb2-xray-shutter'), { x: 248, duration: clipPace.teach * 0.8, ease: 'power2.inOut' }, 'b1');
+    tl.to(q('.sunb2-msil-gear'), { rotation: 270, duration: clipPace.teach * 1.4, ease: 'none' }, 'b1+=0.15');
     tl.to({}, { duration: clipPace.hold });
 
+    // Beat 2: Fan-out to ~18,000 Enterprise & Gov Networks + ORION-MON-01 PID 4120 SYSTEM
     tl.addLabel('b2').call(() => setBeat(2), [], 'b2');
-    tl.to(q('.sunb2-w2'), { strokeDashoffset: 0, duration: 0.75, ease: 'none' }, 'b2');
-    tl.to(q('.sunb2-right'), { opacity: 1, duration: 0.4, ease: 'power2.out' }, 'b2+=0.15');
-    tl.to(q('.sunb2-node'), { opacity: 1, y: 0, stagger: 0.16, duration: 0.55, ease: 'power2.out' }, 'b2+=0.28');
+    tl.to(q('.sunb2-fan-line'), { strokeDashoffset: 0, stagger: 0.12, duration: 0.65, ease: 'none' }, 'b2');
+    tl.to(q('.sunb2-fleet-card'), { opacity: 1, x: 0, stagger: 0.16, duration: 0.55, ease: 'power2.out' }, 'b2+=0.2');
     tl.to({}, { duration: clipPace.hold });
 
+    // Beat 3: Sysmon EID 7 + YARA defense strip
     tl.addLabel('b3').call(() => setBeat(3), [], 'b3');
     tl.to(q('.sunb2-bar'), { opacity: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'b3');
     tl.to({}, { duration: clipPace.end });
@@ -93,169 +98,200 @@ export function SunburstStep2SignClip() {
         viewBox="0 0 1200 640"
         className="block h-full w-full"
         role="img"
-        aria-label="Authenticode code-signing of trojanized SolarWinds Orion DLL and distribution to 18000 enterprise networks"
+        aria-label="SolarWinds Worldwide LLC Authenticode signing press stamping trojanized BusinessLayer.dll and fanning out to 18000 networks including ORION-MON-01 PID 4120 SYSTEM"
       >
         <defs>
           <linearGradient id="sunb2-slate" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#1e293b" />
-            <stop offset="100%" stopColor="#0b1220" />
+            <stop offset="100%" stopColor="#09101d" />
           </linearGradient>
           <linearGradient id="sunb2-gold" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stopColor="#fef08a" />
             <stop offset="50%" stopColor="#eab308" />
             <stop offset="100%" stopColor="#854d0e" />
           </linearGradient>
+          <clipPath id="sunb2-xray-clip">
+            <rect x="64" y="222" width="548" height="236" rx="10" />
+          </clipPath>
         </defs>
 
         <FilmBackdrop prefix="sunb2" />
 
-        <text x="28" y="30" fill="#94a3b8" fontSize="12" fontFamily={FONT} letterSpacing="0.12em">
-          AUTHENTICODE CODE-SIGNING PRESS · TRUSTED DISTRIBUTION PIPELINE
+        {/* Header */}
+        <text x="32" y="34" fill="#94a3b8" fontSize="12.5" fontWeight="700" fontFamily={FONT} letterSpacing="0.1em">
+          ROYAL WAX-SEAL AUTHENTICODE SIGNING · X-RAY DLL CUTAWAY &amp; 18,000-NETWORK FAN-OUT
         </text>
-        <text x="1172" y="30" textAnchor="end" fill="#64748b" fontSize="12" fontFamily={FONT}>
-          ORION 2020.2.1 · VALID CERT
-        </text>
-
-        {/* Left Bay: Unsigned Trojanized DLL */}
-        <rect x="38" y="102" width="292" height="368" rx="16" fill="url(#sunb2-slate)" stroke="#f43f5e" strokeWidth="2.4" />
-        <rect x="54" y="114" width="260" height="34" rx="6" fill="#450a0a" stroke="#f43f5e" strokeWidth="1.2" />
-        <text x="184" y="136" textAnchor="middle" fill="#fda4af" fontSize="12" fontWeight="700" fontFamily={FONT}>
-          TROJANIZED ARTIFACT INTAKE
-        </text>
-        <rect x="58" y="176" width="252" height="122" rx="10" fill="#090f1a" stroke="#fb7185" strokeWidth="2" />
-        <text x="184" y="210" textAnchor="middle" fill="#fef08a" fontSize="11.5" fontWeight="700" fontFamily={FONT}>
-          Core.BusinessLayer.dll
-        </text>
-        <text x="184" y="236" textAnchor="middle" fill="#fda4af" fontSize="10.2" fontFamily={FONT}>
-          Contains 4,000 lines of SUNBURST
-        </text>
-        <text x="184" y="262" textAnchor="middle" fill="#94a3b8" fontSize="10" fontFamily={FONT}>
-          SHA-256: 32519b85c0b422e4...
-        </text>
-        <rect x="58" y="324" width="252" height="120" rx="10" fill="#0f172a" stroke="#475569" />
-        <text x="184" y="356" textAnchor="middle" fill="#cbd5e1" fontSize="11" fontWeight="700" fontFamily={FONT}>
-          WHY SIGNER TRUSTS IT
-        </text>
-        <text x="184" y="382" textAnchor="middle" fill="#94a3b8" fontSize="10" fontFamily={FONT}>
-          Produced by official CI pipeline
-        </text>
-        <text x="184" y="406" textAnchor="middle" fill="#fde68a" fontSize="10" fontFamily={FONT}>
-          No pre-sign SBOM or diff gate
+        <text x="1168" y="34" textAnchor="end" fill="#fde68a" fontSize="12" fontWeight="700" fontFamily={FONT}>
+          SYSMON EID 7 · SIGNATURESTATUS=VALID
         </text>
 
-        {/* Connector 1 */}
-        <line x1="332" y1="238" x2="396" y2="238" stroke="#334155" strokeWidth="10" strokeLinecap="round" />
-        <line className="sunb2-w1" x1="334" y1="238" x2="394" y2="238" stroke="#f59e0b" strokeWidth="4.5" strokeDasharray="10 6" />
-
-        {/* Center Bay: HSM Code Signing Press */}
-        <rect x="398" y="102" width="388" height="368" rx="16" fill="url(#sunb2-slate)" stroke="#eab308" strokeWidth="2.4" />
-        <rect x="414" y="114" width="356" height="34" rx="6" fill="#422006" stroke="#eab308" strokeWidth="1.2" />
-        <text x="592" y="136" textAnchor="middle" fill="#fef08a" fontSize="12" fontWeight="700" fontFamily={FONT}>
-          HSM AUTHENTICODE SIGNING PRESS
+        {/* LEFT-CENTER HERO TOWER: VERTICAL SIGNING PRESS + X-RAY CUTAWAY DLL (x=32..646, y=64..486) */}
+        <rect x="32" y="64" width="612" height="422" rx="16" fill="url(#sunb2-slate)" stroke="#eab308" strokeWidth="2.4" />
+        <rect x="48" y="76" width="580" height="32" rx="6" fill="#422006" stroke="#eab308" strokeWidth="1.2" />
+        <text x="338" y="97" textAnchor="middle" fill="#fef08a" fontSize="12" fontWeight="700" fontFamily={FONT}>
+          AUTOMATED RELEASE SIGNING · SOLARWINDS WORLDWIDE, LLC X.509 CERT
         </text>
 
-        <rect x="422" y="168" width="340" height="196" rx="10" fill="#090f1a" stroke="#854d0e" strokeWidth="2" />
-        <g transform="translate(532, 182)">
-          <g className="sunb2-stamp">
-            <rect x="36" y="0" width="48" height="34" rx="6" fill="#94a3b8" />
-            <rect x="12" y="32" width="96" height="24" rx="6" fill="url(#sunb2-gold)" stroke="#fef9c3" strokeWidth="1.8" />
-            <text x="60" y="48" textAnchor="middle" fill="#1c1917" fontSize="9.5" fontWeight="800" fontFamily={FONT}>
-              SYMANTEC HSM
+        {/* Top Hydraulic Press Ram descending onto the DLL */}
+        <rect x="64" y="120" width="548" height="88" rx="10" fill="#090f1a" stroke="#854d0e" strokeWidth="1.6" />
+        <g transform="translate(218, 128)">
+          <g className="sunb2-ram">
+            <rect x="86" y="0" width="68" height="26" rx="4" fill="#64748b" />
+            <rect x="18" y="24" width="204" height="30" rx="6" fill="url(#sunb2-gold)" stroke="#fef9c3" strokeWidth="1.8" />
+            <text x="120" y="43" textAnchor="middle" fill="#1c1917" fontSize="10.8" fontWeight="800" fontFamily={FONT}>
+              AUTHENTICODE SIGNING RAM
             </text>
           </g>
         </g>
 
-        <g transform="translate(532, 232)">
-          <g className="sunb2-seal">
-            <circle cx="60" cy="60" r="46" fill="url(#sunb2-gold)" stroke="#fef9c3" strokeWidth="2.4" />
-            <circle cx="60" cy="60" r="34" fill="#1c1917" stroke="#eab308" strokeWidth="1.4" />
-            <text x="60" y="56" textAnchor="middle" fill="#fef08a" fontSize="10.5" fontWeight="800" fontFamily={FONT}>
-              VERIFIED
+        {/* Cutaway DLL Chamber (Exterior Valid Gold Seal + Exposed Interior Crimson MSIL Backdoor) */}
+        <rect x="64" y="222" width="548" height="246" rx="12" fill="#080e1a" stroke="#f59e0b" strokeWidth="2" />
+
+        {/* Left Side Inside Cutaway: Genuine Gold Wax Seal + SHA-256 Header */}
+        <rect x="80" y="238" width="232" height="214" rx="10" fill="#111827" stroke="#eab308" strokeWidth="1.6" />
+        <g transform="translate(196, 304)">
+          <g className="sunb2-wax-crest">
+            <circle cx="0" cy="0" r="49" fill="url(#sunb2-gold)" stroke="#fef9c3" strokeWidth="2.4" />
+            <circle cx="0" cy="0" r="39" fill="#1c1917" stroke="#eab308" strokeWidth="1.4" />
+            <text x="0" y="-4" textAnchor="middle" fill="#fef08a" fontSize="10.4" fontWeight="800" fontFamily={FONT}>
+              VALID SEAL
             </text>
-            <text x="60" y="72" textAnchor="middle" fill="#86efac" fontSize="9.2" fontWeight="700" fontFamily={FONT}>
-              SolarWinds
+            <text x="0" y="13" textAnchor="middle" fill="#86efac" fontSize="8.4" fontWeight="700" fontFamily={FONT}>
+              SolarWinds LLC
             </text>
           </g>
         </g>
-
-        <rect x="422" y="382" width="340" height="68" rx="8" fill="#1e293b" stroke="#64748b" />
-        <text x="592" y="409" textAnchor="middle" fill="#fef08a" fontSize="11" fontWeight="700" fontFamily={FONT}>
-          Signature Status: VALID (Timestamped 2020-03-24)
+        <text x="196" y="376" textAnchor="middle" fill="#fef08a" fontSize="10.4" fontWeight="700" fontFamily={FONT}>
+          Signed=true · Valid
         </text>
-        <text x="592" y="432" textAnchor="middle" fill="#cbd5e1" fontSize="10" fontFamily={FONT}>
-          Windows Defender &amp; AppLocker trust signer CN
+        <text x="196" y="398" textAnchor="middle" fill="#cbd5e1" fontSize="9.4" fontFamily={FONT}>
+          SHA256: 32519b85c0b422e4
+        </text>
+        <text x="196" y="418" textAnchor="middle" fill="#94a3b8" fontSize="9.2" fontFamily={FONT}>
+          656de6e6c41878e95fd95026...
+        </text>
+        <text x="196" y="438" textAnchor="middle" fill="#86efac" fontSize="9.4" fontWeight="700" fontFamily={FONT}>
+          Trusted by AV/EDR allowlists
         </text>
 
-        {/* Connector 2 */}
-        <line x1="788" y1="238" x2="852" y2="238" stroke="#334155" strokeWidth="10" strokeLinecap="round" />
-        <line className="sunb2-w2" x1="790" y1="238" x2="850" y2="238" stroke="#22c55e" strokeWidth="4.5" strokeDasharray="10 6" />
+        {/* Right Side Inside Cutaway: Hidden Crimson MSIL Backdoor Chamber */}
+        <rect x="328" y="238" width="268" height="214" rx="10" fill="#1b0710" stroke="#f43f5e" strokeWidth="2" />
+        <text x="462" y="264" textAnchor="middle" fill="#fda4af" fontSize="11" fontWeight="800" fontFamily={FONT}>
+          HIDDEN .NET MSIL CHAMBER
+        </text>
+        <g transform="translate(462, 326)">
+          <g className="sunb2-msil-gear">
+            <circle cx="0" cy="0" r="34" fill="none" stroke="#f43f5e" strokeWidth="7" strokeDasharray="10 5" />
+            <circle cx="0" cy="0" r="20" fill="#450a0a" stroke="#fb7185" strokeWidth="2" />
+            <circle cx="0" cy="0" r="7" fill="#fde68a" />
+          </g>
+        </g>
+        <text x="462" y="390" textAnchor="middle" fill="#fef08a" fontSize="10.2" fontWeight="800" fontFamily={FONT}>
+          OrionImprovementBusinessLayer
+        </text>
+        <text x="462" y="412" textAnchor="middle" fill="#fda4af" fontSize="9.6" fontFamily={FONT}>
+          Loaded into CLR alongside Orion polling
+        </text>
+        <text x="462" y="434" textAnchor="middle" fill="#cbd5e1" fontSize="9.4" fontFamily={FONT}>
+          Zero unsigned executable ever dropped
+        </text>
 
-        {/* Right Bay: Enterprise CDN Distribution */}
-        <g transform="translate(854, 102)">
-          <g className="sunb2-right">
-            <rect x="0" y="0" width="308" height="368" rx="16" fill="url(#sunb2-slate)" stroke="#22c55e" strokeWidth="2.4" />
-            <rect x="16" y="12" width="276" height="34" rx="6" fill="#052e16" stroke="#22c55e" strokeWidth="1.2" />
-            <text x="154" y="34" textAnchor="middle" fill="#86efac" fontSize="12" fontWeight="700" fontFamily={FONT}>
-              18,000+ ENTERPRISE FLEETS
-            </text>
-
-            <g transform="translate(24, 68)">
-              <g className="sunb2-node">
-                <rect x="0" y="0" width="260" height="72" rx="10" fill="#090f1a" stroke="#38bdf8" strokeWidth="1.6" />
-                <text x="130" y="28" textAnchor="middle" fill="#7dd3fc" fontSize="11" fontWeight="700" fontFamily={FONT}>
-                  FORTUNE 500 &amp; GOV NETWORKS
-                </text>
-                <text x="130" y="50" textAnchor="middle" fill="#cbd5e1" fontSize="10" fontFamily={FONT}>
-                  Official CDN MSI update accepted
-                </text>
-              </g>
-            </g>
-
-            <g transform="translate(24, 156)">
-              <g className="sunb2-node">
-                <rect x="0" y="0" width="260" height="72" rx="10" fill="#090f1a" stroke="#f59e0b" strokeWidth="1.6" />
-                <text x="130" y="28" textAnchor="middle" fill="#fde68a" fontSize="11" fontWeight="700" fontFamily={FONT}>
-                  HIGH-PRIVILEGE NMS POSITION
-                </text>
-                <text x="130" y="50" textAnchor="middle" fill="#cbd5e1" fontSize="10" fontFamily={FONT}>
-                  Runs as SYSTEM with AD visibility
-                </text>
-              </g>
-            </g>
-
-            <g transform="translate(24, 244)">
-              <g className="sunb2-node">
-                <rect x="0" y="0" width="260" height="96" rx="10" fill="#180710" stroke="#e11d48" strokeWidth="1.6" />
-                <text x="130" y="28" textAnchor="middle" fill="#fda4af" fontSize="11" fontWeight="700" fontFamily={FONT}>
-                  12–14 DAY DORMANT SLEEP
-                </text>
-                <text x="130" y="52" textAnchor="middle" fill="#fef08a" fontSize="10" fontFamily={FONT}>
-                  Skips sandbox detonation windows
-                </text>
-                <text x="130" y="74" textAnchor="middle" fill="#cbd5e1" fontSize="10" fontFamily={FONT}>
-                  Checks blocklist of AV/EDR drivers
-                </text>
-              </g>
+        {/* Sliding Walnut/Steel Outer Shell Curtain revealing the MSIL chamber */}
+        <g clipPath="url(#sunb2-xray-clip)">
+          <g transform="translate(328, 238)">
+            <g className="sunb2-xray-shutter">
+              <rect x="0" y="0" width="268" height="214" rx="10" fill="#3b2618" stroke="#ca8a04" strokeWidth="2.2" />
+              <line x1="0" y1="54" x2="268" y2="54" stroke="#24150c" strokeWidth="2" />
+              <line x1="0" y1="108" x2="268" y2="108" stroke="#24150c" strokeWidth="2" />
+              <line x1="0" y1="162" x2="268" y2="162" stroke="#24150c" strokeWidth="2" />
+              <text x="134" y="96" textAnchor="middle" fill="#fef3c7" fontSize="11.5" fontWeight="800" fontFamily={FONT}>
+                SEALED ORION CRATE LID
+              </text>
+              <text x="134" y="124" textAnchor="middle" fill="#fde68a" fontSize="10" fontFamily={FONT}>
+                Looks 100% authentic outside
+              </text>
             </g>
           </g>
         </g>
 
-        {/* Bottom Telemetry Bar */}
-        <g transform="translate(88, 506)">
+        {/* FAN-OUT DISTRIBUTION ARROWS (x=648..756) */}
+        <path d="M 646 210 C 696 210, 704 142, 756 142" fill="none" stroke="#334155" strokeWidth="7" />
+        <path className="sunb2-fan-line" d="M 646 210 C 696 210, 704 142, 756 142" fill="none" stroke="#38bdf8" strokeWidth="3.5" strokeDasharray="8 6" />
+
+        <path d="M 646 278 L 756 278" fill="none" stroke="#334155" strokeWidth="7" />
+        <path className="sunb2-fan-line" d="M 646 278 L 756 278" fill="none" stroke="#f59e0b" strokeWidth="3.5" strokeDasharray="8 6" />
+
+        <path d="M 646 346 C 696 346, 704 416, 756 416" fill="none" stroke="#334155" strokeWidth="7" />
+        <path className="sunb2-fan-line" d="M 646 346 C 696 346, 704 416, 756 416" fill="none" stroke="#f43f5e" strokeWidth="3.5" strokeDasharray="8 6" />
+
+        {/* RIGHT FAN-OUT STACK: ~18,000 FLEETS + ORION-MON-01 SYSTEM LOAD (x=758..1168) */}
+        <g transform="translate(758, 72)">
+          <g className="sunb2-fleet-card">
+            <rect x="0" y="0" width="410" height="122" rx="14" fill="url(#sunb2-slate)" stroke="#38bdf8" strokeWidth="2.2" />
+            <rect x="14" y="12" width="382" height="28" rx="6" fill="#082f49" stroke="#38bdf8" strokeWidth="1.2" />
+            <text x="205" y="31" textAnchor="middle" fill="#7dd3fc" fontSize="11.5" fontWeight="700" fontFamily={FONT}>
+              OFFICIAL VENDOR UPDATE CDN · ~18,000 FLEETS
+            </text>
+            <text x="205" y="68" textAnchor="middle" fill="#f8fafc" fontSize="11.2" fontWeight="700" fontFamily={FONT}>
+              Fortune 500, Enterprise &amp; Gov Monitoring Servers
+            </text>
+            <text x="205" y="96" textAnchor="middle" fill="#94a3b8" fontSize="10.2" fontFamily={FONT}>
+              City gatekeepers wave genuine signed hotfixes straight in
+            </text>
+          </g>
+        </g>
+
+        <g transform="translate(758, 214)">
+          <g className="sunb2-fleet-card">
+            <rect x="0" y="0" width="410" height="128" rx="14" fill="url(#sunb2-slate)" stroke="#f59e0b" strokeWidth="2.2" />
+            <rect x="14" y="12" width="382" height="28" rx="6" fill="#422006" stroke="#f59e0b" strokeWidth="1.2" />
+            <text x="205" y="31" textAnchor="middle" fill="#fde68a" fontSize="11.5" fontWeight="700" fontFamily={FONT}>
+              ORION-MON-01.CORP.LOCAL · SYSMON EID 7
+            </text>
+            <text x="205" y="66" textAnchor="middle" fill="#fef08a" fontSize="11" fontWeight="800" fontFamily={FONT}>
+              SolarWinds.BusinessLayerHost.exe (PID 4120)
+            </text>
+            <text x="205" y="90" textAnchor="middle" fill="#86efac" fontSize="10.2" fontFamily={FONT}>
+              Privilege: NT AUTHORITY\SYSTEM · AD Domain Joined
+            </text>
+            <text x="205" y="112" textAnchor="middle" fill="#cbd5e1" fontSize="9.8" fontFamily={FONT}>
+              ImageLoaded: SolarWinds.Orion.Core.BusinessLayer.dll
+            </text>
+          </g>
+        </g>
+
+        <g transform="translate(758, 360)">
+          <g className="sunb2-fleet-card">
+            <rect x="0" y="0" width="410" height="124" rx="14" fill="#180710" stroke="#f43f5e" strokeWidth="2.2" />
+            <rect x="14" y="12" width="382" height="28" rx="6" fill="#450a0a" stroke="#f43f5e" strokeWidth="1.2" />
+            <text x="205" y="31" textAnchor="middle" fill="#fda4af" fontSize="11.5" fontWeight="700" fontFamily={FONT}>
+              WHY DEFAULT SECURITY TRUST CONTROLS MISS IT
+            </text>
+            <text x="205" y="66" textAnchor="middle" fill="#f8fafc" fontSize="10.6" fontFamily={FONT}>
+              Signed vendor directories often excluded by AV/EDR
+            </text>
+            <text x="205" y="92" textAnchor="middle" fill="#fde68a" fontSize="10.2" fontFamily={FONT}>
+              Valid Authenticode proves signer origin, NOT clean code
+            </text>
+          </g>
+        </g>
+
+        {/* BOTTOM YARA + SYSMON EID 7 TELEMETRY BAR (y=506..604) */}
+        <g transform="translate(32, 506)">
           <g className="sunb2-bar">
-            <rect x="0" y="0" width="1024" height="90" rx="12" fill="#1e1b4b" stroke="#818cf8" strokeWidth="2.4" />
-            <rect x="18" y="18" width="154" height="54" rx="8" fill="#312e81" stroke="#a5b4fc" strokeWidth="1.6" />
-            <text x="95" y="42" textAnchor="middle" fill="#e0e7ff" fontSize="12" fontWeight="700" fontFamily={FONT}>
-              TRUST ABUSE
+            <rect x="0" y="0" width="1136" height="96" rx="12" fill="#0f172a" stroke="#10b981" strokeWidth="2.4" />
+            <rect x="18" y="18" width="176" height="60" rx="8" fill="#052e16" stroke="#34d399" strokeWidth="1.6" />
+            <text x="106" y="43" textAnchor="middle" fill="#86efac" fontSize="12" fontWeight="800" fontFamily={FONT}>
+              YARA + EID 7
             </text>
-            <text x="95" y="60" textAnchor="middle" fill="#fde68a" fontSize="10" fontFamily={FONT}>
+            <text x="106" y="64" textAnchor="middle" fill="#fde68a" fontSize="10.2" fontWeight="700" fontFamily={FONT}>
               T1553.002
             </text>
-            <text x="194" y="40" fill="#e0e7ff" fontSize="13.5" fontWeight="700" fontFamily={FONT}>
-              LESSON: Valid Authenticode signatures never exempt management servers from egress segmentation
+            <text x="216" y="42" fill="#f8fafc" fontSize="13.5" fontWeight="700" fontFamily={FONT}>
+              YARA: rule APT29_SUNBURST_Orion_BusinessLayer_Backdoor ($ns=&quot;OrionImprovementBusinessLayer&quot;)
             </text>
-            <text x="194" y="66" fill="#fde68a" fontSize="11.5" fontFamily={FONT}>
-              Restrict Orion NMS appliances to internal RFC1918 networks and block direct public DNS/HTTPS egress
+            <text x="216" y="69" fill="#fde68a" fontSize="11.5" fontFamily={FONT}>
+              CONTAINMENT: Correlate Sysmon EID 7 SHA-256 hashes against advisories &amp; isolate Orion into zero-internet VLANs
             </text>
           </g>
         </g>

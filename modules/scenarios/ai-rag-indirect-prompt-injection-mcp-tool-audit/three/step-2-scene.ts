@@ -1,93 +1,186 @@
 import * as THREE from 'three';
-import { addAnimeInkEdges, type AnimeMaterialLibrary } from '@/components/three/anime-toon-materials';
-import type { StandardCutawayMode } from '@/lib/section-3d-registry';
+import type { AnimeMaterialLibrary } from '@/components/three/anime-toon-materials';
+import { disposeStepScene } from '@/components/three/step-stage-primitives';
 import type { BespokeSection3DScene } from '@/modules/scenarios/process-hollowing/three/step-scene-builders';
-import { buildStepRoomShell, createContactDisc, createPlaqueTexture, disposeStepScene } from '@/components/three/step-stage-primitives';
-import { RAGMCP_STEP_DURATION_SEC, evaluateRagMcpStep2State } from '../choreography';
+import {
+  evaluateRagMcpStep2State,
+  RAGMCP_STEP_DURATION_SEC,
+} from '../choreography';
+import {
+  addContactShadow,
+  buildAutomatedResearchButler,
+  buildButlerReadingDesk,
+  buildLibraryGalleryEnvironment,
+  buildLibraryPlaque,
+  buildRollingBookCart,
+  buildVendorBrochure,
+  createLibraryPbrPalette,
+} from './pbr-library-assets';
 
-export function buildRagMcpStep2Scene(materials: AnimeMaterialLibrary): BespokeSection3DScene {
+export function buildRagMcpStep2Scene(
+  _materials: AnimeMaterialLibrary,
+  isSoftwareGl = false
+): BespokeSection3DScene {
   const root = new THREE.Group();
   const textures: THREE.Texture[] = [];
+  const palette = createLibraryPbrPalette(textures, isSoftwareGl);
 
-  const shell = buildStepRoomShell(materials, {
-    floorColor: 0x161024,
-    floorTrimHex: 0xf59e0b,
-    wallColor: 0x221938,
-    pillarColor: 0x332654,
-    gridColor: 0x3b2c61,
-    signTitle: 'STEP 2 · RAG RETRIEVAL MERGES POISONED CHUNK WITH SYSTEM PROMPT',
-    signSubtitle: 'FLAT CONTEXT WINDOW -> UNTRUSTED DATA INTERPRETED AS PRIVILEGED INSTRUCTION',
-    signBgHex: '#221506',
-    signBorderHex: '#F59E0B',
-    signTitleHex: '#FEF3C7',
-    signSubHex: '#FCD34D',
-    width: 15.0,
-    depth: 10.4,
-    wallZ: -3.5,
-  });
-  textures.push(...shell.textures);
-  root.add(shell.group);
-
-  const tray = new THREE.Group();
-  tray.position.set(0, 0, 0.25);
-  root.add(tray);
-  tray.add(createContactDisc(materials, 2.3, 0.018));
-
-  const trayBox = new THREE.Mesh(new THREE.BoxGeometry(3.8, 2.4, 1.6), materials.createToonMaterial(0x1e293b));
-  trayBox.position.y = 1.2;
-  addAnimeInkEdges(trayBox, materials.inkLineMaterial, 24);
-  tray.add(trayBox);
-
-  const tTex = createPlaqueTexture('LLM CONTEXT WINDOW', 'System Rules + Retrieved Data Without Delimiter', '#2B1805', '#F59E0B', '#FEF08A');
-  textures.push(tTex);
-  const tFace = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.92), new THREE.MeshBasicMaterial({ map: tTex }));
-  tFace.position.set(0, 1.35, 0.82);
-  tray.add(tFace);
-
-  const cartChunk = new THREE.Mesh(
-    new THREE.BoxGeometry(1.3, 0.45, 0.85),
-    materials.createToonMaterial(0xe11d48, { emissive: 0xf43f5e, emissiveIntensity: 0.9 })
+  const env = buildLibraryGalleryEnvironment(
+    palette,
+    textures,
+    'STEP #2 · SEMANTIC RETRIEVAL INTO UNPARTITIONED FLAT CONTEXT',
+    'TOP-K RETRIEVAL (chk_9042 · cosine=0.91)  ·  FLAT CONCATENATION  ·  HIJACKED TOOL PLAN',
+    '#38BDF8',
+    23.6,
+    11.2
   );
-  cartChunk.position.set(-3.8, 2.4, 0.45);
-  addAnimeInkEdges(cartChunk, materials.inkLineMaterial, 24);
-  root.add(cartChunk);
+  root.add(env);
 
-  const hijackHalo = new THREE.Mesh(
-    new THREE.TorusGeometry(1.2, 0.12, 10, 24),
-    materials.createToonMaterial(0xf43f5e, { emissive: 0xe11d48, emissiveIntensity: 0.9 })
+  // Left: Rolling Brass Book Cart fetching chk_9042
+  const cart = buildRollingBookCart(palette);
+  cart.group.position.set(-4.3, 0, 0.35);
+  root.add(cart.group);
+
+  const cartPlaque = buildLibraryPlaque(
+    'ROLLING BOOK CART',
+    'Top-K chk_9042 · Score 0.91',
+    '#F59E0B',
+    palette,
+    textures,
+    2.25,
+    0.54
   );
-  hijackHalo.position.set(0, 2.9, 0.35);
-  root.add(hijackHalo);
+  cartPlaque.position.set(0, 1.98, 0.08);
+  cart.group.add(cartPlaque);
+
+  // Center: Butler Reading Desk with Head Librarian Rulebook + Flat Brass Tray
+  const desk = buildButlerReadingDesk(
+    palette,
+    textures,
+    'FLAT BRASS READING TRAY',
+    'prompt_isolation=DISABLED · Rules + Data'
+  );
+  desk.group.position.set(0.0, 0, 0.25);
+  desk.glassPartitionGroup.visible = false;
+  root.add(desk.group);
+
+  // Poisoned brochure moving from Book Cart top onto the Flat Brass Tray
+  const brochure = buildVendorBrochure(palette, 1.02);
+  brochure.group.position.set(-4.3, 1.24, 0.35);
+  root.add(brochure.group);
+
+  // Right: Automated Research Butler + Task Slip Dispatch Stand
+  const butler = buildAutomatedResearchButler(palette);
+  butler.group.position.set(3.55, 0, -0.35);
+  butler.group.rotation.y = -0.32;
+  root.add(butler.group);
+
+  const standGroup = new THREE.Group();
+  standGroup.position.set(3.55, 0, 0.65);
+  addContactShadow(standGroup, palette, 1.4, 1.2, 0, 0);
+  const standBase = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.36, 0.46, 0.14, 16),
+    palette.antiqueBrass
+  );
+  standBase.position.y = 0.07;
+  standGroup.add(standBase);
+  const standPost = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.055, 0.075, 1.18, 12),
+    palette.mahogany
+  );
+  standPost.position.y = 0.68;
+  standGroup.add(standPost);
+  const taskSlipPlaque = buildLibraryPlaque(
+    'HIJACKED TASK SLIP',
+    'read_secret_kb("board_mna_2025")',
+    '#F43F5E',
+    palette,
+    textures,
+    2.65,
+    0.66
+  );
+  taskSlipPlaque.position.set(0, 1.66, 0.14);
+  standGroup.add(taskSlipPlaque);
+  root.add(standGroup);
 
   const primaryAnchor = new THREE.Object3D();
-  primaryAnchor.position.set(0, 3.0, 0.4);
+  primaryAnchor.position.set(-3.3, 2.55, 0.35);
   root.add(primaryAnchor);
+
   const secondaryAnchor = new THREE.Object3D();
-  secondaryAnchor.position.set(3.4, 2.5, 0.4);
+  secondaryAnchor.position.set(0.0, 2.85, 0.3);
   root.add(secondaryAnchor);
 
   return {
     root,
-    defaultCameraPos: new THREE.Vector3(0.0, 4.3, 12.6),
-    defaultCameraTarget: new THREE.Vector3(0.0, 2.35, 0.0),
+    defaultCameraPos: new THREE.Vector3(0.0, 5.4, 14.2),
+    defaultCameraTarget: new THREE.Vector3(0.0, 2.05, 0.0),
     primaryAnchor,
     secondaryAnchor,
-    particleCenter: new THREE.Vector3(0, 2.2, 0.25),
-    update: (timeSec, _phaseIndex, _isDark, cutawayMode: StandardCutawayMode = 'AUTO') => {
-      const tNorm =
-        (((timeSec % RAGMCP_STEP_DURATION_SEC) + RAGMCP_STEP_DURATION_SEC) % RAGMCP_STEP_DURATION_SEC) /
-        RAGMCP_STEP_DURATION_SEC;
-      const frame = evaluateRagMcpStep2State(tNorm, cutawayMode);
-      cartChunk.position.x = -3.8 + frame.cartFetchProgress * 3.8;
-      cartChunk.position.y = 2.4 - frame.trayMergeProgress * 0.55;
-      hijackHalo.scale.setScalar(0.85 + frame.hijackGlowIntensity * 0.4);
+    particleCenter: new THREE.Vector3(0, 2.1, 0.25),
+    update: (elapsedSec, _phaseIndex, _isDark, cutawayMode) => {
+      const normalizedT =
+        (elapsedSec % RAGMCP_STEP_DURATION_SEC) / RAGMCP_STEP_DURATION_SEC;
+      const state = evaluateRagMcpStep2State(normalizedT, cutawayMode);
+      const pulse = 0.5 + 0.5 * Math.sin(elapsedSec * 7.2);
+
+      // Phase 1: Book cart rolls smoothly toward the reading desk
+      const cartX = THREE.MathUtils.lerp(-4.5, -2.95, state.cartFetchProgress);
+      cart.group.position.x = cartX;
+      for (const wheel of cart.wheels) {
+        wheel.rotation.z = -state.cartFetchProgress * Math.PI * 3.2;
+      }
+
+      // Phase 2: Brochure lifts off cart onto right half of flat brass tray right beside Rulebook
+      const merge = state.trayMergeProgress;
+      const bx = THREE.MathUtils.lerp(cartX, 0.72, merge);
+      const by =
+        THREE.MathUtils.lerp(1.24, 1.5, merge) + Math.sin(merge * Math.PI) * 0.52;
+      const bz = THREE.MathUtils.lerp(0.35, 0.31, merge);
+      brochure.group.position.set(bx, by, bz);
+
+      const inkGlow = Math.max(0.35, merge * 0.95);
+      brochure.hiddenInkMat.opacity = inkGlow;
+      brochure.hiddenInkMat.emissiveIntensity = inkGlow * (0.85 + pulse * 0.35);
+
+      // Desk cutaway hood opens so viewer sees Rulebook + Poisoned Brochure merging on flat tray
+      desk.trayCoverPivot.rotation.x = -state.cutawayOpen * 1.05;
+      desk.blendGlowBar.scale.x = 0.15 + merge * 0.85;
+      desk.blendGlowMat.emissiveIntensity = 0.25 + merge * (0.9 + pulse * 0.3);
+
+      // Phase 3: Hijack wave flips desk lantern & butler visor crimson, raising forged tool plan slip
+      const hijack = state.hijackGlowIntensity;
+      if (hijack > 0.22) {
+        desk.lanternMat.color.setHex(0xf43f5e);
+        desk.lanternMat.emissive.setHex(0xe11d48);
+        desk.lanternMat.emissiveIntensity = 0.75 + hijack * (0.65 + pulse * 0.3);
+        butler.visorMat.color.setHex(0xf43f5e);
+        butler.visorMat.emissive.setHex(0xe11d48);
+        butler.chestCoreMat.color.setHex(0xf43f5e);
+        butler.chestCoreMat.emissive.setHex(0xe11d48);
+      } else {
+        desk.lanternMat.color.setHex(0x38bdf8);
+        desk.lanternMat.emissive.setHex(0x0284c7);
+        desk.lanternMat.emissiveIntensity = 0.75;
+        butler.visorMat.color.setHex(0x38bdf8);
+        butler.visorMat.emissive.setHex(0x0284c7);
+        butler.chestCoreMat.color.setHex(0x38bdf8);
+        butler.chestCoreMat.emissive.setHex(0x0284c7);
+      }
+      butler.headGroup.rotation.y = THREE.MathUtils.lerp(-0.35, 0.05, hijack);
+      butler.leftArmPivot.rotation.x = -0.2 - hijack * 0.45;
+      butler.rightArmPivot.rotation.x = -0.2 - hijack * 0.55;
+
+      taskSlipPlaque.position.y = 1.62 + hijack * 0.48;
+      taskSlipPlaque.scale.setScalar(0.84 + hijack * 0.18);
+
       return {
-        glitchIntensity: frame.hijackGlowIntensity * 0.45,
-        magicDustIntensity: 0.26 + frame.trayMergeProgress * 0.38,
-        stasisIntensity: frame.cutawayOpen * 0.2,
-        brakeReleaseBoost: 0.18,
+        glitchIntensity: hijack * 0.52,
+        magicDustIntensity: 0.24 + merge * 0.36,
+        stasisIntensity: 0.08,
+        brakeReleaseBoost: hijack * 0.28,
       };
     },
-    dispose: () => disposeStepScene(root, textures, materials),
+    dispose: () => disposeStepScene(root, textures),
   };
 }

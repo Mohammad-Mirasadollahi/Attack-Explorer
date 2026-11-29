@@ -41,9 +41,9 @@ const BEATS = [
 
 const CAMERAS = [
   { id: 'WIDE', transform: 'scale(1)' },
-  { id: 'BLUE HATCH', transform: 'scale(1.26) translate(95px, -16px)' },
-  { id: 'UV HINGE', transform: 'scale(1.3) translate(110px, 46px)' },
-  { id: 'COW FORK', transform: 'scale(1.25) translate(-115px, -18px)' },
+  { id: 'BLUE HATCH', transform: 'scale(1.24) translate(100px, -10px)' },
+  { id: 'COW FORK', transform: 'scale(1.24) translate(-96px, 24px)' },
+  { id: 'RING 0 ETW-TI', transform: 'scale(1.25) translate(-100px, -44px)' },
 ];
 
 export function AmsiStep2VirtualProtectClip() {
@@ -51,33 +51,38 @@ export function AmsiStep2VirtualProtectClip() {
     const q = (sel: string) => root.querySelectorAll(sel);
     const tl = gsap.timeline();
 
-    tl.set(q('.amsi2-wrench'), { rotation: 0, opacity: 0.95, transformOrigin: '24px 20px' });
-    tl.set(q('.amsi2-seal'), { opacity: 1, scale: 1, transformOrigin: '16px 8px' });
-    tl.set(q('.amsi2-hatch'), { scaleX: 1, opacity: 0.82, transformOrigin: '0px 95px' });
+    tl.set(q('.amsi2-wrench'), { rotation: 0, opacity: 1, transformOrigin: '26px 26px' });
+    tl.set(q('.amsi2-seal-l'), { x: 0, y: 0, opacity: 1 });
+    tl.set(q('.amsi2-seal-r'), { x: 0, y: 0, opacity: 1 });
+    tl.set(q('.amsi2-hatch'), { scaleX: 1, opacity: 0.86, transformOrigin: '0px 92px' });
     tl.set(q('.amsi2-amber-glow'), { opacity: 0 });
-    tl.set(q('.amsi2-uv-beam'), { opacity: 0, scaleY: 0.2, transformOrigin: '24px 120px' });
-    tl.set(q('.amsi2-w1'), { strokeDasharray: 200, strokeDashoffset: 200 });
-    tl.set(q('.amsi2-cow-fork'), { x: -42, opacity: 0 });
-    tl.set(q('.amsi2-bar'), { opacity: 0.25, y: 12 });
+    tl.set(q('.amsi2-cow-fork'), { x: -34, opacity: 0.2 });
+    tl.set(q('.amsi2-uv-beam'), { strokeDasharray: 260, strokeDashoffset: 260, opacity: 0 });
+    tl.set(q('.amsi2-etw-card'), { opacity: 0.35, y: 8 });
+    tl.set(q('.amsi2-sigma'), { opacity: 0.28, y: 10 });
 
+    // Beat 01: Sealed blue glass hatch over 6 copper fuses
     tl.addLabel('b0').call(() => setBeat(0), [], 'b0');
-    tl.to({}, { duration: clipPace.hold });
+    tl.to({}, { duration: clipPace.hold }, 'b0');
 
+    // Beat 02: Brass wrench turns bolt, tamper seal fractures, hatch swings open
     tl.addLabel('b1').call(() => setBeat(1), [], 'b1');
-    tl.to(q('.amsi2-wrench'), { rotation: -125, duration: 0.8, ease: 'power2.inOut' }, 'b1');
-    tl.to(q('.amsi2-seal'), { opacity: 0, scale: 1.35, duration: 0.35, ease: 'power2.out' }, 'b1+=0.45');
-    tl.to(q('.amsi2-hatch'), { scaleX: 0.14, opacity: 0.45, duration: 0.75, ease: 'power2.out' }, 'b1+=0.55');
-    tl.to(q('.amsi2-amber-glow'), { opacity: 1, duration: 0.5, ease: 'power2.out' }, 'b1+=0.6');
-    tl.to({}, { duration: clipPace.hold });
+    tl.to(q('.amsi2-wrench'), { rotation: -125, duration: clipPace.travel, ease: 'power2.inOut' }, 'b1');
+    tl.to(q('.amsi2-seal-l'), { x: -16, y: 18, opacity: 0, duration: 0.55, ease: 'power2.in' }, 'b1+=0.55');
+    tl.to(q('.amsi2-seal-r'), { x: 16, y: 18, opacity: 0, duration: 0.55, ease: 'power2.in' }, 'b1+=0.55');
+    tl.to(q('.amsi2-hatch'), { scaleX: 0.14, opacity: 0.4, duration: clipPace.travel, ease: 'power2.out' }, 'b1+=0.65');
+    tl.to(q('.amsi2-amber-glow'), { opacity: 1, duration: 0.75 }, 'b1+=0.85');
 
-    tl.addLabel('b2').call(() => setBeat(2), [], 'b2');
-    tl.to(q('.amsi2-w1'), { strokeDashoffset: 0, duration: 0.7, ease: 'none' }, 'b2');
-    tl.to(q('.amsi2-cow-fork'), { x: 0, opacity: 1, duration: clipPace.teach, ease: 'back.out(1.4)' }, 'b2+=0.25');
-    tl.to({}, { duration: clipPace.hold });
+    // Beat 03: Copy-on-Write forks Private 4 KB RWX page for PID 5412
+    tl.addLabel('b2', `+=${clipPace.hold}`).call(() => setBeat(2), [], 'b2');
+    tl.to(q('.amsi2-cow-fork'), { x: 0, opacity: 1, duration: clipPace.teach, ease: 'power3.out' }, 'b2');
 
-    tl.addLabel('b3').call(() => setBeat(3), [], 'b3');
-    tl.to(q('.amsi2-uv-beam'), { opacity: 0.9, scaleY: 1, duration: 0.55, ease: 'power2.out' }, 'b3');
-    tl.to(q('.amsi2-bar'), { opacity: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'b3+=0.2');
+    // Beat 04: Violet UV hinge sensor fires Ring 0 EtwTiLogProtectVM
+    tl.addLabel('b3', `+=${clipPace.hold}`).call(() => setBeat(3), [], 'b3');
+    tl.to(q('.amsi2-uv-beam'), { strokeDashoffset: 0, opacity: 1, duration: clipPace.travel, ease: 'power2.out' }, 'b3');
+    tl.to(q('.amsi2-etw-card'), { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out' }, 'b3+=0.25');
+    tl.to(q('.amsi2-sigma'), { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out' }, 'b3+=0.55');
+
     tl.to({}, { duration: clipPace.end });
     return tl;
   }, []);
@@ -85,226 +90,253 @@ export function AmsiStep2VirtualProtectClip() {
   return (
     <AnimeClipStage
       testId="technical-clip-amsi-step2"
-      stageLabel="STEP #2"
+      stageLabel="STEP 02 · VIRTUALPROTECT (0x20 RX -> 0x40 RWX) & ETW-TI"
       mitreId="T1562.001"
       beats={BEATS}
       cameras={CAMERAS}
       build={build}
     >
-      <svg
-        viewBox="0 0 1200 640"
-        className="block h-full w-full"
-        role="img"
-        aria-label="X-Ray side circuit cabinet showing forged brass master wrench unbolting the blue safety glass hatch at 0x7FF9C2142840, fracturing the tamper seal to expose six copper fuses under amber RWX glow, triggering violet UV Ring 0 EtwTiLogProtectVM beacon and Copy-on-Write 4 KB page split"
-      >
+      <svg viewBox="0 0 1200 640" className="w-full h-full select-none" aria-label="Step 2 VirtualProtect page unlock and Ring 0 ETW-Ti technical diagram">
         <defs>
-          <linearGradient id="amsi2-wall" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#162033" />
-            <stop offset="100%" stopColor="#0a101d" />
-          </linearGradient>
-          <linearGradient id="amsi2-steel" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#475569" />
-            <stop offset="100%" stopColor="#1e293b" />
-          </linearGradient>
           <linearGradient id="amsi2-brass" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stopColor="#fef08a" />
-            <stop offset="50%" stopColor="#f59e0b" />
-            <stop offset="100%" stopColor="#92400e" />
+            <stop offset="55%" stopColor="#ca8a04" />
+            <stop offset="100%" stopColor="#854d0e" />
           </linearGradient>
-          <linearGradient id="amsi2-copper" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#fed7aa" />
-            <stop offset="45%" stopColor="#ea580c" />
-            <stop offset="100%" stopColor="#7c2d12" />
+          <linearGradient id="amsi2-glass" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.45" />
+            <stop offset="100%" stopColor="#0369a1" stopOpacity="0.24" />
           </linearGradient>
-          <linearGradient id="amsi2-uv" x1="0" y1="1" x2="0" y2="0">
-            <stop offset="0%" stopColor="#a855f7" stopOpacity="0.88" />
-            <stop offset="100%" stopColor="#7e22ce" stopOpacity="0.12" />
-          </linearGradient>
-          <pattern id="amsi2-hazard" width="24" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)">
-            <rect width="12" height="14" fill="#f59e0b" />
-            <rect x="12" width="12" height="14" fill="#0f172a" />
-          </pattern>
         </defs>
 
         <FilmBackdrop prefix="amsi2" />
 
-        {/* Precision Workshop Backdrop */}
-        <rect x="24" y="48" width="1152" height="436" rx="14" fill="url(#amsi2-wall)" stroke="#334155" strokeWidth="2" />
-        <line x1="28" y1="74" x2="1172" y2="74" stroke="#334155" strokeWidth="5" />
-        <rect x="26" y="424" width="1148" height="58" fill="#0f172a" />
-        <rect x="26" y="418" width="1148" height="10" fill="url(#amsi2-hazard)" opacity="0.85" />
-
-        {/* Header */}
-        <text x="28" y="30" fill="#94a3b8" fontSize="12" fontFamily={FONT} letterSpacing="0.12em">
-          VIRTUALPROTECT UNLOCK · 0x7FF9C2142840 (0x20 RX → 0x40 RWX) &amp; COPY-ON-WRITE FORK
-        </text>
-        <text x="1172" y="30" textAnchor="end" fill="#c084fc" fontSize="12" fontFamily={FONT}>
-          RING 0 ETWTILOGPROTECTVM · PID 5412
-        </text>
-
-        {/* TOP-LEFT RING 0 CONTROL ROOM SENSOR (EtwTiLogProtectVM) */}
-        <g transform="translate(66, 62)">
-          <rect x="0" y="0" width="276" height="62" rx="8" fill="#2e1065" stroke="#a855f7" strokeWidth="2.2" />
-          <text x="138" y="25" textAnchor="middle" fill="#e9d5ff" fontSize="11.2" fontWeight="800" fontFamily={FONT}>
-            RING 0 · EtwTiLogProtectVM
+        {/* TOP TELEMETRY HEADER */}
+        <g transform="translate(28, 20)">
+          <rect width="1144" height="44" rx="8" fill="#0d182b" stroke="#78350f" strokeWidth="1.5" />
+          <rect x="0" y="0" width="8" height="44" rx="4" fill="#f59e0b" />
+          <text x="22" y="27" fill="#f8fafc" fontFamily={FONT} fontSize="13.5" fontWeight="700">
+            VirtualProtect(0x7FF9C2142840, 6, PAGE_EXECUTE_READWRITE [0x40], &amp;oldProtect)
           </text>
-          <text x="138" y="46" textAnchor="middle" fill="#fde68a" fontSize="9.8" fontFamily={FONT}>
-            amsi.dll 0x20 (RX) → 0x40 (RWX)
+          <text x="1124" y="27" textAnchor="end" fill="#fbbf24" fontFamily={FONT} fontSize="12.5" fontWeight="700">
+            MITRE T1562.001 · KERNEL ETW-TI WITNESS
           </text>
         </g>
 
-        {/* Violet UV Hinge Laser Beam shooting straight up from hinge */}
-        <g transform="translate(152, 124)">
-          <g className="amsi2-uv-beam">
-            <polygon points="10,120 38,120 62,0 -14,0" fill="url(#amsi2-uv)" />
+        {/* LEFT PANEL: X-RAY SIDE CIRCUIT CABINET, BLUE GLASS HATCH & UV HINGE SENSOR */}
+        <g transform="translate(28, 82)">
+          <rect width="510" height="432" rx="10" fill="#0d1729" stroke="#f59e0b" strokeWidth="1.6" />
+          <rect width="510" height="32" rx="10" fill="#271c0d" />
+          <text x="14" y="21" fill="#fbbf24" fontFamily={FONT} fontSize="12" fontWeight="700">
+            1 · X-RAY CIRCUIT CAVITY · BLUE GLASS SAFETY HATCH
+          </text>
+
+          {/* Violet UV Hinge Sensor mounted top-left of hatch */}
+          <g transform="translate(36, 48)">
+            <rect width="232" height="44" rx="6" fill="#241136" stroke="#a855f7" strokeWidth="1.6" />
+            <circle cx="22" cy="22" r="10" fill="#a855f7" />
+            <circle cx="22" cy="22" r="4.5" fill="#f5d0fe" />
+            <text x="42" y="19" fill="#e9d5ff" fontFamily={FONT} fontSize="11" fontWeight="700">
+              VIOLET UV HINGE SENSOR
+            </text>
+            <text x="42" y="35" fill="#c084fc" fontFamily={FONT} fontSize="10">
+              Ring 0 EtwTiLogProtectVM Trigger
+            </text>
           </g>
-        </g>
 
-        {/* LEFT/CENTER: X-Ray Side Circuit Cabinet with Bolted Blue Glass Safety Hatch */}
-        <g transform="translate(140, 178)">
-          {/* Outer steel cabinet housing */}
-          <rect x="0" y="0" width="460" height="240" rx="12" fill="url(#amsi2-steel)" stroke="#38bdf8" strokeWidth="2.4" />
-          <rect x="16" y="14" width="428" height="30" rx="5" fill="#082f49" stroke="#38bdf8" strokeWidth="1.2" />
-          <text x="230" y="34" textAnchor="middle" fill="#7dd3fc" fontSize="11.2" fontWeight="700" fontFamily={FONT}>
-            X-RAY SIDE CIRCUIT CABINET · 0x7FF9C2142840
-          </text>
+          {/* Circuit Cabinet Cavity */}
+          <g transform="translate(36, 114)">
+            <rect width="438" height="206" rx="8" fill="#09101c" stroke="#475569" strokeWidth="2" />
 
-          {/* Violet UV Hinge Sensor mounted on upper-left hinge */}
-          <circle cx="34" cy="64" r="11" fill="#a855f7" stroke="#f3e8ff" strokeWidth="2" />
-          <text x="54" y="68" fill="#e9d5ff" fontSize="9.2" fontWeight="700" fontFamily={FONT}>
-            UV HINGE SENSOR
-          </text>
-
-          {/* Recessed Fuse Cavity Interior */}
-          <rect x="28" y="78" width="380" height="142" rx="8" fill="#090f1a" stroke="#475569" strokeWidth="1.8" />
-
-          {/* Amber Unlocked RWX Glow Overlay inside cavity */}
-          <g transform="translate(28, 78)">
+            {/* Amber Unlocked RWX Floodlight */}
             <g className="amsi2-amber-glow">
-              <rect x="0" y="0" width="380" height="142" rx="8" fill="#451a03" fillOpacity="0.62" stroke="#f59e0b" strokeWidth="2.4" />
-              <text x="190" y="24" textAnchor="middle" fill="#fef08a" fontSize="10.8" fontWeight="800" fontFamily={FONT}>
-                UNLOCKED · PAGE_EXECUTE_READWRITE (0x40)
+              <rect x="6" y="6" width="426" height="194" rx="6" fill="#f59e0b" fillOpacity="0.16" stroke="#f59e0b" strokeWidth="1.5" />
+              <rect x="26" y="14" width="386" height="10" rx="5" fill="#fbbf24" />
+              <text x="219" y="42" textAnchor="middle" fill="#fde047" fontFamily={FONT} fontSize="11" fontWeight="700">
+                CAVITY UNLOCKED: PAGE_EXECUTE_READWRITE (0x40 RWX)
               </text>
             </g>
-          </g>
 
-          {/* Six Live Glowing Copper Inspection Fuses (4C 8B DC 49 89 5B) */}
-          {['4C', '8B', 'DC', '49', '89', '5B'].map((byteHex, idx) => {
-            const fx = 62 + idx * 54;
-            return (
-              <g key={byteHex + idx} transform={`translate(${fx}, 116)`}>
-                <rect x="-13" y="0" width="26" height="72" rx="6" fill="url(#amsi2-copper)" stroke="#fdba74" strokeWidth="1.6" />
-                <rect x="-10" y="18" width="20" height="36" rx="3" fill="#0891b2" fillOpacity="0.78" />
-                <text x="0" y="40" textAnchor="middle" fill="#f8fafc" fontSize="10.5" fontWeight="800" fontFamily={FONT}>
-                  {byteHex}
-                </text>
-                <text x="0" y="88" textAnchor="middle" fill="#94a3b8" fontSize="8.8" fontFamily={FONT}>
-                  PIN {idx + 1}
+            {/* 6 Live Copper Inspection Fuses (4C 8B DC 49 89 5B) */}
+            {['4C', '8B', 'DC', '49', '89', '5B'].map((byte, idx) => {
+              const cx = 46 + idx * 68;
+              return (
+                <g key={byte} transform={`translate(${cx}, 64)`}>
+                  <rect x="-18" y="0" width="36" height="102" rx="5" fill="#1e293b" stroke="#64748b" strokeWidth="1.2" />
+                  <rect x="-12" y="8" width="24" height="18" rx="3" fill="#d97706" />
+                  <rect x="-10" y="28" width="20" height="44" rx="3" fill="#06b6d4" fillOpacity="0.85" />
+                  <rect x="-12" y="74" width="24" height="18" rx="3" fill="#d97706" />
+                  <text x="0" y="122" textAnchor="middle" fill="#7dd3fc" fontFamily={FONT} fontSize="12" fontWeight="700">
+                    {byte}
+                  </text>
+                </g>
+              );
+            })}
+
+            {/* Hinged Bolted Blue Safety Glass Cover */}
+            <g transform="translate(8, 8)">
+              <g className="amsi2-hatch">
+                <rect width="422" height="190" rx="6" fill="url(#amsi2-glass)" stroke="#38bdf8" strokeWidth="2.4" />
+                <line x1="20" y1="22" x2="96" y2="168" stroke="#bae6fd" strokeOpacity="0.28" strokeWidth="6" />
+                <line x1="50" y1="22" x2="126" y2="168" stroke="#bae6fd" strokeOpacity="0.16" strokeWidth="3" />
+                <rect x="112" y="76" width="198" height="38" rx="6" fill="#082f49" fillOpacity="0.9" stroke="#38bdf8" strokeWidth="1.2" />
+                <text x="211" y="99" textAnchor="middle" fill="#e0f2fe" fontFamily={FONT} fontSize="12" fontWeight="700">
+                  0x20 RX SAFETY GLASS
                 </text>
               </g>
-            );
-          })}
+            </g>
 
-          {/* Bolted Blue Glass Safety Hatch swinging open on left hinge */}
-          <g transform="translate(28, 78)">
-            <g className="amsi2-hatch">
-              <rect x="0" y="0" width="380" height="142" rx="8" fill="#0284c7" fillOpacity="0.46" stroke="#38bdf8" strokeWidth="3" />
-              <line x1="24" y1="18" x2="112" y2="124" stroke="#bae6fd" strokeWidth="4" opacity="0.28" />
-              <line x1="64" y1="18" x2="152" y2="124" stroke="#bae6fd" strokeWidth="2" opacity="0.22" />
-              <text x="190" y="68" textAnchor="middle" fill="#e0f2fe" fontSize="13" fontWeight="800" fontFamily={FONT}>
-                BLUE SAFETY GLASS HATCH
-              </text>
-              <text x="190" y="92" textAnchor="middle" fill="#bae6fd" fontSize="10.2" fontWeight="700" fontFamily={FONT}>
-                PAGE_EXECUTE_READ (0x20 RX) · BOLTED
-              </text>
-              {/* Right-side Hex Lock Bolt */}
-              <polygon points="356,58 368,65 368,79 356,86 344,79 344,65" fill="url(#amsi2-brass)" stroke="#fef08a" strokeWidth="1.5" />
+            {/* Hex Brass Lock Bolt + Fracturing Tamper Seal */}
+            <g transform="translate(410, 96)">
+              <polygon points="0,-16 14,-8 14,8 0,16 -14,8 -14,-8" fill="url(#amsi2-brass)" stroke="#fef08a" strokeWidth="1.4" />
+              <circle cx="0" cy="0" r="5" fill="#0f172a" />
+            </g>
+            <rect className="amsi2-seal-l" x="386" y="132" width="22" height="12" rx="2" fill="#38bdf8" />
+            <rect className="amsi2-seal-r" x="410" y="132" width="22" height="12" rx="2" fill="#0284c7" />
+
+            {/* Forged Brass Master Wrench */}
+            <g transform="translate(384, 70)">
+              <g className="amsi2-wrench">
+                <circle cx="26" cy="26" r="17" fill="none" stroke="url(#amsi2-brass)" strokeWidth="7" />
+                <rect x="20" y="40" width="12" height="72" rx="5" fill="url(#amsi2-brass)" />
+                <circle cx="26" cy="112" r="9" fill="none" stroke="url(#amsi2-brass)" strokeWidth="4" />
+              </g>
             </g>
           </g>
 
-          {/* Blue Tamper Seal Strip across right latch */}
-          <g transform="translate(392, 178)">
-            <g className="amsi2-seal">
-              <rect x="0" y="0" width="34" height="16" rx="3" fill="#06b6d4" stroke="#e0f2fe" strokeWidth="1.4" />
-              <text x="17" y="11" textAnchor="middle" fill="#082f49" fontSize="7.5" fontWeight="800" fontFamily={FONT}>
-                SEAL
-              </text>
-            </g>
-          </g>
-
-          {/* Forged Brass Master Wrench turning the hex bolt */}
-          <g transform="translate(360, 130)">
-            <g className="amsi2-wrench">
-              <circle cx="24" cy="20" r="16" fill="url(#amsi2-brass)" stroke="#fef08a" strokeWidth="1.6" />
-              <circle cx="24" cy="20" r="7" fill="#0f172a" />
-              <rect x="34" y="13" width="96" height="14" rx="5" fill="url(#amsi2-brass)" stroke="#fef08a" strokeWidth="1.2" />
-              <text x="84" y="8" textAnchor="middle" fill="#fef08a" fontSize="8.8" fontWeight="700" fontFamily={FONT}>
-                VirtualProtect
-              </text>
-            </g>
+          {/* Bottom Syscall Explanation */}
+          <g transform="translate(36, 338)">
+            <rect width="438" height="74" rx="7" fill="#0a1322" stroke="#334155" strokeWidth="1.2" />
+            <text x="14" y="22" fill="#fbbf24" fontFamily={FONT} fontSize="11.5" fontWeight="700">
+              SYSCALL TRANSITION (RING 3 -&gt; RING 0)
+            </text>
+            <text x="14" y="43" fill="#e2e8f0" fontFamily={FONT} fontSize="11">
+              kernel32!VirtualProtect -&gt; ntdll!NtProtectVirtualMemory
+            </text>
+            <text x="14" y="62" fill="#94a3b8" fontFamily={FONT} fontSize="10.5">
+              Target VA: 0x7FF9C2142840 · RegionSize: 0x1000 (4 KB)
+            </text>
           </g>
         </g>
 
-        {/* Connector to Copy-on-Write Fork */}
-        <line x1="604" y1="296" x2="682" y2="296" stroke="#334155" strokeWidth="8" strokeLinecap="round" />
-        <line className="amsi2-w1" x1="606" y1="296" x2="680" y2="296" stroke="#f59e0b" strokeWidth="4" strokeDasharray="10 6" />
+        {/* VIOLET UV FORENSIC LASER CONNECTING HINGE SENSOR THROUGH GUTTER TO RING 0 ETW-TI */}
+        <path
+          className="amsi2-uv-beam"
+          d="M296 152 L547 152 L547 412 L556 412"
+          stroke="#a855f7"
+          strokeWidth="3.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          fill="none"
+        />
 
-        {/* RIGHT BAY: Windows Copy-on-Write Private Page Fork */}
-        <g transform="translate(686, 128)">
-          <rect x="0" y="0" width="462" height="290" rx="12" fill="url(#amsi2-steel)" stroke="#f59e0b" strokeWidth="2.4" />
-          <rect x="16" y="14" width="430" height="32" rx="6" fill="#451a03" stroke="#f59e0b" strokeWidth="1.2" />
-          <text x="231" y="34" textAnchor="middle" fill="#fde68a" fontSize="11.2" fontWeight="700" fontFamily={FONT}>
-            KERNEL MEMORY MANAGER · COPY-ON-WRITE FORK
-          </text>
-
-          {/* Shared Clean SEC_IMAGE Page (All other processes stay clean) */}
-          <rect x="22" y="62" width="418" height="84" rx="8" fill="#052e16" stroke="#10b981" strokeWidth="1.8" />
-          <text x="231" y="88" textAnchor="middle" fill="#86efac" fontSize="11" fontWeight="800" fontFamily={FONT}>
-            SHARED CLEAN PAGE · SYSTEM32\AMSI.DLL
-          </text>
-          <text x="231" y="110" textAnchor="middle" fill="#e2e8f0" fontSize="9.8" fontFamily={FONT}>
-            All other Windows processes stay PAGE_EXECUTE_READ (0x20)
-          </text>
-          <text x="231" y="130" textAnchor="middle" fill="#86efac" fontSize="9.4" fontFamily={FONT}>
-            Disk image untouched · Original bytes intact
+        {/* RIGHT TOP PANEL: COPY-ON-WRITE 4 KB PRIVATE PAGE FORK */}
+        <g transform="translate(556, 82)">
+          <rect width="616" height="218" rx="10" fill="#0d1729" stroke="#f59e0b" strokeWidth="1.5" />
+          <rect width="616" height="32" rx="10" fill="#271c0d" />
+          <text x="14" y="21" fill="#fbbf24" fontFamily={FONT} fontSize="12" fontWeight="700">
+            2 · WINDOWS MEMORY MANAGER :: COPY-ON-WRITE (CoW) SPLIT
           </text>
 
-          {/* Forked Private Writable CoW Page for PID 5412 alone */}
-          <g transform="translate(22, 162)">
+          {/* Shared SEC_IMAGE Clean Plate */}
+          <g transform="translate(18, 48)">
+            <rect width="274" height="148" rx="8" fill="#09211b" stroke="#10b981" strokeWidth="1.6" />
+            <text x="14" y="24" fill="#34d399" fontFamily={FONT} fontSize="11.5" fontWeight="700">
+              SHARED SEC_IMAGE (UNTOUCHED)
+            </text>
+            <text x="14" y="46" fill="#e2e8f0" fontFamily={FONT} fontSize="11">
+              File: System32\amsi.dll
+            </text>
+            <text x="14" y="68" fill="#6ee7b7" fontFamily={FONT} fontSize="11" fontWeight="700">
+              Prot: PAGE_EXECUTE_READ (0x20)
+            </text>
+            <text x="14" y="90" fill="#cbd5e1" fontFamily={FONT} fontSize="11">
+              Hex:  4C 8B DC 49 89 5B
+            </text>
+            <rect x="14" y="106" width="246" height="28" rx="4" fill="#064e3b" />
+            <text x="137" y="124" textAnchor="middle" fill="#d1fae5" fontFamily={FONT} fontSize="10.5" fontWeight="700">
+              ALL OTHER PROCESSES STAY CLEAN
+            </text>
+          </g>
+
+          {/* Split Arrow */}
+          <path d="M294 122 L322 122" stroke="#f59e0b" strokeWidth="3" />
+          <polygon points="316,115 316,129 326,122" fill="#f59e0b" />
+
+          {/* Private Forked CoW Page for PID 5412 */}
+          <g transform="translate(328, 48)">
             <g className="amsi2-cow-fork">
-              <rect x="0" y="0" width="418" height="110" rx="8" fill="#450a0a" stroke="#f59e0b" strokeWidth="2.4" />
-              <text x="209" y="28" textAnchor="middle" fill="#fef08a" fontSize="11.5" fontWeight="800" fontFamily={FONT}>
-                PRIVATE CoW 4 KB FORK · PID 5412 ONLY
+              <rect width="270" height="148" rx="8" fill="#2a1a0a" stroke="#f59e0b" strokeWidth="2" />
+              <text x="14" y="24" fill="#fde047" fontFamily={FONT} fontSize="11.5" fontWeight="700">
+                PRIVATE CoW FORK · PID 5412
               </text>
-              <text x="209" y="54" textAnchor="middle" fill="#fda4af" fontSize="10.2" fontWeight="700" fontFamily={FONT}>
-                VA 0x7FF9C2142840 · PAGE_EXECUTE_READWRITE (0x40)
+              <text x="14" y="46" fill="#fef3c7" fontFamily={FONT} fontSize="11">
+                Base: 0x7FF9C2142840 (4 KB)
               </text>
-              <text x="209" y="78" textAnchor="middle" fill="#e2e8f0" fontSize="9.6" fontFamily={FONT}>
-                Ready for 6-byte Marshal.Copy overwrite in Step #3
+              <text x="14" y="68" fill="#fb923c" fontFamily={FONT} fontSize="11" fontWeight="700">
+                Prot: PAGE_EXECUTE_READWRITE 0x40
               </text>
-              <text x="209" y="98" textAnchor="middle" fill="#fde68a" fontSize="9.4" fontWeight="700" fontFamily={FONT}>
-                Permanent dirty working-set flag left for EDR audit!
+              <text x="14" y="90" fill="#fde68a" fontFamily={FONT} fontSize="11">
+                Working Set: Private / Dirty
+              </text>
+              <rect x="14" y="106" width="242" height="28" rx="4" fill="#92400e" />
+              <text x="135" y="124" textAnchor="middle" fill="#fef08a" fontFamily={FONT} fontSize="10.5" fontWeight="700">
+                WRITABLE WINDOW OPENED FOR PATCH
               </text>
             </g>
           </g>
         </g>
 
-        {/* Bottom Forensic Telemetry Bar */}
-        <g transform="translate(88, 506)">
-          <g className="amsi2-bar">
-            <rect x="0" y="0" width="1024" height="90" rx="12" fill="#1e1b4b" stroke="#a855f7" strokeWidth="2.4" />
-            <rect x="18" y="18" width="166" height="54" rx="8" fill="#3b0764" stroke="#c084fc" strokeWidth="1.6" />
-            <text x="101" y="41" textAnchor="middle" fill="#f3e8ff" fontSize="11.5" fontWeight="800" fontFamily={FONT}>
-              ETW-TI KERNEL
+        {/* RIGHT BOTTOM PANEL: RING 0 ETW THREAT INTELLIGENCE RAW TELEMETRY */}
+        <g transform="translate(556, 316)">
+          <g className="amsi2-etw-card">
+            <rect width="616" height="198" rx="10" fill="#170e26" stroke="#a855f7" strokeWidth="1.8" />
+            <rect width="616" height="32" rx="10" fill="#2d164a" />
+            <text x="14" y="21" fill="#e9d5ff" fontFamily={FONT} fontSize="12" fontWeight="700">
+              3 · RING 0 WITNESS :: Microsoft-Windows-Threat-Intelligence
             </text>
-            <text x="101" y="60" textAnchor="middle" fill="#fde68a" fontSize="10" fontFamily={FONT}>
-              MITRE T1562.001
+
+            <g transform="translate(18, 46)">
+              <text x="0" y="18" fill="#d8b4fe" fontFamily={FONT} fontSize="12" fontWeight="700">
+                EventName:        EtwTiLogProtectVM  (KERNEL-MODE — IMMUNE IN RING 3)
+              </text>
+              <text x="0" y="42" fill="#e2e8f0" fontFamily={FONT} fontSize="11.5">
+                CallingProcessId: <tspan fill="#fde047" fontWeight="700">5412</tspan> (powershell.exe)   ·   TargetProcessId: <tspan fill="#fde047" fontWeight="700">5412</tspan>
+              </text>
+              <text x="0" y="66" fill="#e2e8f0" fontFamily={FONT} fontSize="11.5">
+                TargetModule:     <tspan fill="#7dd3fc" fontWeight="700">C:\Windows\System32\amsi.dll</tspan>
+              </text>
+              <text x="0" y="90" fill="#e2e8f0" fontFamily={FONT} fontSize="11.5">
+                BaseAddress:      <tspan fill="#fbbf24" fontWeight="700">0x7FF9C2142840</tspan>   ·   RegionSize: <tspan fill="#fbbf24">0x1000</tspan>
+              </text>
+              <rect x="0" y="106" width="580" height="30" rx="5" fill="#3b0764" stroke="#c084fc" strokeWidth="1.2" />
+              <text x="14" y="125" fill="#f5d0fe" fontFamily={FONT} fontSize="11.5" fontWeight="700">
+                OldProtection: 0x20 (PAGE_EXECUTE_READ)  --&gt;  NewProtection: 0x40 (RWX)
+              </text>
+            </g>
+          </g>
+        </g>
+
+        {/* BOTTOM SIGMA RULE BAR */}
+        <g transform="translate(28, 530)">
+          <g className="amsi2-sigma">
+            <rect width="1144" height="88" rx="10" fill="#0b1726" stroke="#a855f7" strokeWidth="1.5" />
+            <rect x="0" y="0" width="184" height="88" rx="10" fill="#3b0764" />
+            <text x="92" y="38" textAnchor="middle" fill="#e9d5ff" fontFamily={FONT} fontSize="12" fontWeight="700">
+              SIGMA / ETW-TI
             </text>
-            <text x="204" y="40" fill="#f8fafc" fontSize="13.2" fontWeight="700" fontFamily={FONT}>
-              TAMPER-RESISTANT SIGNAL: EtwTiLogProtectVM catches 0x20 RX → 0x40 RWX on amsi.dll in Ring 0
+            <text x="92" y="58" textAnchor="middle" fill="#f5d0fe" fontFamily={FONT} fontSize="11">
+              CRITICAL KERNEL HIT
             </text>
-            <text x="204" y="66" fill="#fde68a" fontSize="11.2" fontFamily={FONT}>
-              User-mode AMSI patches cannot silence Ring 0 ETW-Ti or erase the Copy-on-Write private page split
+
+            <text x="204" y="28" fill="#fde047" fontFamily={FONT} fontSize="12" fontWeight="700">
+              Provider: Microsoft-Windows-Threat-Intelligence  |  Event: EtwTiLogProtectVM
+            </text>
+            <text x="204" y="50" fill="#e9d5ff" fontFamily={FONT} fontSize="12" fontWeight="700">
+              TargetModule|endswith: &apos;\amsi.dll&apos;  AND  OldProtection: &apos;0x20&apos;  AND  NewProtection: &apos;0x40&apos;
+            </text>
+            <text x="204" y="72" fill="#cbd5e1" fontFamily={FONT} fontSize="11.5">
+              Even if user-mode ETW/AMSI is later blinded, kernel Ring 0 already emitted this immutable protection flip.
             </text>
           </g>
         </g>

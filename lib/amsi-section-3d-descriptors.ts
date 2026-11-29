@@ -144,7 +144,7 @@ export const AMSI_REFLECTIVE_DLL_SECTION_SCENES: Partial<
       },
     ],
     cameraPresets: [
-      { id: 'DIRECTOR', label: 'Director', position: [0.4, 5.2, 13.8], target: [0.0, 2.2, 0.0] },
+      { id: 'DIRECTOR', label: 'Director', position: [0.2, 5.4, 15.2], target: [0.0, 2.25, 0.0] },
       { id: 'VIEW_A', label: 'Hatch Lock', position: [-3.8, 3.1, 6.2], target: [-2.6, 2.0, 0.4] },
       { id: 'VIEW_B', label: 'Fuse Cutaway', position: [-3.1, 2.6, 5.1], target: [-3.1, 2.0, 0.2] },
       { id: 'VIEW_C', label: 'Watchtower Contrast', position: [5.4, 5.8, 11.4], target: [0.4, 2.6, -0.8] },
@@ -229,7 +229,7 @@ export const AMSI_REFLECTIVE_DLL_SECTION_SCENES: Partial<
       },
     ],
     cameraPresets: [
-      { id: 'DIRECTOR', label: 'Director', position: [0.8, 4.6, 8.8], target: [0.4, 1.9, 0.0] },
+      { id: 'DIRECTOR', label: 'Director', position: [0.2, 4.6, 13.5], target: [0.2, 1.95, 0.0] },
       { id: 'VIEW_A', label: 'Plaque Macro', position: [-0.8, 3.2, 5.2], target: [-0.6, 1.7, 0.1] },
       { id: 'VIEW_B', label: 'Paper Printer', position: [3.4, 4.2, 5.6], target: [3.8, 3.2, -0.6] },
       { id: 'VIEW_C', label: 'Wide Desk', position: [-3.8, 5.2, 9.2], target: [0.4, 2.0, 0.0] },
@@ -314,7 +314,7 @@ export const AMSI_REFLECTIVE_DLL_SECTION_SCENES: Partial<
       },
     ],
     cameraPresets: [
-      { id: 'DIRECTOR', label: 'Director', position: [1.4, 3.9, 8.6], target: [0.0, 2.2, 0.3] },
+      { id: 'DIRECTOR', label: 'Director', position: [0.6, 4.4, 12.6], target: [0.2, 2.1, 0.1] },
       { id: 'VIEW_A', label: 'CoW Fork & Bolt', position: [2.8, 2.9, 5.4], target: [1.4, 1.9, 0.6] },
       { id: 'VIEW_B', label: 'UV Sensor', position: [-3.4, 4.2, 5.6], target: [-1.9, 3.6, 0.5] },
       { id: 'VIEW_C', label: 'Wide Lockroom', position: [-3.2, 4.6, 9.2], target: [0.0, 2.2, 0.2] },
@@ -399,7 +399,7 @@ export const AMSI_REFLECTIVE_DLL_SECTION_SCENES: Partial<
       },
     ],
     cameraPresets: [
-      { id: 'DIRECTOR', label: 'Director', position: [0.2, 3.8, 8.6], target: [0.4, 2.0, 0.1] },
+      { id: 'DIRECTOR', label: 'Director', position: [0.0, 4.4, 13.5], target: [0.1, 2.05, 0.1] },
       { id: 'VIEW_A', label: 'Fuse Rack Macro', position: [-1.5, 3.1, 5.1], target: [-1.35, 1.9, 0.4] },
       { id: 'VIEW_B', label: 'Dead Wire & Console', position: [3.8, 3.8, 6.2], target: [3.2, 2.0, -0.4] },
       { id: 'VIEW_C', label: 'Side Cutaway', position: [-5.2, 4.0, 6.6], target: [-0.4, 2.0, 0.2] },
@@ -484,7 +484,7 @@ export const AMSI_REFLECTIVE_DLL_SECTION_SCENES: Partial<
       },
     ],
     cameraPresets: [
-      { id: 'DIRECTOR', label: 'Director', position: [0.4, 4.1, 9.6], target: [0.1, 2.1, 0.0] },
+      { id: 'DIRECTOR', label: 'Director', position: [0.2, 4.4, 13.2], target: [0.2, 2.1, 0.0] },
       { id: 'VIEW_A', label: 'Hovering Drone', position: [4.2, 3.3, 6.2], target: [2.3, 2.3, 0.2] },
       { id: 'VIEW_B', label: '0.0 kg Scale', position: [-3.4, 2.7, 5.8], target: [-2.3, 1.3, -0.2] },
       { id: 'VIEW_C', label: 'High Contrast', position: [0.2, 6.8, 9.4], target: [0.0, 2.0, 0.0] },
@@ -569,7 +569,7 @@ export const AMSI_REFLECTIVE_DLL_SECTION_SCENES: Partial<
       },
     ],
     cameraPresets: [
-      { id: 'DIRECTOR', label: 'Director', position: [0.0, 4.4, 10.8], target: [0.0, 1.9, 0.2] },
+      { id: 'DIRECTOR', label: 'Director', position: [0.0, 4.7, 14.4], target: [0.0, 1.95, 0.1] },
       { id: 'VIEW_A', label: 'Clean vs Dirty', position: [-1.8, 3.2, 6.4], target: [-1.8, 1.6, 0.2] },
       { id: 'VIEW_B', label: 'Unbacked Drone', position: [4.2, 3.5, 6.4], target: [3.6, 2.1, 0.2] },
       { id: 'VIEW_C', label: 'Overhead Bench', position: [0.0, 8.2, 7.6], target: [0.0, 1.6, 0.2] },

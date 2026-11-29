@@ -35,15 +35,15 @@ const BEATS = [
     tag: '04',
     title: 'PE-sieve, Moneta, and EDR memory sweeps catch both the CoW prologue diff and the unbacked reflective PE',
     story: 'One pass of the crimson comparison laser proves the entire sabotage and recovers the hovering drone blueprint.',
-    technical: 'Dump 0x000001E4A2100000 from volatile RAM to extract the decrypted stage-2 .NET assembly intact.',
+    technical: 'Dump 0x000001E4A2100000 from volatile RAM to extract the decrypted Stage2Recon .NET assembly intact.',
   },
 ];
 
 const CAMERAS = [
   { id: 'WIDE', transform: 'scale(1)' },
-  { id: 'CLEAN VAULT', transform: 'scale(1.25) translate(120px, -18px)' },
-  { id: 'DIRTY COW', transform: 'scale(1.28) translate(0px, -18px)' },
-  { id: 'UNBACKED RAM', transform: 'scale(1.25) translate(-120px, -18px)' },
+  { id: 'CLEAN VAULT', transform: 'scale(1.24) translate(115px, -12px)' },
+  { id: 'DIRTY COW', transform: 'scale(1.26) translate(0px, -12px)' },
+  { id: 'UNBACKED RAM', transform: 'scale(1.24) translate(-115px, -12px)' },
 ];
 
 export function AmsiMemoryDiffClip() {
@@ -51,27 +51,29 @@ export function AmsiMemoryDiffClip() {
     const q = (sel: string) => root.querySelectorAll(sel);
     const tl = gsap.timeline();
 
-    tl.set(q('.amsimem-laser'), { x: -380, opacity: 0.9 });
-    tl.set(q('.amsimem-dirty'), { opacity: 0.35 });
-    tl.set(q('.amsimem-unbacked'), { opacity: 0.35 });
-    tl.set(q('.amsimem-bar'), { opacity: 0.25, y: 12 });
+    tl.set(q('.amsimem-laser'), { x: 0, opacity: 0.92 });
+    tl.set(q('.amsimem-dirty-hl'), { opacity: 0.3 });
+    tl.set(q('.amsimem-unbacked-hl'), { opacity: 0.3 });
+    tl.set(q('.amsimem-timeline'), { opacity: 0.3, y: 10 });
 
+    // Beat 01: Laser inspects Left Clean Vault pedestal
     tl.addLabel('b0').call(() => setBeat(0), [], 'b0');
-    tl.to(q('.amsimem-laser'), { x: -380, duration: 0.4, ease: 'none' }, 'b0');
-    tl.to({}, { duration: clipPace.hold });
+    tl.to(q('.amsimem-laser'), { x: 0, duration: 0.6, ease: 'none' }, 'b0');
 
-    tl.addLabel('b1').call(() => setBeat(1), [], 'b1');
-    tl.to(q('.amsimem-laser'), { x: 0, duration: clipPace.travel, ease: 'power2.inOut' }, 'b1');
-    tl.to(q('.amsimem-dirty'), { opacity: 1, duration: clipPace.teach, ease: 'power2.out' }, 'b1+=0.2');
-    tl.to({}, { duration: clipPace.hold });
+    // Beat 02: Laser sweeps to Center Dirty Copy-on-Write RAM
+    tl.addLabel('b1', `+=${clipPace.hold}`).call(() => setBeat(1), [], 'b1');
+    tl.to(q('.amsimem-laser'), { x: 386, duration: clipPace.travel, ease: 'power2.inOut' }, 'b1');
+    tl.to(q('.amsimem-dirty-hl'), { opacity: 1, duration: 0.65 }, 'b1+=0.5');
 
-    tl.addLabel('b2').call(() => setBeat(2), [], 'b2');
-    tl.to(q('.amsimem-laser'), { x: 380, duration: clipPace.travel, ease: 'power2.inOut' }, 'b2');
-    tl.to(q('.amsimem-unbacked'), { opacity: 1, duration: clipPace.teach, ease: 'power2.out' }, 'b2+=0.2');
-    tl.to({}, { duration: clipPace.hold });
+    // Beat 03: Laser sweeps to Right Unbacked MEM_PRIVATE RWX + CLR Heap
+    tl.addLabel('b2', `+=${clipPace.hold}`).call(() => setBeat(2), [], 'b2');
+    tl.to(q('.amsimem-laser'), { x: 772, duration: clipPace.travel, ease: 'power2.inOut' }, 'b2');
+    tl.to(q('.amsimem-unbacked-hl'), { opacity: 1, duration: 0.65 }, 'b2+=0.5');
 
-    tl.addLabel('b3').call(() => setBeat(3), [], 'b3');
-    tl.to(q('.amsimem-bar'), { opacity: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'b3');
+    // Beat 04: End-to-End 4-Stage DFIR Correlation Timeline lights up
+    tl.addLabel('b3', `+=${clipPace.hold}`).call(() => setBeat(3), [], 'b3');
+    tl.to(q('.amsimem-timeline'), { opacity: 1, y: 0, duration: clipPace.teach * 0.6, ease: 'power2.out' }, 'b3');
+
     tl.to({}, { duration: clipPace.end });
     return tl;
   }, []);
@@ -79,219 +81,262 @@ export function AmsiMemoryDiffClip() {
   return (
     <AnimeClipStage
       testId="technical-clip-amsi-memory"
-      stageLabel="MEMORY FORENSICS"
+      stageLabel="MEMORY FORENSICS · CLEAN DISK VS. DIRTY COW & UNBACKED PE"
       mitreId="T1562.001 / T1620"
       beats={BEATS}
       cameras={CAMERAS}
       build={build}
     >
-      <svg
-        viewBox="0 0 1200 640"
-        className="block h-full w-full"
-        role="img"
-        aria-label="Forensic comparison bench under a sweeping crimson laser comparing clean on-disk System32 amsi.dll with six intact copper fuses, live dirty Copy-on-Write RAM at 0x7FF9C2142840 with the six-pin brass jumper, and unbacked MEM_PRIVATE RWX reflective drone at 0x000001E4A2100000"
-      >
+      <svg viewBox="0 0 1200 640" className="w-full h-full select-none" aria-label="AMSI memory forensics comparison of clean disk amsi.dll, dirty CoW RAM, and unbacked reflective PE">
         <defs>
-          <linearGradient id="amsimem-wall" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#162033" />
-            <stop offset="100%" stopColor="#0a101d" />
-          </linearGradient>
-          <linearGradient id="amsimem-steel" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#475569" />
-            <stop offset="100%" stopColor="#1e293b" />
-          </linearGradient>
           <linearGradient id="amsimem-brass" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stopColor="#fef08a" />
-            <stop offset="50%" stopColor="#f59e0b" />
-            <stop offset="100%" stopColor="#92400e" />
-          </linearGradient>
-          <linearGradient id="amsimem-copper" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#fed7aa" />
-            <stop offset="45%" stopColor="#ea580c" />
-            <stop offset="100%" stopColor="#7c2d12" />
+            <stop offset="55%" stopColor="#ca8a04" />
+            <stop offset="100%" stopColor="#854d0e" />
           </linearGradient>
           <linearGradient id="amsimem-beam" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#fb7185" stopOpacity="0.85" />
-            <stop offset="100%" stopColor="#e11d48" stopOpacity="0.12" />
+            <stop offset="0%" stopColor="#e11d48" stopOpacity="0.6" />
+            <stop offset="100%" stopColor="#e11d48" stopOpacity="0.06" />
           </linearGradient>
-          <pattern id="amsimem-hazard" width="24" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)">
-            <rect width="12" height="14" fill="#f59e0b" />
-            <rect x="12" width="12" height="14" fill="#0f172a" />
-          </pattern>
         </defs>
 
         <FilmBackdrop prefix="amsimem" />
 
-        {/* Forensic Inspection Hall Backdrop */}
-        <rect x="24" y="48" width="1152" height="436" rx="14" fill="url(#amsimem-wall)" stroke="#334155" strokeWidth="2" />
-        {/* Overhead Laser Gantry Rail */}
-        <rect x="36" y="76" width="1128" height="12" rx="4" fill="#334155" stroke="#64748b" />
-        <rect x="26" y="424" width="1148" height="58" fill="#0f172a" />
-        <rect x="26" y="418" width="1148" height="10" fill="url(#amsimem-hazard)" opacity="0.85" />
-
-        {/* Header */}
-        <text x="28" y="30" fill="#94a3b8" fontSize="12" fontFamily={FONT} letterSpacing="0.12em">
-          MEMORY FORENSICS BENCH · CLEAN ON-DISK AMSI.DLL VS. DIRTY COW RAM VS. UNBACKED RWX PE
-        </text>
-        <text x="1172" y="30" textAnchor="end" fill="#fb7185" fontSize="12" fontFamily={FONT}>
-          PE-SIEVE · MONETA · PID 5412
-        </text>
-
-        {/* PEDESTAL 1: Clean On-Disk Vault Cassette (6 Intact Copper Fuses) */}
-        <g transform="translate(46, 118)">
-          <rect x="0" y="0" width="346" height="298" rx="12" fill="url(#amsimem-steel)" stroke="#10b981" strokeWidth="2.4" />
-          <rect x="14" y="12" width="318" height="32" rx="6" fill="#052e16" stroke="#10b981" strokeWidth="1.2" />
-          <text x="173" y="33" textAnchor="middle" fill="#86efac" fontSize="11.2" fontWeight="700" fontFamily={FONT}>
-            1 · CLEAN ON-DISK VAULT (RX 0x20)
+        {/* TOP HEADER */}
+        <g transform="translate(28, 20)">
+          <rect width="1144" height="44" rx="8" fill="#0d182b" stroke="#1e3a5f" strokeWidth="1.5" />
+          <rect x="0" y="0" width="8" height="44" rx="4" fill="#10b981" />
+          <text x="22" y="27" fill="#f8fafc" fontFamily={FONT} fontSize="13.5" fontWeight="700">
+            PID 5412 (powershell.exe) MEMORY AUDIT  ·  PE-SIEVE / MONETA / DEFENDER INTEGRITY DIFF
           </text>
-
-          {/* Illustrated 6 intact copper fuses in ceramic socket */}
-          <rect x="20" y="56" width="306" height="104" rx="8" fill="#090f1a" stroke="#10b981" strokeWidth="1.8" />
-          <rect x="34" y="132" width="278" height="16" rx="4" fill="#1e293b" stroke="#475569" />
-          {['4C', '8B', 'DC', '49', '89', '5B'].map((b, i) => (
-            <g key={b + i} transform={`translate(${62 + i * 44}, 72)`}>
-              <rect x="-12" y="0" width="24" height="60" rx="5" fill="url(#amsimem-copper)" stroke="#fdba74" strokeWidth="1.4" />
-              <rect x="-9" y="14" width="18" height="32" rx="2" fill="#0891b2" fillOpacity="0.82" />
-              <text x="0" y="34" textAnchor="middle" fill="#f8fafc" fontSize="9.4" fontWeight="800" fontFamily={FONT}>
-                {b}
-              </text>
-            </g>
-          ))}
-
-          {/* Technical spec block */}
-          <rect x="20" y="172" width="306" height="112" rx="8" fill="#052e16" stroke="#10b981" strokeWidth="1.4" />
-          <text x="173" y="198" textAnchor="middle" fill="#86efac" fontSize="10.8" fontWeight="800" fontFamily={FONT}>
-            C:\Windows\System32\amsi.dll
-          </text>
-          <text x="173" y="222" textAnchor="middle" fill="#f8fafc" fontSize="9.8" fontFamily={FONT}>
-            MEM_IMAGE · Shared Working Set
-          </text>
-          <text x="173" y="244" textAnchor="middle" fill="#cbd5e1" fontSize="9.6" fontFamily={FONT}>
-            mov r11, rsp; mov [r11+8], rbx
-          </text>
-          <text x="173" y="268" textAnchor="middle" fill="#86efac" fontSize="9.8" fontWeight="700" fontFamily={FONT}>
-            VERDICT: 6 INTACT FUSES ✓
+          <text x="1124" y="27" textAnchor="end" fill="#6ee7b7" fontFamily={FONT} fontSize="12.5" fontWeight="700">
+            DISK vs. VOLATILE RAM
           </text>
         </g>
 
-        {/* PEDESTAL 2: Dirty Copy-on-Write Private Page (Solid 6-Pin Brass Jumper) */}
-        <g transform="translate(427, 118)">
-          <g className="amsimem-dirty">
-            <rect x="0" y="0" width="346" height="298" rx="12" fill="url(#amsimem-steel)" stroke="#f59e0b" strokeWidth="2.4" />
-            <rect x="14" y="12" width="318" height="32" rx="6" fill="#451a03" stroke="#f59e0b" strokeWidth="1.2" />
-            <text x="173" y="33" textAnchor="middle" fill="#fde68a" fontSize="11.2" fontWeight="700" fontFamily={FONT}>
-              2 · DIRTY COW RAM (0x7FF9C2142840)
+        {/* OVERHEAD LASER RAIL */}
+        <rect x="28" y="76" width="1144" height="8" rx="4" fill="#334155" />
+
+        {/* CARD 1: CLEAN ON-DISK BASELINE (System32\amsi.dll) */}
+        <g transform="translate(28, 96)">
+          <rect width="368" height="416" rx="10" fill="#0b1c1a" stroke="#10b981" strokeWidth="1.6" />
+          <rect width="368" height="32" rx="10" fill="#064e3b" />
+          <text x="14" y="21" fill="#6ee7b7" fontFamily={FONT} fontSize="12" fontWeight="700">
+            1 · CLEAN ON-DISK VAULT (BASELINE)
+          </text>
+
+          {/* 6 Intact Copper Fuses Graphic */}
+          <g transform="translate(22, 46)">
+            <rect width="324" height="94" rx="7" fill="#071412" stroke="#10b981" strokeWidth="1.2" />
+            {['4C', '8B', 'DC', '49', '89', '5B'].map((b, i) => {
+              const cx = 32 + i * 52;
+              return (
+                <g key={b} transform={`translate(${cx}, 14)`}>
+                  <rect x="-15" y="0" width="30" height="50" rx="4" fill="#0f2924" stroke="#38bdf8" strokeWidth="1.2" />
+                  <rect x="-10" y="4" width="20" height="9" rx="2" fill="#d97706" />
+                  <rect x="-9" y="15" width="18" height="20" rx="2" fill="#06b6d4" />
+                  <rect x="-10" y="37" width="20" height="9" rx="2" fill="#d97706" />
+                  <text x="0" y="68" textAnchor="middle" fill="#6ee7b7" fontFamily={FONT} fontSize="11.5" fontWeight="700">
+                    {b}
+                  </text>
+                </g>
+              );
+            })}
+          </g>
+
+          {/* Memory Block Details */}
+          <g transform="translate(22, 154)">
+            <text x="0" y="18" fill="#a7f3d0" fontFamily={FONT} fontSize="11" fontWeight="700">
+              FILE: C:\Windows\System32\amsi.dll
+            </text>
+            <text x="0" y="40" fill="#cbd5e1" fontFamily={FONT} fontSize="11">
+              TYPE: MEM_IMAGE (Signed Microsoft)
+            </text>
+            <text x="0" y="62" fill="#34d399" fontFamily={FONT} fontSize="11" fontWeight="700">
+              PROT: R-X (0x20)  ·  SIZE: 4 KB
+            </text>
+            <text x="0" y="84" fill="#cbd5e1" fontFamily={FONT} fontSize="11">
+              STATUS: Shared / Unmodified on NTFS
             </text>
 
-            {/* Illustrated 6-pin solid brass U-jumper seated in sockets */}
-            <rect x="20" y="56" width="306" height="104" rx="8" fill="#1c0d04" stroke="#f59e0b" strokeWidth="2" />
-            <rect x="34" y="132" width="278" height="16" rx="4" fill="#1e293b" stroke="#475569" />
-            {[0, 1, 2, 3, 4, 5].map((i) => (
-              <rect
-                key={i}
-                x={54 + i * 44}
-                y="108"
-                width="16"
-                height="28"
-                rx="3"
-                fill="url(#amsimem-brass)"
-                stroke="#fef08a"
-                strokeWidth="1.2"
-              />
-            ))}
-            <rect x="44" y="72" width="258" height="38" rx="7" fill="url(#amsimem-brass)" stroke="#fef08a" strokeWidth="2" />
-            <rect x="52" y="79" width="242" height="24" rx="4" fill="#450a0a" />
-            <text x="173" y="95" textAnchor="middle" fill="#fef08a" fontSize="11.2" fontWeight="800" fontFamily={FONT}>
-              B8 57 00 07 80 C3
+            {/* Exact 16-Byte Hex Dump */}
+            <rect y="102" width="324" height="92" rx="6" fill="#071216" stroke="#1e3a32" strokeWidth="1.2" />
+            <text x="12" y="122" fill="#6ee7b7" fontFamily={FONT} fontSize="10.5" fontWeight="700">
+              ON-DISK PROLOGUE BYTES (16B):
+            </text>
+            <text x="12" y="144" fill="#34d399" fontFamily={FONT} fontSize="11" fontWeight="700">
+              4C 8B DC 49 89 5B 55 56
+            </text>
+            <text x="12" y="164" fill="#94a3b8" fontFamily={FONT} fontSize="11">
+              57 41 54 41 55 41 56 41
+            </text>
+            <text x="12" y="184" fill="#6ee7b7" fontFamily={FONT} fontSize="10">
+              mov r11, rsp ; mov [r11+8], rbx
             </text>
 
-            {/* Technical spec block */}
-            <rect x="20" y="172" width="306" height="112" rx="8" fill="#450a0a" stroke="#f59e0b" strokeWidth="1.4" />
-            <text x="173" y="198" textAnchor="middle" fill="#fef08a" fontSize="10.8" fontWeight="800" fontFamily={FONT}>
-              mov eax, 0x80070057; ret
-            </text>
-            <text x="173" y="222" textAnchor="middle" fill="#fda4af" fontSize="9.8" fontFamily={FONT}>
-              MEM_IMAGE · Private Copy-on-Write
-            </text>
-            <text x="173" y="244" textAnchor="middle" fill="#e2e8f0" fontSize="9.6" fontFamily={FONT}>
-              Restored 0x20 RX · Still Dirty in RAM!
-            </text>
-            <text x="173" y="268" textAnchor="middle" fill="#fde68a" fontSize="9.8" fontWeight="700" fontFamily={FONT}>
-              VERDICT: AMSI PROLOGUE PATCHED
+            <rect y="206" width="324" height="36" rx="6" fill="#064e3b" />
+            <text x="162" y="229" textAnchor="middle" fill="#ecfdf5" fontFamily={FONT} fontSize="11.5" fontWeight="700">
+              VERDICT: 6 INTACT COPPER FUSES
             </text>
           </g>
         </g>
 
-        {/* PEDESTAL 3: Unbacked MEM_PRIVATE RWX Hovering Drone */}
-        <g transform="translate(808, 118)">
-          <g className="amsimem-unbacked">
-            <rect x="0" y="0" width="346" height="298" rx="12" fill="url(#amsimem-steel)" stroke="#fb7185" strokeWidth="2.4" />
-            <rect x="14" y="12" width="318" height="32" rx="6" fill="#450a0a" stroke="#fb7185" strokeWidth="1.2" />
-            <text x="173" y="33" textAnchor="middle" fill="#fda4af" fontSize="11.2" fontWeight="700" fontFamily={FONT}>
-              3 · UNBACKED RWX (0x000001E4A2100000)
+        {/* CARD 2: DIRTY COPY-ON-WRITE PRIVATE RAM (0x7FF9C2142840) */}
+        <g className="amsimem-dirty-hl" transform="translate(414, 96)">
+          <rect width="368" height="416" rx="10" fill="#1e150c" stroke="#f59e0b" strokeWidth="1.8" />
+          <rect width="368" height="32" rx="10" fill="#78350f" />
+          <text x="14" y="21" fill="#fef08a" fontFamily={FONT} fontSize="12" fontWeight="700">
+            2 · DIRTY COW PRIVATE RAM (PID 5412)
+          </text>
+
+          {/* Engraved Brass Short-Circuit Jumper Graphic */}
+          <g transform="translate(22, 46)">
+            <rect width="324" height="94" rx="7" fill="#120c07" stroke="#f59e0b" strokeWidth="1.3" />
+            {['B8', '57', '00', '07', '80', 'C3'].map((b, i) => {
+              const cx = 32 + i * 52;
+              return (
+                <g key={b} transform={`translate(${cx}, 36)`}>
+                  <rect x="-10" y="0" width="20" height="28" rx="3" fill="url(#amsimem-brass)" />
+                  <text x="0" y="46" textAnchor="middle" fill="#fef08a" fontFamily={FONT} fontSize="11.5" fontWeight="700">
+                    {b}
+                  </text>
+                </g>
+              );
+            })}
+            <rect x="18" y="14" width="288" height="26" rx="5" fill="url(#amsimem-brass)" stroke="#fef08a" strokeWidth="1.4" />
+            <text x="162" y="31" textAnchor="middle" fill="#450a0a" fontFamily={FONT} fontSize="11" fontWeight="700">
+              SOLID 6-PIN BRASS JUMPER
+            </text>
+          </g>
+
+          {/* Canonical memoryBlock #1 Details */}
+          <g transform="translate(22, 154)">
+            <text x="0" y="18" fill="#fef08a" fontFamily={FONT} fontSize="11" fontWeight="700">
+              BASE VA: 0x7FF9C2142840  (amsi.dll)
+            </text>
+            <text x="0" y="40" fill="#fde68a" fontFamily={FONT} fontSize="11">
+              STATE: Private Copy-on-Write (DIRTY)
+            </text>
+            <text x="0" y="62" fill="#fb923c" fontFamily={FONT} fontSize="11" fontWeight="700">
+              PROT: R-X (0x20 RESTORED) · 4 KB
+            </text>
+            <text x="0" y="84" fill="#cbd5e1" fontFamily={FONT} fontSize="11">
+              EFFECT: MpOav.dll receives 0 scans
             </text>
 
-            {/* Illustrated hovering untethered drone above empty platform */}
-            <rect x="20" y="56" width="306" height="104" rx="8" fill="#1e0836" stroke="#fb7185" strokeWidth="2" />
-            <g transform="translate(173, 98)">
-              <line x1="-58" y1="-16" x2="58" y2="16" stroke="#94a3b8" strokeWidth="4" />
-              <line x1="-58" y1="16" x2="58" y2="-16" stroke="#94a3b8" strokeWidth="4" />
-              {[
-                [-58, -16],
-                [58, -16],
-                [-58, 16],
-                [58, 16],
-              ].map(([rx, ry], idx) => (
-                <ellipse key={idx} cx={rx} cy={ry} rx="18" ry="7" fill="#3b0764" stroke="#c084fc" strokeWidth="2" />
-              ))}
-              <polygon points="0,-20 20,0 0,20 -20,0" fill="#450a0a" stroke="#fb7185" strokeWidth="2" />
-              <circle cx="0" cy="0" r="6" fill="#fef08a" />
-            </g>
-            <ellipse cx="173" cy="146" rx="86" ry="9" fill="none" stroke="#fb7185" strokeWidth="2.5" strokeDasharray="8 5" />
+            {/* Exact Canonical 16-Byte Hex Preview */}
+            <rect y="102" width="324" height="92" rx="6" fill="#170d08" stroke="#f59e0b" strokeWidth="1.3" />
+            <text x="12" y="122" fill="#fbbf24" fontFamily={FONT} fontSize="10.5" fontWeight="700">
+              LIVE RAM BYTES (6B TAMPERED):
+            </text>
+            <text x="12" y="144" fill="#f43f5e" fontFamily={FONT} fontSize="11" fontWeight="700">
+              B8 57 00 07 80 C3 <tspan fill="#94a3b8" fontWeight="400">55 56</tspan>
+            </text>
+            <text x="12" y="164" fill="#94a3b8" fontFamily={FONT} fontSize="11">
+              57 41 54 41 55 41 56 41
+            </text>
+            <text x="12" y="184" fill="#fde047" fontFamily={FONT} fontSize="10">
+              mov eax, 0x80070057 (E_INVALIDARG); ret
+            </text>
 
-            {/* Technical spec block */}
-            <rect x="20" y="172" width="306" height="112" rx="8" fill="#450a0a" stroke="#fb7185" strokeWidth="1.4" />
-            <text x="173" y="198" textAnchor="middle" fill="#e9d5ff" fontSize="10.8" fontWeight="800" fontFamily={FONT}>
-              4D 5A 90 00 · 184 KB MEM_PRIVATE
-            </text>
-            <text x="173" y="222" textAnchor="middle" fill="#fda4af" fontSize="9.8" fontFamily={FONT}>
-              Backing FileObject: &lt;NULL / NONE&gt;
-            </text>
-            <text x="173" y="244" textAnchor="middle" fill="#7dd3fc" fontSize="9.6" fontFamily={FONT}>
-              CLR Heap @ 0x000001E4A2150000 (96 KB)
-            </text>
-            <text x="173" y="268" textAnchor="middle" fill="#fef08a" fontSize="9.8" fontWeight="700" fontFamily={FONT}>
-              VERDICT: FILELESS REFLECTIVE PE
+            <rect y="206" width="324" height="36" rx="6" fill="#92400e" />
+            <text x="162" y="229" textAnchor="middle" fill="#fef08a" fontFamily={FONT} fontSize="11.5" fontWeight="700">
+              VERDICT: 6-BYTE INTEGRITY MISMATCH
             </text>
           </g>
         </g>
 
-        {/* Sweeping Crimson Forensic Comparison Laser Gantry */}
-        <g transform="translate(600, 74)">
+        {/* CARD 3: UNBACKED MEM_PRIVATE RWX + CLR HEAP (0x000001E4A2100000 & 0x000001E4A2150000) */}
+        <g className="amsimem-unbacked-hl" transform="translate(800, 96)">
+          <rect width="372" height="416" rx="10" fill="#1e0d19" stroke="#e11d48" strokeWidth="1.8" />
+          <rect width="372" height="32" rx="10" fill="#881337" />
+          <text x="14" y="21" fill="#fecdd3" fontFamily={FONT} fontSize="12" fontWeight="700">
+            3 · UNBACKED REFLECTIVE PE + CLR HEAP
+          </text>
+
+          {/* Untethered Hover Drone Graphic */}
+          <g transform="translate(22, 46)">
+            <rect width="328" height="94" rx="7" fill="#120813" stroke="#e11d48" strokeWidth="1.3" />
+            <ellipse cx="164" cy="74" rx="88" ry="11" fill="none" stroke="#a855f7" strokeWidth="2.4" />
+            <line x1="118" y1="36" x2="210" y2="36" stroke="#94a3b8" strokeWidth="4" />
+            <circle cx="114" cy="36" r="10" fill="#1e1b4b" stroke="#a855f7" strokeWidth="2.5" />
+            <circle cx="214" cy="36" r="10" fill="#1e1b4b" stroke="#a855f7" strokeWidth="2.5" />
+            <circle cx="164" cy="36" r="20" fill="#1e293b" stroke="url(#amsimem-brass)" strokeWidth="3.5" />
+            <circle cx="164" cy="36" r="8" fill="#e11d48" />
+          </g>
+
+          {/* Canonical memoryBlock #2 (Reflective PE) & #3 (CLR Managed Heap) */}
+          <g transform="translate(22, 152)">
+            {/* Region A: Reflective PE */}
+            <rect width="328" height="104" rx="6" fill="#260c18" stroke="#e11d48" strokeWidth="1.4" />
+            <text x="12" y="20" fill="#fda4af" fontFamily={FONT} fontSize="11" fontWeight="700">
+              PE: 0x000001E4A2100000 (RWX · 184 KB)
+            </text>
+            <text x="12" y="40" fill="#fef08a" fontFamily={FONT} fontSize="10.5" fontWeight="700">
+              4D 5A 90 00 03 00 00 00
+            </text>
+            <text x="12" y="58" fill="#cbd5e1" fontFamily={FONT} fontSize="10.5">
+              04 00 00 00 FF FF 00 00  (MZ/PE)
+            </text>
+            <text x="12" y="80" fill="#fda4af" fontFamily={FONT} fontSize="10.5" fontWeight="700">
+              MEM_PRIVATE · FileObject = NULL
+            </text>
+            <text x="12" y="96" fill="#94a3b8" fontFamily={FONT} fontSize="10">
+              No backing image on NTFS disk
+            </text>
+
+            {/* Region B: Managed CLR Heap */}
+            <rect y="114" width="328" height="82" rx="6" fill="#1a112c" stroke="#a855f7" strokeWidth="1.4" />
+            <text x="12" y="134" fill="#e9d5ff" fontFamily={FONT} fontSize="11" fontWeight="700">
+              HEAP: 0x000001E4A2150000 (RW- · 96 KB)
+            </text>
+            <text x="12" y="154" fill="#d8b4fe" fontFamily={FONT} fontSize="10.5">
+              53 74 61 67 65 32 52 65 63 6F 6E 00
+            </text>
+            <text x="12" y="174" fill="#fde047" fontFamily={FONT} fontSize="10.5" fontWeight="700">
+              ASCII: &quot;Stage2Recon&quot; (CLR ETW 152)
+            </text>
+
+            <rect y="208" width="328" height="36" rx="6" fill="#9f1239" />
+            <text x="164" y="231" textAnchor="middle" fill="#fff1f2" fontFamily={FONT} fontSize="11.5" fontWeight="700">
+              ACTION: DUMP 0x1E4A2100000 FROM RAM
+            </text>
+          </g>
+        </g>
+
+        {/* SWEEPING CRIMSON FORENSIC COMPARISON LASER CARRIAGE */}
+        <g transform="translate(212, 70)">
           <g className="amsimem-laser">
-            <rect x="-22" y="0" width="44" height="22" rx="5" fill="#e11d48" stroke="#fecdd3" strokeWidth="1.6" />
-            <polygon points="-14,22 14,22 36,348 -36,348" fill="url(#amsimem-beam)" />
-            <line x1="0" y1="22" x2="0" y2="348" stroke="#fecdd3" strokeWidth="2" strokeDasharray="8 6" />
+            <rect x="-24" y="0" width="48" height="20" rx="5" fill="#e11d48" stroke="#fecdd3" strokeWidth="1.5" />
+            <rect x="-8" y="20" width="16" height="426" fill="url(#amsimem-beam)" />
+            <line x1="0" y1="20" x2="0" y2="446" stroke="#f43f5e" strokeWidth="2.5" />
           </g>
         </g>
 
-        {/* Bottom Forensic Telemetry Bar */}
-        <g transform="translate(88, 506)">
-          <g className="amsimem-bar">
-            <rect x="0" y="0" width="1024" height="90" rx="12" fill="#180710" stroke="#fb7185" strokeWidth="2.4" />
-            <rect x="18" y="18" width="166" height="54" rx="8" fill="#450a0a" stroke="#fb7185" strokeWidth="1.6" />
-            <text x="101" y="41" textAnchor="middle" fill="#fecdd3" fontSize="11.5" fontWeight="800" fontFamily={FONT}>
-              RAM TRI-DIFF
+        {/* BOTTOM 4-STAGE END-TO-END DFIR CORRELATION TIMELINE */}
+        <g transform="translate(28, 530)">
+          <g className="amsimem-timeline">
+            <rect width="1144" height="88" rx="10" fill="#0b1726" stroke="#38bdf8" strokeWidth="1.5" />
+            <text x="18" y="23" fill="#7dd3fc" fontFamily={FONT} fontSize="11.5" fontWeight="700">
+              END-TO-END SOC CORRELATION CHAIN (WKS-FIN-09 · PID 5412 · ZERO-DISK COMPROMISE PROVEN)
             </text>
-            <text x="101" y="60" textAnchor="middle" fill="#fde68a" fontSize="10" fontFamily={FONT}>
-              DFIR PROOF
-            </text>
-            <text x="204" y="40" fill="#f8fafc" fontSize="13.2" fontWeight="700" fontFamily={FONT}>
-              COMBINED PROOF: Dirty CoW amsi.dll (0x7FF9C2142840) + Unbacked RWX PE (0x000001E4A2100000)
-            </text>
-            <text x="204" y="66" fill="#fde68a" fontSize="11.2" fontFamily={FONT}>
-              Dump 0x000001E4A2100000 with PE-sieve / Moneta to recover the decrypted 184 KB reflective .NET payload
-            </text>
+
+            {[
+              { x: 18, color: '#38bdf8', step: 'STAGE 1 · EID 1 + 4104', detail: 'winword->pwsh + AmsiScanBuffer lookup' },
+              { x: 302, color: '#a855f7', step: 'STAGE 2 · ETW-TI RING 0', detail: 'EtwTiLogProtectVM 0x20 RX -> 0x40 RWX' },
+              { x: 586, color: '#f59e0b', step: 'STAGE 3 · YARA / DIFF', detail: 'CoW dirty page B8 57 00 07 80 C3' },
+              { x: 870, color: '#10b981', step: 'STAGE 4 · SYSMON 3 + 152', detail: '184KB HTTPS + CLR Path="" -> Dump RAM' },
+            ].map((item) => (
+              <g key={item.step} transform={`translate(${item.x}, 32)`}>
+                <rect width="256" height="44" rx="6" fill="#0f1e33" stroke={item.color} strokeWidth="1.3" />
+                <text x="10" y="18" fill={item.color} fontFamily={FONT} fontSize="10.5" fontWeight="700">
+                  {item.step}
+                </text>
+                <text x="10" y="35" fill="#cbd5e1" fontFamily={FONT} fontSize="9.8">
+                  {item.detail}
+                </text>
+              </g>
+            ))}
           </g>
         </g>
       </svg>

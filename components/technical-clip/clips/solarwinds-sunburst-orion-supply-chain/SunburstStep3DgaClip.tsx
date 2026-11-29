@@ -12,38 +12,38 @@ const BEATS = [
   {
     id: 0,
     tag: '01',
-    title: 'After 12 to 14 days of silence, SUNBURST encodes the victim Active Directory domain into DNS',
-    story: 'A dormant brass beacon inside the server room wakes up and stamps the company name onto a coded postcard.',
-    technical: 'Domain string is custom Base32/substitution-encoded as a subdomain of *.appsync-api.us-east-1.avsvmcloud.com.',
+    title: 'SUNBURST sleeps 12–14 days, verifies AD membership & hashes running processes with FNV-1a',
+    story: 'Inside the quiet customer hall, the clock refuses to tick for two full weeks behind frosted glass while checking for watchmen.',
+    technical: 'Randomized 12–14d dormancy evades sandboxes; FNV-1a hash check skips hosts running blocklisted EDR/forensic tools.',
   },
   {
     id: 1,
     tag: '02',
-    title: 'Outbound DNS resolution passes quietly through corporate resolvers to avsvmcloud.com',
-    story: 'The coded postcard rides inside ordinary mail bags straight past perimeter firewalls.',
-    technical: 'Low-and-slow DNS A queries blend into normal telemetry while leaking target identity to operator nameservers.',
+    title: 'Victim AD domain is Base32-encoded into *.appsync-api.us-west-2.avsvmcloud.com DNS queries',
+    story: 'Once the frosted shutter lifts, the rooftop radio spire whispers tiny scrambled callsigns disguised as cloud chatter.',
+    technical: 'ORION-MON-01 (PID 4120) issues Sysmon EID 22 DNS query: 7sb13g8e5k2p9r4t.appsync-api.us-west-2.avsvmcloud.com.',
   },
   {
     id: 2,
     tag: '03',
-    title: 'Operator CNAME responses cherry-pick high-value victims and kill-switch everyone else',
-    story: 'The spy headquarters ignores ordinary postcards and replies with a secret redirect only for prized targets.',
-    technical: 'Specific IP ranges act as kill-switches; high-value targets receive a CNAME pointing to dedicated Stage-2 C2.',
+    title: 'APT29 passively triages 18,000 victims and returns CNAME freescanonline.com only to priority targets',
+    story: 'Ordinary treasuries receive silence so the clock stays asleep, while prized targets get a coded crimson green-light reply.',
+    technical: 'Low-priority networks receive inert IPs; high-value targets receive QueryResults=type: 5 freescanonline.com Stage-2 C2.',
   },
   {
     id: 3,
     tag: '04',
-    title: 'Passive DNS logs and Orion process-to-DNS correlation expose the avsvmcloud.com DGA',
-    story: 'Auditing the mailroom ledger spots an internal monitoring server mailing an unknown foreign P.O. box.',
-    technical: 'Hunt Sysmon EID 22 and recursive DNS logs for SolarWinds.BusinessLayerHost.exe querying avsvmcloud[.]com.',
+    title: 'Sysmon EID 22, Suricata SID 2031401 & DNS RPZ sinkholing break the DGA CNAME channel',
+    story: 'Monitoring the mailroom ledger spots an internal clock tower whispering to a foreign dispatch spire and cuts the wire.',
+    technical: 'Alert on *.avsvmcloud.com lookups (Suricata SID 2031401), sinkhole via DNS RPZ, and block management-server internet DNS.',
   },
 ];
 
 const CAMERAS = [
   { id: 'WIDE', transform: 'scale(1)' },
-  { id: 'ENCODER', transform: 'scale(1.24) translate(105px, -20px)' },
-  { id: 'CNAME GATE', transform: 'scale(1.26) translate(-20px, -20px)' },
-  { id: 'DNS HUNT', transform: 'scale(1.24) translate(-40px, -110px)' },
+  { id: '14D GATE', transform: 'scale(1.24) translate(115px, 15px)' },
+  { id: 'DGA ANATOMY', transform: 'scale(1.22) translate(-55px, 65px)' },
+  { id: 'CNAME SPLIT', transform: 'scale(1.22) translate(-70px, -60px)' },
 ];
 
 export function SunburstStep3DgaClip() {
@@ -51,28 +51,35 @@ export function SunburstStep3DgaClip() {
     const q = (sel: string) => root.querySelectorAll(sel);
     const tl = gsap.timeline();
 
-    tl.set(q('.sunb3-beacon'), { scale: 0.9, opacity: 0.3, transformOrigin: '128px 60px' });
-    tl.set(q('.sunb3-w1, .sunb3-w2'), { strokeDasharray: 220, strokeDashoffset: 220 });
-    tl.set(q('.sunb3-mid'), { opacity: 0.3 });
-    tl.set(q('.sunb3-right'), { opacity: 0.28 });
-    tl.set(q('.sunb3-cname'), { y: -22, opacity: 0 });
+    tl.set(q('.sunb3-sand-top'), { scaleY: 1, transformOrigin: '50% 100%' });
+    tl.set(q('.sunb3-sand-bot'), { scaleY: 0.15, transformOrigin: '50% 100%' });
+    tl.set(q('.sunb3-fnv-check'), { opacity: 0.25 });
+    tl.set(q('.sunb3-anatomy-seg'), { opacity: 0.2, y: -10 });
+    tl.set(q('.sunb3-wire-dormant, .sunb3-wire-cname'), { strokeDasharray: 260, strokeDashoffset: 260 });
+    tl.set(q('.sunb3-branch-inert, .sunb3-branch-priority'), { opacity: 0.22, scale: 0.95, transformOrigin: '50% 50%' });
     tl.set(q('.sunb3-bar'), { opacity: 0.25, y: 12 });
 
+    // Beat 0: 12-14 Day Sand Timer completes & FNV-1a Watchman check passes
     tl.addLabel('b0').call(() => setBeat(0), [], 'b0');
-    tl.to(q('.sunb3-beacon'), { scale: 1, opacity: 1, duration: clipPace.travel, ease: 'back.out(1.4)' }, 'b0');
-    tl.to(q('.sunb3-w1'), { strokeDashoffset: 0, duration: clipPace.travel, ease: 'none' }, 'b0');
+    tl.to(q('.sunb3-sand-top'), { scaleY: 0.08, duration: clipPace.travel, ease: 'power1.inOut' }, 'b0');
+    tl.to(q('.sunb3-sand-bot'), { scaleY: 1, duration: clipPace.travel, ease: 'power1.inOut' }, 'b0');
+    tl.to(q('.sunb3-fnv-check'), { opacity: 1, duration: 0.5 }, 'b0+=0.55');
     tl.to({}, { duration: clipPace.hold });
 
+    // Beat 1: Dissected Base32 DGA DNS query lights up segment by segment
     tl.addLabel('b1').call(() => setBeat(1), [], 'b1');
-    tl.to(q('.sunb3-mid'), { opacity: 1, duration: 0.5, ease: 'power2.out' }, 'b1');
+    tl.to(q('.sunb3-anatomy-seg'), { opacity: 1, y: 0, stagger: 0.2, duration: clipPace.teach * 0.55, ease: 'back.out(1.4)' }, 'b1');
     tl.to({}, { duration: clipPace.hold });
 
+    // Beat 2: Selective Triage Y-Split — inert IP vs Priority CNAME freescanonline.com
     tl.addLabel('b2').call(() => setBeat(2), [], 'b2');
-    tl.to(q('.sunb3-w2'), { strokeDashoffset: 0, duration: 0.75, ease: 'none' }, 'b2');
-    tl.to(q('.sunb3-right'), { opacity: 1, duration: 0.45, ease: 'power2.out' }, 'b2+=0.18');
-    tl.to(q('.sunb3-cname'), { y: 0, opacity: 1, duration: clipPace.teach, ease: 'back.out(1.5)' }, 'b2+=0.32');
+    tl.to(q('.sunb3-wire-dormant'), { strokeDashoffset: 0, duration: 0.65, ease: 'none' }, 'b2');
+    tl.to(q('.sunb3-branch-inert'), { opacity: 1, scale: 1, duration: 0.5, ease: 'power2.out' }, 'b2+=0.2');
+    tl.to(q('.sunb3-wire-cname'), { strokeDashoffset: 0, duration: 0.7, ease: 'none' }, 'b2+=0.35');
+    tl.to(q('.sunb3-branch-priority'), { opacity: 1, scale: 1, duration: clipPace.teach * 0.75, ease: 'back.out(1.5)' }, 'b2+=0.5');
     tl.to({}, { duration: clipPace.hold });
 
+    // Beat 3: Sysmon EID 22 + Suricata SID 2031401 + DNS RPZ bar
     tl.addLabel('b3').call(() => setBeat(3), [], 'b3');
     tl.to(q('.sunb3-bar'), { opacity: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'b3');
     tl.to({}, { duration: clipPace.end });
@@ -83,7 +90,7 @@ export function SunburstStep3DgaClip() {
     <AnimeClipStage
       testId="technical-clip-sunburst-step3"
       stageLabel="STEP #3"
-      mitreId="T1071.004"
+      mitreId="T1568.002"
       beats={BEATS}
       cameras={CAMERAS}
       build={build}
@@ -92,173 +99,208 @@ export function SunburstStep3DgaClip() {
         viewBox="0 0 1200 640"
         className="block h-full w-full"
         role="img"
-        aria-label="SUNBURST DGA subdomain encoding victim AD domain to avsvmcloud.com and receiving Stage-2 CNAME redirect"
+        aria-label="SUNBURST 12 to 14 day dormancy, FNV-1a EDR blocklist check, Base32 DGA DNS anatomy to avsvmcloud.com, and selective CNAME freescanonline.com activation"
       >
         <defs>
           <linearGradient id="sunb3-slate" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#1e293b" />
-            <stop offset="100%" stopColor="#0b1220" />
-          </linearGradient>
-          <linearGradient id="sunb3-cyan" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="#38bdf8" />
-            <stop offset="100%" stopColor="#0284c7" />
+            <stop offset="100%" stopColor="#09101d" />
           </linearGradient>
         </defs>
 
         <FilmBackdrop prefix="sunb3" />
 
-        <text x="28" y="30" fill="#94a3b8" fontSize="12" fontFamily={FONT} letterSpacing="0.12em">
-          SUNBURST DGA BEACON · AVSVMCLOUD.COM SUBDOMAIN COVERT CHANNEL
+        {/* Header */}
+        <text x="32" y="34" fill="#94a3b8" fontSize="12.5" fontWeight="700" fontFamily={FONT} letterSpacing="0.1em">
+          ORION-MON-01 (PID 4120) · 14-DAY DORMANCY, BASE32 DGA ANATOMY &amp; SELECTIVE CNAME TRIAGE
         </text>
-        <text x="1172" y="30" textAnchor="end" fill="#64748b" fontSize="12" fontFamily={FONT}>
-          UDP/53 · SYSMON EID 22
-        </text>
-
-        {/* Left Bay: Dormant Implant Wakes & Encodes Domain */}
-        <rect x="38" y="102" width="292" height="368" rx="16" fill="url(#sunb3-slate)" stroke="#f59e0b" strokeWidth="2.4" />
-        <rect x="54" y="114" width="260" height="34" rx="6" fill="#451a03" stroke="#f59e0b" strokeWidth="1.2" />
-        <text x="184" y="136" textAnchor="middle" fill="#fde68a" fontSize="12" fontWeight="700" fontFamily={FONT}>
-          ORION HOST · DGA ENCODER
+        <text x="1168" y="34" textAnchor="end" fill="#38bdf8" fontSize="12" fontWeight="700" fontFamily={FONT}>
+          UDP/53 · SYSMON EID 22 · SID 2031401
         </text>
 
-        <g transform="translate(56, 170)">
-          <g className="sunb3-beacon">
-            <rect x="0" y="0" width="256" height="120" rx="10" fill="#090f1a" stroke="#f59e0b" strokeWidth="2.2" />
-            <text x="128" y="28" textAnchor="middle" fill="#86efac" fontSize="10.5" fontWeight="700" fontFamily={FONT}>
-              AD DOMAIN: corp.victim.local
+        {/* LEFT VERTICAL GATE: 14-DAY SAND TIMER + FNV-1A BLOCKLIST (x=32..308, y=64..486) */}
+        <rect x="32" y="64" width="276" height="422" rx="16" fill="url(#sunb3-slate)" stroke="#f59e0b" strokeWidth="2.4" />
+        <rect x="46" y="76" width="248" height="30" rx="6" fill="#451a03" stroke="#f59e0b" strokeWidth="1.2" />
+        <text x="170" y="96" textAnchor="middle" fill="#fde68a" fontSize="11.5" fontWeight="700" fontFamily={FONT}>
+          1. EVASION &amp; SLEEP GATE
+        </text>
+
+        {/* Sculpted SVG Brass Hourglass */}
+        <rect x="52" y="118" width="236" height="176" rx="10" fill="#090f1a" stroke="#78350f" strokeWidth="1.6" />
+        <text x="170" y="140" textAnchor="middle" fill="#fde68a" fontSize="10.8" fontWeight="700" fontFamily={FONT}>
+          12–14 DAY SLEEP TIMER
+        </text>
+        <g transform="translate(170, 212)">
+          <rect x="-46" y="-56" width="92" height="8" rx="3" fill="#d97706" />
+          <rect x="-46" y="48" width="92" height="8" rx="3" fill="#d97706" />
+          <path d="M -36 -48 L 36 -48 L 6 0 L 36 48 L -36 48 L -6 0 Z" fill="#0f172a" stroke="#38bdf8" strokeWidth="2.2" />
+          <g className="sunb3-sand-top">
+            <polygon points="-28,-42 28,-42 4,-4 -4,-4" fill="#f59e0b" />
+          </g>
+          <g className="sunb3-sand-bot">
+            <polygon points="-28,44 28,44 6,6 -6,6" fill="#f59e0b" />
+          </g>
+        </g>
+        <text x="170" y="284" textAnchor="middle" fill="#94a3b8" fontSize="9.6" fontFamily={FONT}>
+          Defeats short-window sandboxes
+        </text>
+
+        {/* FNV-1a Watchman Checklist */}
+        <g transform="translate(52, 308)">
+          <g className="sunb3-fnv-check">
+            <rect x="0" y="0" width="236" height="162" rx="10" fill="#0b1322" stroke="#38bdf8" strokeWidth="1.8" />
+            <text x="118" y="26" textAnchor="middle" fill="#7dd3fc" fontSize="11" fontWeight="800" fontFamily={FONT}>
+              FNV-1a WATCHMAN GATE
             </text>
-            <text x="128" y="56" textAnchor="middle" fill="#94a3b8" fontSize="10" fontFamily={FONT}>
-              XOR + Custom Base32 Label
+            <text x="18" y="54" fill="#86efac" fontSize="10" fontFamily={FONT}>
+              [✓] AD Domain Joined Verified
             </text>
-            <rect x="14" y="72" width="228" height="34" rx="6" fill="#450a0a" stroke="#fb7185" />
-            <text x="128" y="93" textAnchor="middle" fill="#fef08a" fontSize="10.5" fontWeight="700" fontFamily={FONT}>
-              7sb9k2m0x.appsync-api...
+            <text x="18" y="80" fill="#86efac" fontSize="10" fontFamily={FONT}>
+              [✓] FNV-1a Process Hash Scan
+            </text>
+            <text x="18" y="106" fill="#cbd5e1" fontSize="9.6" fontFamily={FONT}>
+              Skips hosts with EDR/analyst tools
+            </text>
+            <rect x="16" y="120" width="204" height="30" rx="6" fill="#052e16" stroke="#22c55e" />
+            <text x="118" y="139" textAnchor="middle" fill="#bbf7d0" fontSize="10" fontWeight="700" fontFamily={FONT}>
+              SHUTTER OPEN → BEACON ARMED
             </text>
           </g>
         </g>
 
-        <rect x="56" y="314" width="256" height="134" rx="10" fill="#0f172a" stroke="#475569" />
-        <text x="184" y="346" textAnchor="middle" fill="#cbd5e1" fontSize="11" fontWeight="700" fontFamily={FONT}>
-          EVASION GUARDS PASSED
-        </text>
-        <text x="184" y="374" textAnchor="middle" fill="#94a3b8" fontSize="10" fontFamily={FONT}>
-          • 12–14 day timer elapsed
-        </text>
-        <text x="184" y="398" textAnchor="middle" fill="#94a3b8" fontSize="10" fontFamily={FONT}>
-          • Domain joined (non-sandbox)
-        </text>
-        <text x="184" y="422" textAnchor="middle" fill="#fde68a" fontSize="10" fontFamily={FONT}>
-          • Process: BusinessLayerHost.exe
+        {/* TOP-RIGHT DISSECTED BASE32 DNS QUERY ANATOMY (x=338..1168, y=64..224) */}
+        <rect x="338" y="64" width="830" height="162" rx="16" fill="url(#sunb3-slate)" stroke="#38bdf8" strokeWidth="2.4" />
+        <rect x="354" y="76" width="798" height="30" rx="6" fill="#082f49" stroke="#38bdf8" strokeWidth="1.2" />
+        <text x="753" y="96" textAnchor="middle" fill="#7dd3fc" fontSize="11.5" fontWeight="700" fontFamily={FONT}>
+          2. SYSMON EID 22 QUERY ANATOMY · DISGUISED AS AWS APPSYNC TELEMETRY
         </text>
 
-        {/* Connector 1 */}
-        <line x1="332" y1="228" x2="396" y2="228" stroke="#334155" strokeWidth="10" strokeLinecap="round" />
-        <line className="sunb3-w1" x1="334" y1="228" x2="394" y2="228" stroke="#38bdf8" strokeWidth="4.5" strokeDasharray="10 6" />
-
-        {/* Center Bay: Corporate DNS Resolver */}
-        <g transform="translate(398, 102)">
-          <g className="sunb3-mid">
-            <rect x="0" y="0" width="388" height="368" rx="16" fill="url(#sunb3-slate)" stroke="#38bdf8" strokeWidth="2.4" />
-            <rect x="16" y="12" width="356" height="34" rx="6" fill="#082f49" stroke="#38bdf8" strokeWidth="1.2" />
-            <text x="194" y="34" textAnchor="middle" fill="#7dd3fc" fontSize="12" fontWeight="700" fontFamily={FONT}>
-              INTERNAL DNS RESOLVER · UDP/53
+        {/* Segment 1: Custom Base32 Victim AD Domain */}
+        <g transform="translate(358, 120)">
+          <g className="sunb3-anatomy-seg">
+            <rect x="0" y="0" width="268" height="90" rx="10" fill="#450a0a" stroke="#fb7185" strokeWidth="2" />
+            <text x="134" y="28" textAnchor="middle" fill="#fef08a" fontSize="13.5" fontWeight="800" fontFamily={FONT}>
+              7sb13g8e5k2p9r4t
             </text>
-
-            <rect x="22" y="68" width="344" height="128" rx="10" fill="#090f1a" stroke="#38bdf8" strokeWidth="1.8" />
-            <text x="194" y="96" textAnchor="middle" fill="#bae6fd" fontSize="11" fontWeight="700" fontFamily={FONT}>
-              RECURSIVE LOOKUP FORWARDED
+            <text x="134" y="52" textAnchor="middle" fill="#fda4af" fontSize="10.2" fontWeight="700" fontFamily={FONT}>
+              CUSTOM BASE32 VICTIM LABEL
             </text>
-            <text x="194" y="124" textAnchor="middle" fill="#fef08a" fontSize="10.2" fontFamily={FONT}>
-              7sb9k2m0x.appsync-api.us-east-1
-            </text>
-            <text x="194" y="146" textAnchor="middle" fill="#fda4af" fontSize="11" fontWeight="700" fontFamily={FONT}>
-              .avsvmcloud.com
-            </text>
-            <text x="194" y="176" textAnchor="middle" fill="#94a3b8" fontSize="9.8" fontFamily={FONT}>
-              Disguised as AWS AppSync cloud telemetry
-            </text>
-
-            <rect x="22" y="218" width="344" height="130" rx="10" fill="#0f172a" stroke="#64748b" />
-            <text x="194" y="248" textAnchor="middle" fill="#86efac" fontSize="11" fontWeight="700" fontFamily={FONT}>
-              SYSMON EID 22 ARTIFACT
-            </text>
-            <text x="194" y="276" textAnchor="middle" fill="#e2e8f0" fontSize="10" fontFamily={FONT}>
-              Image: SolarWinds.BusinessLayerHost.exe
-            </text>
-            <text x="194" y="300" textAnchor="middle" fill="#fde68a" fontSize="10" fontFamily={FONT}>
-              QueryName: *.avsvmcloud.com
-            </text>
-            <text x="194" y="324" textAnchor="middle" fill="#fda4af" fontSize="10" fontFamily={FONT}>
-              High-entropy prefix encodes AD forest
+            <text x="134" y="74" textAnchor="middle" fill="#cbd5e1" fontSize="9.4" fontFamily={FONT}>
+              Exfiltrates victim AD domain name
             </text>
           </g>
         </g>
 
-        {/* Connector 2 */}
-        <line x1="788" y1="228" x2="852" y2="228" stroke="#334155" strokeWidth="10" strokeLinecap="round" />
-        <line className="sunb3-w2" x1="790" y1="228" x2="850" y2="228" stroke="#f43f5e" strokeWidth="4.5" strokeDasharray="10 6" />
+        <text x="634" y="168" textAnchor="middle" fill="#f8fafc" fontSize="22" fontWeight="800" fontFamily={FONT}>.</text>
 
-        {/* Right Bay: Operator C2 Triage */}
-        <g transform="translate(854, 102)">
-          <g className="sunb3-right">
-            <rect x="0" y="0" width="308" height="368" rx="16" fill="url(#sunb3-slate)" stroke="#f43f5e" strokeWidth="2.4" />
-            <rect x="16" y="12" width="276" height="34" rx="6" fill="#450a0a" stroke="#f43f5e" strokeWidth="1.2" />
-            <text x="154" y="34" textAnchor="middle" fill="#fda4af" fontSize="12" fontWeight="700" fontFamily={FONT}>
-              OPERATOR C2 TRIAGE NS
+        {/* Segment 2: AppSync Region Decoy */}
+        <g transform="translate(644, 120)">
+          <g className="sunb3-anatomy-seg">
+            <rect x="0" y="0" width="262" height="90" rx="10" fill="#0b1322" stroke="#38bdf8" strokeWidth="2" />
+            <text x="131" y="28" textAnchor="middle" fill="#7dd3fc" fontSize="13" fontWeight="800" fontFamily={FONT}>
+              appsync-api.us-west-2
             </text>
-
-            <rect x="24" y="68" width="260" height="148" rx="10" fill="#090f1a" stroke="#f43f5e" strokeWidth="2" />
-            <text x="154" y="96" textAnchor="middle" fill="#fda4af" fontSize="11" fontWeight="700" fontFamily={FONT}>
-              TARGET SELECTION RESPONSE
+            <text x="131" y="52" textAnchor="middle" fill="#bae6fd" fontSize="10.2" fontWeight="700" fontFamily={FONT}>
+              CLOUD TELEMETRY CAMOUFLAGE
             </text>
-
-            <g transform="translate(38, 112)">
-              <g className="sunb3-cname">
-                <rect x="0" y="0" width="232" height="84" rx="8" fill="#450a0a" stroke="#fb7185" strokeWidth="2" />
-                <text x="116" y="28" textAnchor="middle" fill="#fef08a" fontSize="11" fontWeight="800" fontFamily={FONT}>
-                  CNAME → TEARDROP C2
-                </text>
-                <text x="116" y="50" textAnchor="middle" fill="#fda4af" fontSize="10" fontFamily={FONT}>
-                  deftsecurity.com (HTTPS)
-                </text>
-                <text x="116" y="70" textAnchor="middle" fill="#cbd5e1" fontSize="9.5" fontFamily={FONT}>
-                  Mimics Orion API JSON traffic
-                </text>
-              </g>
-            </g>
-
-            <rect x="24" y="236" width="260" height="114" rx="10" fill="#052e16" stroke="#22c55e" strokeWidth="1.8" />
-            <text x="154" y="264" textAnchor="middle" fill="#86efac" fontSize="11" fontWeight="700" fontFamily={FONT}>
-              NON-TARGET KILL-SWITCH
-            </text>
-            <text x="154" y="290" textAnchor="middle" fill="#e2e8f0" fontSize="10" fontFamily={FONT}>
-              Returns sinkhole RFC1918 / special IP
-            </text>
-            <text x="154" y="314" textAnchor="middle" fill="#fde68a" fontSize="10" fontFamily={FONT}>
-              SUNBURST sets ReportWatcherRetry=3
-            </text>
-            <text x="154" y="336" textAnchor="middle" fill="#94a3b8" fontSize="9.8" fontFamily={FONT}>
-              Permanently disables beacon loop
+            <text x="131" y="74" textAnchor="middle" fill="#94a3b8" fontSize="9.4" fontFamily={FONT}>
+              Blends into corporate DNS logs
             </text>
           </g>
         </g>
 
-        {/* Bottom Telemetry Bar */}
-        <g transform="translate(88, 506)">
+        <text x="914" y="168" textAnchor="middle" fill="#f8fafc" fontSize="22" fontWeight="800" fontFamily={FONT}>.</text>
+
+        {/* Segment 3: APT29 Authoritative DGA NS */}
+        <g transform="translate(924, 120)">
+          <g className="sunb3-anatomy-seg">
+            <rect x="0" y="0" width="226" height="90" rx="10" fill="#422006" stroke="#f59e0b" strokeWidth="2" />
+            <text x="113" y="28" textAnchor="middle" fill="#fde68a" fontSize="13.5" fontWeight="800" fontFamily={FONT}>
+              avsvmcloud.com
+            </text>
+            <text x="113" y="52" textAnchor="middle" fill="#fef08a" fontSize="10.2" fontWeight="700" fontFamily={FONT}>
+              APT29 TRIAGE NAMESERVER
+            </text>
+            <text x="113" y="74" textAnchor="middle" fill="#cbd5e1" fontSize="9.4" fontFamily={FONT}>
+              Passively sorts 18,000 hosts
+            </text>
+          </g>
+        </g>
+
+        {/* BOTTOM-RIGHT SELECTIVE TRIAGE Y-SPLIT (x=338..1168, y=246..486) */}
+        <rect x="338" y="246" width="830" height="240" rx="16" fill="url(#sunb3-slate)" stroke="#f43f5e" strokeWidth="2.2" />
+        <rect x="354" y="258" width="798" height="30" rx="6" fill="#450a0a" stroke="#f43f5e" strokeWidth="1.2" />
+        <text x="753" y="278" textAnchor="middle" fill="#fda4af" fontSize="11.5" fontWeight="700" fontFamily={FONT}>
+          3. SELECTIVE OPERATOR TRIAGE · INERT SLEEP VS. PRIORITY CNAME ACTIVATION
+        </text>
+
+        {/* Center Triage Router Hub */}
+        <rect x="360" y="330" width="184" height="114" rx="12" fill="#0b1322" stroke="#f59e0b" strokeWidth="2" />
+        <text x="452" y="362" textAnchor="middle" fill="#fde68a" fontSize="11" fontWeight="800" fontFamily={FONT}>
+          PASSIVE DNS TRIAGE
+        </text>
+        <text x="452" y="388" textAnchor="middle" fill="#cbd5e1" fontSize="9.8" fontFamily={FONT}>
+          Decodes AD domain
+        </text>
+        <text x="452" y="410" textAnchor="middle" fill="#94a3b8" fontSize="9.6" fontFamily={FONT}>
+          from Base32 label
+        </text>
+        <text x="452" y="432" textAnchor="middle" fill="#7dd3fc" fontSize="9.4" fontFamily={FONT}>
+          Picks high-value targets
+        </text>
+
+        {/* Y-Split Connectors */}
+        <path d="M 546 364 C 606 364, 608 338, 668 338" fill="none" stroke="#334155" strokeWidth="6" />
+        <path className="sunb3-wire-dormant" d="M 546 364 C 606 364, 608 338, 668 338" fill="none" stroke="#64748b" strokeWidth="3.5" strokeDasharray="8 6" />
+
+        <path d="M 546 412 C 606 412, 608 432, 668 432" fill="none" stroke="#334155" strokeWidth="6" />
+        <path className="sunb3-wire-cname" d="M 546 412 C 606 412, 608 432, 668 432" fill="none" stroke="#f43f5e" strokeWidth="4" strokeDasharray="8 6" />
+
+        {/* Branch A: Ordinary Network -> Inert IP (Stay Silent Forever) */}
+        <g transform="translate(670, 300)">
+          <g className="sunb3-branch-inert">
+            <rect x="0" y="0" width="478" height="76" rx="10" fill="#0f172a" stroke="#64748b" strokeWidth="1.8" />
+            <text x="18" y="28" fill="#cbd5e1" fontSize="11.5" fontWeight="800" fontFamily={FONT}>
+              ORDINARY NETWORKS → INERT IP RESPONSE
+            </text>
+            <text x="18" y="54" fill="#94a3b8" fontSize="10.2" fontFamily={FONT}>
+              SUNBURST stays permanently dormant · avoids noisy mass exposure
+            </text>
+          </g>
+        </g>
+
+        {/* Branch B: Priority Target -> CNAME freescanonline.com */}
+        <g transform="translate(670, 390)">
+          <g className="sunb3-branch-priority">
+            <rect x="0" y="0" width="478" height="82" rx="10" fill="#450a0a" stroke="#fb7185" strokeWidth="2.2" />
+            <text x="18" y="28" fill="#fef08a" fontSize="11.8" fontWeight="800" fontFamily={FONT}>
+              PRIORITY TARGET → CNAME (type: 5) freescanonline.com
+            </text>
+            <text x="18" y="52" fill="#fda4af" fontSize="10.2" fontFamily={FONT}>
+              Activates bespoke Stage-2 HTTPS C2 channel for hands-on tasking
+            </text>
+            <text x="18" y="70" fill="#cbd5e1" fontSize="9.6" fontFamily={FONT}>
+              Deploys TEARDROP memory loader in next stage
+            </text>
+          </g>
+        </g>
+
+        {/* BOTTOM SURICATA + DNS RPZ TELEMETRY BAR (y=506..604) */}
+        <g transform="translate(32, 506)">
           <g className="sunb3-bar">
-            <rect x="0" y="0" width="1024" height="90" rx="12" fill="#1e1b4b" stroke="#818cf8" strokeWidth="2.4" />
-            <rect x="18" y="18" width="154" height="54" rx="8" fill="#312e81" stroke="#a5b4fc" strokeWidth="1.6" />
-            <text x="95" y="42" textAnchor="middle" fill="#e0e7ff" fontSize="12" fontWeight="700" fontFamily={FONT}>
-              DNS DGA C2
+            <rect x="0" y="0" width="1136" height="96" rx="12" fill="#0f172a" stroke="#10b981" strokeWidth="2.4" />
+            <rect x="18" y="18" width="176" height="60" rx="8" fill="#052e16" stroke="#34d399" strokeWidth="1.6" />
+            <text x="106" y="43" textAnchor="middle" fill="#86efac" fontSize="12" fontWeight="800" fontFamily={FONT}>
+              SURICATA + RPZ
             </text>
-            <text x="95" y="60" textAnchor="middle" fill="#fde68a" fontSize="10" fontFamily={FONT}>
-              T1071.004
+            <text x="106" y="64" textAnchor="middle" fill="#fde68a" fontSize="10.2" fontWeight="700" fontFamily={FONT}>
+              SID 2031401
             </text>
-            <text x="194" y="40" fill="#e0e7ff" fontSize="13.5" fontWeight="700" fontFamily={FONT}>
-              HUNT RULE: Correlate internal management appliances querying newly registered cloud-themed domains
+            <text x="216" y="42" fill="#f8fafc" fontSize="13.2" fontWeight="700" fontFamily={FONT}>
+              SURICATA: alert dns $HOME_NET any -&gt; any 53 (dns.query; content:&quot;avsvmcloud.com&quot;; sid:2031401;)
             </text>
-            <text x="194" y="66" fill="#fde68a" fontSize="11.5" fontFamily={FONT}>
-              Passive DNS + CNAME chain inspection reveals Stage-2 handoff even when HTTPS payloads look benign
+            <text x="216" y="69" fill="#fde68a" fontSize="11.5" fontFamily={FONT}>
+              MITIGATION: Sinkhole *.avsvmcloud.com via DNS RPZ &amp; block outbound internet DNS from Orion monitoring servers
             </text>
           </g>
         </g>
