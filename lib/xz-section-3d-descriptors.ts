@@ -240,7 +240,7 @@ export const XZ_UTILS_SECTION_SCENES: Partial<
       },
     ],
     cameraPresets: [
-      { id: 'DIRECTOR', label: 'Director', position: [0.2, 4.1, 8.8], target: [0.0, 1.9, 0.2] },
+      { id: 'DIRECTOR', label: 'Director', position: [0.0, 4.1, 10.8], target: [0.0, 1.9, 0.2] },
       { id: 'VIEW_A', label: 'False Bottom', position: [-2.6, 3.0, 5.4], target: [-0.9, 1.7, 0.4] },
       { id: 'VIEW_B', label: 'Brass Arm', position: [0.2, 4.6, 5.6], target: [0.1, 2.3, 0.0] },
       { id: 'VIEW_C', label: 'Flywheel Hub', position: [3.2, 3.0, 5.2], target: [1.1, 2.1, 0.2] },
@@ -341,7 +341,7 @@ export const XZ_UTILS_SECTION_SCENES: Partial<
       },
     ],
     cameraPresets: [
-      { id: 'DIRECTOR', label: 'Director', position: [0.0, 4.1, 8.9], target: [-0.1, 2.2, 0.2] },
+      { id: 'DIRECTOR', label: 'Director', position: [0.2, 4.35, 11.4], target: [0.2, 2.05, 0.2] },
       { id: 'VIEW_A', label: 'Input Shaft', position: [-4.4, 3.2, 5.4], target: [-1.8, 2.2, 0.2] },
       { id: 'VIEW_B', label: 'Selector Fork', position: [0.4, 2.9, 5.1], target: [0.2, 2.1, 0.2] },
       { id: 'VIEW_C', label: 'Locking Bar', position: [3.2, 4.8, 5.6], target: [0.2, 2.6, 0.2] },
@@ -442,7 +442,7 @@ export const XZ_UTILS_SECTION_SCENES: Partial<
       },
     ],
     cameraPresets: [
-      { id: 'DIRECTOR', label: 'Director', position: [0.4, 3.8, 8.6], target: [0.0, 2.2, 0.2] },
+      { id: 'DIRECTOR', label: 'Director', position: [0.05, 4.0, 11.4], target: [0.0, 2.1, 0.2] },
       { id: 'VIEW_A', label: 'Blue Cylinder', position: [-2.6, 3.4, 5.2], target: [-0.3, 2.6, 0.4] },
       { id: 'VIEW_B', label: 'Skeleton Key', position: [-1.8, 2.2, 5.0], target: [-0.3, 1.8, 0.6] },
       { id: 'VIEW_C', label: 'Silent Hatch', position: [3.2, 2.6, 5.4], target: [0.8, 1.8, 0.3] },
@@ -543,7 +543,7 @@ export const XZ_UTILS_SECTION_SCENES: Partial<
       },
     ],
     cameraPresets: [
-      { id: 'DIRECTOR', label: 'Director', position: [0.0, 4.2, 9.8], target: [-0.1, 2.2, 0.0] },
+      { id: 'DIRECTOR', label: 'Director', position: [0.0, 4.5, 11.8], target: [0.0, 2.35, 0.0] },
       { id: 'VIEW_A', label: 'Clock Dial', position: [2.1, 3.2, 4.2], target: [1.9, 2.8, -0.5] },
       { id: 'VIEW_B', label: 'Violet Loupe', position: [0.4, 3.4, 5.2], target: [0.0, 2.5, -0.2] },
       { id: 'VIEW_C', label: 'Exposed Clutch', position: [-3.4, 3.2, 5.6], target: [-2.2, 2.0, 0.3] },
