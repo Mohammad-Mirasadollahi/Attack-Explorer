@@ -129,6 +129,13 @@ const SCENARIO_TECHNICAL_CLIPS: Record<
     'step-4': true,
     'memory-forensics': true,
   },
+  'ics-stuxnet-step7-s7comm-plc-ob1-ob35-block-injection-audit': {
+    'step-1': true,
+    'step-2': true,
+    'step-3': true,
+    'step-4': true,
+    'memory-forensics': true,
+  },
 };
 
 export function hasTechnicalClip(

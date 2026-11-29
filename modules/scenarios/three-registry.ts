@@ -102,6 +102,10 @@ const BESPOKE_SECTION_SCENE_LOADERS: Record<
     import('./wannacry-eternalblue-smb-worm-cve-2017-0144/three').then(
       (mod) => mod.buildBespokeWannacrySectionScene as BespokeSectionSceneFactory
     ),
+  'ics-stuxnet-step7-s7comm-plc-ob1-ob35-block-injection-audit': () =>
+    import('./ics-stuxnet-step7-s7comm-plc-ob1-ob35-block-injection-audit/three').then(
+      (mod) => mod.buildBespokeStuxnetSectionScene as BespokeSectionSceneFactory
+    ),
 };
 
 export function loadBespokeSectionSceneFactory(

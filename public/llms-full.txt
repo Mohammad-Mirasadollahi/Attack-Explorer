@@ -1,6 +1,6 @@
 # Attack Explorer — Full Scenario & MITRE ATT&CK Encyclopedia (llms-full.txt)
 
-> Comprehensive machine-readable index of all 17 live bespoke cyber attack scenarios, forensic telemetry traces, CVEs, and authoritative primary sources in Attack Explorer (https://www.attackexplorer.com).
+> Comprehensive machine-readable index of all 18 live bespoke cyber attack scenarios, forensic telemetry traces, CVEs, and authoritative primary sources in Attack Explorer (https://www.attackexplorer.com).
 
 ## Creator & E-E-A-T Attribution
 - **Creator:** Mohammad Mirasadollahi (@M_Mirasadollahi)
@@ -366,4 +366,23 @@
   - CISA / US-CERT — *Alert TA17-132A: Indicators Associated With WannaCry Ransomware*: https://www.cisa.gov/news-events/alerts/2017/05/12/indicators-associated-wannacry-ransomware
   - MITRE ATT&CK — *Software S0366: WannaCry*: https://attack.mitre.org/software/S0366/
 
+---
 
+## 18. CISA ICS-ALERT-10-196-01, Symantec Dossier & MITRE ICS — Stuxnet: SIMATIC STEP 7 s7otbxdx.dll Interception & S7comm PLC Logic Audit
+- **Scenario ID:** `ics-stuxnet-step7-s7comm-plc-ob1-ob35-block-injection-audit`
+- **Code:** ICS-T0831
+- **Canonical URL:** https://www.attackexplorer.com/scenarios/ics-stuxnet-step7-s7comm-plc-ob1-ob35-block-injection-audit
+- **Category:** ICS, OT & Industrial SCADA (`ICS_OT_SCADA`)
+- **Severity:** CRITICAL
+- **MITRE ATT&CK Techniques:** T1091 (Replication Through Removable Media), T1574.001 (DLL Search Order Hijacking), T0831 (Manipulation of Control), T0856 (Spoof Reporting Message)
+- **CVEs / Advisories:** CVE-2010-2568 (MS10-046, CVSS 9.3 CRITICAL), CVE-2010-2729 (MS10-061), CISA ICSA-10-272-01
+- **Executive Summary:** Crossing a physically air-gapped industrial control enclave via contractor USB media exploiting Windows Shell `.LNK` parsing (`CVE-2010-2568`) and loading stolen Realtek-signed kernel rootkits (`mrxnet.sys` / `mrxcls.sys`, `Sysmon EID 6/11`), Stuxnet hijacks Siemens SIMATIC STEP 7 (`S7tgtopx.exe`) by renaming `s7otbxdx.dll` to `s7otbxsx.dll` and placing an unsigned 109-export proxy shim in System32 (`Sysmon EID 7`). Over unauthenticated ISO-TSAP S7comm `TCP/102` (`Function 0x1A` Download Block, `Suricata SID 2011892`), the shim injects `FC1874`, `DB890`, and 100 ms cyclic interrupt `OB35` into a Siemens `S7-315-2DP` controller and prepends `UC FC1874` to `OB1` (`412B -> 548B`), driving Profibus centrifuge frequency converters from nominal `1,064 Hz` to destructive `1,410 Hz` overspeed (15 min) and `2 Hz` stall (50 min) cycles while `DB890` replays 21 seconds of nominal telemetry to WinCC HMI screens until clean offline golden STEP 7 diffing and passive copper TAP monitoring expose the sabotage.
+- **Kill-Chain Stages (4):**
+  1. **[T1091] AIR-GAP USB .LNK EXPLOIT (CVE-2010-2568) & STOLEN-CERT KERNEL ROOTKIT**: Contractor USB drive auto-executes via `.LNK` icon parse on `ENG-STEP7-04` and loads Realtek-signed `mrxnet.sys` / `mrxcls.sys` (`Sysmon EID 6/11`).
+  2. **[T1574.001] SIMATIC STEP 7 S7OTBXDX.DLL PROXY HIJACK & 16-EXPORT INTERCEPTION**: Original Siemens `s7otbxdx.dll` is renamed to `s7otbxsx.dll` while an unsigned 109-export proxy intercepts `s7blk_read` / `s7blk_write` (`Sysmon EID 7`).
+  3. **[T0831] S7COMM TCP/102 OB1/OB35 BLOCK INJECTION & CENTRIFUGE RESONANCE SABOTAGE**: S7comm Function `0x1A` writes `UC FC1874` into `OB1` (`+136B`) and installs `OB35` to sweep VFD speed `1,064 -> 1,410 -> 2 Hz` (`Suricata SID 2011892`).
+  4. **[T0856] 21-SECOND DB890 HMI TELEMETRY REPLAY & CLEAN OFFLINE GOLDEN BACKUP AUDIT**: `DB890` loops 21s normal telemetry to WinCC while an offline golden STEP 7 comparison from a clean laptop and passive TCP/102 TAP expose the mismatch.
+- **Primary Authoritative Sources (3):**
+  - CISA ICS-CERT — *ICS-ALERT-10-196-01 & ICSA-10-272-01: Siemens SIMATIC WinCC / STEP 7 DLL Hijacking and PLC Block Modification*: https://www.cisa.gov/news-events/ics-advisories/icsa-10-272-01
+  - Symantec Security Response Research — *W32.Stuxnet Dossier: s7otbxdx.dll Interception, S7comm Port 102 OB1/OB35 Injection, and Profibus Manipulation*: https://attack.mitre.org/software/S0603/
+  - The MITRE Corporation — *MITRE ATT&CK S0603 (Stuxnet), T1574.001 & ICS T0873 / T0831 / T0856*: https://attack.mitre.org/software/S0603/

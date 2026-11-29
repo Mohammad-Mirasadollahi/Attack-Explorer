@@ -1903,6 +1903,67 @@ const CURATED_THREAT_INTEL: Record<
       },
     ],
   },
+  'ics-stuxnet-step7-s7comm-plc-ob1-ob35-block-injection-audit': {
+    scenarioId: 'ics-stuxnet-step7-s7comm-plc-ob1-ob35-block-injection-audit',
+    scenarioCode: 'ICS-T0831',
+    scenarioName:
+      'CISA ICS-ALERT-10-196-01, Symantec Dossier & MITRE ICS — Stuxnet: SIMATIC STEP 7 s7otbxdx.dll Interception & S7comm PLC Logic Audit',
+    summary:
+      'Discovered in 2010 and dissected by Symantec Security Response, Langner, and CISA ICS-CERT, Stuxnet bridged physically air-gapped industrial facilities via USB .LNK auto-execution (CVE-2010-2568) and stolen Realtek-signed kernel drivers (mrxnet.sys / mrxcls.sys), hijacked SIMATIC STEP 7 by replacing s7otbxdx.dll with an unsigned 109-export proxy forwarding to s7otbxsx.dll, injected OB1/OB35/DB890 blocks over S7comm TCP/102 to sweep centrifuge VFDs between 1,410 Hz and 2 Hz, and replayed 21 seconds of nominal telemetry to WinCC HMI consoles.',
+    multiSourceSynthesis:
+      'Cross-source synthesis: CISA ICS-ALERT-10-196-01 & ICSA-10-272-01 establish Siemens STEP 7 / WinCC advisories and RUN key-switch hardening; the Symantec W32.Stuxnet Dossier documents the exact 109-export s7otbxdx.dll proxy, UC FC1874 OB1 hook, OB35 watchdog, and 21-second DB890 replay; and MITRE ATT&CK S0603 maps Enterprise + ICS techniques T1091, T1574.001, T0831, and T0856.',
+    cves: [
+      {
+        id: 'CVE-2010-2568',
+        cvss: '9.3 CRITICAL',
+        status: 'MS10-046 · Zero-Day Exploited in Wild (USB .LNK)',
+        description:
+          'Windows Shell .LNK shortcut icon parsing vulnerability allowing automatic DLL execution from removable USB media simply by viewing the drive folder in explorer.exe.',
+      },
+      {
+        id: 'CVE-2010-2729',
+        cvss: '9.3 CRITICAL',
+        status: 'MS10-061 · Print Spooler Lateral Propagation',
+        description:
+          'Windows Print Spooler service remote code execution vulnerability used by Stuxnet to propagate across air-gapped internal engineering LANs.',
+      },
+    ],
+    actorGroups: [
+      {
+        name: 'Operation Olympic Games / Stuxnet Developers',
+        aliases: 'Equation Group Overlaps (Kaspersky), W32.Stuxnet / S0603',
+        targetSectors: 'Nuclear Enrichment, Industrial Control Systems (ICS/OT), Critical Infrastructure',
+        notableCampaign:
+          'Pioneered the first publicly documented cyber-physical PLC rootkit targeting Siemens SIMATIC S7-315/417 controllers and Profibus frequency converters.',
+      },
+      {
+        name: 'Modern ICS/OT Logic-Tampering Adversaries',
+        aliases: 'Sandworm (Industroyer2), PIPEDREAM / INCONTROLLER',
+        targetSectors: 'Electric Grid, Water Utilities, Oil & Gas, Manufacturing',
+        notableCampaign:
+          'Adopted Stuxnet-inspired engineering workstation interception, native OT protocol writes (S7comm/Modbus/OPC-UA), and HMI telemetry spoofing.',
+      },
+    ],
+    realWorldAdvisories: [
+      'CISA ICS-CERT Advisory ICSA-10-272-01 & ICS-ALERT-10-196-01: Siemens SIMATIC WinCC / STEP 7 Mitigation.',
+      'Symantec Security Response Research: W32.Stuxnet Dossier (Version 1.4).',
+      'MITRE ATT&CK Software S0603 (Stuxnet) & MITRE ATT&CK for ICS (T0831, T0856, T0873).',
+    ],
+    groundedSources: [
+      {
+        title: 'CISA ICS Advisory ICSA-10-272-01 — Siemens SIMATIC WinCC / STEP 7',
+        uri: 'https://www.cisa.gov/news-events/ics-advisories/icsa-10-272-01',
+      },
+      {
+        title: 'MITRE ATT&CK S0603 — Stuxnet Software & ICS Technique Profile',
+        uri: 'https://attack.mitre.org/software/S0603/',
+      },
+      {
+        title: 'MITRE ATT&CK for ICS T0831 — Manipulation of Control',
+        uri: 'https://attack.mitre.org/techniques/T0831/',
+      },
+    ],
+  },
 };
 
 export function getCuratedThreatIntel(

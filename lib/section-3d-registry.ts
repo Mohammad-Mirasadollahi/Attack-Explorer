@@ -15,6 +15,7 @@ import { AUKILL_SECTION_SCENES } from './aukill-section-3d-descriptors';
 import { RUNC_SECTION_SCENES } from './runc-section-3d-descriptors';
 import { RAGMCP_SECTION_SCENES } from './ragmcp-section-3d-descriptors';
 import { WANNACRY_SECTION_SCENES } from './wannacry-section-3d-descriptors';
+import { STUXNET_SECTION_SCENES } from './stuxnet-section-3d-descriptors';
 
 export type { StoryTechnicalMapping };
 
@@ -130,6 +131,12 @@ export type Anime3DSceneKind =
   | 'wcry-step3-encrypt'
   | 'wcry-step4-sinkhole'
   | 'wcry-memory-pooldiff'
+  | 'stuxnet-centrifuge-briefing'
+  | 'stuxnet-step1-usb'
+  | 'stuxnet-step2-shim'
+  | 'stuxnet-step3-inject'
+  | 'stuxnet-step4-replay'
+  | 'stuxnet-memory-sramdiff'
   | (string & {});
 
 export type StandardCameraPresetId = 'DIRECTOR' | 'VIEW_A' | 'VIEW_B' | 'VIEW_C';
@@ -1014,6 +1021,7 @@ const SCENARIO_SECTION_3D_REGISTRY: Record<
   'runc-leaky-vessels-cwd-fd-escape-cve-2024-21626': RUNC_SECTION_SCENES,
   'ai-rag-indirect-prompt-injection-mcp-tool-audit': RAGMCP_SECTION_SCENES,
   'wannacry-eternalblue-smb-worm-cve-2017-0144': WANNACRY_SECTION_SCENES,
+  'ics-stuxnet-step7-s7comm-plc-ob1-ob35-block-injection-audit': STUXNET_SECTION_SCENES,
 };
 
 /**

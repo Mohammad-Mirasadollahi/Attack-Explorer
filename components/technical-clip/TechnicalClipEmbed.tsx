@@ -632,6 +632,44 @@ const WCRY_CLIP_BY_SECTION: Partial<Record<Section3DKey, React.ComponentType>> =
   ),
 };
 
+const STUXNET_CLIP_BY_SECTION: Partial<Record<Section3DKey, React.ComponentType>> = {
+  'step-1': dynamic(
+    () =>
+      import(
+        './clips/ics-stuxnet-step7-s7comm-plc-ob1-ob35-block-injection-audit/StuxnetStep1UsbLnkClip'
+      ).then((m) => m.StuxnetStep1UsbLnkClip),
+    { ssr: false, loading: () => <ClipLoading /> }
+  ),
+  'step-2': dynamic(
+    () =>
+      import(
+        './clips/ics-stuxnet-step7-s7comm-plc-ob1-ob35-block-injection-audit/StuxnetStep2DllProxyClip'
+      ).then((m) => m.StuxnetStep2DllProxyClip),
+    { ssr: false, loading: () => <ClipLoading /> }
+  ),
+  'step-3': dynamic(
+    () =>
+      import(
+        './clips/ics-stuxnet-step7-s7comm-plc-ob1-ob35-block-injection-audit/StuxnetStep3S7InjectClip'
+      ).then((m) => m.StuxnetStep3S7InjectClip),
+    { ssr: false, loading: () => <ClipLoading /> }
+  ),
+  'step-4': dynamic(
+    () =>
+      import(
+        './clips/ics-stuxnet-step7-s7comm-plc-ob1-ob35-block-injection-audit/StuxnetStep4ReplayAuditClip'
+      ).then((m) => m.StuxnetStep4ReplayAuditClip),
+    { ssr: false, loading: () => <ClipLoading /> }
+  ),
+  'memory-forensics': dynamic(
+    () =>
+      import(
+        './clips/ics-stuxnet-step7-s7comm-plc-ob1-ob35-block-injection-audit/StuxnetMemorySramDiffClip'
+      ).then((m) => m.StuxnetMemorySramDiffClip),
+    { ssr: false, loading: () => <ClipLoading /> }
+  ),
+};
+
 const SCENARIO_TECHNICAL_CLIPS_BY_ID: Record<
   string,
   Partial<Record<Section3DKey, React.ComponentType>>
@@ -653,6 +691,7 @@ const SCENARIO_TECHNICAL_CLIPS_BY_ID: Record<
   'runc-leaky-vessels-cwd-fd-escape-cve-2024-21626': RUNC_CLIP_BY_SECTION,
   'ai-rag-indirect-prompt-injection-mcp-tool-audit': RAGMCP_CLIP_BY_SECTION,
   'wannacry-eternalblue-smb-worm-cve-2017-0144': WCRY_CLIP_BY_SECTION,
+  'ics-stuxnet-step7-s7comm-plc-ob1-ob35-block-injection-audit': STUXNET_CLIP_BY_SECTION,
 };
 
 export interface TechnicalClipEmbedProps {

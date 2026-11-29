@@ -1918,6 +1918,72 @@ export const SCENARIO_ATTRIBUTION_MAP: Record<
     syntheticDataNotice:
       'Hospital workstation hostnames, RFC 1918 VLAN addresses, kernel pool base addresses, and Sysmon/Suricata event timestamps are synthetic educational artifacts modeled on documented MS17-010 behavior.',
   },
+  'ics-stuxnet-step7-s7comm-plc-ob1-ob35-block-injection-audit': {
+    scenarioId: 'ics-stuxnet-step7-s7comm-plc-ob1-ob35-block-injection-audit',
+    scenarioCode: 'ICS-T0831',
+    mitreTechniques: [
+      {
+        id: 'T1091',
+        name: 'Replication Through Removable Media (USB .LNK CVE-2010-2568 & Stolen Realtek Drivers)',
+        tactic: 'Initial Access / Lateral Movement',
+        url: 'https://attack.mitre.org/techniques/T1091/',
+      },
+      {
+        id: 'T1574.001',
+        name: 'Hijack Execution Flow: DLL Search Order Hijacking (s7otbxdx.dll -> s7otbxsx.dll Proxy)',
+        tactic: 'Defense Evasion / Persistence',
+        url: 'https://attack.mitre.org/techniques/T1574/001/',
+      },
+      {
+        id: 'T0831',
+        name: 'Manipulation of Control (S7comm TCP/102 OB1 / OB35 PLC Block Injection)',
+        tactic: 'Impact (ICS)',
+        url: 'https://attack.mitre.org/techniques/T0831/',
+      },
+      {
+        id: 'T0856',
+        name: 'Spoof Reporting Message (DB890 21-Second Telemetry Replay to WinCC HMI)',
+        tactic: 'Evasion / Impair Process Control (ICS)',
+        url: 'https://attack.mitre.org/techniques/T0856/',
+      },
+    ],
+    multiSourceSynthesis:
+      'Synthesizes 3 foundational primary disclosures on Stuxnet (W32.Stuxnet): (1) CISA ICS-CERT Advisories ICS-ALERT-10-196-01 & ICSA-10-272-01 documenting Siemens SIMATIC WinCC / STEP 7 DLL hijacking, PLC block modification risks, and RUN key-switch hardening; (2) the Symantec Security Response W32.Stuxnet Dossier dissecting CVE-2010-2568 .LNK USB propagation, Realtek-signed mrxnet.sys/mrxcls.sys rootkits, the 109-export s7otbxdx.dll proxy redirecting to s7otbxsx.dll, S7comm TCP/102 OB1/OB35 injection, 1,410 Hz -> 2 Hz VFD speed sweeps, and 21-second DB890 replay; and (3) MITRE ATT&CK Software S0603 & ATT&CK for ICS mapping T1091, T1574.001, T0873, T0831, and T0856.',
+    primarySources: [
+      {
+        id: 'cisa-icsa-10-272-01-stuxnet',
+        organization: 'CISA ICS-CERT',
+        title: 'ICS-ALERT-10-196-01 & ICSA-10-272-01: Siemens SIMATIC WinCC / STEP 7 DLL Hijacking and PLC Block Modification',
+        referenceCode: 'CISA-ICSA-10-272-01',
+        licenseOrTerms: 'U.S. Government Public Domain',
+        url: 'https://www.cisa.gov/news-events/ics-advisories/icsa-10-272-01',
+        usageSummary:
+          'Authoritative federal ICS advisory covering SIMATIC STEP 7 / WinCC hardening, s7otbxdx.dll integrity verification, and offline golden project audits.',
+      },
+      {
+        id: 'symantec-w32-stuxnet-dossier',
+        organization: 'Symantec Security Response Research',
+        title: 'W32.Stuxnet Dossier: s7otbxdx.dll Interception, S7comm Port 102 OB1/OB35 Injection, and Profibus Manipulation',
+        referenceCode: 'SYMANTEC-STUXNET-DOSSIER',
+        licenseOrTerms: 'Public Technical Research Dossier',
+        url: 'https://attack.mitre.org/software/S0603/',
+        usageSummary:
+          'Reverse-engineered specification of the 109-export s7otbxdx.dll proxy, OB1 UC FC1874 prologue hook, OB35 100ms interrupt, and 21-second DB890 telemetry replay.',
+      },
+      {
+        id: 'mitre-s0603-stuxnet-ics',
+        organization: 'The MITRE Corporation',
+        title: 'MITRE ATT&CK S0603 (Stuxnet), T1574.001 (DLL Search Order Hijacking) & ICS T0873 (Project File Infection)',
+        referenceCode: 'ATT&CK-S0603-STUXNET',
+        licenseOrTerms: 'MITRE ATT&CK Terms of Use',
+        url: 'https://attack.mitre.org/software/S0603/',
+        usageSummary:
+          'Maps Stuxnet Enterprise & ICS ATT&CK TTPs across removable media propagation, DLL interception, PLC control manipulation, and spoofed reporting.',
+      },
+    ],
+    syntheticDataNotice:
+      'Engineering workstation hostnames (ENG-WS01), OT RFC 1918 subnets, S7-315 block sizes, and Sysmon/Suricata event timestamps are synthetic educational telemetry modeled on the Symantec Dossier and CISA ICSA-10-272-01.',
+  },
 };
 
 export function getScenarioAttribution(
