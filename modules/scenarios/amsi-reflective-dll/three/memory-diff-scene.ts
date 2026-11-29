@@ -10,180 +10,228 @@ import {
   buildSixPinFuseBlock,
   buildWorkshopEnvironment,
   createContactShadow,
+  createTelemetryScreen,
   createWorkshopPbrPalette,
-  createWorkshopPlaque,
   disposeStepScene,
 } from './pbr-workshop-assets';
 
-export function buildAmsiMemoryDiffScene(): BespokeSection3DScene {
+export function buildAmsiMemoryDiffScene(
+  isSoftwareGl = false
+): BespokeSection3DScene {
   const root = new THREE.Group();
   const textures: THREE.Texture[] = [];
-  const palette = createWorkshopPbrPalette(textures);
+  const palette = createWorkshopPbrPalette(textures, isSoftwareGl);
 
   root.add(
     buildWorkshopEnvironment(
       palette,
       textures,
-      17.5,
-      11,
-      'MEMORY FORENSICS · CLEAN RX VS. DIRTY PATCH & UNBACKED RAM',
-      'WORKING-SET COPY-ON-WRITE DIFF + UNBACKED CLR REGION'
+      17.6,
+      11.2,
+      'MEMORY FORENSICS · CLEAN DISK VS. DIRTY COW RAM & UNBACKED PE',
+      '0x7FF9C2142840 (B8 57 00 07 80 C3) · 0x000001E4A2100000 (184 KB RWX · FILEOBJECT NULL)'
     )
   );
 
-  // Left Pedestal: Clean Factory amsi.dll RX Page (6 Intact Copper Fuses)
-  const leftPedestal = new THREE.Mesh(
-    new THREE.BoxGeometry(3.8, 1.3, 2.8),
+  // LEFT PEDESTAL: Clean On-Disk System32\amsi.dll Vault Cassette (6 Intact Copper Fuses)
+  const leftPedestal = new THREE.Group();
+  leftPedestal.position.set(-4.2, 0, 0.2);
+  leftPedestal.add(createContactShadow(2.2, 1.65, textures, 0.42));
+
+  const leftBase = new THREE.Mesh(
+    new THREE.BoxGeometry(3.55, 1.18, 2.55),
+    palette.gunmetalMat
+  );
+  leftBase.position.y = 0.59;
+  leftPedestal.add(leftBase);
+
+  const leftCap = new THREE.Mesh(
+    new THREE.BoxGeometry(3.68, 0.14, 2.68),
     palette.anodizedSteelMat
   );
-  leftPedestal.position.set(-4.1, 0.65, 0);
-  leftPedestal.castShadow = true;
-  leftPedestal.receiveShadow = true;
-  root.add(leftPedestal);
+  leftCap.position.y = 1.24;
+  leftPedestal.add(leftCap);
 
-  const leftShadow = createContactShadow(2.3, 1.75, textures, 0.42);
-  leftShadow.position.set(-4.1, 0.022, 0);
-  root.add(leftShadow);
+  const cleanRing = new THREE.Mesh(
+    new THREE.TorusGeometry(1.38, 0.06, 12, 32),
+    palette.emeraldSafeMat
+  );
+  cleanRing.rotation.x = Math.PI / 2;
+  cleanRing.position.y = 1.34;
+  leftPedestal.add(cleanRing);
 
   const cleanFuses = buildSixPinFuseBlock(palette, false);
-  cleanFuses.group.position.set(-4.1, 1.48, 0);
-  root.add(cleanFuses.group);
+  cleanFuses.group.position.set(0, 1.5, 0);
+  leftPedestal.add(cleanFuses.group);
 
-  const leftPlaque = createWorkshopPlaque(
-    'CLEAN SHARED RX PAGE',
-    'INTACT 6-PIN CIRCUIT · DISK BACKED',
+  const leftScreen = createTelemetryScreen(
+    '1 · CLEAN ON-DISK RX',
+    [
+      'C:\\Windows\\System32\\amsi.dll',
+      'HEX: 4C 8B DC 49 89 5B',
+      'MEM_IMAGE · SHARED (RX 0x20)',
+      'VERDICT: 6 INTACT FUSES',
+    ],
     '#10b981',
     textures,
     3.1,
-    0.72
+    1.5
   );
-  leftPlaque.position.set(-4.1, 3.25, -2.4);
-  root.add(leftPlaque);
+  leftScreen.position.set(0, 3.45, -1.95);
+  leftPedestal.add(leftScreen);
+  root.add(leftPedestal);
 
-  // Center Pedestal: Dirty Copy-on-Write Patched Page (Brass Jumper Inserted)
-  const centerPedestal = new THREE.Mesh(
-    new THREE.BoxGeometry(3.8, 1.3, 2.8),
+  // CENTER PEDESTAL: Dirty Copy-on-Write Patched Page (Solid 6-Pin Brass Jumper)
+  const centerPedestal = new THREE.Group();
+  centerPedestal.position.set(0.0, 0, 0.2);
+  centerPedestal.add(createContactShadow(2.2, 1.65, textures, 0.42));
+
+  const centerBase = new THREE.Mesh(
+    new THREE.BoxGeometry(3.55, 1.18, 2.55),
+    palette.gunmetalMat
+  );
+  centerBase.position.y = 0.59;
+  centerPedestal.add(centerBase);
+
+  const centerCap = new THREE.Mesh(
+    new THREE.BoxGeometry(3.68, 0.14, 2.68),
     palette.anodizedSteelMat
   );
-  centerPedestal.position.set(0.0, 0.65, 0);
-  centerPedestal.castShadow = true;
-  centerPedestal.receiveShadow = true;
-  root.add(centerPedestal);
-
-  const centerShadow = createContactShadow(2.3, 1.75, textures, 0.42);
-  centerShadow.position.set(0.0, 0.022, 0);
-  root.add(centerShadow);
-
-  const patchedFuses = buildSixPinFuseBlock(palette, true);
-  patchedFuses.group.position.set(0.0, 1.48, 0);
-  root.add(patchedFuses.group);
+  centerCap.position.y = 1.24;
+  centerPedestal.add(centerCap);
 
   const dirtyBeaconMat = palette.amberRwxMat.clone();
   const dirtyRing = new THREE.Mesh(
-    new THREE.TorusGeometry(1.45, 0.07, 12, 32),
+    new THREE.TorusGeometry(1.38, 0.065, 12, 32),
     dirtyBeaconMat
   );
   dirtyRing.rotation.x = Math.PI / 2;
-  dirtyRing.position.set(0.0, 1.34, 0);
-  root.add(dirtyRing);
+  dirtyRing.position.y = 1.34;
+  centerPedestal.add(dirtyRing);
 
-  const centerPlaque = createWorkshopPlaque(
-    'DIRTY PRIVATE COW PAGE',
-    'BRASS JUMPER · B8 57 00 07 80 C3',
+  const patchedFuses = buildSixPinFuseBlock(palette, true);
+  patchedFuses.group.position.set(0, 1.5, 0);
+  centerPedestal.add(patchedFuses.group);
+
+  const centerScreen = createTelemetryScreen(
+    '2 · DIRTY COW PRIVATE RAM',
+    [
+      'VA: 0x7FF9C2142840 (PID 5412)',
+      'HEX: B8 57 00 07 80 C3',
+      'ASM: mov eax, E_INVALIDARG; ret',
+      'VERDICT: RESTORED RX · DIRTY',
+    ],
     '#f59e0b',
     textures,
     3.1,
-    0.72
+    1.5
   );
-  centerPlaque.position.set(0.0, 3.25, -2.4);
-  root.add(centerPlaque);
+  centerScreen.position.set(0, 3.45, -1.95);
+  centerPedestal.add(centerScreen);
+  root.add(centerPedestal);
 
-  // Right Pedestal: Unbacked RWX Hovering Drone
-  const rightPedestal = new THREE.Mesh(
-    new THREE.BoxGeometry(3.8, 1.3, 2.8),
+  // RIGHT PEDESTAL: Unbacked MEM_PRIVATE RWX Reflective Drone (FileObject = NULL)
+  const rightPedestal = new THREE.Group();
+  rightPedestal.position.set(4.2, 0, 0.2);
+  rightPedestal.add(createContactShadow(2.2, 1.65, textures, 0.42));
+
+  const rightBase = new THREE.Mesh(
+    new THREE.BoxGeometry(3.55, 1.18, 2.55),
     palette.darkChassisMat
   );
-  rightPedestal.position.set(4.1, 0.65, 0);
-  rightPedestal.castShadow = true;
-  rightPedestal.receiveShadow = true;
-  root.add(rightPedestal);
+  rightBase.position.y = 0.59;
+  rightPedestal.add(rightBase);
 
-  const rightShadow = createContactShadow(2.3, 1.75, textures, 0.42);
-  rightShadow.position.set(4.1, 0.022, 0);
-  root.add(rightShadow);
-
-  const hoverDrone = buildReflectiveHoverDrone(palette);
-  hoverDrone.scale.setScalar(0.85);
-  hoverDrone.position.set(4.1, 2.35, 0);
-  root.add(hoverDrone);
+  const rightCap = new THREE.Mesh(
+    new THREE.BoxGeometry(3.68, 0.14, 2.68),
+    palette.gunmetalMat
+  );
+  rightCap.position.y = 1.24;
+  rightPedestal.add(rightCap);
 
   const unbackedRingMat = palette.crimsonThreatMat.clone();
   const unbackedRing = new THREE.Mesh(
-    new THREE.TorusGeometry(1.35, 0.07, 12, 32),
+    new THREE.TorusGeometry(1.38, 0.065, 12, 32),
     unbackedRingMat
   );
   unbackedRing.rotation.x = Math.PI / 2;
-  unbackedRing.position.set(4.1, 1.34, 0);
-  root.add(unbackedRing);
+  unbackedRing.position.y = 1.34;
+  rightPedestal.add(unbackedRing);
 
-  const rightPlaque = createWorkshopPlaque(
-    'UNBACKED RWX MEMORY',
-    'NO FILE ON DISK · HOVERING DRONE',
+  const hoverDrone = buildReflectiveHoverDrone(palette);
+  hoverDrone.group.scale.setScalar(0.84);
+  hoverDrone.group.position.set(0, 2.25, 0);
+  rightPedestal.add(hoverDrone.group);
+
+  const rightScreen = createTelemetryScreen(
+    '3 · UNBACKED MEM_PRIVATE RWX',
+    [
+      'VA: 0x000001E4A2100000 (184KB)',
+      'HEX: 4D 5A 90 00 (MZ/PE)',
+      'HEAP: 0x000001E4A2150000 (96KB)',
+      'VERDICT: FILEOBJECT = NULL',
+    ],
     '#e11d48',
     textures,
     3.1,
-    0.72
+    1.5
   );
-  rightPlaque.position.set(4.1, 3.25, -2.4);
-  root.add(rightPlaque);
+  rightScreen.position.set(0, 3.45, -1.95);
+  rightPedestal.add(rightScreen);
+  root.add(rightPedestal);
 
-  // Rear-mounted forensic X-Ray scanner gantry (starts centered at x=0)
+  // Sweeping Forensic Crimson Comparison Laser Gantry (starts centered at x=0)
   const scannerGantry = new THREE.Group();
   const gantryColumn = new THREE.Mesh(
-    new THREE.BoxGeometry(0.28, 4.3, 0.32),
-    palette.anodizedSteelMat
+    new THREE.BoxGeometry(0.24, 4.4, 0.26),
+    palette.gunmetalMat
   );
-  gantryColumn.position.set(0, 2.15, -2.05);
+  gantryColumn.position.set(0, 2.2, -1.35);
   scannerGantry.add(gantryColumn);
 
   const gantryArm = new THREE.Mesh(
-    new THREE.BoxGeometry(0.32, 0.24, 3.4),
+    new THREE.BoxGeometry(0.28, 0.22, 2.75),
     palette.anodizedSteelMat
   );
-  gantryArm.position.set(0, 4.2, -0.5);
+  gantryArm.position.set(0, 4.35, -0.05);
   scannerGantry.add(gantryArm);
 
-  const scanBeamMat = new THREE.MeshStandardMaterial({
-    color: 0x06b6d4,
-    emissive: 0x06b6d4,
-    emissiveIntensity: 0.72,
+  const laserEmitter = new THREE.Mesh(
+    new THREE.BoxGeometry(0.36, 0.16, 2.45),
+    palette.crimsonThreatMat
+  );
+  laserEmitter.position.set(0, 4.18, 0.15);
+  scannerGantry.add(laserEmitter);
+
+  const scanBeamMat = new THREE.MeshBasicMaterial({
+    color: 0xe11d48,
     transparent: true,
-    opacity: 0.28,
-    roughness: 0.2,
+    opacity: 0.22,
+    depthWrite: false,
   });
   const scanSheet = new THREE.Mesh(
-    new THREE.BoxGeometry(0.16, 3.5, 2.9),
+    new THREE.BoxGeometry(0.12, 3.45, 2.65),
     scanBeamMat
   );
-  scanSheet.position.set(0, 2.4, 0);
+  scanSheet.position.set(0, 2.42, 0.2);
   scannerGantry.add(scanSheet);
   root.add(scannerGantry);
 
   const primaryAnchor = new THREE.Object3D();
-  primaryAnchor.position.set(0.0, 1.9, 0);
+  primaryAnchor.position.set(-1.8, 1.8, 0.2);
   root.add(primaryAnchor);
 
   const secondaryAnchor = new THREE.Object3D();
-  secondaryAnchor.position.set(4.1, 2.2, 0);
+  secondaryAnchor.position.set(4.2, 2.25, 0.2);
   root.add(secondaryAnchor);
 
   return {
     root,
-    defaultCameraPos: new THREE.Vector3(0.0, 4.8, 11.4),
-    defaultCameraTarget: new THREE.Vector3(0.0, 1.9, 0.0),
+    defaultCameraPos: new THREE.Vector3(0.0, 4.4, 10.8),
+    defaultCameraTarget: new THREE.Vector3(0.0, 1.9, 0.2),
     primaryAnchor,
     secondaryAnchor,
-    particleCenter: new THREE.Vector3(0.0, 2.0, 0.0),
+    particleCenter: new THREE.Vector3(0.0, 2.0, 0.2),
     update(timeSec, _phaseIndex, _isDark, cutawayMode) {
       const tNorm =
         (((timeSec % AMSI_STEP_DURATION_SEC) + AMSI_STEP_DURATION_SEC) %
@@ -194,11 +242,12 @@ export function buildAmsiMemoryDiffScene(): BespokeSection3DScene {
       const st = evaluateAmsiMemoryDiffState(tNorm, mode);
 
       scannerGantry.position.x = st.scannerX;
-      dirtyBeaconMat.emissiveIntensity = 0.28 + st.dirtyHighlight * 0.95;
-      unbackedRingMat.emissiveIntensity = 0.28 + st.unbackedHighlight * 0.95;
+      dirtyBeaconMat.emissiveIntensity = 0.26 + st.dirtyHighlight * 0.98;
+      unbackedRingMat.emissiveIntensity = 0.26 + st.unbackedHighlight * 0.98;
 
-      hoverDrone.rotation.y = st.droneSpinRad;
-      hoverDrone.position.y = 2.32 + Math.sin(timeSec * 3.0) * 0.1;
+      hoverDrone.group.rotation.y = st.droneSpinRad;
+      hoverDrone.gearRing.rotation.z = -st.droneSpinRad * 1.4;
+      hoverDrone.group.position.y = 2.25 + Math.sin(timeSec * 3.0) * 0.1;
 
       return {
         glitchIntensity: Math.max(st.dirtyHighlight, st.unbackedHighlight) * 0.34,

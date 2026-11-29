@@ -5,157 +5,228 @@ import {
   type LsassCutawayMode,
 } from '../choreography';
 import {
+  addContactShadow,
+  buildInsiderFigure,
+  buildMahoganyDesk,
   buildVaultHallEnvironment,
-  createContactShadow,
+  createPlaqueCanvasMesh,
   createVaultPbrPalette,
-  createVaultPlaque,
+  createVaultPbrTextures,
   disposeStepScene,
 } from './pbr-vault-assets';
 
-export function buildLsassStep1Scene(): BespokeSection3DScene {
+export function buildLsassStep1Scene(
+  isSoftwareGl = false
+): BespokeSection3DScene {
   const root = new THREE.Group();
-  const textures: THREE.Texture[] = [];
-  const palette = createVaultPbrPalette(textures);
+  const textures = createVaultPbrTextures();
+  const palette = createVaultPbrPalette(textures, isSoftwareGl);
+  const extraDisposables: (THREE.CanvasTexture | THREE.Material)[] = [];
 
-  root.add(
-    buildVaultHallEnvironment(
-      palette,
-      textures,
-      16,
-      10.5,
-      'STEP 01 · ELEVATED INSPECTOR BADGE & VAULT DIRECTORY',
-      'SEDEBUGPRIVILEGE (EID 4672) + TASKLIST -> PID 684'
-    )
+  const env = buildVaultHallEnvironment(
+    root,
+    palette,
+    'STEP #1 · SeDebugPrivilege & VAULT DIRECTORY #684',
+    'CORP\\adm_jchen · SECURITY EID 4672 · tasklist -> lsass.exe PID 684'
   );
 
-  // Reception desk centerpiece
-  const desk = new THREE.Mesh(
-    new THREE.BoxGeometry(6.8, 1.32, 3.0),
-    palette.mahoganyWoodMat
+  // Left: Executive Mahogany Reception Desk with Hinged Glass Velvet Case & Rising Hexagonal Golden Inspector Badge
+  const deskRig = buildMahoganyDesk(palette, {
+    scale: 1.05,
+    plaqueText: 'GOLDEN INSPECTOR BADGE',
+    plaqueSub: 'SeDebugPrivilege · Security EID 4672',
+  });
+  deskRig.group.position.set(-2.35, 0, 0.35);
+  deskRig.group.rotation.y = 0.14;
+  root.add(deskRig.group);
+
+  // Floating Golden Aura Ring Around Elevated Inspector Badge
+  const badgeAuraMat = new THREE.MeshBasicMaterial({
+    color: 0xfbbf24,
+    transparent: true,
+    opacity: 0.42,
+    side: THREE.DoubleSide,
+  });
+  extraDisposables.push(badgeAuraMat);
+  const badgeAuraRing = new THREE.Mesh(
+    new THREE.RingGeometry(0.46, 0.58, 28),
+    badgeAuraMat
   );
-  desk.position.set(0, 0.66, 0);
-  desk.castShadow = true;
-  desk.receiveShadow = true;
-  root.add(desk);
+  badgeAuraRing.position.set(0, 1.56, 0.04);
+  deskRig.group.add(badgeAuraRing);
 
-  const deskShadow = createContactShadow(3.9, 1.85, textures, 0.44);
-  root.add(deskShadow);
+  // Insider Figure Behind Desk Presenting Clearance
+  const insider = buildInsiderFigure(palette);
+  insider.position.set(-3.75, 0, -0.55);
+  insider.rotation.y = 0.55;
+  root.add(insider);
 
-  // Velvet tray + Hexagonal Golden Inspector Badge
-  const tray = new THREE.Mesh(
-    new THREE.BoxGeometry(2.0, 0.16, 1.6),
-    palette.darkChassisMat
+  // Right: Architectural Brass-Framed Bank Vault Room Directory Kiosk
+  const kioskGroup = new THREE.Group();
+  kioskGroup.position.set(2.35, 0, 0.1);
+  kioskGroup.rotation.y = -0.18;
+  root.add(kioskGroup);
+
+  addContactShadow(kioskGroup, palette, 3.6, 1.6, 0, 0);
+
+  const kioskPedestal = new THREE.Mesh(
+    new THREE.BoxGeometry(3.2, 0.92, 0.85),
+    palette.mahoganyMat
   );
-  tray.position.set(-1.65, 1.4, 0.15);
-  root.add(tray);
+  kioskPedestal.position.y = 0.46;
+  kioskPedestal.castShadow = true;
+  kioskGroup.add(kioskPedestal);
 
-  const badgeMat = palette.brushedBrassMat.clone();
-  const badge = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.62, 0.62, 0.18, 6),
-    badgeMat
+  const pedBrass = new THREE.Mesh(
+    new THREE.BoxGeometry(3.28, 0.08, 0.92),
+    palette.brushedBrassMat
   );
-  badge.position.set(-1.65, 1.62, 0.15);
-  badge.castShadow = true;
-  root.add(badge);
+  pedBrass.position.y = 0.94;
+  kioskGroup.add(pedBrass);
 
-  // Cutaway glass hood over badge case
-  const glassPivot = new THREE.Group();
-  glassPivot.position.set(-1.65, 1.48, -0.75);
-  const glassLid = new THREE.Mesh(
-    new THREE.BoxGeometry(2.1, 0.95, 1.7),
-    palette.frostedGlassMat
+  const kioskBody = new THREE.Mesh(
+    new THREE.BoxGeometry(3.38, 2.42, 0.34),
+    palette.darkSteelMat
   );
-  glassLid.position.set(0, 0.5, 0.9);
-  glassPivot.add(glassLid);
-  root.add(glassPivot);
+  kioskBody.position.set(0, 2.2, 0);
+  kioskBody.castShadow = true;
+  kioskGroup.add(kioskBody);
 
-  // Right: Vault Directory Console displaying PID 684
-  const directoryFrame = new THREE.Mesh(
-    new THREE.BoxGeometry(2.8, 1.8, 0.34),
-    palette.vaultSteelMat
+  const kioskBrassFrame = new THREE.Mesh(
+    new THREE.BoxGeometry(3.5, 2.54, 0.24),
+    palette.brushedBrassMat
   );
-  directoryFrame.position.set(1.65, 2.25, -0.2);
-  directoryFrame.castShadow = true;
-  root.add(directoryFrame);
+  kioskBrassFrame.position.set(0, 2.2, -0.02);
+  kioskGroup.add(kioskBrassFrame);
 
-  const dirPlaque = createVaultPlaque(
-    'VAULT ROOM #684 · ACTIVE',
-    'LSASS.EXE · CREDENTIAL STORE',
-    '#38bdf8',
-    textures,
-    2.55,
-    1.15
+  // High-Contrast Glowing Cyan Bank Directory Screen (tasklist -> PID 684)
+  const dirScreenMat = new THREE.MeshStandardMaterial({
+    map: textures.directoryScreenMap,
+    emissive: 0x38bdf8,
+    emissiveMap: textures.directoryScreenMap,
+    emissiveIntensity: 0.42,
+    roughness: 0.22,
+    metalness: 0.1,
+  });
+  extraDisposables.push(dirScreenMat);
+
+  const dirScreen = new THREE.Mesh(
+    new THREE.PlaneGeometry(3.16, 2.12),
+    dirScreenMat
   );
-  dirPlaque.position.set(1.65, 2.25, -0.01);
-  root.add(dirPlaque);
+  dirScreen.position.set(0, 2.2, 0.185);
+  kioskGroup.add(dirScreen);
 
-  const scanBarMat = palette.cyanPplMat.clone();
+  // Sweeping Cyan Laser Scan Bar Across Directory Entries
+  const scanBarMat = new THREE.MeshBasicMaterial({
+    color: 0x38bdf8,
+    transparent: true,
+    opacity: 0.78,
+  });
+  extraDisposables.push(scanBarMat);
   const scanBar = new THREE.Mesh(
-    new THREE.BoxGeometry(2.58, 0.08, 0.08),
+    new THREE.BoxGeometry(3.1, 0.065, 0.04),
     scanBarMat
   );
-  scanBar.position.set(1.65, 2.75, 0.04);
-  root.add(scanBar);
+  scanBar.position.set(0, 3.05, 0.21);
+  kioskGroup.add(scanBar);
 
-  // Lock beacon on top of directory
-  const lockOrbMat = palette.emeraldSecureMat.clone();
-  const lockOrb = new THREE.Mesh(
-    new THREE.SphereGeometry(0.24, 16, 12),
-    lockOrbMat
+  // Golden Target-Lock Highlight Frame Over VAULT #684 Row
+  const lockHighlightMat = new THREE.MeshBasicMaterial({
+    color: 0xf59e0b,
+    transparent: true,
+    opacity: 0.0,
+  });
+  extraDisposables.push(lockHighlightMat);
+  const lockHighlight = new THREE.Mesh(
+    new THREE.BoxGeometry(2.96, 0.32, 0.05),
+    lockHighlightMat
   );
-  lockOrb.position.set(1.65, 3.4, -0.2);
-  root.add(lockOrb);
+  lockHighlight.position.set(0, 1.98, 0.205);
+  kioskGroup.add(lockHighlight);
 
-  const badgePlaque = createVaultPlaque(
-    'SECURITY EID 4672',
-    'SEDEBUGPRIVILEGE ASSIGNED',
-    '#f59e0b',
-    textures,
-    2.7,
-    0.7
+  // Overhead Vault Target Pill Plaque Mounted Above Kiosk
+  const lockPlaque = createPlaqueCanvasMesh(
+    'LOCKED TARGET · VAULT #684',
+    'lsass.exe (PID 684 · SYSTEM · PPL = 0)',
+    2.9,
+    0.48,
+    '#38BDF8',
+    '#071426'
   );
-  badgePlaque.position.set(-3.4, 3.65, -2.4);
-  root.add(badgePlaque);
+  lockPlaque.mesh.position.set(0, 3.84, 0.08);
+  kioskGroup.add(lockPlaque.mesh);
+  extraDisposables.push(lockPlaque.texture);
 
+  // Golden Link Beam From Elevated Badge to Vault Directory #684
+  const linkMat = new THREE.MeshBasicMaterial({
+    color: 0xf59e0b,
+    transparent: true,
+    opacity: 0.0,
+  });
+  extraDisposables.push(linkMat);
+  const linkBeam = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.032, 0.032, 4.35, 10),
+    linkMat
+  );
+  linkBeam.rotation.z = Math.PI / 2;
+  linkBeam.position.set(0.0, 2.15, 0.25);
+  root.add(linkBeam);
+
+  // Callout Anchors matching lsass-section-3d-descriptors.ts
   const primaryAnchor = new THREE.Object3D();
-  primaryAnchor.position.set(-1.65, 1.9, 0.15);
+  primaryAnchor.position.set(-2.35, 2.35, 0.35);
   root.add(primaryAnchor);
 
   const secondaryAnchor = new THREE.Object3D();
-  secondaryAnchor.position.set(1.65, 2.25, -0.2);
+  secondaryAnchor.position.set(2.35, 3.65, 0.25);
   root.add(secondaryAnchor);
 
   return {
     root,
-    defaultCameraPos: new THREE.Vector3(0.0, 4.4, 10.4),
-    defaultCameraTarget: new THREE.Vector3(0.0, 1.85, 0.0),
+    defaultCameraPos: new THREE.Vector3(0.0, 4.2, 12.2),
+    defaultCameraTarget: new THREE.Vector3(0.0, 2.45, 0.0),
     primaryAnchor,
     secondaryAnchor,
-    particleCenter: new THREE.Vector3(0.0, 2.0, 0.0),
+    particleCenter: new THREE.Vector3(0.0, 2.2, 0.2),
     update(timeSec, _phaseIndex, _isDark, cutawayMode) {
       const mode: LsassCutawayMode =
         cutawayMode === 'OPEN' || cutawayMode === 'SEALED' ? cutawayMode : 'AUTO';
       const st = evaluateLsassStep1State(timeSec, mode);
 
-      glassPivot.rotation.x = -st.cutawayOpen * 1.1;
-      badge.position.y = 1.62 + st.badgeRise * 0.72;
-      badge.rotation.y = timeSec * 1.3;
-      badgeMat.emissiveIntensity = 0.25 + st.badgeRise * 0.85;
+      // Phase 1: Hinged glass case opens and hexagonal golden inspector badge rises
+      deskRig.lidPivot.rotation.x = -st.cutawayOpen * 1.28;
+      deskRig.badgeGroup.position.y = 1.56 + st.badgeRise * 0.72;
+      deskRig.badgeGroup.rotation.y = timeSec * 1.45;
+      deskRig.badgeGlowMat.emissiveIntensity = 0.4 + st.badgeRise * 1.15;
 
-      scanBar.position.y = 2.78 - st.directoryScan * 1.04;
-      scanBarMat.emissiveIntensity = 0.35 + st.directoryScan * 0.85;
+      badgeAuraRing.position.y = deskRig.badgeGroup.position.y;
+      badgeAuraRing.rotation.z = timeSec * 1.2;
+      badgeAuraRing.scale.setScalar(0.85 + st.badgeRise * 0.35);
+      badgeAuraMat.opacity = 0.18 + st.badgeRise * 0.45;
 
-      lockOrbMat.emissiveIntensity = st.pidLocked ? 1.15 : 0.15;
+      // Phase 2: Cyan directory scan bar sweeps down to VAULT #684 row
+      scanBar.position.y = 3.05 - st.directoryScan * 1.08;
+      scanBarMat.opacity = st.pidLocked ? 0.22 : 0.82;
+      dirScreenMat.emissiveIntensity = 0.35 + st.directoryScan * 0.32;
+
+      // Phase 3: Target PID 684 locks in with warm amber confirmation pulse
+      const lockPulse = st.pidLocked ? 0.32 + 0.16 * Math.sin(timeSec * 6.5) : 0;
+      lockHighlightMat.opacity = lockPulse;
+      linkMat.opacity = st.pidLocked ? 0.55 : st.directoryScan * 0.25;
 
       return {
-        glitchIntensity: st.pidLocked ? 0.25 : 0.08,
-        magicDustIntensity: 0.2 + st.badgeRise * 0.32,
-        stasisIntensity: st.directoryScan * 0.32,
-        brakeReleaseBoost: st.pidLocked ? 0.28 : 0.05,
+        glitchIntensity: st.pidLocked ? 0.16 : 0.05,
+        magicDustIntensity: 0.25 + st.badgeRise * 0.35,
+        stasisIntensity: st.pidLocked ? 0.25 : 0.08,
+        brakeReleaseBoost: st.directoryScan * 0.28,
       };
     },
     dispose() {
-      disposeStepScene(root, textures);
+      env.dispose();
+      deskRig.dispose();
+      extraDisposables.forEach((d) => d.dispose());
+      disposeStepScene(root, textures, palette);
     },
   };
 }

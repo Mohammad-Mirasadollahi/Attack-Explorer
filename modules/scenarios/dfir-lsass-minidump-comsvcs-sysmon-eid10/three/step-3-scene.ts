@@ -5,148 +5,174 @@ import {
   type LsassCutawayMode,
 } from '../choreography';
 import {
+  buildPackingTableAndEnvelope,
   buildPhotographerCart,
   buildSafeDepositVault,
   buildVaultHallEnvironment,
-  createContactShadow,
+  createPlaqueCanvasMesh,
   createVaultPbrPalette,
-  createVaultPlaque,
+  createVaultPbrTextures,
   disposeStepScene,
 } from './pbr-vault-assets';
 
-export function buildLsassStep3Scene(): BespokeSection3DScene {
+export function buildLsassStep3Scene(
+  isSoftwareGl = false
+): BespokeSection3DScene {
   const root = new THREE.Group();
-  const textures: THREE.Texture[] = [];
-  const palette = createVaultPbrPalette(textures);
+  const textures = createVaultPbrTextures();
+  const palette = createVaultPbrPalette(textures, isSoftwareGl);
+  const extraDisposables: (THREE.CanvasTexture | THREE.Material)[] = [];
 
-  root.add(
-    buildVaultHallEnvironment(
-      palette,
-      textures,
-      16.5,
-      10.5,
-      'STEP 03 · INSTANT X-RAY NEGATIVE & MDMP STAGING',
-      'MINIDUMPWRITEDUMP -> 48.2 MB DEBUG.DMP (4D 44 4D 50)'
-    )
+  const env = buildVaultHallEnvironment(
+    root,
+    palette,
+    'STEP #3 · INSTANT X-RAY NEGATIVE & MDMP COURIER SLEEVE',
+    'dbgcore!MiniDumpWriteDump (0x2) -> C:\\Windows\\Temp\\debug.dmp (48.2 MB)'
   );
 
-  // Left: Corridor Packing Table + Kraft Envelope + Ejecting MDMP Negative
-  const table = new THREE.Mesh(
-    new THREE.BoxGeometry(3.4, 1.2, 2.0),
-    palette.mahoganyWoodMat
-  );
-  table.position.set(-4.2, 0.6, 0.2);
-  table.castShadow = true;
-  table.receiveShadow = true;
-  root.add(table);
+  // Left: Corridor Mahogany Packing Table with Printed Instant X-Ray Negative (MDMP) & Unlabeled Kraft Sleeve
+  const packingRig = buildPackingTableAndEnvelope(palette, textures, {
+    scale: 1.12,
+  });
+  packingRig.group.position.set(-2.75, 0, 0.45);
+  packingRig.group.rotation.y = 0.14;
+  root.add(packingRig.group);
 
-  const tableShadow = createContactShadow(2.0, 1.35, textures, 0.42);
-  tableShadow.position.set(-4.2, 0.022, 0.2);
-  root.add(tableShadow);
-
-  const kraftSleeve = new THREE.Mesh(
-    new THREE.BoxGeometry(1.55, 0.16, 1.15),
-    palette.kraftSleeveMat
-  );
-  kraftSleeve.position.set(-4.85, 1.28, 0.2);
-  root.add(kraftSleeve);
-
-  const negativeMat = palette.paperNegativeMat.clone();
-  const negative = new THREE.Mesh(
-    new THREE.BoxGeometry(1.25, 0.07, 0.9),
-    negativeMat
-  );
-  negative.position.set(-1.3, 2.0, 0.2);
-  root.add(negative);
-
-  const mdmpStamp = new THREE.Mesh(
-    new THREE.BoxGeometry(0.65, 0.09, 0.24),
-    palette.crimsonXrayMat
-  );
-  mdmpStamp.position.set(0, 0.03, 0);
-  negative.add(mdmpStamp);
-
-  // Center: Brass X-Ray Camera Cart flashing into open vault
-  const cartRig = buildPhotographerCart(palette);
-  cartRig.group.position.set(-0.2, 0, 0.2);
+  // Center: Certified Brass Photographer Cart Firing Overhead Crimson X-Ray Flash
+  const cartRig = buildPhotographerCart(palette, {
+    scale: 1.02,
+    coneLength: 2.85,
+  });
+  cartRig.group.position.set(0.35, 0, 0.35);
   root.add(cartRig.group);
 
-  const cartShadow = createContactShadow(1.15, 0.9, textures, 0.42);
-  cartShadow.position.set(-0.2, 0.022, 0.2);
-  root.add(cartShadow);
+  // Dynamic Overhead Flash Burst PointLight
+  const flashLight = new THREE.PointLight(0xf43f5e, 0.8, 12, 1.5);
+  flashLight.position.set(0.75, 2.75, 0.45);
+  root.add(flashLight);
 
-  const flashLampMat = palette.crimsonXrayMat.clone();
-  const flashHead = new THREE.Mesh(
-    new THREE.SphereGeometry(0.28, 16, 12),
-    flashLampMat
+  // Floating Instant X-Ray Negative Gliding Out of Camera Rear Eject Chute Toward Packing Table
+  const flyingNegMat = new THREE.MeshStandardMaterial({
+    map: textures.xrayNegativeMap,
+    emissive: 0xf43f5e,
+    emissiveMap: textures.xrayNegativeMap,
+    emissiveIntensity: 0.38,
+    roughness: 0.22,
+    metalness: 0.05,
+  });
+  extraDisposables.push(flyingNegMat);
+  const flyingNegative = new THREE.Mesh(
+    new THREE.BoxGeometry(0.72, 0.03, 0.72),
+    flyingNegMat
   );
-  flashHead.position.set(-0.2, 3.0, 0.2);
-  root.add(flashHead);
+  flyingNegative.position.set(-0.3, 1.88, 0.35);
+  root.add(flyingNegative);
 
-  // Right: Safe-Deposit Vault
-  const vaultRig = buildSafeDepositVault(palette);
-  vaultRig.group.position.set(4.2, 0, 0.2);
-  vaultRig.group.rotation.y = -Math.PI / 2;
+  // Right: Cutaway Safe-Deposit Vault Illuminated by Crimson Exposure Flash
+  const vaultRig = buildSafeDepositVault(palette, {
+    label: 'VAULT #684 · FULL MEMORY',
+    subtitle: 'lsasrv + msv1_0 + kerberos · 48.2 MB',
+    accentHex: '#F43F5E',
+    scale: 1.02,
+  });
+  vaultRig.group.position.set(3.65, 0, 0.15);
+  vaultRig.group.rotation.y = -Math.PI / 2 + 0.35;
   root.add(vaultRig.group);
 
-  const vaultShadow = createContactShadow(2.1, 2.2, textures, 0.46);
-  vaultShadow.position.set(4.2, 0.022, 0.2);
-  root.add(vaultShadow);
-
-  const negPlaque = createVaultPlaque(
-    'SYSMON EID 11 · DEBUG.DMP',
-    'MAGIC BYTES 4D 44 4D 50 (MDMP)',
-    '#f43f5e',
-    textures,
-    3.0,
-    0.72
+  // Rear-Right Magic Bytes Proof Plaque (clear of top-left HUD)
+  const magicFrame = new THREE.Mesh(
+    new THREE.BoxGeometry(5.1, 1.32, 0.14),
+    palette.brushedBrassMat
   );
-  negPlaque.position.set(-4.0, 3.55, -2.4);
-  root.add(negPlaque);
+  magicFrame.position.set(1.5, 4.45, -2.85);
+  root.add(magicFrame);
 
+  const magicPlaque = createPlaqueCanvasMesh(
+    'MAGIC: 4D 44 4D 50 93 A7 ("MDMP")',
+    'SYSMON EID 11 · rundll32.exe -> debug.dmp (48.2 MB)',
+    4.92,
+    1.16,
+    '#F59E0B',
+    '#140C18'
+  );
+  magicPlaque.mesh.position.set(1.5, 4.45, -2.77);
+  root.add(magicPlaque.mesh);
+  extraDisposables.push(magicPlaque.texture);
+
+  // Callout Anchors matching lsass-section-3d-descriptors.ts
   const primaryAnchor = new THREE.Object3D();
-  primaryAnchor.position.set(-0.2, 2.0, 0.2);
+  primaryAnchor.position.set(-2.65, 1.85, 0.45);
   root.add(primaryAnchor);
 
   const secondaryAnchor = new THREE.Object3D();
-  secondaryAnchor.position.set(-4.2, 1.5, 0.2);
+  secondaryAnchor.position.set(3.55, 2.25, 0.15);
   root.add(secondaryAnchor);
 
   return {
     root,
-    defaultCameraPos: new THREE.Vector3(0.0, 4.6, 11.4),
-    defaultCameraTarget: new THREE.Vector3(0.0, 1.9, 0.2),
+    defaultCameraPos: new THREE.Vector3(0.0, 4.4, 13.2),
+    defaultCameraTarget: new THREE.Vector3(0.3, 2.5, 0.0),
     primaryAnchor,
     secondaryAnchor,
-    particleCenter: new THREE.Vector3(-0.6, 1.9, 0.2),
+    particleCenter: new THREE.Vector3(0.35, 2.2, 0.3),
     update(timeSec, _phaseIndex, _isDark, cutawayMode) {
       const mode: LsassCutawayMode =
         cutawayMode === 'OPEN' || cutawayMode === 'SEALED' ? cutawayMode : 'AUTO';
       const st = evaluateLsassStep3State(timeSec, mode);
 
-      vaultRig.cutawayCover.rotation.x = -st.cutawayOpen * 1.25;
-      vaultRig.drawerMat.emissiveIntensity = 0.25 + st.flashIntensity * 1.1;
+      // Phase 1: Blazing crimson X-ray flash illuminates all 6 golden vault boxes
+      vaultRig.doorPivot.rotation.y = st.cutawayOpen * 1.92;
+      vaultRig.wheelGroup.rotation.z = timeSec * 0.65;
 
-      flashLampMat.emissiveIntensity = 0.3 + st.flashIntensity * 1.6;
-      cartRig.xrayConeMat.opacity = st.flashIntensity * 0.45;
-      cartRig.xrayCone.visible = st.flashIntensity > 0.05;
+      const flashBoost = st.flashIntensity;
+      flashLight.intensity = 0.6 + flashBoost * 4.5;
+      const flashMat = cartRig.flashLamp.material as THREE.MeshStandardMaterial;
+      flashMat.emissiveIntensity = 0.45 + flashBoost * 2.6;
+      cartRig.xrayCone.visible = true;
+      cartRig.xrayCoreMat.opacity = 0.18 + flashBoost * 0.42;
+      cartRig.xrayHaloMat.opacity = 0.1 + flashBoost * 0.25;
+      cartRig.irisRing.scale.setScalar(1.38);
 
-      // Eject negative from camera back onto table, then slide into kraft envelope
-      negative.visible = st.negativeEject > 0.02;
-      const ejectX = -1.2 - st.negativeEject * 1.95 - st.sleeveInsert * 1.7;
-      const ejectY = 2.0 - st.negativeEject * 0.65 - st.sleeveInsert * 0.06;
-      negative.position.set(ejectX, ejectY, 0.2);
-      mdmpStamp.visible = st.mdmpStamped;
+      vaultRig.drawerGlowMats.forEach((m, idx) => {
+        const pulse = 0.5 + 0.5 * Math.sin(timeSec * 5 + idx * 0.7);
+        m.emissiveIntensity = 0.38 + flashBoost * (1.1 + pulse * 0.45);
+      });
+
+      // Phase 2: Instant white-bordered X-ray negative glides out camera rear chute onto packing table
+      const eject = st.negativeEject;
+      const inFlight = eject > 0.02 && eject < 0.88;
+      flyingNegative.visible = inFlight;
+      if (inFlight) {
+        const u = Math.min(1, eject / 0.88);
+        flyingNegative.position.set(
+          -0.25 - u * 1.92,
+          1.92 - u * 0.62 + Math.sin(u * Math.PI) * 0.28,
+          0.35 + u * 0.12
+        );
+        flyingNegative.rotation.z = (1 - u) * 0.38;
+      }
+
+      // Phase 3: Negative lands on packing table and slides smoothly into unlabeled kraft courier sleeve
+      packingRig.negativeGroup.visible = eject >= 0.82;
+      packingRig.negativeGroup.position.x = 0.42 - st.sleeveInsert * 0.86;
+      packingRig.negativeGroup.position.y =
+        1.19 + (1 - st.sleeveInsert) * 0.05;
+      packingRig.envelopeFlap.rotation.z = (1 - st.sleeveInsert) * 1.4;
 
       return {
-        glitchIntensity: st.flashIntensity * 0.42,
-        magicDustIntensity: 0.22 + st.negativeEject * 0.36,
-        stasisIntensity: st.sleeveInsert * 0.38,
-        brakeReleaseBoost: st.mdmpStamped ? 0.32 : 0.08,
+        glitchIntensity: flashBoost * 0.52,
+        magicDustIntensity: 0.22 + eject * 0.35,
+        stasisIntensity: st.sleeveInsert * 0.4,
+        brakeReleaseBoost: st.mdmpStamped ? 0.32 : 0.12,
       };
     },
     dispose() {
-      disposeStepScene(root, textures);
+      env.dispose();
+      packingRig.dispose();
+      cartRig.dispose();
+      vaultRig.dispose();
+      extraDisposables.forEach((d) => d.dispose());
+      disposeStepScene(root, textures, palette);
     },
   };
 }

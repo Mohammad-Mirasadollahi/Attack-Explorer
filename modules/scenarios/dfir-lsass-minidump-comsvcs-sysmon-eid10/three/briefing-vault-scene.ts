@@ -6,165 +6,114 @@ import {
   type LsassCutawayMode,
 } from '../choreography';
 import {
+  aimSpotlightBeam,
+  buildGlassGuardBooth,
+  buildInsiderFigure,
+  buildMahoganyDesk,
+  buildPackingTableAndEnvelope,
   buildPhotographerCart,
   buildSafeDepositVault,
   buildVaultHallEnvironment,
-  createContactShadow,
   createVaultPbrPalette,
-  createVaultPlaque,
+  createVaultPbrTextures,
   disposeStepScene,
 } from './pbr-vault-assets';
 
-export function buildLsassBriefingPbrScene(): BespokeSection3DScene {
+export function buildLsassBriefingVaultScene(
+  isSoftwareGl = false
+): BespokeSection3DScene {
   const root = new THREE.Group();
-  const textures: THREE.Texture[] = [];
-  const palette = createVaultPbrPalette(textures);
+  const textures = createVaultPbrTextures();
+  const palette = createVaultPbrPalette(textures, isSoftwareGl);
 
-  root.add(buildVaultHallEnvironment(palette, textures));
-
-  // Left: Mahogany Reception Desk + Golden Inspector Badge (SeDebugPrivilege)
-  const desk = new THREE.Mesh(
-    new THREE.BoxGeometry(2.6, 1.25, 1.8),
-    palette.mahoganyWoodMat
+  const env = buildVaultHallEnvironment(
+    root,
+    palette,
+    'LSASS MINIDUMP · COMSVCS.DLL (#24) & SYSMON EID 10',
+    'WKS-ADM-07 · ARMORED BANK SAFE-DEPOSIT VAULT HALL'
   );
-  desk.position.set(-5.8, 0.625, 0.2);
-  desk.castShadow = true;
-  desk.receiveShadow = true;
-  root.add(desk);
 
-  const deskShadow = createContactShadow(1.65, 1.25, textures, 0.42);
-  deskShadow.position.set(-5.8, 0.022, 0.2);
-  root.add(deskShadow);
+  // Brass Floor Trolley Rails for Certified Vault Photographer Cart
+  for (const rz of [-0.08, 0.78]) {
+    const rail = new THREE.Mesh(
+      new THREE.BoxGeometry(7.2, 0.035, 0.06),
+      palette.brushedBrassMat
+    );
+    rail.position.set(0.3, 0.03, rz);
+    root.add(rail);
+  }
 
-  const badgeMat = palette.brushedBrassMat.clone();
-  const badge = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.42, 0.42, 0.14, 6),
-    badgeMat
-  );
-  badge.position.set(-5.8, 1.46, 0.2);
-  root.add(badge);
+  // Far-Left: Executive Mahogany Reception Desk + Elevated Golden Inspector Badge (SeDebugPrivilege)
+  const deskRig = buildMahoganyDesk(palette, {
+    scale: 0.88,
+    plaqueText: 'ADMIN DESK · SeDebugPrivilege',
+    plaqueSub: 'Security EID 4672 · cmd.exe PID 4920',
+  });
+  deskRig.group.position.set(-5.15, 0, -0.05);
+  deskRig.group.rotation.y = 0.22;
+  root.add(deskRig.group);
 
-  const deskPlaque = createVaultPlaque(
-    'INSPECTOR BADGE · PID 684',
-    'SEDEBUGPRIVILEGE + TASKLIST',
-    '#f59e0b',
-    textures,
-    2.6,
-    0.68
-  );
-  deskPlaque.position.set(-5.8, 2.75, -1.6);
-  root.add(deskPlaque);
+  // Covert Insider Standing Behind Admin Desk
+  const insider = buildInsiderFigure(palette);
+  insider.position.set(-5.9, 0, -1.0);
+  insider.rotation.y = 0.45;
+  root.add(insider);
 
-  // Center-left to center: Certified Brass Vault Photographer Cart
-  const cartRig = buildPhotographerCart(palette);
-  cartRig.group.position.set(-2.6, 0, 0.2);
+  // Front-Center-Left: Corridor Packing Table + Instant X-Ray Photo Negative + Unlabeled Kraft Sleeve
+  const packingRig = buildPackingTableAndEnvelope(palette, textures, {
+    scale: 0.82,
+  });
+  packingRig.group.position.set(-1.75, 0, 2.72);
+  packingRig.group.rotation.y = 0.08;
+  root.add(packingRig.group);
+
+  // Center Aisle: Bank-Certified Brass Vault Photographer Cart (rundll32.exe PID 5412 + comsvcs.dll,#24)
+  const cartRig = buildPhotographerCart(palette, {
+    scale: 0.96,
+    coneLength: 3.15,
+  });
+  cartRig.group.position.set(-1.6, 0, 0.35);
   root.add(cartRig.group);
 
-  const cartShadow = createContactShadow(1.1, 0.9, textures, 0.4);
-  cartShadow.position.set(-2.6, 0.022, 0.2);
-  root.add(cartShadow);
-
-  // Packing table behind camera for instant MDMP negative + kraft sleeve
-  const packTable = new THREE.Mesh(
-    new THREE.BoxGeometry(2.0, 1.05, 1.35),
-    palette.mahoganyWoodMat
-  );
-  packTable.position.set(-2.2, 0.525, 2.45);
-  packTable.castShadow = true;
-  root.add(packTable);
-
-  const negativeSheet = new THREE.Mesh(
-    new THREE.BoxGeometry(0.88, 0.06, 0.66),
-    palette.paperNegativeMat
-  );
-  negativeSheet.position.set(-1.3, 1.15, 2.45);
-  root.add(negativeSheet);
-
-  const kraftEnvelope = new THREE.Mesh(
-    new THREE.BoxGeometry(1.06, 0.12, 0.78),
-    palette.kraftSleeveMat
-  );
-  kraftEnvelope.position.set(-2.65, 1.12, 2.45);
-  root.add(kraftEnvelope);
-
-  // Right: Circular Safe-Deposit Vault (lsass.exe PID 684)
-  const vaultRig = buildSafeDepositVault(palette);
-  vaultRig.group.position.set(4.8, 0, 0.2);
-  vaultRig.group.rotation.y = -Math.PI / 2;
+  // Right: Armored Circular Steel Safe-Deposit Vault (lsass.exe PID 684 · PPL=0)
+  // Oriented to face -X and slightly angled toward the viewer so both door wheel & interior golden boxes shine
+  const vaultRig = buildSafeDepositVault(palette, {
+    label: 'VAULT #684 · lsass.exe',
+    subtitle: 'SYSTEM · PPL = 0 · NTLM & KERBEROS',
+    accentHex: '#F59E0B',
+    scale: 1.0,
+  });
+  vaultRig.group.position.set(4.55, 0, 0.15);
+  vaultRig.group.rotation.y = -Math.PI / 2 + 0.38;
   root.add(vaultRig.group);
 
-  const vaultShadow = createContactShadow(2.1, 2.2, textures, 0.46);
-  vaultShadow.position.set(4.8, 0.022, 0.2);
-  root.add(vaultShadow);
-
-  const vaultPlaque = createVaultPlaque(
-    'CREDENTIAL VAULT · PID 684',
-    'NTLM + KERBEROS TICKETS',
-    '#e11d48',
-    textures,
-    2.8,
-    0.68
-  );
-  vaultPlaque.position.set(4.8, 4.3, -1.6);
-  root.add(vaultPlaque);
-
-  // Overhead Rear Glass Security Guard Booth (Sysmon EID 10)
-  const boothGroup = new THREE.Group();
-  boothGroup.position.set(0.4, 3.6, -3.55);
-
-  const boothDeck = new THREE.Mesh(
-    new THREE.BoxGeometry(3.4, 0.28, 1.8),
-    palette.vaultSteelMat
-  );
-  boothGroup.add(boothDeck);
-
-  const boothGlass = new THREE.Mesh(
-    new THREE.BoxGeometry(3.1, 1.5, 1.45),
-    palette.frostedGlassMat
-  );
-  boothGlass.position.y = 0.88;
-  boothGroup.add(boothGlass);
-
-  const boothLampMat = palette.violetBoothMat.clone();
-  const boothBeacon = new THREE.Mesh(
-    new THREE.SphereGeometry(0.32, 16, 12),
-    boothLampMat
-  );
-  boothBeacon.position.set(0, 1.85, 0);
-  boothGroup.add(boothBeacon);
-
-  const traceBeamMat = new THREE.MeshStandardMaterial({
-    color: 0x7c3aed,
-    emissive: 0x7c3aed,
-    emissiveIntensity: 0.9,
-    transparent: true,
-    opacity: 0.0,
-    roughness: 0.2,
+  // Center-Back Elevated: Glass Security Guard Booth (Sysmon EID 10 + CallTrace Spotlight)
+  const boothRig = buildGlassGuardBooth(palette, textures, {
+    elevationY: 2.35,
+    scale: 0.94,
   });
-  const traceBeam = new THREE.Mesh(
-    new THREE.ConeGeometry(1.25, 4.4, 20, 1, true),
-    traceBeamMat
-  );
-  traceBeam.position.set(0.1, -1.5, 2.0);
-  traceBeam.rotation.x = 0.62;
-  boothGroup.add(traceBeam);
-  root.add(boothGroup);
+  boothRig.group.position.set(0.15, 0, -2.55);
+  root.add(boothRig.group);
 
+  // Callout Anchors matching lsass-section-3d-descriptors.ts
   const primaryAnchor = new THREE.Object3D();
-  primaryAnchor.position.set(0.0, 2.0, 0.2);
+  primaryAnchor.position.set(0.2, 2.5, 0.35);
   root.add(primaryAnchor);
 
   const secondaryAnchor = new THREE.Object3D();
-  secondaryAnchor.position.set(4.8, 2.2, 0.2);
+  secondaryAnchor.position.set(4.45, 2.3, 0.15);
   root.add(secondaryAnchor);
+
+  const beamOrigin = new THREE.Vector3();
+  const beamTarget = new THREE.Vector3();
 
   return {
     root,
-    defaultCameraPos: new THREE.Vector3(0.0, 5.4, 13.6),
-    defaultCameraTarget: new THREE.Vector3(0.0, 2.1, -0.2),
+    defaultCameraPos: new THREE.Vector3(0.0, 5.2, 16.4),
+    defaultCameraTarget: new THREE.Vector3(0.0, 2.55, 0.0),
     primaryAnchor,
     secondaryAnchor,
-    particleCenter: new THREE.Vector3(0.4, 2.2, 0.2),
+    particleCenter: new THREE.Vector3(0.5, 2.2, 0.2),
     update(timeSec, _phaseIndex, _isDark, cutawayMode) {
       const tNorm =
         (((timeSec % LSASS_TIMELINE_DURATION_SEC) + LSASS_TIMELINE_DURATION_SEC) %
@@ -174,40 +123,84 @@ export function buildLsassBriefingPbrScene(): BespokeSection3DScene {
         cutawayMode === 'OPEN' || cutawayMode === 'SEALED' ? cutawayMode : 'AUTO';
       const st = evaluateLsassChoreography(tNorm, mode);
 
-      badge.position.y = 1.46 + st.badgeGlow * 0.42;
-      badge.rotation.y = timeSec * 1.4;
-      badgeMat.emissiveIntensity = 0.25 + st.badgeGlow * 0.85;
+      // Act 1: Hinged glass lid opens and hexagonal golden inspector badge rises & glows
+      deskRig.lidPivot.rotation.x = -st.badgeGlow * 1.15;
+      deskRig.badgeGroup.position.y = 1.56 + st.badgeGlow * 0.56;
+      deskRig.badgeGroup.rotation.y = timeSec * 1.35;
+      deskRig.badgeGlowMat.emissiveIntensity = 0.35 + st.badgeGlow * 1.1;
 
-      const cartX = -2.6 + st.photographerAdvance * 3.1;
+      // Act 2: Certified photographer cart glides smoothly along brass floor rails toward Vault #684
+      const cartX = -1.75 + st.photographerAdvance * 2.55;
       cartRig.group.position.x = cartX;
-      cartShadow.position.x = cartX;
+      primaryAnchor.position.set(cartX + 0.15, 2.6, 0.35);
+      cartRig.wheels.forEach((w) => {
+        w.rotation.z = -st.photographerAdvance * Math.PI * 5;
+      });
 
-      cartRig.irisRing.scale.setScalar(1 + st.lensApertureOpen * 0.35);
-      cartRig.xrayConeMat.opacity = st.xrayFlashBeam * 0.38;
-      cartRig.xrayCone.visible = st.xrayFlashBeam > 0.04;
+      // Act 3: Vault door swings open in cutaway, brass iris opens wide (0x1010), crimson X-ray cone floods boxes
+      vaultRig.doorPivot.rotation.y = st.cutawayOpen * 1.85;
+      vaultRig.wheelGroup.rotation.z = st.vaultWheelAngle;
 
-      vaultRig.cutawayCover.rotation.x = -st.cutawayOpen * 1.25;
-      vaultRig.wheel.rotation.z = st.vaultWheelAngle;
-      vaultRig.drawerMat.emissiveIntensity = 0.2 + st.xrayFlashBeam * 0.9;
+      cartRig.irisRing.scale.setScalar(1 + st.lensApertureOpen * 0.42);
+      cartRig.irisRing.rotation.x = st.lensApertureOpen * Math.PI * 0.75;
+      cartRig.xrayCone.visible = st.xrayFlashBeam > 0.03;
+      cartRig.xrayCoreMat.opacity = st.xrayFlashBeam * 0.44;
+      cartRig.xrayHaloMat.opacity = st.xrayFlashBeam * 0.22;
 
-      // Negative ejects toward kraft sleeve
-      negativeSheet.visible = st.polaroidEject > 0.03;
-      negativeSheet.position.x = -1.2 - st.polaroidEject * 0.7 - st.envelopeSealed * 0.72;
-      negativeSheet.position.y = 1.15 + (1 - st.envelopeSealed) * 0.08;
+      const flashMat = cartRig.flashLamp.material as THREE.MeshStandardMaterial;
+      flashMat.emissiveIntensity = 0.35 + st.xrayFlashBeam * 1.8;
 
-      boothLampMat.emissiveIntensity = 0.25 + st.boothAlarmActive * 1.1;
-      traceBeamMat.opacity = st.callTraceBeam * 0.35;
-      traceBeam.visible = st.callTraceBeam > 0.04;
+      vaultRig.drawerGlowMats.forEach((m, idx) => {
+        const pulse = 0.5 + 0.5 * Math.sin(timeSec * 3.8 + idx * 0.7);
+        m.emissiveIntensity = 0.32 + st.xrayFlashBeam * (0.65 + pulse * 0.45);
+      });
+
+      // Act 4: Instant white-bordered X-ray negative ejects onto packing table & slips into unlabeled kraft sleeve
+      packingRig.negativeGroup.visible = st.polaroidEject > 0.03;
+      packingRig.negativeGroup.position.x =
+        0.58 - st.polaroidEject * 0.22 - st.envelopeSealed * 0.84;
+      packingRig.negativeGroup.position.y =
+        1.19 + (1 - st.envelopeSealed) * 0.06;
+      packingRig.envelopeFlap.rotation.z = (1 - st.envelopeSealed) * 1.35;
+
+      // Act 5: Elevated glass security guard booth flashes violet beacon & locks CallTrace spotlight onto camera cart
+      boothRig.beaconGroup.rotation.y = timeSec * (2.2 + st.boothAlarmActive * 5.0);
+      boothRig.beaconMat.emissiveIntensity =
+        0.3 + st.boothAlarmActive * (1.25 + 0.55 * Math.sin(timeSec * 8));
+
+      const showBeam = st.callTraceBeam > 0.03;
+      boothRig.callTraceBeam.visible = showBeam;
+      boothRig.spotlightTargetRing.visible = showBeam;
+      boothRig.callTraceMat.opacity = st.callTraceBeam * 0.32;
+      if (showBeam) {
+        // Compute local-space beam origin & target relative to boothRig.group
+        beamOrigin.set(0, 2.45, 0.72);
+        beamTarget.set(
+          (cartX - boothRig.group.position.x) / 0.94,
+          0.1,
+          (0.35 - boothRig.group.position.z) / 0.94
+        );
+        aimSpotlightBeam(boothRig.callTraceBeam, beamOrigin, beamTarget);
+        boothRig.spotlightTargetRing.position.set(beamTarget.x, 0.04, beamTarget.z);
+        const ringScale = 0.85 + 0.2 * Math.sin(timeSec * 6);
+        boothRig.spotlightTargetRing.scale.setScalar(ringScale);
+      }
 
       return {
         glitchIntensity: st.xrayFlashBeam * 0.42,
-        magicDustIntensity: 0.2 + st.callTraceBeam * 0.42,
-        stasisIntensity: st.envelopeSealed * 0.35,
+        magicDustIntensity: 0.22 + st.callTraceBeam * 0.42,
+        stasisIntensity: st.envelopeSealed * 0.34,
         brakeReleaseBoost: st.boothAlarmActive * 0.32,
       };
     },
     dispose() {
-      disposeStepScene(root, textures);
+      env.dispose();
+      deskRig.dispose();
+      packingRig.dispose();
+      cartRig.dispose();
+      vaultRig.dispose();
+      boothRig.dispose();
+      disposeStepScene(root, textures, palette);
     },
   };
 }
