@@ -134,9 +134,9 @@ export const THREECX_SECTION_SCENES: Partial<
     ],
     cameraPresets: [
       { id: 'DIRECTOR', label: 'Director', position: [0.0, 5.3, 14.4], target: [0.0, 2.2, 0.0] },
-      { id: 'VIEW_A', label: 'Gold Press', position: [-3.8, 3.4, 6.8], target: [-3.0, 2.1, 0.1] },
-      { id: 'VIEW_B', label: 'Phone Core', position: [1.8, 3.0, 5.2], target: [2.2, 2.0, 0.1] },
-      { id: 'VIEW_C', label: 'Icon Wall', position: [4.8, 3.8, 6.8], target: [4.8, 2.4, -2.0] },
+      { id: 'VIEW_A', label: 'Gold Press', position: [-2.4, 3.3, 6.8], target: [-2.0, 2.1, 0.2] },
+      { id: 'VIEW_B', label: 'Phone Core', position: [2.2, 3.0, 5.2], target: [2.6, 2.0, 0.25] },
+      { id: 'VIEW_C', label: 'Icon Wall', position: [4.6, 3.6, 4.4], target: [5.1, 2.2, -3.5] },
     ],
   },
   'step-1': {
@@ -199,10 +199,10 @@ export const THREECX_SECTION_SCENES: Partial<
       },
     ],
     cameraPresets: [
-      { id: 'DIRECTOR', label: 'Director', position: [-0.6, 3.9, 9.6], target: [-0.4, 2.2, 0.2] },
-      { id: 'VIEW_A', label: 'Sabotage Arm', position: [-4.0, 3.2, 5.4], target: [-3.0, 2.4, 0.2] },
-      { id: 'VIEW_B', label: 'Gold Press', position: [0.4, 3.4, 5.4], target: [0.4, 2.3, 0.2] },
-      { id: 'VIEW_C', label: 'Inspector', position: [3.6, 3.0, 5.8], target: [2.3, 1.9, -0.4] },
+      { id: 'DIRECTOR', label: 'Director', position: [0.0, 4.05, 11.2], target: [0.0, 2.05, 0.1] },
+      { id: 'VIEW_A', label: 'Sabotage Arm', position: [-4.2, 3.3, 5.6], target: [-3.8, 2.4, 0.25] },
+      { id: 'VIEW_B', label: 'Gold Press', position: [0.0, 3.3, 5.5], target: [0.0, 2.2, 0.22] },
+      { id: 'VIEW_C', label: 'Inspector', position: [4.2, 2.8, 4.6], target: [3.35, 1.8, -1.0] },
     ],
   },
   'step-2': {
@@ -265,7 +265,7 @@ export const THREECX_SECTION_SCENES: Partial<
       },
     ],
     cameraPresets: [
-      { id: 'DIRECTOR', label: 'Director', position: [0.2, 4.1, 7.4], target: [0.0, 2.3, 0.2] },
+      { id: 'DIRECTOR', label: 'Director', position: [0.0, 4.2, 8.9], target: [0.0, 2.2, 0.25] },
       { id: 'VIEW_A', label: 'Audio Gear', position: [-3.2, 3.2, 4.4], target: [-0.6, 2.0, 0.2] },
       { id: 'VIEW_B', label: 'Amber Prism', position: [3.2, 3.2, 4.4], target: [0.7, 2.2, 0.2] },
       { id: 'VIEW_C', label: 'Hover Radio', position: [0.0, 5.2, 5.6], target: [0.0, 3.4, 0.2] },
@@ -331,10 +331,10 @@ export const THREECX_SECTION_SCENES: Partial<
       },
     ],
     cameraPresets: [
-      { id: 'DIRECTOR', label: 'Director', position: [-0.2, 3.6, 8.6], target: [0.1, 2.6, -0.2] },
-      { id: 'VIEW_A', label: 'Tile #4 Macro', position: [1.4, 2.6, 3.4], target: [0.6, 2.2, -0.4] },
-      { id: 'VIEW_B', label: 'Phone Radio', position: [-4.6, 2.9, 4.6], target: [-2.6, 2.1, 0.7] },
-      { id: 'VIEW_C', label: 'Gallery Wide', position: [3.2, 4.2, 7.6], target: [0.4, 2.4, -0.2] },
+      { id: 'DIRECTOR', label: 'Director', position: [0.2, 3.85, 11.4], target: [0.2, 2.25, -0.25] },
+      { id: 'VIEW_A', label: 'Tile #4 Macro', position: [-1.0, 2.1, 2.2], target: [-1.25, 1.4, -1.7] },
+      { id: 'VIEW_B', label: 'Phone Radio', position: [-4.0, 3.0, 4.8], target: [-3.35, 2.2, 0.85] },
+      { id: 'VIEW_C', label: 'C2 Dish', position: [3.8, 3.4, 5.8], target: [3.65, 2.0, 0.4] },
     ],
   },
   'step-4': {
@@ -397,10 +397,10 @@ export const THREECX_SECTION_SCENES: Partial<
       },
     ],
     cameraPresets: [
-      { id: 'DIRECTOR', label: 'Director', position: [0.4, 4.1, 9.6], target: [0.3, 2.6, 0.0] },
-      { id: 'VIEW_A', label: 'Keycards', position: [2.8, 2.6, 4.8], target: [0.6, 1.8, 0.3] },
-      { id: 'VIEW_B', label: 'VIP Vault', position: [3.4, 4.8, 5.2], target: [1.4, 4.4, -0.4] },
-      { id: 'VIEW_C', label: 'EDR Watch', position: [-0.8, 5.2, 6.2], target: [1.0, 4.6, -3.2] },
+      { id: 'DIRECTOR', label: 'Director', position: [0.2, 4.1, 9.6], target: [0.0, 2.45, 0.1] },
+      { id: 'VIEW_A', label: 'Keycards', position: [1.8, 2.6, 4.6], target: [0.4, 1.8, 0.7] },
+      { id: 'VIEW_B', label: 'VIP Vault', position: [2.8, 4.6, 4.8], target: [2.05, 4.1, -0.55] },
+      { id: 'VIEW_C', label: 'EDR Watch', position: [0.25, 4.6, 2.2], target: [0.25, 4.05, -4.9] },
     ],
   },
   'memory-forensics': {
@@ -463,10 +463,10 @@ export const THREECX_SECTION_SCENES: Partial<
       },
     ],
     cameraPresets: [
-      { id: 'DIRECTOR', label: 'Director', position: [0.1, 4.2, 10.2], target: [0.1, 2.0, 0.2] },
-      { id: 'VIEW_A', label: 'Clean Left', position: [-3.1, 3.0, 5.2], target: [-3.1, 1.9, 0.2] },
-      { id: 'VIEW_B', label: 'Amber Trailer', position: [1.3, 2.8, 4.8], target: [1.3, 1.8, 0.2] },
-      { id: 'VIEW_C', label: 'Floating Core', position: [4.2, 3.2, 5.2], target: [3.2, 2.2, 0.2] },
+      { id: 'DIRECTOR', label: 'Director', position: [0.1, 4.45, 11.4], target: [0.1, 1.95, 0.2] },
+      { id: 'VIEW_A', label: 'Clean Left', position: [-3.0, 2.9, 5.2], target: [-2.95, 1.9, 0.15] },
+      { id: 'VIEW_B', label: 'Amber Trailer', position: [0.95, 2.7, 4.8], target: [0.95, 1.9, 0.15] },
+      { id: 'VIEW_C', label: 'Floating Core', position: [3.5, 3.1, 5.2], target: [3.25, 2.3, 0.15] },
     ],
   },
 };

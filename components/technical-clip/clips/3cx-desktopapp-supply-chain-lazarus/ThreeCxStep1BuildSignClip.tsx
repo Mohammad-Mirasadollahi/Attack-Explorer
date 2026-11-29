@@ -12,46 +12,46 @@ const BEATS = [
   {
     id: 0,
     tag: '01',
-    title: 'Prior X_TRADER compromise pivots into the 3CX CI/CD build server',
+    title: 'Cascading X_TRADER compromise pivots into the 3CX Windows CI/CD build server',
     story:
-      'A compromised tool from an earlier vendor sneaks through the back wall of a cleanroom factory straight onto the main assembly conveyor.',
+      'A compromised tool from an earlier vendor sneaks through an upstream duct straight onto the 3CX factory assembly conveyor before signing.',
     technical:
-      'Lazarus pivots from a previously trojanized Trading Technologies X_TRADER binary onto 3CX build infrastructure (MITRE T1195.002).',
+      'Lazarus (UNC4736) pivots from a trojanized Trading Technologies X_TRADER binary onto 3CX Windows build infrastructure (MITRE T1195.002).',
   },
   {
     id: 1,
     tag: '02',
-    title: 'Two unsigned DLL modules are swapped inside the installer package before signing',
+    title: 'Clean ffmpeg.dll and d3dcompiler_47.dll are swapped for trojanized builds pre-signing',
     story:
-      'Before the quality press stamps the package, an intruder swaps two inner components inside the waiting casing for hollow decoys.',
+      'While the phone casing sits open on the belt, an overhead arm pulls out two clean parts and drops in a rigged brass gear and an oversized prism.',
     technical:
-      'Trojanized ffmpeg.dll (unsigned loader) and d3dcompiler_47.dll (encrypted blob carrier) replace clean builds inside v18.12.407.',
+      'Unsigned ffmpeg.dll (hijacked av_buffer_create export) and 4.4 MB d3dcompiler_47.dll (+0xFEEDFACE overlay) replace clean staging DLLs.',
   },
   {
     id: 2,
     tag: '03',
-    title: '3CX EV Authenticode press seals the tampered installer as genuinely signed',
+    title: 'Genuine 3CX EV Authenticode press signs the outer installer while inner ffmpeg.dll stays unsigned',
     story:
-      'The heavy gold factory hologram press descends and seals the outer box, making the rigged unit look indistinguishable from factory stock.',
+      'The official gold factory press stamps a 100% real hologram onto the outer box—passing routine signature checks while hiding the unsealed inner gear.',
     technical:
-      '3CXDesktopApp-18.12.407.msi receives a valid 3CX Ltd EV Authenticode certificate and ships through official auto-update channels.',
+      '3CXDesktopApp-18.12.407.msi receives a valid 3CX Ltd. EV Authenticode signature and ships via official auto-update to WKS-TRD-14.',
   },
   {
     id: 3,
     tag: '04',
-    title: 'Sysmon Event ID 7 exposes unsigned ffmpeg.dll inside a signed host binary',
+    title: 'Sysmon Event ID 11 & Event ID 7 expose unsigned ffmpeg.dll inside signed 3CXDesktopApp.exe',
     story:
-      'At the customer receiving desk, an inspection beam notices one internal gear lacks the factory gold seal even though the outer casing shines.',
+      'Inspecting the internal parts instead of trusting the outer hologram immediately catches the unsealed gear spinning inside a validly stamped phone.',
     technical:
-      'Sysmon EID 7 logs ImageLoaded=ffmpeg.dll (Signed=false) inside signed 3CXDesktopApp.exe (PID 7120) on WKS-TRD-14.',
+      'Sysmon EID 11 logs DLL creation in app-18.12.407\\ and EID 7 alerts on ImageLoaded=ffmpeg.dll (Signed=false) inside signed PID 7120.',
   },
 ];
 
 const CAMERAS = [
   { id: 'WIDE', transform: 'scale(1)' },
-  { id: 'CI/CD SWAP', transform: 'scale(1.25) translate(105px, -25px)' },
-  { id: 'EV SIGNING', transform: 'scale(1.28) translate(-95px, -30px)' },
-  { id: 'SYSMON 7', transform: 'scale(1.26) translate(-30px, -110px)' },
+  { id: 'DLL SWAP', transform: 'scale(1.26) translate(75px, -18px)' },
+  { id: 'EV PRESS', transform: 'scale(1.28) translate(-115px, -22px)' },
+  { id: 'SYSMON 11/7', transform: 'scale(1.24) translate(0px, -110px)' },
 ];
 
 export function ThreeCxStep1BuildSignClip() {
@@ -59,30 +59,35 @@ export function ThreeCxStep1BuildSignClip() {
     const q = (sel: string) => root.querySelectorAll(sel);
     const tl = gsap.timeline();
 
-    tl.set(q('.cx1-w1, .cx1-w2'), { strokeDasharray: 220, strokeDashoffset: 220 });
-    tl.set(q('.cx1-arm'), { y: -38 });
-    tl.set(q('.cx1-swap'), { opacity: 0.28 });
-    tl.set(q('.cx1-press'), { y: -34 });
-    tl.set(q('.cx1-seal'), { opacity: 0, scale: 0.72, transformOrigin: '140px 56px' });
-    tl.set(q('.cx1-bar'), { opacity: 0.25, y: 12 });
+    tl.set(q('.cx1-duct-flow'), { strokeDasharray: 260, strokeDashoffset: 260 });
+    tl.set(q('.cx1-belt-flow'), { strokeDasharray: 260, strokeDashoffset: 260 });
+    tl.set(q('.cx1-arm'), { y: -44 });
+    tl.set(q('.cx1-old-dlls'), { opacity: 1, y: 0 });
+    tl.set(q('.cx1-bad-dlls'), { opacity: 0.12, y: -24 });
+    tl.set(q('.cx1-press'), { y: -46 });
+    tl.set(q('.cx1-ev-envelope'), { opacity: 0.14, scale: 0.92, transformOrigin: '170px 115px' });
+    tl.set(q('.cx1-unsigned-alert'), { opacity: 0.25 });
+    tl.set(q('.cx1-audit-strip'), { opacity: 0.28, y: 12 });
 
     tl.addLabel('b0').call(() => setBeat(0), [], 'b0');
-    tl.to(q('.cx1-w1'), { strokeDashoffset: 0, duration: clipPace.travel, ease: 'none' }, 'b0');
+    tl.to(q('.cx1-duct-flow'), { strokeDashoffset: 0, duration: clipPace.travel, ease: 'none' }, 'b0');
     tl.to({}, { duration: clipPace.hold });
 
     tl.addLabel('b1').call(() => setBeat(1), [], 'b1');
-    tl.to(q('.cx1-arm'), { y: 0, duration: 0.6, ease: 'power2.inOut' }, 'b1');
-    tl.to(q('.cx1-swap'), { opacity: 1, duration: clipPace.teach, ease: 'power2.out' }, 'b1+=0.15');
+    tl.to(q('.cx1-arm'), { y: 0, duration: 0.65, ease: 'power2.inOut' }, 'b1');
+    tl.to(q('.cx1-old-dlls'), { opacity: 0.18, y: -26, duration: 0.85, ease: 'power2.in' }, 'b1+=0.2');
+    tl.to(q('.cx1-bad-dlls'), { opacity: 1, y: 0, duration: clipPace.teach, ease: 'back.out(1.4)' }, 'b1+=0.35');
     tl.to({}, { duration: clipPace.hold });
 
     tl.addLabel('b2').call(() => setBeat(2), [], 'b2');
-    tl.to(q('.cx1-w2'), { strokeDashoffset: 0, duration: 0.75, ease: 'none' }, 'b2');
-    tl.to(q('.cx1-press'), { y: 0, duration: 0.6, ease: 'bounce.out' }, 'b2+=0.25');
-    tl.to(q('.cx1-seal'), { opacity: 1, scale: 1, duration: clipPace.teach, ease: 'back.out(1.6)' }, 'b2+=0.55');
+    tl.to(q('.cx1-belt-flow'), { strokeDashoffset: 0, duration: 0.8, ease: 'none' }, 'b2');
+    tl.to(q('.cx1-press'), { y: 0, duration: 0.55, ease: 'bounce.out' }, 'b2+=0.25');
+    tl.to(q('.cx1-ev-envelope'), { opacity: 1, scale: 1, duration: clipPace.teach, ease: 'power2.out' }, 'b2+=0.55');
+    tl.to(q('.cx1-unsigned-alert'), { opacity: 1, duration: 0.6, ease: 'power2.out' }, 'b2+=0.9');
     tl.to({}, { duration: clipPace.hold });
 
     tl.addLabel('b3').call(() => setBeat(3), [], 'b3');
-    tl.to(q('.cx1-bar'), { opacity: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'b3');
+    tl.to(q('.cx1-audit-strip'), { opacity: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'b3');
     tl.to({}, { duration: clipPace.end });
     return tl;
   }, []);
@@ -100,16 +105,21 @@ export function ThreeCxStep1BuildSignClip() {
         viewBox="0 0 1200 640"
         className="block h-full w-full"
         role="img"
-        aria-label="X_TRADER pivot tampers with 3CX CI/CD build swapping ffmpeg.dll and d3dcompiler_47.dll prior to genuine EV Authenticode signing, caught by Sysmon Event ID 7"
+        aria-label="X_TRADER cascading breach pivots into 3CX CI/CD build staging, swaps unsigned ffmpeg.dll and oversized d3dcompiler_47.dll prior to genuine EV Authenticode signing, detected by Sysmon EID 11 and EID 7"
       >
         <defs>
-          <linearGradient id="cx1-steel" x1="0" y1="0" x2="0" y2="1">
+          <linearGradient id="cx1-panel" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#172336" />
+            <stop offset="100%" stopColor="#09101c" />
+          </linearGradient>
+          <linearGradient id="cx1-belt" x1="0" y1="0" x2="1" y2="0">
             <stop offset="0%" stopColor="#1e293b" />
-            <stop offset="100%" stopColor="#0b1220" />
+            <stop offset="50%" stopColor="#334155" />
+            <stop offset="100%" stopColor="#1e293b" />
           </linearGradient>
           <linearGradient id="cx1-gold" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stopColor="#fef08a" />
-            <stop offset="50%" stopColor="#eab308" />
+            <stop offset="55%" stopColor="#eab308" />
             <stop offset="100%" stopColor="#854d0e" />
           </linearGradient>
           <linearGradient id="cx1-crimson" x1="0" y1="0" x2="1" y2="0">
@@ -125,155 +135,249 @@ export function ThreeCxStep1BuildSignClip() {
         <FilmBackdrop prefix="cx1" />
 
         <text x="28" y="30" fill="#94a3b8" fontSize="12" fontFamily={FONT} letterSpacing="0.12em">
-          CASCADING SUPPLY CHAIN · CI/CD BUILD TAMPER · VALID EV AUTHENTICODE SIGNING
+          CI/CD CLEANROOM CONVEYOR · PRE-SIGNING DLL SWAP · VALID EV AUTHENTICODE ENVELOPE
         </text>
         <text x="1172" y="30" textAnchor="end" fill="#64748b" fontSize="12" fontFamily={FONT}>
-          X_TRADER → 3CXDesktopApp v18.12.407
+          UNC4736 · 3CXDesktopApp v18.12.407
         </text>
 
-        {/* Left Bay: Upstream X_TRADER Compromise */}
-        <rect x="38" y="102" width="268" height="368" rx="16" fill="url(#cx1-steel)" stroke="#f59e0b" strokeWidth="2.4" />
-        <rect x="54" y="114" width="236" height="34" rx="6" fill="#451a03" stroke="#f59e0b" strokeWidth="1.2" />
-        <text x="172" y="136" textAnchor="middle" fill="#fde68a" fontSize="12" fontWeight="700" fontFamily={FONT}>
-          UPSTREAM PIVOT · UNC4736
-        </text>
-        <rect x="56" y="172" width="232" height="122" rx="10" fill="#090f1a" stroke="#f59e0b" strokeWidth="1.8" />
-        <text x="172" y="204" textAnchor="middle" fill="#f8fafc" fontSize="13" fontWeight="700" fontFamily={FONT}>
-          X_TRADER Binary
-        </text>
-        <text x="172" y="230" textAnchor="middle" fill="#fde68a" fontSize="10.5" fontFamily={FONT}>
-          Trading Technologies Breach
-        </text>
-        <text x="172" y="256" textAnchor="middle" fill="#fca5a5" fontSize="10.2" fontFamily={FONT}>
-          Developer Host → Build VPN
-        </text>
-        <text x="172" y="278" textAnchor="middle" fill="#94a3b8" fontSize="9.8" fontFamily={FONT}>
-          Supply-Chain-of-Supply-Chains
-        </text>
-        <rect x="56" y="314" width="232" height="136" rx="10" fill="#0f172a" stroke="#475569" strokeWidth="1.6" />
-        <text x="172" y="346" textAnchor="middle" fill="#cbd5e1" fontSize="11.5" fontWeight="700" fontFamily={FONT}>
-          BUILD PIPELINE ENTRY
-        </text>
-        <text x="172" y="374" textAnchor="middle" fill="#94a3b8" fontSize="10" fontFamily={FONT}>
-          Reaches Windows Electron
-        </text>
-        <text x="172" y="398" textAnchor="middle" fill="#94a3b8" fontSize="10" fontFamily={FONT}>
-          staging directory prior to
-        </text>
-        <text x="172" y="422" textAnchor="middle" fill="#fde68a" fontSize="10.2" fontWeight="700" fontFamily={FONT}>
-          EV Authenticode release sign
-        </text>
+        {/* TOP-LEFT UPSTREAM BREACH DUCT (X_TRADER -> 3CX CI/CD) */}
+        <g transform="translate(36, 58)">
+          <rect x="0" y="0" width="236" height="122" rx="12" fill="url(#cx1-panel)" stroke="#f59e0b" strokeWidth="2.2" />
+          <rect x="0" y="0" width="236" height="28" rx="10" fill="#451a03" />
+          <text x="118" y="19" textAnchor="middle" fill="#fde68a" fontSize="11" fontWeight="800" fontFamily={FONT}>
+            UPSTREAM BREACH · X_TRADER
+          </text>
+          <text x="118" y="54" textAnchor="middle" fill="#f8fafc" fontSize="12" fontWeight="700" fontFamily={FONT}>
+            Trading Technologies MSI
+          </text>
+          <text className="clip-label" x="118" y="78" textAnchor="middle" fill="#fca5a5" fontSize="10.2" fontFamily={FONT}>
+            Employee Host → Build VPN
+          </text>
+          <text className="clip-label" x="118" y="102" textAnchor="middle" fill="#94a3b8" fontSize="9.8" fontFamily={FONT}>
+            Cascading Supply-Chain Pivot
+          </text>
+        </g>
 
-        {/* Connector Tube 1 */}
-        <line x1="308" y1="226" x2="366" y2="226" stroke="#334155" strokeWidth="10" strokeLinecap="round" />
-        <line className="cx1-w1" x1="310" y1="226" x2="364" y2="226" stroke="#f59e0b" strokeWidth="4.5" strokeDasharray="10 6" />
+        {/* Overhead Sabotage Duct Pipe connecting X_TRADER into CI/CD Staging Gantry */}
+        <path
+          d="M 272 118 L 474 118 L 474 156"
+          fill="none"
+          stroke="#334155"
+          strokeWidth="12"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          className="cx1-duct-flow"
+          d="M 272 118 L 474 118 L 474 156"
+          fill="none"
+          stroke="#f43f5e"
+          strokeWidth="4.5"
+          strokeDasharray="10 6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
 
-        {/* Center Bay: Cleanroom Robotic Arm Swapping 2 DLLs */}
-        <rect x="368" y="102" width="404" height="368" rx="16" fill="url(#cx1-steel)" stroke="#38bdf8" strokeWidth="2.4" />
-        <rect x="384" y="114" width="372" height="34" rx="6" fill="#082f49" stroke="#38bdf8" strokeWidth="1.2" />
-        <text x="570" y="136" textAnchor="middle" fill="#7dd3fc" fontSize="12" fontWeight="700" fontFamily={FONT}>
-          3CX CI/CD STAGING · PRE-SIGNING SWAP
-        </text>
+        {/* FULL-WIDTH HORIZONTAL ASSEMBLY CONVEYOR DECK */}
+        <g transform="translate(36, 444)">
+          <rect x="0" y="0" width="1128" height="36" rx="18" fill="url(#cx1-belt)" stroke="#64748b" strokeWidth="2" />
+          {[24, 58, 1070, 1104].map((cx) => (
+            <circle key={cx} cx={cx} cy="18" r="9" fill="#0f172a" stroke="#94a3b8" strokeWidth="2" />
+          ))}
+          <rect x="96" y="6" width="936" height="24" rx="12" fill="#09101c" stroke="#334155" strokeWidth="1.2" />
+          <text x="564" y="22" textAnchor="middle" fill="#cbd5e1" fontSize="10.5" fontWeight="700" fontFamily={FONT} letterSpacing="0.14em">
+            WINDOWS ELECTRON RELEASE PIPELINE · %BUILD%\3CXDesktopApp\app-18.12.407\
+          </text>
+        </g>
 
-        {/* Robotic Sabotage Arm Descending */}
-        <g transform="translate(534, 154)">
+        {/* LEFT-CENTER: OPEN PRE-SIGNING BUILD CRATE + OVERHEAD SABOTAGE ARM */}
+        <g transform="translate(296, 152)">
+          {/* Robotic Sabotage Gantry Arm */}
           <g className="cx1-arm">
-            <rect x="28" y="0" width="16" height="38" rx="4" fill="#475569" stroke="#94a3b8" />
-            <rect x="4" y="34" width="64" height="16" rx="5" fill="url(#cx1-crimson)" stroke="#fecdd3" strokeWidth="1.4" />
+            <rect x="164" y="0" width="28" height="44" rx="4" fill="#334155" stroke="#94a3b8" strokeWidth="1.5" />
+            <rect x="132" y="40" width="92" height="18" rx="5" fill="url(#cx1-crimson)" stroke="#fecdd3" strokeWidth="1.5" />
+            <rect x="142" y="58" width="10" height="16" rx="2" fill="#cbd5e1" />
+            <rect x="204" y="58" width="10" height="16" rx="2" fill="#cbd5e1" />
           </g>
         </g>
 
-        <g transform="translate(392, 212)">
-          <g className="cx1-swap">
-            <rect x="0" y="0" width="356" height="104" rx="10" fill="#450a0a" stroke="#ef4444" strokeWidth="2" />
-            <text x="178" y="28" textAnchor="middle" fill="#fecaca" fontSize="12.5" fontWeight="700" fontFamily={FONT}>
-              ffmpeg.dll  [UNSIGNED SIDELOAD PROXY]
+        {/* Staging Package Crate Sitting Directly on Conveyor */}
+        <g transform="translate(262, 222)">
+          <rect x="0" y="0" width="424" height="218" rx="14" fill="url(#cx1-panel)" stroke="#38bdf8" strokeWidth="2.2" />
+          <rect x="0" y="0" width="424" height="30" rx="12" fill="#082f49" />
+          <text x="212" y="20" textAnchor="middle" fill="#7dd3fc" fontSize="11.5" fontWeight="800" fontFamily={FONT}>
+            STAGING PACKAGE · UNSEALED BUILD WORKSPACE
+          </text>
+
+          {/* Clean Stock DLLs Ejected Upward */}
+          <g className="cx1-old-dlls">
+            <rect x="18" y="42" width="186" height="40" rx="6" fill="#052e16" stroke="#22c55e" strokeDasharray="4 3" />
+            <text x="111" y="66" textAnchor="middle" fill="#86efac" fontSize="10.2" fontFamily={FONT}>
+              Stock ffmpeg.dll [REPLACED]
             </text>
-            <text x="178" y="54" textAnchor="middle" fill="#fde68a" fontSize="10.5" fontFamily={FONT}>
-              Swapped inside Electron app-18.12.407/
+            <rect x="220" y="42" width="186" height="40" rx="6" fill="#052e16" stroke="#22c55e" strokeDasharray="4 3" />
+            <text x="313" y="66" textAnchor="middle" fill="#86efac" fontSize="10.2" fontFamily={FONT}>
+              Stock d3dcompiler [REPLACED]
             </text>
-            <text x="178" y="80" textAnchor="middle" fill="#fca5a5" fontSize="10" fontFamily={FONT}>
-              Triggers DllMain RC4 decryption on launch
+          </g>
+
+          {/* Trojanized Swapped DLLs Dropping Into Crate */}
+          <g className="cx1-bad-dlls">
+            <rect x="18" y="92" width="186" height="110" rx="9" fill="#450a0a" stroke="#ef4444" strokeWidth="2" />
+            <text x="111" y="116" textAnchor="middle" fill="#fecaca" fontSize="12" fontWeight="800" fontFamily={FONT}>
+              ffmpeg.dll
+            </text>
+            <text x="111" y="138" textAnchor="middle" fill="#fde68a" fontSize="10" fontWeight="700" fontFamily={FONT}>
+              Signed = FALSE
+            </text>
+            <text className="clip-label" x="111" y="160" textAnchor="middle" fill="#fca5a5" fontSize="9.8" fontFamily={FONT}>
+              Hijacked Export:
+            </text>
+            <text x="111" y="182" textAnchor="middle" fill="#ffffff" fontSize="10.4" fontWeight="700" fontFamily={FONT}>
+              av_buffer_create
             </text>
 
-            <rect x="0" y="122" width="356" height="114" rx="10" fill="#451a03" stroke="#f59e0b" strokeWidth="2" />
-            <text x="178" y="152" textAnchor="middle" fill="#fef08a" fontSize="12.5" fontWeight="700" fontFamily={FONT}>
-              d3dcompiler_47.dll  [4.4 MB CARRIER]
+            <rect x="220" y="92" width="186" height="110" rx="9" fill="#451a03" stroke="#f59e0b" strokeWidth="2" />
+            <text x="313" y="116" textAnchor="middle" fill="#fef08a" fontSize="12" fontWeight="800" fontFamily={FONT}>
+              d3dcompiler_47.dll
             </text>
-            <text x="178" y="178" textAnchor="middle" fill="#fcd34d" fontSize="10.5" fontFamily={FONT}>
-              + 0xFEEDFACE Marker + 312 KB RC4 Blob
+            <text x="313" y="138" textAnchor="middle" fill="#fcd34d" fontSize="10" fontWeight="700" fontFamily={FONT}>
+              4.4 MB Oversized Blob
             </text>
-            <text x="178" y="204" textAnchor="middle" fill="#fde68a" fontSize="10" fontFamily={FONT}>
-              Appended cleanly past authentic PE sections
+            <text className="clip-label" x="313" y="160" textAnchor="middle" fill="#fde68a" fontSize="9.8" fontFamily={FONT}>
+              Appended Magic Marker:
+            </text>
+            <text x="313" y="182" textAnchor="middle" fill="#ffffff" fontSize="10.4" fontWeight="700" fontFamily={FONT}>
+              0xFEEDFACE + 312KB RC4
             </text>
           </g>
         </g>
 
-        {/* Connector Tube 2 */}
-        <line x1="774" y1="226" x2="832" y2="226" stroke="#334155" strokeWidth="10" strokeLinecap="round" />
-        <line className="cx1-w2" x1="776" y1="226" x2="830" y2="226" stroke="#eab308" strokeWidth="4.5" strokeDasharray="10 6" />
+        {/* Conveyor Transfer Beam from Staging Crate to EV Signing Press */}
+        <line x1="688" y1="336" x2="778" y2="336" stroke="#334155" strokeWidth="10" strokeLinecap="round" />
+        <line
+          className="cx1-belt-flow"
+          x1="690"
+          y1="336"
+          x2="776"
+          y2="336"
+          stroke="#eab308"
+          strokeWidth="4.5"
+          strokeDasharray="10 6"
+        />
 
-        {/* Right Bay: Official Gold Hologram EV Signing Press */}
-        <rect x="834" y="102" width="328" height="368" rx="16" fill="url(#cx1-steel)" stroke="#eab308" strokeWidth="2.4" />
-        <g transform="translate(856, 120)">
+        {/* RIGHT: HYDRAULIC DIGICERT EV AUTHENTICODE PRESS + SIGNED OUTER ENVELOPE (WITH CUTAWAY X-RAY!) */}
+        <g transform="translate(808, 66)">
           <g className="cx1-press">
-            <rect x="0" y="0" width="284" height="86" rx="10" fill="url(#cx1-gold)" stroke="#fef9c3" strokeWidth="2" />
-            <rect x="10" y="10" width="264" height="66" rx="6" fill="#451a03" />
-            <text x="142" y="36" textAnchor="middle" fill="#fef3c7" fontSize="12.5" fontWeight="800" fontFamily={FONT}>
+            {/* Press hydraulic cylinder + brass stamping die */}
+            <rect x="132" y="0" width="60" height="34" rx="4" fill="#475569" stroke="#cbd5e1" strokeWidth="1.5" />
+            <rect x="16" y="30" width="292" height="72" rx="10" fill="url(#cx1-gold)" stroke="#fef9c3" strokeWidth="2.2" />
+            <rect x="26" y="40" width="272" height="52" rx="6" fill="#451a03" />
+            <text x="162" y="62" textAnchor="middle" fill="#fef3c7" fontSize="12.5" fontWeight="800" fontFamily={FONT}>
               3CX EV AUTHENTICODE PRESS
             </text>
-            <text x="142" y="58" textAnchor="middle" fill="#fde68a" fontSize="10.2" fontFamily={FONT}>
-              Genuine DigiCert EV Certificate
+            <text x="162" y="81" textAnchor="middle" fill="#fde68a" fontSize="10" fontFamily={FONT}>
+              DigiCert EV Cert · Signs Outer Binary Only
             </text>
           </g>
         </g>
 
-        <g transform="translate(856, 224)">
-          <g className="cx1-seal">
-            <rect x="0" y="0" width="284" height="128" rx="12" fill="#052e16" stroke="#22c55e" strokeWidth="2.2" />
-            <circle cx="44" cy="48" r="24" fill="url(#cx1-emerald)" stroke="#d1fae5" strokeWidth="2" />
-            <text x="44" y="53" textAnchor="middle" fill="#052e16" fontSize="13" fontWeight="800" fontFamily={FONT}>
+        {/* Signed Release Artifact with Cutaway Interior Revealing Unsigned Inner DLL */}
+        <g transform="translate(780, 198)">
+          <g className="cx1-ev-envelope">
+            <rect x="0" y="0" width="382" height="242" rx="14" fill="#052e16" stroke="#22c55e" strokeWidth="2.8" />
+            {/* Gold-Emerald Hologram Seal Emblem */}
+            <circle cx="48" cy="48" r="28" fill="url(#cx1-emerald)" stroke="#fef08a" strokeWidth="3" />
+            <text x="48" y="46" textAnchor="middle" fill="#052e16" fontSize="12" fontWeight="900" fontFamily={FONT}>
               EV
             </text>
-            <text x="174" y="38" textAnchor="middle" fill="#86efac" fontSize="11.5" fontWeight="700" fontFamily={FONT}>
-              SIGNED = TRUE (3CX LTD)
+            <text x="48" y="60" textAnchor="middle" fill="#052e16" fontSize="8.5" fontWeight="800" fontFamily={FONT}>
+              VALID
             </text>
-            <text x="174" y="60" textAnchor="middle" fill="#f8fafc" fontSize="10.2" fontFamily={FONT}>
+
+            <text x="90" y="38" fill="#86efac" fontSize="12.5" fontWeight="800" fontFamily={FONT}>
               3CXDesktopApp-18.12.407.msi
             </text>
-            <text x="142" y="94" textAnchor="middle" fill="#fde68a" fontSize="10.2" fontFamily={FONT}>
-              Shipped via Official CDN Auto-Update
+            <text x="90" y="58" fill="#f8fafc" fontSize="10" fontFamily={FONT}>
+              Outer Authenticode: SIGNED = TRUE (3CX Ltd.)
             </text>
-            <text x="142" y="114" textAnchor="middle" fill="#fca5a5" fontSize="10" fontFamily={FONT}>
-              Outer MSI valid · Inner ffmpeg unsigned
+            <text className="clip-label" x="90" y="76" fill="#bbf7d0" fontSize="9.4" fontFamily={FONT}>
+              Official CDN → WKS-TRD-14 (10.10.8.41)
             </text>
+
+            {/* Cutaway X-Ray Window Inside Validly Signed Package */}
+            <g className="cutaway-guts">
+              <rect x="18" y="96" width="346" height="128" rx="10" fill="#09101c" stroke="#f43f5e" strokeWidth="2" strokeDasharray="6 4" />
+              <text x="34" y="118" fill="#fda4af" fontSize="10.5" fontWeight="800" fontFamily={FONT}>
+                CUTAWAY X-RAY · INSIDE SIGNED INSTALLER
+              </text>
+              <g className="cx1-unsigned-alert">
+                <rect x="32" y="130" width="318" height="36" rx="6" fill="#450a0a" stroke="#ef4444" strokeWidth="1.5" />
+                <text x="44" y="152" fill="#fecaca" fontSize="10.4" fontWeight="700" fontFamily={FONT}>
+                  ffmpeg.dll
+                </text>
+                <text x="338" y="152" textAnchor="end" fill="#fca5a5" fontSize="9.8" fontWeight="800" fontFamily={FONT}>
+                  [SIGNED = FALSE · UNSEALED]
+                </text>
+                <rect x="32" y="174" width="318" height="36" rx="6" fill="#451a03" stroke="#f59e0b" strokeWidth="1.5" />
+                <text x="44" y="196" fill="#fef08a" fontSize="10.2" fontWeight="700" fontFamily={FONT}>
+                  d3dcompiler_47.dll
+                </text>
+                <text x="338" y="196" textAnchor="end" fill="#fcd34d" fontSize="9.6" fontWeight="800" fontFamily={FONT}>
+                  [0xFEEDFACE · 4.4 MB]
+                </text>
+              </g>
+            </g>
           </g>
         </g>
 
-        <rect x="856" y="370" width="284" height="80" rx="10" fill="#0f172a" stroke="#64748b" />
-        <text x="998" y="400" textAnchor="middle" fill="#cbd5e1" fontSize="11" fontWeight="700" fontFamily={FONT}>
-          ENDPOINT DEPLOYMENT
-        </text>
-        <text x="998" y="426" textAnchor="middle" fill="#94a3b8" fontSize="10" fontFamily={FONT}>
-          WKS-TRD-14 (10.10.8.41) · PID 7120
-        </text>
+        {/* Left-Bottom Endpoint Target Card */}
+        <g transform="translate(36, 222)">
+          <rect x="0" y="0" width="204" height="218" rx="12" fill="url(#cx1-panel)" stroke="#475569" strokeWidth="1.8" />
+          <text x="102" y="30" textAnchor="middle" fill="#cbd5e1" fontSize="11.5" fontWeight="800" fontFamily={FONT}>
+            ENDPOINT INSTALL
+          </text>
+          <line x1="18" y1="44" x2="186" y2="44" stroke="#334155" />
+          <text x="18" y="72" fill="#7dd3fc" fontSize="10.5" fontWeight="700" fontFamily={FONT}>
+            Host: WKS-TRD-14
+          </text>
+          <text x="18" y="96" fill="#94a3b8" fontSize="10" fontFamily={FONT}>
+            IP: 10.10.8.41
+          </text>
+          <text x="18" y="120" fill="#94a3b8" fontSize="10" fontFamily={FONT}>
+            User: CORP\d.chen
+          </text>
+          <text x="18" y="144" fill="#86efac" fontSize="10" fontWeight="700" fontFamily={FONT}>
+            OS Gate: EV PASS
+          </text>
+          <text x="18" y="174" fill="#fca5a5" fontSize="9.8" fontFamily={FONT}>
+            userinit (1480) →
+          </text>
+          <text x="18" y="194" fill="#fca5a5" fontSize="9.8" fontFamily={FONT}>
+            explorer → 3CX (7120)
+          </text>
+        </g>
 
-        {/* Bottom Sysmon EID 7 Bar */}
-        <g transform="translate(88, 506)">
-          <g className="cx1-bar">
-            <rect x="0" y="0" width="1024" height="90" rx="12" fill="#2e1065" stroke="#a855f7" strokeWidth="2.4" />
-            <rect x="18" y="18" width="154" height="54" rx="8" fill="#581c87" stroke="#e9d5ff" strokeWidth="1.6" />
-            <text x="95" y="42" textAnchor="middle" fill="#f5d0fe" fontSize="12" fontWeight="700" fontFamily={FONT}>
-              SYSMON EID 7
+        {/* BOTTOM DUAL-DETECTION STRIP: SYSMON EID 11 + EID 7 */}
+        <g transform="translate(36, 502)">
+          <g className="cx1-audit-strip">
+            <rect x="0" y="0" width="1128" height="106" rx="12" fill="#2e1065" stroke="#a855f7" strokeWidth="2.2" />
+            <rect x="16" y="16" width="170" height="74" rx="8" fill="#581c87" stroke="#e9d5ff" strokeWidth="1.6" />
+            <text x="101" y="42" textAnchor="middle" fill="#f5d0fe" fontSize="12" fontWeight="800" fontFamily={FONT}>
+              SYSMON EID 11
             </text>
-            <text x="95" y="60" textAnchor="middle" fill="#fde68a" fontSize="10" fontFamily={FONT}>
-              IMAGE LOAD
+            <text x="101" y="64" textAnchor="middle" fill="#fde68a" fontSize="11.5" fontWeight="800" fontFamily={FONT}>
+              + EID 7 ALERT
             </text>
-            <text x="194" y="40" fill="#f5d0fe" fontSize="13.5" fontWeight="700" fontFamily={FONT}>
-              SYSMON EID 7 WITNESS: Signed 3CXDesktopApp.exe Loads Unsigned ffmpeg.dll
+            <text x="206" y="34" fill="#f5d0fe" fontSize="13.2" fontWeight="800" fontFamily={FONT}>
+              DEFENDER CATCH: Signed 3CXDesktopApp.exe (PID 7120) Loads Unsigned ffmpeg.dll
             </text>
-            <text x="194" y="66" fill="#fde68a" fontSize="11.5" fontFamily={FONT}>
-              Outer MSI passes Authenticode verification, but child DLL signature mismatch exposes the supply-chain swap
+            <text className="log-line" x="206" y="58" fill="#fde68a" fontSize="10.8" fontFamily={FONT}>
+              EID 11 FileCreate: %LOCALAPPDATA%\Programs\3CXDesktopApp\app-18.12.407\ffmpeg.dll + d3dcompiler_47.dll
+            </text>
+            <text className="log-line" x="206" y="82" fill="#fca5a5" fontSize="10.8" fontFamily={FONT}>
+              EID 7 ImageLoad: Image=3CXDesktopApp.exe (Signed=true) | ImageLoaded=ffmpeg.dll (Signed=false)
             </text>
           </g>
         </g>

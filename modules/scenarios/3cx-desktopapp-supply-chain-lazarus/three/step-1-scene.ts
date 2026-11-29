@@ -3,123 +3,137 @@ import type { AnimeMaterialLibrary } from '@/components/three/anime-toon-materia
 import type { BespokeSection3DScene } from '@/modules/scenarios/process-hollowing/three/step-scene-builders';
 import { evaluateThreeCxStep1State } from '../choreography';
 import {
+  animateConveyorSlats,
   buildCleanroomEnvironment,
+  buildConveyorAssembly,
   buildHologramPressMachine,
+  buildQualityInspectorStation,
+  buildSabotageArmAssembly,
   buildVoipPhoneUnit,
   createCleanroomPbrPalette,
   createCleanroomPlaque,
-  createContactShadow,
   disposeStepScene,
 } from './pbr-cleanroom-assets';
 
 export function buildThreeCxStep1Scene(
-  _materials?: AnimeMaterialLibrary,
-  _isSoftwareGl = false
+  _materials: AnimeMaterialLibrary,
+  isSoftwareGl: boolean
 ): BespokeSection3DScene {
   const root = new THREE.Group();
   const textures: THREE.Texture[] = [];
-  const palette = createCleanroomPbrPalette(textures);
+  const palette = createCleanroomPbrPalette(textures, isSoftwareGl);
 
-  root.add(buildCleanroomEnvironment(palette, textures, 15.0, 10.5));
-
-  const belt = new THREE.Mesh(
-    new THREE.BoxGeometry(11.4, 0.72, 2.0),
-    palette.conveyorSteelMat
+  root.add(
+    buildCleanroomEnvironment(
+      palette,
+      textures,
+      16.6,
+      10.8,
+      'STEP #1 · PRE-SIGNING CLEANROOM TAMPER',
+      'X_TRADER PIVOT -> 3CX CI/CD EV SIGNING GATE',
+      '#f59e0b'
+    )
   );
-  belt.position.set(0, 0.36, 0.2);
-  belt.castShadow = true;
-  belt.receiveShadow = true;
-  root.add(belt);
-  root.add(createContactShadow(5.8, 1.2, textures, 0.38));
 
-  // Upstream covert robotic sabotage arm (left)
-  const armPivot = new THREE.Group();
-  armPivot.position.set(-3.4, 4.4, 0.2);
-  const armShaft = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.14, 0.16, 2.0, 14),
-    palette.darkChassisMat
-  );
-  armShaft.position.y = -1.0;
-  armPivot.add(armShaft);
-  const armHead = new THREE.Mesh(
-    new THREE.BoxGeometry(0.7, 0.24, 0.5),
-    palette.crimsonMetalMat
-  );
-  armHead.position.y = -2.05;
-  armPivot.add(armHead);
-  root.add(armPivot);
+  // Full-length motorized cleanroom assembly conveyor
+  const conveyor = buildConveyorAssembly(palette, textures, 12.2, 0.0, 0.25);
+  root.add(conveyor.group);
 
-  const armPlaque = createCleanroomPlaque('PRE-SIGNING TAMPER', 'FFMPEG + D3DCOMPILER SWAP', '#e11d48', textures, 2.4, 0.56);
-  armPlaque.position.set(-3.4, 4.45, -1.8);
-  root.add(armPlaque);
+  // Left (x = -3.8): Covert upstream X_TRADER chute & robotic sabotage arm
+  const sabotageArm = buildSabotageArmAssembly(palette, textures);
+  sabotageArm.group.position.set(-3.8, 4.6, 0.25);
+  root.add(sabotageArm.group);
 
-  // Center: Official Gold Hologram EV Press
+  // Center (x = 0.0): Official 3CX Ltd. EV Authenticode Gold Hologram Press
   const press = buildHologramPressMachine(palette, textures);
-  press.group.position.set(0.2, 0.72, 0.15);
+  press.group.position.set(0.0, 0.74, 0.22);
   root.add(press.group);
 
-  // Right: Quality Inspector Scanner Arch
-  const gateGroup = new THREE.Group();
-  gateGroup.position.set(3.6, 0.72, 0.2);
-  const rearPost = new THREE.Mesh(
-    new THREE.BoxGeometry(0.26, 2.5, 0.26),
-    palette.conveyorSteelMat
-  );
-  rearPost.position.set(0, 1.25, -0.82);
-  gateGroup.add(rearPost);
-  const scannerBar = new THREE.Mesh(
-    new THREE.BoxGeometry(0.65, 0.2, 1.6),
-    palette.emeraldSealMat
-  );
-  scannerBar.position.set(0, 2.45, -0.05);
-  gateGroup.add(scannerBar);
-  const scanBeam = new THREE.Mesh(
-    new THREE.BoxGeometry(0.08, 2.1, 1.25),
-    palette.emeraldSealMat
-  );
-  scanBeam.position.set(0, 1.35, 0.05);
-  gateGroup.add(scanBeam);
-  root.add(gateGroup);
+  // Right (x = 3.35): Cleanroom Quality Inspector with green laser scanner wand
+  const inspector = buildQualityInspectorStation(palette, textures);
+  inspector.group.position.set(3.35, 0.0, -1.35);
+  inspector.group.rotation.y = -0.22;
+  root.add(inspector.group);
 
-  const gatePlaque = createCleanroomPlaque('AUTHENTICODE GATE', 'SIGNED = TRUE · WAVED PAST', '#10b981', textures, 2.4, 0.56);
-  gatePlaque.position.set(3.6, 4.15, -1.8);
-  root.add(gatePlaque);
+  // Rear-left Sysmon forensic telemetry plaque showing how defenders catch unsigned ffmpeg.dll
+  const sysmonPlaque = createCleanroomPlaque(
+    'SYSMON EID 11 + EID 7',
+    'UNSIGNED ffmpeg.dll IN SIGNED 3CX',
+    '#e11d48',
+    textures,
+    3.4,
+    0.64
+  );
+  sysmonPlaque.position.set(-4.15, 4.35, -4.86);
+  root.add(sysmonPlaque);
 
+  // Hero VoIP desktop telephone traveling along conveyor: -3.8 -> 0.0 (press) -> +3.35 (inspector)
   const phone = buildVoipPhoneUnit(palette, textures);
-  phone.group.position.set(-3.4, 0.74, 0.2);
+  phone.group.position.set(-3.8, 0.74, 0.25);
+  phone.hoverRadio.visible = false;
+  phone.cipherRibbon.visible = false;
   root.add(phone.group);
 
   const primaryAnchor = new THREE.Object3D();
-  primaryAnchor.position.set(-3.4, 2.6, 0.2);
+  primaryAnchor.position.set(-3.8, 2.85, 0.9);
   root.add(primaryAnchor);
+
   const secondaryAnchor = new THREE.Object3D();
-  secondaryAnchor.position.set(0.2, 3.0, 0.2);
+  secondaryAnchor.position.set(0.0, 3.95, 0.9);
   root.add(secondaryAnchor);
 
   return {
     root,
-    defaultCameraPos: new THREE.Vector3(-0.4, 4.1, 9.8),
-    defaultCameraTarget: new THREE.Vector3(-0.2, 2.1, 0.1),
+    defaultCameraPos: new THREE.Vector3(0.0, 4.05, 11.2),
+    defaultCameraTarget: new THREE.Vector3(0.0, 2.05, 0.1),
     primaryAnchor,
     secondaryAnchor,
-    particleCenter: new THREE.Vector3(0, 2.1, 0.2),
+    particleCenter: new THREE.Vector3(0.0, 2.0, 0.2),
     update: (elapsedSec, _phaseIndex, _isDark, cutawayMode) => {
       const s = evaluateThreeCxStep1State(elapsedSec, cutawayMode);
-      armPivot.position.y = 4.4 - s.sabotageArmExtend * 1.35;
-      phone.group.position.x = -3.4 + s.phoneXProgress * 7.0;
-      phone.lidPivot.rotation.x = -s.cutawayOpen * 1.15;
-      phone.riggedGear.visible = s.riggedPartsSeated > 0.25;
+
+      animateConveyorSlats(conveyor, s.phoneXProgress);
+
+      // Phase 1: Sabotage arm lowers from upstream vent and releases rigged ffmpeg.dll + d3dcompiler_47.dll
+      sabotageArm.telescopingBoom.position.y = -0.36 - s.sabotageArmExtend * 1.1;
+      const spread = s.riggedPartsSeated > 0.35 ? 0.16 : 0;
+      sabotageArm.pincerLeft.position.x = -0.24 - spread;
+      sabotageArm.pincerRight.position.x = 0.24 + spread;
+      sabotageArm.carriedPayload.visible =
+        s.sabotageArmExtend > 0.05 && s.riggedPartsSeated < 0.45;
+
+      // Phone moves cleanly from tamper chute (-3.8) -> press die (0.0) -> inspector gate (+3.35)
+      phone.group.position.x = -3.8 + s.phoneXProgress * 7.15;
+      phone.lidPivot.rotation.x = -s.cutawayOpen * 1.18;
+      phone.interiorBay.visible = s.cutawayOpen > 0.06;
+      phone.riggedGear.visible = s.riggedPartsSeated > 0.2;
+      phone.amberCore.visible = s.riggedPartsSeated > 0.2;
       phone.hologramSeal.visible = s.hologramAuthentic;
-      phone.cipherRibbon.visible = false;
-      phone.hoverRadio.visible = false;
-      press.ramGroup.position.y = 2.45 - s.pressStampDown * 1.05;
-      scanBeam.visible = s.inspectorGreenPass > 0.05;
-      palette.emeraldSealMat.emissiveIntensity = 0.4 + s.inspectorGreenPass * 0.75;
+      phone.sealFlashRing.visible = s.pressStampDown > 0.25 || s.hologramAuthentic;
+      phone.sealFlashRing.scale.setScalar(
+        1 + Math.sin(elapsedSec * 5.5) * 0.12 + s.pressStampDown * 0.35
+      );
+
+      // Phase 2: Official EV Hologram Press stamps genuine 3CX Ltd. certificate
+      press.ramGroup.position.y = 2.48 - s.pressStampDown * 1.12;
+      press.statusLamp.scale.setScalar(1 + s.pressStampDown * 0.35);
+
+      // Phase 3: Quality Inspector scans genuine outer hologram with green laser fan and waves unit out
+      palette.emeraldSealMat.emissiveIntensity =
+        0.42 + s.inspectorGreenPass * 0.72;
+      inspector.laserFan.visible = s.inspectorGreenPass > 0.08;
+      inspector.scannerArmPivot.rotation.x = -s.inspectorGreenPass * 0.22;
+      inspector.waveArmPivot.rotation.z =
+        s.inspectorGreenPass > 0.2
+          ? Math.sin(elapsedSec * 6.5) * 0.38 + 0.58
+          : 0;
+      inspector.passLight.scale.setScalar(0.95 + s.inspectorGreenPass * 0.35);
+
       return {
-        glitchIntensity: s.sabotageArmExtend * 0.28,
-        magicDustIntensity: 0.2 + s.inspectorGreenPass * 0.25,
-        stasisIntensity: s.hologramAuthentic ? 0.3 : 0,
-        brakeReleaseBoost: s.pressStampDown * 0.35,
+        glitchIntensity: s.sabotageArmExtend * 0.26,
+        magicDustIntensity: 0.16 + s.pressStampDown * 0.3,
+        stasisIntensity: s.inspectorGreenPass * 0.28,
+        brakeReleaseBoost: s.pressStampDown * 0.25,
       };
     },
     dispose: () => disposeStepScene(root, textures),
