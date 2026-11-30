@@ -214,7 +214,7 @@ export const scenario: AttackScenario = {
       name: 'S7tgtopx.exe (SIMATIC STEP 7 Manager)',
       commandLine: 'C:\\Program Files\\Siemens\\Step7\\S7BIN\\S7tgtopx.exe',
       user: 'OTCORP\\eng_operator',
-      integrity: 'HIGH',
+      integrity: 'High',
       status: 'malicious',
       activeFromStage: 2,
       apiCalls: [
