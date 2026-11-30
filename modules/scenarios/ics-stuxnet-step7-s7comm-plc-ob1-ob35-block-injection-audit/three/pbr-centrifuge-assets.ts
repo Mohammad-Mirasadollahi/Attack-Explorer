@@ -413,12 +413,12 @@ export function createWorkshopPlaque(
     ctx.fillStyle = accentHex;
     ctx.fillRect(18, 18, 12, 156);
     ctx.fillStyle = '#f8fafc';
-    ctx.font = '800 40px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.font = '800 36px ui-monospace, SFMono-Regular, Menlo, monospace';
     ctx.textBaseline = 'middle';
-    ctx.fillText(title, 48, 68);
+    ctx.fillText(title, 48, 68, 692);
     ctx.fillStyle = '#cbd5e1';
-    ctx.font = '600 28px ui-monospace, SFMono-Regular, Menlo, monospace';
-    ctx.fillText(subtitle, 48, 128);
+    ctx.font = '600 24px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.fillText(subtitle, 48, 130, 692);
   }
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -461,15 +461,15 @@ export function createTelemetryScreen(
     ctx.fillStyle = '#040914';
     ctx.font = '800 30px ui-monospace, SFMono-Regular, Menlo, monospace';
     ctx.textBaseline = 'middle';
-    ctx.fillText(header, 22, 34);
+    ctx.fillText(header, 22, 34, 720);
     ctx.strokeStyle = accentHex;
     ctx.lineWidth = 4;
     ctx.strokeRect(4, 4, 760, 392);
 
-    ctx.font = '600 26px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.font = '600 25px ui-monospace, SFMono-Regular, Menlo, monospace';
     lines.slice(0, 5).forEach((line, idx) => {
       ctx.fillStyle = idx === 0 ? '#f8fafc' : '#cbd5e1';
-      ctx.fillText(line, 24, 114 + idx * 62);
+      ctx.fillText(line, 24, 114 + idx * 62, 720);
     });
   }
   const tex = new THREE.CanvasTexture(c);
@@ -531,15 +531,18 @@ export function buildCentrifugeHallEnvironment(
   rightWall.position.set(roomWidth / 2, 4.8, 0);
   env.add(rightWall);
 
-  // Industrial steel trusses + overhead high-bay lamps
-  for (const x of [-roomWidth * 0.34, 0, roomWidth * 0.34]) {
+  // Side steel structural columns kept clear of rear center banner
+  for (const x of [-roomWidth * 0.44, roomWidth * 0.44]) {
     const col = new THREE.Mesh(
       new THREE.BoxGeometry(0.42, 9.4, 0.48),
       palette.gunmetalMat
     );
     col.position.set(x, 4.7, -roomDepth / 2 + 0.24);
     env.add(col);
+  }
 
+  // Overhead high-bay lamps
+  for (const x of [-roomWidth * 0.34, 0, roomWidth * 0.34]) {
     const lampHousing = new THREE.Mesh(
       new THREE.BoxGeometry(2.8, 0.16, 0.42),
       palette.gunmetalMat
@@ -569,7 +572,7 @@ export function buildCentrifugeHallEnvironment(
     new THREE.BoxGeometry(6.45, 1.02, 0.14),
     palette.gunmetalMat
   );
-  bannerFrame.position.set(1.65, 5.72, -roomDepth / 2 + 0.12);
+  bannerFrame.position.set(1.65, 5.72, -roomDepth / 2 + 0.16);
   env.add(bannerFrame);
 
   const bannerPlaque = createWorkshopPlaque(
@@ -580,7 +583,7 @@ export function buildCentrifugeHallEnvironment(
     6.25,
     0.86
   );
-  bannerPlaque.position.set(1.65, 5.72, -roomDepth / 2 + 0.2);
+  bannerPlaque.position.set(1.65, 5.72, -roomDepth / 2 + 0.24);
   env.add(bannerPlaque);
 
   // Industrial floor lighting (3-point key + cool fill + rim)

@@ -102,7 +102,7 @@ export function buildStuxnetStep1Scene(
 
   // RIGHT: Kernel Driver Verification Gate with Stolen Realtek Brass Badges (mrxnet.sys / mrxcls.sys)
   const driverGate = new THREE.Group();
-  driverGate.position.set(4.1, 0, 0.25);
+  driverGate.position.set(3.75, 0, 0.25);
   driverGate.add(createContactShadow(1.65, 1.15, textures, 0.44));
 
   const gatePedestal = new THREE.Mesh(
@@ -167,13 +167,13 @@ export function buildStuxnetStep1Scene(
   root.add(primaryAnchor);
 
   const secondaryAnchor = new THREE.Object3D();
-  secondaryAnchor.position.set(4.1, 2.15, 0.25);
+  secondaryAnchor.position.set(3.75, 2.15, 0.25);
   root.add(secondaryAnchor);
 
   return {
     root,
-    defaultCameraPos: new THREE.Vector3(0.0, 4.35, 13.4),
-    defaultCameraTarget: new THREE.Vector3(-0.15, 1.95, 0.1),
+    defaultCameraPos: new THREE.Vector3(0.0, 4.5, 15.2),
+    defaultCameraTarget: new THREE.Vector3(-0.2, 1.95, 0.1),
     primaryAnchor,
     secondaryAnchor,
     particleCenter: new THREE.Vector3(0.0, 2.0, 0.2),

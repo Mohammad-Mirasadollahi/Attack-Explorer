@@ -245,7 +245,7 @@ export const STUXNET_SECTION_SCENES: Partial<
       },
     ],
     cameraPresets: [
-      { id: 'DIRECTOR', label: 'Director', position: [0.0, 4.35, 13.4], target: [-0.15, 1.95, 0.1] },
+      { id: 'DIRECTOR', label: 'Director', position: [0.0, 4.5, 15.2], target: [-0.2, 1.95, 0.1] },
       { id: 'VIEW_A', label: 'Air-Gap Door', position: [-5.8, 3.2, 6.2], target: [-4.6, 2.0, -0.2] },
       { id: 'VIEW_B', label: 'Console Slot', position: [-0.9, 2.9, 5.4], target: [-0.8, 1.9, 0.6] },
       { id: 'VIEW_C', label: 'Driver Arch', position: [4.2, 3.1, 6.2], target: [4.1, 2.0, 0.2] },
@@ -346,7 +346,7 @@ export const STUXNET_SECTION_SCENES: Partial<
       },
     ],
     cameraPresets: [
-      { id: 'DIRECTOR', label: 'Director', position: [0.2, 4.35, 13.4], target: [0.45, 1.95, 0.2] },
+      { id: 'DIRECTOR', label: 'Director', position: [0.1, 4.5, 15.2], target: [0.3, 1.95, 0.2] },
       { id: 'VIEW_A', label: 'Splice Bench', position: [0.35, 3.2, 5.8], target: [0.35, 1.9, 0.4] },
       { id: 'VIEW_B', label: 'Console Feed', position: [-4.6, 3.2, 6.2], target: [-4.6, 1.9, 0.5] },
       { id: 'VIEW_C', label: 'Audit Screen', position: [4.8, 3.4, 5.8], target: [4.9, 2.8, -1.4] },
@@ -548,7 +548,7 @@ export const STUXNET_SECTION_SCENES: Partial<
       },
     ],
     cameraPresets: [
-      { id: 'DIRECTOR', label: 'Director', position: [0.0, 4.55, 14.2], target: [-0.1, 2.25, 0.15] },
+      { id: 'DIRECTOR', label: 'Director', position: [0.0, 4.65, 15.8], target: [-0.1, 2.25, 0.15] },
       { id: 'VIEW_A', label: 'Rotor Stress', position: [-4.5, 3.3, 6.4], target: [-4.35, 2.4, 0.35] },
       { id: 'VIEW_B', label: 'Golden Binder', position: [-0.35, 2.9, 5.8], target: [-0.35, 1.8, 1.35] },
       { id: 'VIEW_C', label: 'Gauge Balcony', position: [4.2, 4.2, 6.2], target: [4.15, 2.9, -0.35] },
@@ -649,7 +649,7 @@ export const STUXNET_SECTION_SCENES: Partial<
       },
     ],
     cameraPresets: [
-      { id: 'DIRECTOR', label: 'Director', position: [0.0, 4.5, 14.2], target: [0.0, 2.05, 0.35] },
+      { id: 'DIRECTOR', label: 'Director', position: [0.0, 4.65, 16.0], target: [0.0, 2.05, 0.35] },
       { id: 'VIEW_A', label: 'Golden Baseline', position: [-4.4, 3.1, 5.8], target: [-4.35, 1.9, 0.45] },
       { id: 'VIEW_B', label: 'Tampered SRAM', position: [0.0, 3.2, 5.6], target: [0.0, 2.0, 0.45] },
       { id: 'VIEW_C', label: 'Host Shim', position: [4.4, 3.1, 5.8], target: [4.35, 1.9, 0.45] },

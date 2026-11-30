@@ -208,8 +208,8 @@ export function StuxnetStep2DllProxyClip() {
           <text x="32" y="344" fill="#f8fafc" fontFamily={FONT} fontSize="11.5" fontWeight="700">
             WHY ENGINEERS NEVER SAW THE INJECTION IN STEP 7:
           </text>
-          <text x="32" y="370" fill="#cbd5e1" fontFamily={FONT} fontSize="11">
-            Any infected workstation reads PLC blocks through the unsigned shim, which masks OB1/OB35.
+          <text x="32" y="370" fill="#cbd5e1" fontFamily={FONT} fontSize="10">
+            Infected workstations read PLC blocks via the unsigned shim, masking OB1 &amp; OB35.
           </text>
         </g>
 

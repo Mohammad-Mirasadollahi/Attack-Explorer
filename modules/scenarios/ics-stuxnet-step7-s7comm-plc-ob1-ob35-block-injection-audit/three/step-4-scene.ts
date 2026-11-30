@@ -67,7 +67,7 @@ export function buildStuxnetStep4Scene(
 
   // RIGHT: Elevated Operator Gauge Balcony showing calm 1,064 Hz green dial + spinning 21s tape reels
   const balcony = buildOperatorGaugeBalcony(palette, textures);
-  balcony.group.position.set(4.15, 0, -0.35);
+  balcony.group.position.set(3.85, 0, -0.35);
   balcony.group.rotation.y = -0.18;
   root.add(balcony.group);
 
@@ -89,7 +89,7 @@ export function buildStuxnetStep4Scene(
   root.add(auditScreen);
 
   const primaryAnchor = new THREE.Object3D();
-  primaryAnchor.position.set(4.15, 3.05, -0.35);
+  primaryAnchor.position.set(3.85, 3.05, -0.35);
   root.add(primaryAnchor);
 
   const secondaryAnchor = new THREE.Object3D();
@@ -98,7 +98,7 @@ export function buildStuxnetStep4Scene(
 
   return {
     root,
-    defaultCameraPos: new THREE.Vector3(0.0, 4.55, 14.2),
+    defaultCameraPos: new THREE.Vector3(0.0, 4.65, 15.8),
     defaultCameraTarget: new THREE.Vector3(-0.1, 2.25, 0.15),
     primaryAnchor,
     secondaryAnchor,

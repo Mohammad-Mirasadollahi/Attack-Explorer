@@ -159,7 +159,7 @@ export function buildStuxnetStep2Scene(
     3.5,
     1.78
   );
-  sysmonScreen.position.set(4.95, 2.92, -1.55);
+  sysmonScreen.position.set(4.85, 3.35, -1.55);
   sysmonScreen.rotation.y = -0.22;
   root.add(sysmonScreen);
 
@@ -168,13 +168,13 @@ export function buildStuxnetStep2Scene(
   root.add(primaryAnchor);
 
   const secondaryAnchor = new THREE.Object3D();
-  secondaryAnchor.position.set(4.95, 2.92, -1.55);
+  secondaryAnchor.position.set(4.85, 1.75, -1.2);
   root.add(secondaryAnchor);
 
   return {
     root,
-    defaultCameraPos: new THREE.Vector3(0.2, 4.35, 13.4),
-    defaultCameraTarget: new THREE.Vector3(0.45, 1.95, 0.2),
+    defaultCameraPos: new THREE.Vector3(0.1, 4.5, 15.2),
+    defaultCameraTarget: new THREE.Vector3(0.3, 1.95, 0.2),
     primaryAnchor,
     secondaryAnchor,
     particleCenter: new THREE.Vector3(0.35, 2.05, 0.4),

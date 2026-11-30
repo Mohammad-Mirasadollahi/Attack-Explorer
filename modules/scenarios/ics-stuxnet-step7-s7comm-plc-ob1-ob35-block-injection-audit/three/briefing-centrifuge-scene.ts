@@ -119,7 +119,7 @@ export function buildStuxnetBriefingPbrScene(
     3.55,
     1.78
   );
-  hallTelemetry.position.set(-4.35, 3.95, -4.45);
+  hallTelemetry.position.set(0.95, 4.0, -4.65);
   root.add(hallTelemetry);
 
   const primaryAnchor = new THREE.Object3D();

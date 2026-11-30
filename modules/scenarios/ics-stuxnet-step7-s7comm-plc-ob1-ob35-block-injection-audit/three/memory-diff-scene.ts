@@ -37,7 +37,7 @@ export function buildStuxnetMemoryDiffScene(
 
   // PEDESTAL 1 (LEFT): Clean Offline Golden STEP 7 Backup
   const leftPedestal = new THREE.Group();
-  leftPedestal.position.set(-4.35, 0, 0.45);
+  leftPedestal.position.set(-4.0, 0, 0.45);
   leftPedestal.add(createContactShadow(1.65, 1.25, textures, 0.44));
 
   const leftBase = new THREE.Mesh(
@@ -115,7 +115,7 @@ export function buildStuxnetMemoryDiffScene(
 
   // PEDESTAL 3 (RIGHT): Engineering Host Proxy Shim (s7otbxdx.dll -> s7otbxsx.dll)
   const rightPedestal = new THREE.Group();
-  rightPedestal.position.set(4.35, 0, 0.45);
+  rightPedestal.position.set(4.0, 0, 0.45);
   rightPedestal.add(createContactShadow(1.65, 1.25, textures, 0.44));
 
   const rightBase = new THREE.Mesh(
@@ -185,7 +185,7 @@ export function buildStuxnetMemoryDiffScene(
     4.25,
     1.85
   );
-  diffScreen.position.set(-2.25, 4.45, -3.55);
+  diffScreen.position.set(0.35, 4.35, -3.55);
   root.add(diffScreen);
 
   const primaryAnchor = new THREE.Object3D();
@@ -193,12 +193,12 @@ export function buildStuxnetMemoryDiffScene(
   root.add(primaryAnchor);
 
   const secondaryAnchor = new THREE.Object3D();
-  secondaryAnchor.position.set(4.35, 2.05, 0.45);
+  secondaryAnchor.position.set(4.0, 2.05, 0.45);
   root.add(secondaryAnchor);
 
   return {
     root,
-    defaultCameraPos: new THREE.Vector3(0.0, 4.5, 14.2),
+    defaultCameraPos: new THREE.Vector3(0.0, 4.65, 16.0),
     defaultCameraTarget: new THREE.Vector3(0.0, 2.05, 0.35),
     primaryAnchor,
     secondaryAnchor,
