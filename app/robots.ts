@@ -12,10 +12,20 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ['/api/'],
       },
       {
-        userAgent: ['GPTBot', 'Bytespider', 'CCBot'],
+        userAgent: [
+          'GPTBot',
+          'OAI-SearchBot',
+          'ClaudeBot',
+          'PerplexityBot',
+          'Google-Extended',
+          'Bytespider',
+          'CCBot',
+        ],
+        allow: '/',
         disallow: ['/api/'],
       },
     ],
     sitemap: `${baseUrl}/sitemap.xml`,
+    host: baseUrl,
   };
 }

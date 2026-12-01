@@ -1,29 +1,32 @@
 import type { MetadataRoute } from 'next';
 import { ATTACK_SCENARIOS } from '@/lib/attack-scenarios';
-import { resolveSiteUrl } from '@/lib/seo-metadata';
+import {
+  CANONICAL_CONTENT_LAST_MODIFIED,
+  resolveSiteUrl,
+} from '@/lib/seo-metadata';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = resolveSiteUrl();
-  const currentDate = new Date().toISOString();
+  const lastModified = `${CANONICAL_CONTENT_LAST_MODIFIED}T00:00:00.000Z`;
 
   const staticRoutes: MetadataRoute.Sitemap = [
     {
       url: baseUrl,
-      lastModified: currentDate,
-      changeFrequency: 'daily',
+      lastModified,
+      changeFrequency: 'weekly',
       priority: 1.0,
     },
     {
       url: `${baseUrl}/about`,
-      lastModified: currentDate,
+      lastModified,
       changeFrequency: 'monthly',
       priority: 0.7,
     },
     {
       url: `${baseUrl}/sources`,
-      lastModified: currentDate,
-      changeFrequency: 'monthly',
-      priority: 0.7,
+      lastModified,
+      changeFrequency: 'weekly',
+      priority: 0.8,
     },
   ];
 
@@ -31,9 +34,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const scenarioRoutes: MetadataRoute.Sitemap = ATTACK_SCENARIOS.map(
     (scenario) => ({
       url: `${baseUrl}/scenarios/${encodeURIComponent(scenario.id)}`,
-      lastModified: currentDate,
+      lastModified,
       changeFrequency: 'weekly',
-      priority: 0.8,
+      priority: 0.9,
     })
   );
 

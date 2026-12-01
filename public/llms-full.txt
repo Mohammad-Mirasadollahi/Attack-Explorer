@@ -1,6 +1,6 @@
 # Attack Explorer — Full Scenario & MITRE ATT&CK Encyclopedia (llms-full.txt)
 
-> Comprehensive machine-readable index of all 18 live bespoke cyber attack scenarios, forensic telemetry traces, CVEs, and authoritative primary sources in Attack Explorer (https://www.attackexplorer.com).
+> Comprehensive machine-readable index of all 19 live bespoke cyber attack scenarios, forensic telemetry traces, CVEs, and authoritative primary sources in Attack Explorer (https://www.attackexplorer.com).
 
 ## Creator & E-E-A-T Attribution
 - **Creator:** Mohammad Mirasadollahi (@M_Mirasadollahi)

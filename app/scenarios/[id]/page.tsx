@@ -7,8 +7,12 @@ import {
   LEGAL_COMPLIANCE_STATEMENT,
 } from '@/lib/attack-sources-and-legal';
 import {
+  AUTHOR_PROFILE,
   buildScenarioBreadcrumbs,
   buildScenarioJsonLd,
+  buildScenarioSeoDescription,
+  buildScenarioSeoTitle,
+  CANONICAL_CONTENT_LAST_MODIFIED,
   formatCategoryAnchorId,
   getRelatedClusterScenarios,
   resolveSiteUrl,
@@ -54,19 +58,37 @@ export async function generateMetadata({
   if (!scenario) {
     return {
       title: 'Scenario Not Found',
+      robots: {
+        index: false,
+        follow: true,
+      },
     };
   }
 
   const siteUrl = resolveSiteUrl();
   const mitreIds = Array.from(
     new Set(scenario.stages.map((st) => st.mitreTechniqueId))
-  ).join(', ');
-  const title = `${scenario.code}: ${scenario.name} (${mitreIds})`;
-  const description = `${scenario.shortSubtitle}. Interactive MITRE ATT&CK kill-chain simulation, Sysmon/SIEM telemetry, and DFIR forensic analysis across ${scenario.stages.length} stages.`;
+  );
+  const categoryLabel = formatAttackCategoryLabel(scenario.category);
+  const title = buildScenarioSeoTitle(scenario);
+  const description = buildScenarioSeoDescription(scenario);
+  const keywords = Array.from(
+    new Set([
+      scenario.code,
+      categoryLabel,
+      ...mitreIds,
+      'MITRE ATT&CK',
+      'DFIR',
+      'SIEM',
+      'Sysmon',
+    ])
+  );
 
   return {
     title,
     description,
+    keywords,
+    authors: [{ name: AUTHOR_PROFILE.name, url: AUTHOR_PROFILE.url }],
     alternates: {
       canonical: `/scenarios/${scenario.id}`,
     },
@@ -77,6 +99,11 @@ export async function generateMetadata({
       siteName: 'Attack Explorer',
       locale: 'en_US',
       type: 'article',
+      publishedTime: CANONICAL_CONTENT_LAST_MODIFIED,
+      modifiedTime: CANONICAL_CONTENT_LAST_MODIFIED,
+      authors: [`${siteUrl}/about`],
+      section: categoryLabel,
+      tags: keywords,
       images: [
         {
           url: '/og-image.png',
@@ -90,6 +117,8 @@ export async function generateMetadata({
       card: 'summary_large_image',
       title: `${title} | Attack Explorer`,
       description,
+      site: AUTHOR_PROFILE.handle,
+      creator: AUTHOR_PROFILE.handle,
       images: ['/og-image.png'],
     },
   };

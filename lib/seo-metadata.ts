@@ -9,6 +9,7 @@ import { getCuratedThreatIntel } from './threat-intel-service';
 
 import {
   AUTHOR_PROFILE,
+  buildGlobalSiteJsonLd,
   buildRootJsonLd,
   CANONICAL_CONTENT_LAST_MODIFIED,
   DEFAULT_SITE_URL,
@@ -18,12 +19,105 @@ import {
 
 export {
   AUTHOR_PROFILE,
+  buildGlobalSiteJsonLd,
   buildRootJsonLd,
   CANONICAL_CONTENT_LAST_MODIFIED,
   DEFAULT_SITE_URL,
   PLATFORM_FAQ_ITEMS,
   resolveSiteUrl,
 };
+
+const DANGLING_TRAILING_WORDS =
+  /\s+(?:to|of|in|for|via|by|with|on|at|from|the|a|an|and|or)$/i;
+
+function trimAtWordBoundary(text: string, maxLen: number): string {
+  const clean = text.replace(/\s+/g, ' ').trim();
+  if (clean.length <= maxLen) return clean;
+  const slice = clean.slice(0, maxLen + 1);
+  const lastSpace = slice.lastIndexOf(' ');
+  let cut =
+    lastSpace >= Math.floor(maxLen * 0.5)
+      ? slice.slice(0, lastSpace)
+      : clean.slice(0, maxLen);
+  let prev = '';
+  while (cut !== prev) {
+    prev = cut;
+    cut = cut
+      .replace(/[\s,;:–—&/-]+$/g, '')
+      .replace(DANGLING_TRAILING_WORDS, '')
+      .trim();
+  }
+  return cut;
+}
+
+/**
+ * Strips leading vendor-citation prefixes (e.g. "Elastic Security Labs & MSRC — ")
+ * while keeping attack-first names intact, then formats a concise SERP title
+ * so `<title>` with the ` | Attack Explorer` template fits cleanly within ~40–64 chars
+ * without mid-phrase cuts, dangling prepositions, or double parentheticals.
+ */
+export function buildScenarioSeoTitle(scenario: AttackScenario): string {
+  let coreName = scenario.name.replace(/\s+/g, ' ').trim();
+  const dashIdx = coreName.indexOf(' — ');
+  if (dashIdx > 0) {
+    const prefix = coreName.slice(0, dashIdx);
+    const remainder = coreName.slice(dashIdx + 3).trim();
+    if (remainder && (prefix.includes('&') || prefix.includes(','))) {
+      coreName = remainder;
+    }
+  }
+
+  const primaryCode = scenario.code.split('/')[0].trim();
+  const hasCodeOrCveAlready =
+    coreName.toLowerCase().includes(primaryCode.toLowerCase()) ||
+    /\(CVE-\d{4}-\d+\)/i.test(coreName);
+  const suffix = hasCodeOrCveAlready ? '' : ` (${primaryCode})`;
+  const maxCoreLen = Math.max(18, 46 - suffix.length);
+
+  let shortCore = coreName;
+  if (shortCore.length > maxCoreLen) {
+    const candidates = [
+      shortCore.indexOf(':'),
+      shortCore.indexOf(' — '),
+      shortCore.indexOf(' & '),
+      shortCore.indexOf(','),
+    ].filter((idx) => idx >= 10 && idx <= maxCoreLen);
+
+    if (candidates.length > 0) {
+      const bestSplit = Math.max(...candidates);
+      shortCore = shortCore.slice(0, bestSplit).trim();
+    } else {
+      shortCore = trimAtWordBoundary(shortCore, maxCoreLen);
+    }
+  }
+
+  return `${shortCore}${suffix}`;
+}
+
+/**
+ * Crafts a unique, SERP-safe 120–160 character meta description for a scenario page
+ * without mid-word truncation.
+ */
+export function buildScenarioSeoDescription(scenario: AttackScenario): string {
+  const subtitle = scenario.shortSubtitle.replace(/\s+/g, ' ').replace(/\.+$/, '').trim();
+  const suffixLong = `. Interactive ${scenario.stages.length}-stage MITRE ATT&CK, Sysmon/SIEM telemetry & DFIR simulation.`;
+  const suffixMed = `. Interactive ${scenario.stages.length}-stage MITRE ATT&CK & DFIR simulation.`;
+  const suffixShort = ` (${scenario.stages.length}-stage MITRE ATT&CK DFIR lab).`;
+
+  if (subtitle.length + suffixLong.length <= 160) {
+    return `${subtitle}${suffixLong}`;
+  }
+  if (subtitle.length + suffixMed.length <= 160) {
+    return `${subtitle}${suffixMed}`;
+  }
+  if (subtitle.length + suffixShort.length <= 160 && subtitle.length + suffixShort.length >= 120) {
+    return `${subtitle}${suffixShort}`;
+  }
+
+  const targetBudget = 160 - suffixShort.length;
+  const trimmed = trimAtWordBoundary(subtitle, targetBudget);
+  return `${trimmed}${suffixShort}`;
+}
 
 /**
  * Builds Schema.org ProfilePage + BreadcrumbList JSON-LD for /about.
@@ -38,7 +132,13 @@ export function buildAboutJsonLd(siteUrlInput?: string) {
         '@id': `${siteUrl}/about#profile`,
         url: `${siteUrl}/about`,
         name: `About ${AUTHOR_PROFILE.name} — Creator of Attack Explorer`,
+        description:
+          'Creator profile, verified social links, and defensive cybersecurity engineering methodology behind Attack Explorer.',
+        dateModified: CANONICAL_CONTENT_LAST_MODIFIED,
         inLanguage: 'en',
+        isPartOf: {
+          '@id': `${siteUrl}/#website`,
+        },
         mainEntity: {
           '@type': 'Person',
           '@id': `${siteUrl}/#author`,
@@ -85,9 +185,21 @@ export function buildSourcesJsonLd(siteUrlInput?: string) {
         name: 'Analytical Sources, Citations, Legal Compliance & Scenario Directory | Attack Explorer',
         description:
           'Authoritative cybersecurity threat intelligence sources, MITRE ATT&CK citations, synthetic telemetry compliance, and scenario directory for Attack Explorer.',
+        dateModified: CANONICAL_CONTENT_LAST_MODIFIED,
         inLanguage: 'en',
         isPartOf: {
-          '@id': `${siteUrl}/#webapp`,
+          '@id': `${siteUrl}/#website`,
+        },
+        mainEntity: {
+          '@type': 'ItemList',
+          name: 'Attack Explorer Live MITRE ATT&CK & DFIR Scenario Directory',
+          numberOfItems: ATTACK_SCENARIOS.length,
+          itemListElement: ATTACK_SCENARIOS.map((sc, idx) => ({
+            '@type': 'ListItem',
+            position: idx + 1,
+            name: `${sc.code}: ${sc.name}`,
+            url: `${siteUrl}/scenarios/${encodeURIComponent(sc.id)}`,
+          })),
         },
       },
       {
@@ -299,6 +411,10 @@ export function buildScenarioJsonLd(
         datePublished: CANONICAL_CONTENT_LAST_MODIFIED,
         dateModified: CANONICAL_CONTENT_LAST_MODIFIED,
         url: scenarioUrl,
+        mainEntityOfPage: {
+          '@type': 'WebPage',
+          '@id': scenarioUrl,
+        },
         inLanguage: 'en',
         proficiencyLevel: 'Expert',
         articleSection: categoryLabel,
@@ -308,14 +424,22 @@ export function buildScenarioJsonLd(
         },
         author: {
           '@type': 'Person',
+          '@id': `${siteUrl}/#author`,
           name: AUTHOR_PROFILE.name,
           url: `${siteUrl}/about`,
           sameAs: [...AUTHOR_PROFILE.sameAs],
         },
         publisher: {
           '@type': 'Organization',
+          '@id': `${siteUrl}/#organization`,
           name: 'Attack Explorer',
           url: siteUrl,
+          logo: {
+            '@type': 'ImageObject',
+            url: `${siteUrl}/icon-512.png`,
+            width: 512,
+            height: 512,
+          },
         },
         isPartOf: {
           '@id': `${siteUrl}/#webapp`,
@@ -337,6 +461,8 @@ export function buildScenarioJsonLd(
         '@id': `${scenarioUrl}#walkthrough`,
         name: `How to Analyze and Detect ${scenario.name} (${scenario.code})`,
         description: scenario.shortSubtitle,
+        image: `${siteUrl}/og-image.png`,
+        totalTime: 'PT10M',
         step: scenario.stages.map((st) => {
           const stageEvents = scenario.telemetry.filter(
             (ev) => ev.stageIndex === st.index
@@ -512,8 +638,8 @@ export function buildAgentMarkdownResponse(
     }
   }
 
-  // Default homepage / application summary markdown
-  const featuredScenarios = ATTACK_SCENARIOS.slice(0, 15)
+  // Default homepage / application summary markdown covering all live scenarios
+  const featuredScenarios = ATTACK_SCENARIOS
     .map(
       (sc) =>
         `- [${sc.code}: ${sc.name}](${siteUrl}/scenarios/${sc.id}) — ${sc.shortSubtitle} (${sc.stages.map((s) => s.mitreTechniqueId).join(', ')})`

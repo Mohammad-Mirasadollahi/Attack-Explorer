@@ -7,29 +7,14 @@ import {
 } from '@/lib/attack-sources-and-legal';
 import { AUTHOR_PROFILE, PLATFORM_FAQ_ITEMS } from '@/lib/seo-root-metadata';
 
-const FEATURED_SCENARIO_IDS = [
-  'process-hollowing',
-  'ransomware-shadow-wipe',
-  'pikered-clr-profiler-trusted-binary-loader-chain',
-  'jeffreyappel-artex-llm-multi-agent-machine-speed-defender-xdr',
-  'alphv-blackcat-sphynx-rust-impacket-exmatter',
-  'rspack-solana-web3js-npm-supply-chain-2024',
-  'log4shell-dfir',
-  'ad-kerberoasting',
-  'dns-tunneling-exfil',
-  'amsi-reflective-dll',
-];
-
 /**
  * Server-rendered semantic HTML documentation, E-E-A-T trust links, privacy/responsible-use
- * statement, and scenario directory for search engines and AI agents (Modules 01, 03, 06).
- * Uses minimal DOM nodes while providing high-signal human-readable prose to balance
- * telemetry code tokens (`<code>`) and satisfy crawlable E-E-A-T link requirements.
+ * statement, and complete live scenario directory for search engines and AI agents
+ * (Modules 01, 03, 06). Ensures every published scenario has a 1-click crawlable internal
+ * link directly from the homepage without retired or broken slugs.
  */
 export function SeoSemanticDocumentation() {
-  const featuredScenarios = SCENARIO_CATALOG.filter((s) =>
-    FEATURED_SCENARIO_IDS.includes(s.id)
-  );
+  const featuredScenarios = SCENARIO_CATALOG;
 
   return (
     <section

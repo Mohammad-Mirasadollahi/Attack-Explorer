@@ -6,7 +6,10 @@ import {
   DESKTOP_LAYOUT_WIDTH,
   LAYOUT_MODE_STORAGE_KEY,
 } from '@/lib/layout-preference';
-import { buildRootJsonLd, resolveSiteUrl } from '@/lib/seo-root-metadata';
+import {
+  buildGlobalSiteJsonLd,
+  resolveSiteUrl,
+} from '@/lib/seo-root-metadata';
 import { ChunkRecoveryGuard } from '@/components/ChunkRecoveryGuard';
 
 const jakartaSans = Plus_Jakarta_Sans({
@@ -35,7 +38,7 @@ try {
 export const metadata: Metadata = {
   metadataBase: metadataBaseUrl,
   title: {
-    default: 'Attack Explorer — Visual Cyber Attack, Log & Malware Analyzer',
+    default: 'Attack Explorer — Cyber Attack & MITRE ATT&CK Simulator',
     template: '%s | Attack Explorer',
   },
   description:
@@ -75,7 +78,7 @@ export const metadata: Metadata = {
     apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
   },
   openGraph: {
-    title: 'Attack Explorer — Visual Cyber Attack, Log & Malware Analyzer',
+    title: 'Attack Explorer — Cyber Attack & MITRE ATT&CK Simulator',
     description:
       'An interactive step-by-step visual simulator and analyzer for cyber attacks, SIEM/Sysmon log analysis, and malware behavioral execution mapped to MITRE ATT&CK.',
     url: siteUrl,
@@ -93,9 +96,10 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Attack Explorer — Visual Cyber Attack, Log & Malware Analyzer',
+    title: 'Attack Explorer — Cyber Attack & MITRE ATT&CK Simulator',
     description:
       'An interactive step-by-step visual simulator and analyzer for cyber attacks, SIEM/Sysmon log analysis, and malware behavioral execution mapped to MITRE ATT&CK.',
+    site: '@M_Mirasadollahi',
     creator: '@M_Mirasadollahi',
     images: ['/og-image.png'],
   },
@@ -175,7 +179,7 @@ const LAYOUT_BOOTSTRAP_SCRIPT = `
 })();
 `;
 
-const ROOT_JSON_LD = JSON.stringify(buildRootJsonLd(siteUrl));
+const GLOBAL_SITE_JSON_LD = JSON.stringify(buildGlobalSiteJsonLd(siteUrl));
 
 export default function RootLayout({
   children,
@@ -194,7 +198,7 @@ export default function RootLayout({
         />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: ROOT_JSON_LD }}
+          dangerouslySetInnerHTML={{ __html: GLOBAL_SITE_JSON_LD }}
         />
       </head>
       <body

@@ -14,34 +14,39 @@ const siteUrl = resolveSiteUrl();
 export const dynamic = 'force-static';
 
 export const metadata: Metadata = {
-  title: 'About the Creator — Mohammad Mirasadollahi',
+  title: 'About Mohammad Mirasadollahi',
   description:
-    'Learn about Mohammad Mirasadollahi (@M_Mirasadollahi), creator of Attack Explorer, and the defensive cybersecurity engineering methodology behind the MITRE ATT&CK simulator.',
+    'Meet Mohammad Mirasadollahi (@M_Mirasadollahi), creator of Attack Explorer, and explore the defensive MITRE ATT&CK and DFIR methodology.',
   alternates: {
     canonical: '/about',
   },
   openGraph: {
-    title: 'About Attack Explorer & Creator Mohammad Mirasadollahi',
+    title: 'About Mohammad Mirasadollahi | Attack Explorer',
     description:
-      'Creator profile, defensive cybersecurity engineering methodology, and contact links for Attack Explorer.',
+      'Meet Mohammad Mirasadollahi (@M_Mirasadollahi), creator of Attack Explorer, and explore the defensive MITRE ATT&CK and DFIR methodology.',
     url: `${siteUrl}/about`,
     siteName: 'Attack Explorer',
     locale: 'en_US',
     type: 'profile',
+    firstName: 'Mohammad',
+    lastName: 'Mirasadollahi',
+    username: 'M_Mirasadollahi',
     images: [
       {
         url: '/og-image.png',
         width: 1600,
         height: 900,
-        alt: 'Attack Explorer — Visual Cyber Attack, Log & Malware Analyzer',
+        alt: 'Attack Explorer — Cyber Attack & MITRE ATT&CK Simulator',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'About Attack Explorer & Creator Mohammad Mirasadollahi',
+    title: 'About Mohammad Mirasadollahi | Attack Explorer',
     description:
-      'Creator profile, defensive cybersecurity engineering methodology, and contact links for Attack Explorer.',
+      'Meet Mohammad Mirasadollahi (@M_Mirasadollahi), creator of Attack Explorer, and explore the defensive MITRE ATT&CK and DFIR methodology.',
+    site: AUTHOR_PROFILE.handle,
+    creator: AUTHOR_PROFILE.handle,
     images: ['/og-image.png'],
   },
 };

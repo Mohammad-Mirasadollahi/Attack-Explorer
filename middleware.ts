@@ -19,7 +19,14 @@ export function middleware(request: NextRequest) {
     return NextResponse.rewrite(rewriteUrl);
   }
 
-  return NextResponse.next();
+  const response = NextResponse.next();
+  const existingVary = response.headers.get('Vary');
+  if (!existingVary) {
+    response.headers.set('Vary', 'Accept');
+  } else if (!existingVary.toLowerCase().includes('accept')) {
+    response.headers.set('Vary', `${existingVary}, Accept`);
+  }
+  return response;
 }
 
 export const config = {

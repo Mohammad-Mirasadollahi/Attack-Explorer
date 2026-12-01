@@ -21,36 +21,36 @@ export const dynamic = 'force-static';
 const siteUrl = resolveSiteUrl();
 
 export const metadata: Metadata = {
-  title: 'Analytical Sources, Citations, Legal Compliance & Privacy Policy',
+  title: 'Sources, Citations & Scenario Directory',
   description:
-    'Authoritative cybersecurity threat intelligence sources, MITRE ATT&CK citations, synthetic telemetry compliance, and privacy policy for Attack Explorer.',
+    'Authoritative cybersecurity threat intelligence sources, MITRE ATT&CK citations, synthetic telemetry compliance, and scenario directory for Attack Explorer.',
   alternates: {
     canonical: '/sources',
   },
   openGraph: {
-    title:
-      'Analytical Sources, Citations & Legal Compliance | Attack Explorer',
+    title: 'Sources, Citations & Scenario Directory | Attack Explorer',
     description:
       'Verified technical references from MITRE ATT&CK, CISA, Mandiant, Microsoft Threat Intelligence, Unit 42, and The DFIR Report.',
     url: `${siteUrl}/sources`,
     siteName: 'Attack Explorer',
     locale: 'en_US',
-    type: 'article',
+    type: 'website',
     images: [
       {
         url: '/og-image.png',
         width: 1600,
         height: 900,
-        alt: 'Attack Explorer — Visual Cyber Attack, Log & Malware Analyzer',
+        alt: 'Attack Explorer — Cyber Attack & MITRE ATT&CK Simulator',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title:
-      'Analytical Sources, Citations & Legal Compliance | Attack Explorer',
+    title: 'Sources, Citations & Scenario Directory | Attack Explorer',
     description:
       'Verified technical references from MITRE ATT&CK, CISA, Mandiant, Microsoft Threat Intelligence, Unit 42, and The DFIR Report.',
+    site: '@M_Mirasadollahi',
+    creator: '@M_Mirasadollahi',
     images: ['/og-image.png'],
   },
 };

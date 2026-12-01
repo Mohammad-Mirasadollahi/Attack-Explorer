@@ -1,7 +1,7 @@
 import { SCENARIO_CATALOG } from './scenario-catalog';
 
 export const DEFAULT_SITE_URL = 'https://www.attackexplorer.com';
-export const CANONICAL_CONTENT_LAST_MODIFIED = '2026-11-17';
+export const CANONICAL_CONTENT_LAST_MODIFIED = '2026-12-01';
 
 const PLACEHOLDER_SITE_URL_PATTERN =
   /^(MY_APP_URL|YOUR_APP_URL|APP_URL|CHANGE_ME|TODO)$/i;
@@ -84,7 +84,48 @@ export const PLATFORM_FAQ_ITEMS = [
 ] as const;
 
 /**
- * Builds the root Schema.org JSON-LD @graph (WebApplication + TechArticle + Person + FAQPage)
+ * Builds lean site-wide Schema.org JSON-LD (WebSite + Organization) for RootLayout.
+ * Keeps homepage-specific FAQPage and TechArticle scoped strictly to `/` so inner
+ * scenario, about, and sources pages never emit duplicate or conflicting structured data.
+ */
+export function buildGlobalSiteJsonLd(siteUrlInput?: string) {
+  const siteUrl = resolveSiteUrl(siteUrlInput);
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebSite',
+        '@id': `${siteUrl}/#website`,
+        name: 'Attack Explorer',
+        alternateName: 'Attack Explorer — Cyber Attack & MITRE ATT&CK Simulator',
+        url: siteUrl,
+        inLanguage: 'en',
+        publisher: {
+          '@id': `${siteUrl}/#organization`,
+        },
+      },
+      {
+        '@type': 'Organization',
+        '@id': `${siteUrl}/#organization`,
+        name: 'Attack Explorer',
+        url: siteUrl,
+        logo: {
+          '@type': 'ImageObject',
+          url: `${siteUrl}/icon-512.png`,
+          width: 512,
+          height: 512,
+        },
+        founder: {
+          '@id': `${siteUrl}/#author`,
+        },
+        sameAs: [...AUTHOR_PROFILE.sameAs],
+      },
+    ],
+  };
+}
+
+/**
+ * Builds the homepage Schema.org JSON-LD @graph (WebApplication + TechArticle + Person + FAQPage)
  * per Module 04 and Module 08 of the SEO Audit blueprint.
  */
 export function buildRootJsonLd(siteUrlInput?: string) {
@@ -97,6 +138,8 @@ export function buildRootJsonLd(siteUrlInput?: string) {
         '@id': `${siteUrl}/#webapp`,
         name: 'Attack Explorer',
         url: siteUrl,
+        image: `${siteUrl}/og-image.png`,
+        screenshot: `${siteUrl}/og-image.png`,
         description:
           'An interactive step-by-step visual simulator and analyzer for cyber attacks, SIEM/Sysmon log analysis, and malware behavioral execution mapped to MITRE ATT&CK.',
         applicationCategory: 'SecurityApplication',
@@ -126,10 +169,17 @@ export function buildRootJsonLd(siteUrlInput?: string) {
       {
         '@type': 'TechArticle',
         '@id': `${siteUrl}/#documentation`,
+        mainEntityOfPage: {
+          '@type': 'WebPage',
+          '@id': siteUrl,
+        },
         headline:
-          'Attack Explorer — Visual Cyber Attack, Log & Malware Analyzer',
+          'Attack Explorer — Cyber Attack & MITRE ATT&CK Simulator',
         description:
           'In-depth step-by-step analysis and simulation of advanced cyber attack scenarios, APT groups, ransomware execution flows, and DFIR telemetry.',
+        image: `${siteUrl}/og-image.png`,
+        datePublished: CANONICAL_CONTENT_LAST_MODIFIED,
+        dateModified: CANONICAL_CONTENT_LAST_MODIFIED,
         url: siteUrl,
         inLanguage: 'en',
         author: {
@@ -137,8 +187,15 @@ export function buildRootJsonLd(siteUrlInput?: string) {
         },
         publisher: {
           '@type': 'Organization',
+          '@id': `${siteUrl}/#organization`,
           name: 'Attack Explorer',
           url: siteUrl,
+          logo: {
+            '@type': 'ImageObject',
+            url: `${siteUrl}/icon-512.png`,
+            width: 512,
+            height: 512,
+          },
         },
         about: [
           { '@type': 'Thing', name: 'MITRE ATT&CK Framework' },
