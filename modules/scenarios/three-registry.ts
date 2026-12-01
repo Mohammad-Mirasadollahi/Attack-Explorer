@@ -106,6 +106,10 @@ const BESPOKE_SECTION_SCENE_LOADERS: Record<
     import('./ics-stuxnet-step7-s7comm-plc-ob1-ob35-block-injection-audit/three').then(
       (mod) => mod.buildBespokeStuxnetSectionScene as BespokeSectionSceneFactory
     ),
+  'elastic-grimresource-msc': () =>
+    import('./elastic-grimresource-msc/three').then(
+      (mod) => mod.buildBespokeGrimResourceSectionScene as BespokeSectionSceneFactory
+    ),
 };
 
 export function loadBespokeSectionSceneFactory(

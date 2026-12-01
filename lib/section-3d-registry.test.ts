@@ -406,7 +406,7 @@ describe('Section-to-3D Scene Registry & Canonical Overview Standard', () => {
     assert.ok(totalSections >= 7, `Expected >= 7 bespoke 3D sections, got ${totalSections}`);
   });
 
-  it('MOD-18 Anti-Slicing Guard: all 17 non-hollowing scenarios ship dedicated standalone step & memory 3D modules without Overview slicing', () => {
+  it('MOD-18 Anti-Slicing Guard: all 18 non-hollowing scenarios ship dedicated standalone step & memory 3D modules without Overview slicing', () => {
     const repoRoot = process.cwd();
     const overviewSlicingImportRegex = /from\s+['"]\.\/scene-builders['"]/;
     let auditedStandaloneFiles = 0;
@@ -454,8 +454,8 @@ describe('Section-to-3D Scene Registry & Canonical Overview Standard', () => {
 
     assert.equal(
       auditedStandaloneFiles,
-      84,
-      `Expected 84 MOD-18 standalone step/memory scene files across 17 scenarios, audited ${auditedStandaloneFiles}`
+      89,
+      `Expected 89 MOD-18 standalone step/memory scene files across 18 scenarios, audited ${auditedStandaloneFiles}`
     );
   });
 });

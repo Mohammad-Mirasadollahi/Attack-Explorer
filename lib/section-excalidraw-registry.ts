@@ -24,6 +24,7 @@ import { RUNC_TECHNICAL_BOARDS } from '@/modules/scenarios/runc-leaky-vessels-cw
 import { RAGMCP_TECHNICAL_BOARDS } from '@/modules/scenarios/ai-rag-indirect-prompt-injection-mcp-tool-audit/excalidraw';
 import { WANNACRY_TECHNICAL_BOARDS } from '@/modules/scenarios/wannacry-eternalblue-smb-worm-cve-2017-0144/excalidraw';
 import { STUXNET_TECHNICAL_BOARDS } from '@/modules/scenarios/ics-stuxnet-step7-s7comm-plc-ob1-ob35-block-injection-audit/excalidraw';
+import { GRIMRESOURCE_TECHNICAL_BOARDS } from '@/modules/scenarios/elastic-grimresource-msc/excalidraw';
 
 export type {
   BoardTooltip,
@@ -55,6 +56,7 @@ const SCENARIO_TECHNICAL_BOARDS: Record<
   'ai-rag-indirect-prompt-injection-mcp-tool-audit': RAGMCP_TECHNICAL_BOARDS,
   'wannacry-eternalblue-smb-worm-cve-2017-0144': WANNACRY_TECHNICAL_BOARDS,
   'ics-stuxnet-step7-s7comm-plc-ob1-ob35-block-injection-audit': STUXNET_TECHNICAL_BOARDS,
+  'elastic-grimresource-msc': GRIMRESOURCE_TECHNICAL_BOARDS,
 };
 
 export function hasTechnicalWhiteboard(

@@ -386,3 +386,24 @@
   - CISA ICS-CERT — *ICS-ALERT-10-196-01 & ICSA-10-272-01: Siemens SIMATIC WinCC / STEP 7 DLL Hijacking and PLC Block Modification*: https://www.cisa.gov/news-events/ics-advisories/icsa-10-272-01
   - Symantec Security Response Research — *W32.Stuxnet Dossier: s7otbxdx.dll Interception, S7comm Port 102 OB1/OB35 Injection, and Profibus Manipulation*: https://attack.mitre.org/software/S0603/
   - The MITRE Corporation — *MITRE ATT&CK S0603 (Stuxnet), T1574.001 & ICS T0873 / T0831 / T0856*: https://attack.mitre.org/software/S0603/
+
+---
+
+## 19. Elastic Security Labs & MSRC — GrimResource: MMC .msc apds.dll XSS, DotNetToJScript & dllhost.exe Injection
+- **Scenario ID:** `elastic-grimresource-msc`
+- **Code:** T1218.014 / CVE-2024-43572
+- **Canonical URL:** https://www.attackexplorer.com/scenarios/elastic-grimresource-msc
+- **Category:** Malware & Process Execution (`MALWARE`)
+- **Severity:** HIGH
+- **MITRE ATT&CK Techniques:** T1218.014 (System Binary Proxy Execution: MMC), T1059.007 (Command and Scripting Interpreter: JavaScript), T1620 (Reflective Code Loading), T1055 (Process Injection)
+- **CVEs / Advisories:** CVE-2024-43572 (MSRC Windows Management Console Remote Code Execution, CVSS 7.8 HIGH)
+- **Executive Summary:** Opening a specially crafted Microsoft Management Console (`.msc`) file causes trusted `mmc.exe` (`PID 6148`) to parse a `StringTables` reference pointing to the legacy `apds.dll` `redirect.html` resource (`res://C:\Windows\System32\apds.dll/redirect.html?target=javascript:...`). Because `mmc.exe` renders embedded views with legacy MSHTML/Trident (`mshtml.dll` + `jscript.dll`), the DOM-based XSS flaw executes attacker JScript inside the signed administrative host without spawning `cmd.exe` or `powershell.exe`. The script invokes a `DotNetToJScript` `BinaryFormatter.Deserialize` gadget to bootstrap the .NET CLR (`clr.dll` / `mscorlib.dll`, `.NET ETW EID 152`) and reflectively load an unbacked `PASTELOADER` .NET assembly in `MEM_PRIVATE` memory, which spawns `dllhost.exe` (`PID 7320`) and injects Cobalt Strike (`Sysmon EID 10` `GrantedAccess = 0x1FFFFF`), contrasted against Microsoft's `CVE-2024-43572` patch and ASR/Sysmon rules hunting `mmc.exe` loading `apds.dll` and `clr.dll`.
+- **Kill-Chain Stages (4):**
+  1. **[T1218.014] WEAPONIZED .MSC OPEN & APDS.DLL REDIRECT.HTML LOAD**: User opens a Mark-of-the-Web `.msc` attachment (`Sysmon EID 1/15`), launching signed `mmc.exe` which resolves `StringTables` to `res://apds.dll/redirect.html?target=javascript:...`.
+  2. **[T1059.007] LEGACY APDS.DLL DOM XSS & MSHTML/JSCRIPT EXECUTION**: `mmc.exe` loads `apds.dll`, `mshtml.dll`, and `jscript.dll` (`Sysmon EID 7`), evaluating the embedded `javascript:` payload inside the signed MMC host.
+  3. **[T1620] DOTNETTOJSCRIPT BINARYFORMATTER & IN-MEMORY PASTALOADER CLR LOAD**: JScript instantiates `System.Runtime.Serialization.Formatters.Binary.BinaryFormatter` via ActiveX/COM, initializing `clr.dll` inside `mmc.exe` and reflectively loading `PASTALOADER` from memory (`.NET ETW EID 152`).
+  4. **[T1055] DLLHOST.EXE INJECTION, SYSMON EID 7/10 HUNT & CVE-2024-43572 PATCH**: `PASTALOADER` spawns `dllhost.exe` (`PID 7320`) and injects Cobalt Strike (`Sysmon EID 10`), caught by `mmc.exe -> apds.dll + clr.dll` Sigma/KQL hunting and permanently mitigated by the October 2024 `CVE-2024-43572` patch.
+- **Primary Authoritative Sources (3):**
+  - Elastic Security Labs — *GrimResource: Microsoft Management Console (.msc) Execution via apds.dll XSS*: https://www.elastic.co/security-labs/grimresource
+  - Microsoft Security Response Center — *CVE-2024-43572: Microsoft Management Console Remote Code Execution Vulnerability*: https://msrc.microsoft.com/update-guide/vulnerability/CVE-2024-43572
+  - The MITRE Corporation — *MITRE ATT&CK T1218.014: System Binary Proxy Execution: MMC*: https://attack.mitre.org/techniques/T1218/014/

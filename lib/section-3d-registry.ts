@@ -16,6 +16,7 @@ import { RUNC_SECTION_SCENES } from './runc-section-3d-descriptors';
 import { RAGMCP_SECTION_SCENES } from './ragmcp-section-3d-descriptors';
 import { WANNACRY_SECTION_SCENES } from './wannacry-section-3d-descriptors';
 import { STUXNET_SECTION_SCENES } from './stuxnet-section-3d-descriptors';
+import { GRIMRESOURCE_SECTION_SCENES } from './grimresource-section-3d-descriptors';
 
 export type { StoryTechnicalMapping };
 
@@ -137,6 +138,12 @@ export type Anime3DSceneKind =
   | 'stuxnet-step3-inject'
   | 'stuxnet-step4-replay'
   | 'stuxnet-memory-sramdiff'
+  | 'grim-switchboard-briefing'
+  | 'grim-step1-msc'
+  | 'grim-step2-prism'
+  | 'grim-step3-press'
+  | 'grim-step4-booth'
+  | 'grim-memory-clrdiff'
   | (string & {});
 
 export type StandardCameraPresetId = 'DIRECTOR' | 'VIEW_A' | 'VIEW_B' | 'VIEW_C';
@@ -1022,6 +1029,7 @@ const SCENARIO_SECTION_3D_REGISTRY: Record<
   'ai-rag-indirect-prompt-injection-mcp-tool-audit': RAGMCP_SECTION_SCENES,
   'wannacry-eternalblue-smb-worm-cve-2017-0144': WANNACRY_SECTION_SCENES,
   'ics-stuxnet-step7-s7comm-plc-ob1-ob35-block-injection-audit': STUXNET_SECTION_SCENES,
+  'elastic-grimresource-msc': GRIMRESOURCE_SECTION_SCENES,
 };
 
 /**

@@ -9,6 +9,7 @@ import { scenario as s_aws_imdsv1_ssrf_capitalone_style } from './aws-imdsv1-ssr
 import { scenario as s_dfir_dcsync_drsuapi_replication_eid4662 } from './dfir-dcsync-drsuapi-replication-eid4662';
 import { scenario as s_dfir_lsass_minidump_comsvcs_sysmon_eid10 } from './dfir-lsass-minidump-comsvcs-sysmon-eid10';
 import { scenario as s_dns_tunneling_exfil } from './dns-tunneling-exfil';
+import { scenario as s_elastic_grimresource_msc } from './elastic-grimresource-msc';
 import { scenario as s_ics_stuxnet_step7_s7comm_plc_ob1_ob35_block_injection_audit } from './ics-stuxnet-step7-s7comm-plc-ob1-ob35-block-injection-audit';
 import { scenario as s_log4shell_dfir } from './log4shell-dfir';
 import { scenario as s_process_hollowing } from './process-hollowing';
@@ -29,6 +30,7 @@ export const CANONICAL_ATTACK_SCENARIOS: AttackScenario[] = [
   s_dfir_dcsync_drsuapi_replication_eid4662,
   s_dfir_lsass_minidump_comsvcs_sysmon_eid10,
   s_dns_tunneling_exfil,
+  s_elastic_grimresource_msc,
   s_ics_stuxnet_step7_s7comm_plc_ob1_ob35_block_injection_audit,
   s_log4shell_dfir,
   s_process_hollowing,

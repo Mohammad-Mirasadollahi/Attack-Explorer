@@ -9,6 +9,7 @@ import { stepGuide as g_aws_imdsv1_ssrf_capitalone_style } from './aws-imdsv1-ss
 import { stepGuide as g_dfir_dcsync_drsuapi_replication_eid4662 } from './dfir-dcsync-drsuapi-replication-eid4662';
 import { stepGuide as g_dfir_lsass_minidump_comsvcs_sysmon_eid10 } from './dfir-lsass-minidump-comsvcs-sysmon-eid10';
 import { stepGuide as g_dns_tunneling_exfil } from './dns-tunneling-exfil';
+import { stepGuide as g_elastic_grimresource_msc } from './elastic-grimresource-msc';
 import { stepGuide as g_ics_stuxnet_step7_s7comm_plc_ob1_ob35_block_injection_audit } from './ics-stuxnet-step7-s7comm-plc-ob1-ob35-block-injection-audit';
 import { stepGuide as g_log4shell_dfir } from './log4shell-dfir';
 import { stepGuide as g_process_hollowing } from './process-hollowing';
@@ -29,6 +30,7 @@ export const STATIC_SCENARIO_STEP_GUIDES: Record<string, RawScenarioStepGuideDat
   'dfir-dcsync-drsuapi-replication-eid4662': g_dfir_dcsync_drsuapi_replication_eid4662,
   'dfir-lsass-minidump-comsvcs-sysmon-eid10': g_dfir_lsass_minidump_comsvcs_sysmon_eid10,
   'dns-tunneling-exfil': g_dns_tunneling_exfil,
+  'elastic-grimresource-msc': g_elastic_grimresource_msc,
   'ics-stuxnet-step7-s7comm-plc-ob1-ob35-block-injection-audit': g_ics_stuxnet_step7_s7comm_plc_ob1_ob35_block_injection_audit,
   'log4shell-dfir': g_log4shell_dfir,
   'process-hollowing': g_process_hollowing,

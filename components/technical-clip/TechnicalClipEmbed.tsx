@@ -670,6 +670,44 @@ const STUXNET_CLIP_BY_SECTION: Partial<Record<Section3DKey, React.ComponentType>
   ),
 };
 
+const GRIM_CLIP_BY_SECTION: Partial<Record<Section3DKey, React.ComponentType>> = {
+  'step-1': dynamic(
+    () =>
+      import('./clips/elastic-grimresource-msc/GrimStep1MscApdsClip').then(
+        (m) => m.GrimStep1MscApdsClip
+      ),
+    { ssr: false, loading: () => <ClipLoading /> }
+  ),
+  'step-2': dynamic(
+    () =>
+      import('./clips/elastic-grimresource-msc/GrimStep2XssScriptClip').then(
+        (m) => m.GrimStep2XssScriptClip
+      ),
+    { ssr: false, loading: () => <ClipLoading /> }
+  ),
+  'step-3': dynamic(
+    () =>
+      import('./clips/elastic-grimresource-msc/GrimStep3DotNetLoaderClip').then(
+        (m) => m.GrimStep3DotNetLoaderClip
+      ),
+    { ssr: false, loading: () => <ClipLoading /> }
+  ),
+  'step-4': dynamic(
+    () =>
+      import('./clips/elastic-grimresource-msc/GrimStep4InjectHuntClip').then(
+        (m) => m.GrimStep4InjectHuntClip
+      ),
+    { ssr: false, loading: () => <ClipLoading /> }
+  ),
+  'memory-forensics': dynamic(
+    () =>
+      import('./clips/elastic-grimresource-msc/GrimMemoryClrDiffClip').then(
+        (m) => m.GrimMemoryClrDiffClip
+      ),
+    { ssr: false, loading: () => <ClipLoading /> }
+  ),
+};
+
 const SCENARIO_TECHNICAL_CLIPS_BY_ID: Record<
   string,
   Partial<Record<Section3DKey, React.ComponentType>>
@@ -692,6 +730,7 @@ const SCENARIO_TECHNICAL_CLIPS_BY_ID: Record<
   'ai-rag-indirect-prompt-injection-mcp-tool-audit': RAGMCP_CLIP_BY_SECTION,
   'wannacry-eternalblue-smb-worm-cve-2017-0144': WCRY_CLIP_BY_SECTION,
   'ics-stuxnet-step7-s7comm-plc-ob1-ob35-block-injection-audit': STUXNET_CLIP_BY_SECTION,
+  'elastic-grimresource-msc': GRIM_CLIP_BY_SECTION,
 };
 
 export interface TechnicalClipEmbedProps {
