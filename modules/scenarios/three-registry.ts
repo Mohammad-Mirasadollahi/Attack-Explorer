@@ -110,6 +110,10 @@ const BESPOKE_SECTION_SCENE_LOADERS: Record<
     import('./elastic-grimresource-msc/three').then(
       (mod) => mod.buildBespokeGrimResourceSectionScene as BespokeSectionSceneFactory
     ),
+  'mmd-072-2026-artex-multi-agent-detection': () =>
+    import('./mmd-072-2026-artex-multi-agent-detection/three').then(
+      (mod) => mod.buildBespokeArtexSectionScene as BespokeSectionSceneFactory
+    ),
 };
 
 export function loadBespokeSectionSceneFactory(

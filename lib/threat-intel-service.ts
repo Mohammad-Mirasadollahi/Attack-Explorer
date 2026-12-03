@@ -1964,6 +1964,66 @@ const CURATED_THREAT_INTEL: Record<
       },
     ],
   },
+  'mmd-072-2026-artex-multi-agent-detection': {
+    scenarioId: 'mmd-072-2026-artex-multi-agent-detection',
+    scenarioCode: 'T1595.003',
+    scenarioName: 'MalwareMustDie & GTIG — ARTEX Multi-Agent Intrusion: Behavior-First Detection (MMD-072-2026)',
+    summary:
+      'MalwareMustDie advisory MMD-072-2026 (Pack v1.1.7, 29 Nov 2026, TLP:CLEAR) documents operational misuse of the open-source ARTEX LLM-driven multi-agent harness across 2026 intrusions (including Storm-0940 / ConnectWise Cloud Backup, Korea financial & Japan breach waves, Barracuda 44-hour cloud compromise, Bitrise GCP/CI, and 91APP GitLab-to-DB incidents). Because adversaries trivially rename static markers (ArtExVerify/1.0, X-ARTX-KEY), MMD-072-2026 establishes 10 behavioral rules (B1–B10) and an 8-gate T1–T4 correlation pipeline across Zeek, Sentinel KQL, Sigma, Suricata 7, Snort 3, osquery, YARA, and STIX 2.1.',
+    multiSourceSynthesis:
+      'Cross-vendor synthesis: MalwareMustDie MMD-072-2026 defines the B1–B10 behavioral signatures, 8-gate triage pipeline (G1–G8), T3+T2->T1 escalation law, and 90-day IP alert decay; Microsoft Threat Intelligence documented Storm-0940 spray metrics and ConnectWise multi-tenant vendor Service Principal escalation from internal IPv6; and Sophos X-Ops, Google GTIG/Mandiant, CrowdStrike, Wiz, and JPCERT/CC corroborated Windows ProgramData\\artx5v staging, prefixed webshells, and CI/CD/Kubernetes pivots.',
+    cves: [
+      {
+        id: 'MMD-072-2026',
+        cvss: '9.4 CRITICAL',
+        status: 'TLP:CLEAR · Active 2026 Multi-Agent Abuse',
+        description:
+          'MalwareMustDie behavior-first detection pack (v1.1.7, DRL 1.1) targeting autonomous LLM multi-agent ARTEX intrusions across API recon, cloud SP escalation, webshells, and CI/CD/K8s pivots.',
+      },
+      {
+        id: 'MITRE-T1098.001 / B6',
+        cvss: '9.6 CRITICAL',
+        status: 'Storm-0940 / ConnectWise Cloud Backup Case',
+        description:
+          'Compromised multi-tenant vendor Service Principal self-assigning Global/Exchange Administrator from internal IPv6 and minting 2028 client secrets via Python-urllib/3.12.',
+      },
+    ],
+    actorGroups: [
+      {
+        name: 'Storm-0940 & Multi-Tenant Cloud Intrusion Operators',
+        aliases: 'ConnectWise Cloud Backup SP Abuse Cluster',
+        targetSectors: 'MSPs, Financial Services, Enterprise Cloud Tenants, APAC & Global',
+        notableCampaign:
+          'Executed ~1s distributed password sprays (327 accounts, >151k failures) and abused a compromised multi-tenant vendor Service Principal across ~50 tenants from internal IPv6.',
+      },
+      {
+        name: 'ARTEX Autonomous Multi-Agent Misuse Clusters',
+        aliases: 'LLM-Assisted Offensive Harness Operators (2026 Waves)',
+        targetSectors: 'Finance (Korea/Japan), SaaS, CI/CD Platforms, Cloud & Kubernetes Fleets',
+        notableCampaign:
+          'Weaponized open-source ARTEX multi-agent orchestration (ports 8787/5435, xcai.pro, *.oast.me) to chain B1–B10 recon, ARM retry, webshells, and container escapes.',
+      },
+    ],
+    realWorldAdvisories: [
+      'MalwareMustDie (29 Nov 2026): MMD-072-2026 — ARTEX Misuse Detection Signature Pack (v1.1.7, TLP:CLEAR).',
+      'Microsoft Threat Intelligence & Huntress: Storm-0940 / ConnectWise Cloud Backup Multi-Tenant Service Principal Escalation.',
+      'Sophos X-Ops, Google GTIG/Mandiant, CrowdStrike, Wiz, JPCERT/CC & FBI FLASH: 2026 Autonomous LLM-Agent Intrusion Field Reports.',
+    ],
+    groundedSources: [
+      {
+        title: 'MalwareMustDie — MMD-072-2026: ARTEX Misuse Detection Signature Pack',
+        uri: 'https://blog.malwaremustdie.org/2026/11/mmd-072-2026-artex-detection-signature.html',
+      },
+      {
+        title: 'MITRE ATT&CK T1098.001 — Account Manipulation: Additional Cloud Credentials',
+        uri: 'https://attack.mitre.org/techniques/T1098/001/',
+      },
+      {
+        title: 'MITRE ATT&CK T1595.003 — Active Scanning: Wordlist Scanning',
+        uri: 'https://attack.mitre.org/techniques/T1595/003/',
+      },
+    ],
+  },
 };
 
 export function getCuratedThreatIntel(

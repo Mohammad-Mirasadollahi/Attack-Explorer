@@ -1,6 +1,6 @@
 # Attack Explorer — Full Scenario & MITRE ATT&CK Encyclopedia (llms-full.txt)
 
-> Comprehensive machine-readable index of all 19 live bespoke cyber attack scenarios, forensic telemetry traces, CVEs, and authoritative primary sources in Attack Explorer (https://www.attackexplorer.com).
+> Comprehensive machine-readable index of all 20 live bespoke cyber attack scenarios, forensic telemetry traces, CVEs, and authoritative primary sources in Attack Explorer (https://www.attackexplorer.com).
 
 ## Creator & E-E-A-T Attribution
 - **Creator:** Mohammad Mirasadollahi (@M_Mirasadollahi)
@@ -407,3 +407,25 @@
   - Elastic Security Labs — *GrimResource: Microsoft Management Console (.msc) Execution via apds.dll XSS*: https://www.elastic.co/security-labs/grimresource
   - Microsoft Security Response Center — *CVE-2024-43572: Microsoft Management Console Remote Code Execution Vulnerability*: https://msrc.microsoft.com/update-guide/vulnerability/CVE-2024-43572
   - The MITRE Corporation — *MITRE ATT&CK T1218.014: System Binary Proxy Execution: MMC*: https://attack.mitre.org/techniques/T1218/014/
+
+---
+
+## 20. MalwareMustDie & GTIG — ARTEX Multi-Agent Intrusion: Behavior-First Detection (MMD-072-2026)
+- **Scenario ID:** `mmd-072-2026-artex-multi-agent-detection`
+- **Code:** T1595.003
+- **Canonical URL:** https://www.attackexplorer.com/scenarios/mmd-072-2026-artex-multi-agent-detection
+- **Category:** AI, LLM Agents & MLOps Security (`AI_LLM_MLOPS_SECURITY`)
+- **Severity:** CRITICAL
+- **MITRE ATT&CK Techniques:** T1595.003 (Active Scanning: Wordlist & API Discovery), T1110.003 (Password Spraying), T1098.001 (Additional Cloud Credentials), T1505.003 (Web Shell), T1071.001 (Application Layer Protocol)
+- **CVEs / Advisories:** MMD-072-2026 (Pack v1.1.7, 29 Nov 2026, TLP:CLEAR, DRL 1.1), Storm-0940 / ConnectWise Cloud Backup Multi-Tenant SP Escalation
+- **Executive Summary:** Grounded in MalwareMustDie advisory MMD-072-2026 (v1.1.7) and corroborated by Microsoft Threat Intelligence, Google GTIG/Mandiant, Sophos X-Ops, Wiz, CrowdStrike, and JPCERT/CC, this scenario models operational misuse of the open-source ARTEX LLM-driven multi-agent offensive harness (console ports `8787`/`8790`/`8890`, datastore `5435`, workspaces `.claude`/`.codex`/`.qwen`). Because operators trivially rename static markers (`ArtExVerify/1.0`, `X-ARTX-KEY`), defenders correlate ten behavioral rules (`B1–B10`) across four stages: source-map/OpenAPI discovery, `>=60` SSO route probes/`120s`, and ~1s distributed password sprays (`B1–B3`), LLM `28–80s` ARM `4xx` self-correction and IP-agnostic vendor Service Principal Global Admin self-elevation + `Python-urllib/3.12` 2028 client-secret minting (`B4`, `B6`), prefixed PHP webshells (`zzartx01.php`, `?k=x9f3c2b7e`, `### ARTX-AGENT`), Sophos-confirmed `C:\ProgramData\artx5v\` staging, and CI/CD / Kubernetes `hostPath` pivots (`B5`, `B7–B10`), and MalwareMustDie's 8-gate (`G1–G8`) pipeline separating held `T4` generic strings from `T3 + T2 -> T1` escalations across Zeek, Sentinel KQL, Sigma, Suricata 7, Snort 3, osquery, YARA, and STIX 2.1.
+- **Kill-Chain Stages (4):**
+  1. **[T1595.003] MACHINE-SPEED API RECON, AUTH PROBING & ~1s DISTRIBUTED SPRAY (B1–B3)**: Chains `.js.map` / `config.json` -> `openapi.json` -> unseen admin APIs (`B1`), `>=60` SSO routes/`120s` + `alg:none` JWT (`B2`), and ~1s rotating password sprays (`B3`, Storm-0940 calibrated at 327 accounts, >151k failures, ~2,900/min peak).
+  2. **[T1098.001] AGENTIC CLOUD RETRY (B4) & VENDOR SERVICE PRINCIPAL ROLE ESCALATION (B6)**: No-MFA Service Principal self-corrects ARM `4xx` `api-version` in `28–80s` to read Key Vault (`B4`), while a compromised multi-tenant vendor SP assigns Global Admin across ~50 tenants from internal IPv6 and mints 2028 client secrets via `Python-urllib/3.12` (`B6`).
+  3. **[T1505.003] WEBSHELL FOOTHOLD (B5), HOST STAGING & CI/CD / KUBERNETES PIVOT (B7–B10)**: Writes `zzartx01.php` (`?k=x9f3c2b7e`, `### ARTX-AGENT`) via SQL `INTO OUTFILE`, stages `C:\ProgramData\artx5v\` (`MARKER123`), registers `sink-*` GitHub runners, and pivots via CI/CD secrets and Kubernetes `hostPath`/`nsenter`.
+  4. **[T1071.001] MMD-072-2026 8-GATE PLAYBOOK, T1–T4 ESCALATION & 7-FORMAT ENFORCEMENT**: Enforces Gates `G1–G8` (90-day IP alert decay / 1-year hunt), holds lone `T4` keywords, and auto-escalates `T3` (`xcai.pro`, `*.oast.me`, `webhook.site`) + `T2` (`B1–B10`) to confirmed Tier `T1` across Zeek, KQL, Sigma, Suricata/Snort, osquery, YARA, and STIX 2.1.
+- **Primary Authoritative Sources (4):**
+  - MalwareMustDie (`@unixfreaxjp`) — *MMD-072-2026: ARTEX Misuse Detection Signature Pack (v1.1.7, TLP:CLEAR, DRL 1.1)*: https://blog.malwaremustdie.org/2026/11/mmd-072-2026-artex-detection-signature.html
+  - Microsoft Threat Intelligence — *Storm-0940 Distributed Spray & Multi-Tenant Vendor Service Principal Escalation Guidance*: https://www.microsoft.com/en-us/security/blog/
+  - The MITRE Corporation — *MITRE ATT&CK T1098.001: Account Manipulation — Additional Cloud Credentials*: https://attack.mitre.org/techniques/T1098/001/
+  - The MITRE Corporation — *MITRE ATT&CK T1595.003: Active Scanning — Wordlist Scanning*: https://attack.mitre.org/techniques/T1595/003/

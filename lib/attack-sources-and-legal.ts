@@ -1984,6 +1984,88 @@ export const SCENARIO_ATTRIBUTION_MAP: Record<
     syntheticDataNotice:
       'Engineering workstation hostnames (ENG-WS01), OT RFC 1918 subnets, S7-315 block sizes, and Sysmon/Suricata event timestamps are synthetic educational telemetry modeled on the Symantec Dossier and CISA ICSA-10-272-01.',
   },
+  'mmd-072-2026-artex-multi-agent-detection': {
+    scenarioId: 'mmd-072-2026-artex-multi-agent-detection',
+    scenarioCode: 'T1595.003',
+    mitreTechniques: [
+      {
+        id: 'T1595.003',
+        name: 'Active Scanning: Wordlist Scanning & API/Source-Map Discovery (B1–B2)',
+        tactic: 'Reconnaissance',
+        url: 'https://attack.mitre.org/techniques/T1595/003/',
+      },
+      {
+        id: 'T1110.003',
+        name: 'Brute Force: Password Spraying (~1s Distributed Multi-Agent Cadence, B3)',
+        tactic: 'Credential Access',
+        url: 'https://attack.mitre.org/techniques/T1110/003/',
+      },
+      {
+        id: 'T1098.001',
+        name: 'Account Manipulation: Additional Cloud Credentials & Vendor SP Role Escalation (B4, B6)',
+        tactic: 'Persistence / Privilege Escalation',
+        url: 'https://attack.mitre.org/techniques/T1098/001/',
+      },
+      {
+        id: 'T1505.003',
+        name: 'Server Software Component: Web Shell & Host/CI-CD/K8s Pivot (B5, B7–B10)',
+        tactic: 'Persistence',
+        url: 'https://attack.mitre.org/techniques/T1505/003/',
+      },
+      {
+        id: 'T1071.001',
+        name: 'Application Layer Protocol: LLM Inference Gateway & OAST Callbacks (T3 Enrichment)',
+        tactic: 'Command and Control',
+        url: 'https://attack.mitre.org/techniques/T1071/001/',
+      },
+    ],
+    multiSourceSynthesis:
+      'Synthesizes 4 complementary authoritative disclosures: (1) MalwareMustDie MMD-072-2026 (Pack v1.1.7, 29 Nov 2026, TLP:CLEAR, DRL 1.1) defining the behavior-first B1–B10 rule taxonomy, 8-gate engineering pipeline (G1–G8), T1–T4 severity escalation laws, 90-day IP alert decay, and 7-format detection pack (Zeek, Sentinel KQL, Sigma, Suricata 7, Snort 3, osquery, YARA, STIX 2.1); (2) Microsoft Threat Intelligence & Storm-0940 / ConnectWise Cloud Backup disclosures documenting the ~1s distributed password spray baseline (327 accounts, >151k failures) and multi-tenant vendor Service Principal self-elevation to Global Administrator from Microsoft-internal IPv6 followed by Python-urllib/3.12 multi-year secret additions; (3) Sophos X-Ops, Google GTIG/Mandiant, Wiz, CrowdStrike, Barracuda, Bitrise, and JPCERT/CC field reports verifying Windows C:\\ProgramData\\artx5v\\ staging, prefixed PHP webshells, CI/CD secret encoding, and Kubernetes hostPath pivots; and (4) MITRE ATT&CK T1595.003, T1110.003, T1098.001, and T1505.003.',
+    primarySources: [
+      {
+        id: 'mmd-072-2026-artex-signature-pack',
+        organization: 'MalwareMustDie (@unixfreaxjp)',
+        title: 'MMD-072-2026: ARTEX Misuse Detection Signature Pack (v1.1.7, TLP:CLEAR, DRL 1.1)',
+        referenceCode: 'MMD-072-2026',
+        licenseOrTerms: 'DRL 1.1 / TLP:CLEAR Public Defensive Research',
+        url: 'https://blog.malwaremustdie.org/2026/11/mmd-072-2026-artex-detection-signature.html',
+        usageSummary:
+          'Primary source for the ARTEX multi-agent behavioral rules (B1–B10), 8-gate pipeline (G1–G8), T1–T4 escalation policy, 90-day IP decay, and 7-format detection pack.',
+      },
+      {
+        id: 'msft-storm-0940-vendor-sp-2026',
+        organization: 'Microsoft Threat Intelligence & Cloud Identity Research',
+        title: 'Storm-0940 Distributed Password Spraying & Multi-Tenant Vendor Service Principal Escalation Guidance',
+        referenceCode: 'MSFT-STORM-0940',
+        licenseOrTerms: 'Microsoft Security Blog',
+        url: 'https://www.microsoft.com/en-us/security/blog/',
+        usageSummary:
+          'Corroborates the ~1-second spray calibration and IP-agnostic Entra ID Service Principal role-elevation and client-secret persistence hunting (Rule B6).',
+      },
+      {
+        id: 'mitre-t1098-001-cloud-creds',
+        organization: 'The MITRE Corporation',
+        title: 'MITRE ATT&CK T1098.001: Account Manipulation — Additional Cloud Credentials & Service Principal Persistence',
+        referenceCode: 'ATT&CK-T1098.001',
+        licenseOrTerms: 'MITRE ATT&CK Terms of Use',
+        url: 'https://attack.mitre.org/techniques/T1098/001/',
+        usageSummary:
+          'Maps cloud Service Principal credential additions and multi-tenant role elevation across Entra ID and Azure ARM.',
+      },
+      {
+        id: 'mitre-t1595-003-wordlist-scan',
+        organization: 'The MITRE Corporation',
+        title: 'MITRE ATT&CK T1595.003: Active Scanning — Wordlist & API Discovery (Rules B1–B2)',
+        referenceCode: 'ATT&CK-T1595.003',
+        licenseOrTerms: 'MITRE ATT&CK Terms of Use',
+        url: 'https://attack.mitre.org/techniques/T1595/003/',
+        usageSummary:
+          'Defines automated external API, source-map, and authentication endpoint reconnaissance mapped to Rules B1 and B2.',
+      },
+    ],
+    syntheticDataNotice:
+      'All source/destination IPv4 addresses (RFC 5737 198.51.100.62, 203.0.113.18; RFC 1918 10.30.14.22), tenant IDs, and hostnames (WEB-APP-04, DEV-OPS-09) are synthetic defensive lab values grounded in MMD-072-2026.',
+  },
 };
 
 export function getScenarioAttribution(

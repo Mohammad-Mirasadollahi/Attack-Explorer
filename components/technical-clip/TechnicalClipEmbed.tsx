@@ -708,6 +708,44 @@ const GRIM_CLIP_BY_SECTION: Partial<Record<Section3DKey, React.ComponentType>> =
   ),
 };
 
+const ARTEX_CLIP_BY_SECTION: Partial<Record<Section3DKey, React.ComponentType>> = {
+  'step-1': dynamic(
+    () =>
+      import('./clips/mmd-072-2026-artex-multi-agent-detection/ArtexStep1ReconSprayClip').then(
+        (m) => m.ArtexStep1ReconSprayClip
+      ),
+    { ssr: false, loading: () => <ClipLoading /> }
+  ),
+  'step-2': dynamic(
+    () =>
+      import('./clips/mmd-072-2026-artex-multi-agent-detection/ArtexStep2CloudRetrySpClip').then(
+        (m) => m.ArtexStep2CloudRetrySpClip
+      ),
+    { ssr: false, loading: () => <ClipLoading /> }
+  ),
+  'step-3': dynamic(
+    () =>
+      import('./clips/mmd-072-2026-artex-multi-agent-detection/ArtexStep3WebshellPivotClip').then(
+        (m) => m.ArtexStep3WebshellPivotClip
+      ),
+    { ssr: false, loading: () => <ClipLoading /> }
+  ),
+  'step-4': dynamic(
+    () =>
+      import('./clips/mmd-072-2026-artex-multi-agent-detection/ArtexStep4PlaybookTierClip').then(
+        (m) => m.ArtexStep4PlaybookTierClip
+      ),
+    { ssr: false, loading: () => <ClipLoading /> }
+  ),
+  'memory-forensics': dynamic(
+    () =>
+      import('./clips/mmd-072-2026-artex-multi-agent-detection/ArtexMemorySignalDiffClip').then(
+        (m) => m.ArtexMemorySignalDiffClip
+      ),
+    { ssr: false, loading: () => <ClipLoading /> }
+  ),
+};
+
 const SCENARIO_TECHNICAL_CLIPS_BY_ID: Record<
   string,
   Partial<Record<Section3DKey, React.ComponentType>>
@@ -731,6 +769,7 @@ const SCENARIO_TECHNICAL_CLIPS_BY_ID: Record<
   'wannacry-eternalblue-smb-worm-cve-2017-0144': WCRY_CLIP_BY_SECTION,
   'ics-stuxnet-step7-s7comm-plc-ob1-ob35-block-injection-audit': STUXNET_CLIP_BY_SECTION,
   'elastic-grimresource-msc': GRIM_CLIP_BY_SECTION,
+  'mmd-072-2026-artex-multi-agent-detection': ARTEX_CLIP_BY_SECTION,
 };
 
 export interface TechnicalClipEmbedProps {

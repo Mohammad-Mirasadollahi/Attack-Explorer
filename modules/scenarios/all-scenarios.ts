@@ -12,6 +12,7 @@ import { scenario as s_dns_tunneling_exfil } from './dns-tunneling-exfil';
 import { scenario as s_elastic_grimresource_msc } from './elastic-grimresource-msc';
 import { scenario as s_ics_stuxnet_step7_s7comm_plc_ob1_ob35_block_injection_audit } from './ics-stuxnet-step7-s7comm-plc-ob1-ob35-block-injection-audit';
 import { scenario as s_log4shell_dfir } from './log4shell-dfir';
+import { scenario as s_mmd_072_2026_artex_multi_agent_detection } from './mmd-072-2026-artex-multi-agent-detection';
 import { scenario as s_process_hollowing } from './process-hollowing';
 import { scenario as s_ransomware_shadow_wipe } from './ransomware-shadow-wipe';
 import { scenario as s_runc_leaky_vessels_cwd_fd_escape_cve_2024_21626 } from './runc-leaky-vessels-cwd-fd-escape-cve-2024-21626';
@@ -33,6 +34,7 @@ export const CANONICAL_ATTACK_SCENARIOS: AttackScenario[] = [
   s_elastic_grimresource_msc,
   s_ics_stuxnet_step7_s7comm_plc_ob1_ob35_block_injection_audit,
   s_log4shell_dfir,
+  s_mmd_072_2026_artex_multi_agent_detection,
   s_process_hollowing,
   s_ransomware_shadow_wipe,
   s_runc_leaky_vessels_cwd_fd_escape_cve_2024_21626,

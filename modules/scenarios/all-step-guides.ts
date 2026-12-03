@@ -12,6 +12,7 @@ import { stepGuide as g_dns_tunneling_exfil } from './dns-tunneling-exfil';
 import { stepGuide as g_elastic_grimresource_msc } from './elastic-grimresource-msc';
 import { stepGuide as g_ics_stuxnet_step7_s7comm_plc_ob1_ob35_block_injection_audit } from './ics-stuxnet-step7-s7comm-plc-ob1-ob35-block-injection-audit';
 import { stepGuide as g_log4shell_dfir } from './log4shell-dfir';
+import { stepGuide as g_mmd_072_2026_artex_multi_agent_detection } from './mmd-072-2026-artex-multi-agent-detection';
 import { stepGuide as g_process_hollowing } from './process-hollowing';
 import { stepGuide as g_ransomware_shadow_wipe } from './ransomware-shadow-wipe';
 import { stepGuide as g_runc_leaky_vessels_cwd_fd_escape_cve_2024_21626 } from './runc-leaky-vessels-cwd-fd-escape-cve-2024-21626';
@@ -33,6 +34,7 @@ export const STATIC_SCENARIO_STEP_GUIDES: Record<string, RawScenarioStepGuideDat
   'elastic-grimresource-msc': g_elastic_grimresource_msc,
   'ics-stuxnet-step7-s7comm-plc-ob1-ob35-block-injection-audit': g_ics_stuxnet_step7_s7comm_plc_ob1_ob35_block_injection_audit,
   'log4shell-dfir': g_log4shell_dfir,
+  'mmd-072-2026-artex-multi-agent-detection': g_mmd_072_2026_artex_multi_agent_detection,
   'process-hollowing': g_process_hollowing,
   'ransomware-shadow-wipe': g_ransomware_shadow_wipe,
   'runc-leaky-vessels-cwd-fd-escape-cve-2024-21626': g_runc_leaky_vessels_cwd_fd_escape_cve_2024_21626,

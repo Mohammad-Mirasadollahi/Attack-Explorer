@@ -527,6 +527,16 @@ export function analyzeCustomLogInput(rawText: string): LogAnalysisFinding[] {
       recommendedScenarioId: 'elastic-grimresource-msc' });
   }
 
+  if (/ARTX-AGENT|X-ARTX-KEY|ArtExVerify|zzartx\d+\.php|ProgramData\\artx5v|xcai\.pro|MMD-072-2026/i.test(text)) {
+    findings.push({
+      title: 'MalwareMustDie MMD-072-2026: ARTEX Autonomous Multi-Agent Intrusion',
+      mitreId: 'T1595.003',
+      severity: 'CRITICAL',
+      matchedPattern: 'ARTEX B1-B10 Markers / zzartx / artx5v / xcai.pro',
+      explanation: 'Autonomous LLM multi-agent offensive harness indicators spanning source-map/SSO recon, ~1s password spray, B4/B6 cloud SP escalation, and prefixed webshell/staging artifacts.',
+      recommendedScenarioId: 'mmd-072-2026-artex-multi-agent-detection' });
+  }
+
   if (/GUP\.exe|libcurl\.dll|CHRYSALIS|Lotus\s*Blossom/i.test(text)) {
     findings.push({
       title: 'Elastic Security Labs: Lotus Blossom WinGUp Side-Loading & CHRYSALIS',
