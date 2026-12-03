@@ -186,7 +186,7 @@ export function ResponsiveMobileZonesView({
                               {flow.sequenceCode || flow.stepNo}
                             </span>
                             <span className="leading-snug break-words">
-                              {flow.initiatorLabel} ↔ {flow.targetLabel}
+                              {flow.initiatorLabel} → {flow.targetLabel}
                             </span>
                           </span>
                         </div>

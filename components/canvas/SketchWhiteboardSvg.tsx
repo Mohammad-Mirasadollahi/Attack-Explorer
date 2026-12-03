@@ -67,15 +67,15 @@ export const SketchWhiteboardSvg = memo(function SketchWhiteboardSvg({
           />
         </pattern>
 
-        {/* Crisp Two-Way (Bidirectional) Arrowhead Markers */}
+        {/* Crisp Forward-Directed Arrowhead Markers */}
         <marker
           id="sketch-arrow-crimson"
           viewBox="0 0 10 10"
           refX="8"
           refY="5"
-          markerWidth="5.5"
-          markerHeight="5.5"
-          orient="auto-start-reverse"
+          markerWidth="4.5"
+          markerHeight="4.5"
+          orient="auto"
         >
           <path d="M 1 1.5 L 9 5 L 1 8.5 L 2.5 5 Z" fill="#E11D48" />
         </marker>
@@ -84,9 +84,9 @@ export const SketchWhiteboardSvg = memo(function SketchWhiteboardSvg({
           viewBox="0 0 10 10"
           refX="8"
           refY="5"
-          markerWidth="5"
-          markerHeight="5"
-          orient="auto-start-reverse"
+          markerWidth="4.2"
+          markerHeight="4.2"
+          orient="auto"
         >
           <path
             d="M 1 1.5 L 9 5 L 1 8.5 L 2.5 5 Z"
@@ -344,7 +344,7 @@ export const SketchWhiteboardSvg = memo(function SketchWhiteboardSvg({
           ))}
       </g>
 
-      {/* Single-Line Bidirectional Communication Links with Number-Only Badge */}
+      {/* Single-Line Directed Communication Links with Forward-Aligned Traveling Sphere & Number-Only Badge */}
       {sketchFlows.map((flow, idx) => {
         const isSelected = selectedTelemetryId === flow.id;
         const isHighlighted = flow.isCurrentStep || isSelected;
@@ -364,16 +364,7 @@ export const SketchWhiteboardSvg = memo(function SketchWhiteboardSvg({
             (0.25 * flow.fromY + 0.5 * flow.controlY + 0.25 * flow.toY) * 10
           ) / 10;
 
-        // Compute start & end arrow tips so the single line has two-way (<--->) arrowheads
-        const startArrowTip = sampleBezierPointAndAngle(
-          flow.fromX,
-          flow.fromY,
-          flow.controlX,
-          flow.controlY,
-          flow.toX,
-          flow.toY,
-          0.02
-        );
+        // Forward arrowhead tip at destination end (aligned strictly with flow.pathD from -> to)
         const endArrowTip =
           flow.forwardArrows[flow.forwardArrows.length - 1] ||
           sampleBezierPointAndAngle(
@@ -383,7 +374,7 @@ export const SketchWhiteboardSvg = memo(function SketchWhiteboardSvg({
             flow.controlY,
             flow.toX,
             flow.toY,
-            0.98
+            0.99
           );
         const arrowTipScale = isHighlighted ? 1.24 : 1.04;
 
@@ -396,8 +387,14 @@ export const SketchWhiteboardSvg = memo(function SketchWhiteboardSvg({
         const fwdDurSec = isHighlighted ? '2.2s' : '3.4s';
 
         return (
-          <g key={flow.id} data-testid={`sketch-flow-${flow.stepNo}`}>
-            {/* Subtle Halo Along the Single Bidirectional Communication Path */}
+          <g
+            key={flow.id}
+            data-testid={`sketch-flow-${flow.stepNo}`}
+            data-flow-direction="forward"
+            data-from-node={flow.fromNodeId}
+            data-to-node={flow.toNodeId}
+          >
+            {/* Subtle Halo Along the Directed Communication Path */}
             <path
               d={flow.pathD}
               fill="none"
@@ -411,7 +408,7 @@ export const SketchWhiteboardSvg = memo(function SketchWhiteboardSvg({
 
             {flow.isVisible && (
               <>
-                {/* Single Two-Way Communication Line */}
+                {/* Single Forward-Directed Communication Line (from -> to) */}
                 <path
                   d={flow.pathD}
                   fill="none"
@@ -419,11 +416,6 @@ export const SketchWhiteboardSvg = memo(function SketchWhiteboardSvg({
                   strokeOpacity={isHighlighted ? 0.96 : 0.82}
                   strokeWidth={isHighlighted ? 2.6 : 1.75}
                   strokeDasharray={isHighlighted ? '8 5' : '6 5'}
-                  markerStart={
-                    isHighlighted
-                      ? 'url(#sketch-arrow-crimson)'
-                      : 'url(#sketch-arrow-ink)'
-                  }
                   markerEnd={
                     isHighlighted
                       ? 'url(#sketch-arrow-crimson)'
@@ -444,25 +436,10 @@ export const SketchWhiteboardSvg = memo(function SketchWhiteboardSvg({
                   />
                 </path>
 
-                {/* Start Arrowhead Tip Pointing to Source Node (Two-Way Left/Start End) */}
-                <g
-                  data-testid={`backward-arrow-tip-${flow.stepNo}`}
-                  transform={`translate(${startArrowTip.x}, ${startArrowTip.y}) rotate(${
-                    startArrowTip.angleDeg + 180
-                  }) scale(${arrowTipScale})`}
-                >
-                  <path
-                    d="M -7 -5.5 L 6.5 0 L -7 5.5 L -3.8 0 Z"
-                    fill={strokeHex}
-                    stroke="#FFFFFF"
-                    strokeWidth="1.1"
-                    strokeLinejoin="round"
-                  />
-                </g>
-
-                {/* End Arrowhead Tip Pointing to Target Node (Two-Way Right/End End) */}
+                {/* Crisp Forward Arrowhead Tip Pointing Strictly Into Target Node (from -> to) */}
                 <g
                   data-testid={`forward-arrow-tip-${flow.stepNo}`}
+                  data-arrow-angle={endArrowTip.angleDeg}
                   transform={`translate(${endArrowTip.x}, ${endArrowTip.y}) rotate(${endArrowTip.angleDeg}) scale(${arrowTipScale})`}
                 >
                   <path
@@ -474,10 +451,17 @@ export const SketchWhiteboardSvg = memo(function SketchWhiteboardSvg({
                   />
                 </g>
 
-                {/* Traveling Packet Pulse on the Single Line */}
-                <g data-testid={`traveling-outbound-packet-${flow.stepNo}`}>
+                {/* Traveling Packet Sphere Locked Strictly to Arrow Direction (keyPoints 0 -> 1 along flow.pathD) */}
+                <g
+                  data-testid={`traveling-outbound-packet-${flow.stepNo}`}
+                  data-motion-direction="0->1"
+                >
                   <animateMotion
+                    key={flow.pathD}
                     path={flow.pathD}
+                    keyPoints="0;1"
+                    keyTimes="0;1"
+                    calcMode="linear"
                     dur={fwdDurSec}
                     begin={isHighlighted ? '0s' : `${idx * 0.25}s`}
                     repeatCount="indefinite"
@@ -512,7 +496,7 @@ export const SketchWhiteboardSvg = memo(function SketchWhiteboardSvg({
                   )}
                 </g>
 
-                {/* Number-Only Badge Centered on the Single Communication Link */}
+                {/* Number-Only Badge Centered on the Directed Communication Link */}
                 <g
                   transform={`translate(${midCurveX}, ${midCurveY})`}
                   onPointerDown={(e) => e.stopPropagation()}
@@ -523,7 +507,7 @@ export const SketchWhiteboardSvg = memo(function SketchWhiteboardSvg({
                   data-testid={`flow-step-circle-${flow.stepNo}`}
                   className="canvas-interactive-control nopan cursor-pointer"
                 >
-                  <title>{`#${seqCode} · ${flow.initiatorLabel} ⇄ ${flow.targetLabel}`}</title>
+                  <title>{`#${seqCode} · ${flow.initiatorLabel} → ${flow.targetLabel}`}</title>
                   <rect
                     x={-stepBadgeW / 2}
                     y={-11}

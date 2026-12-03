@@ -192,6 +192,124 @@ export function sampleBezierPointAndAngle(
     angleDeg: Math.round(angleDeg * 10) / 10 };
 }
 
+export const NODE_PILL_HALF_WIDTH = 94;
+export const NODE_PILL_TOP_Y = -50;
+export const NODE_PILL_BOTTOM_Y = -6;
+export const NODE_ICON_HALF_WIDTH = 48;
+export const NODE_ICON_TOP_Y = -16;
+export const NODE_ICON_BOTTOM_Y = 48;
+
+function rayExitAxisAlignedBox(
+  ux: number,
+  uy: number,
+  xMin: number,
+  xMax: number,
+  yMin: number,
+  yMax: number
+): number {
+  let txMin = -Infinity;
+  let txMax = Infinity;
+  if (Math.abs(ux) > 1e-6) {
+    const t1 = xMin / ux;
+    const t2 = xMax / ux;
+    txMin = Math.min(t1, t2);
+    txMax = Math.max(t1, t2);
+  } else if (0 < xMin || 0 > xMax) {
+    return 0;
+  }
+
+  let tyMin = -Infinity;
+  let tyMax = Infinity;
+  if (Math.abs(uy) > 1e-6) {
+    const t1 = yMin / uy;
+    const t2 = yMax / uy;
+    tyMin = Math.min(t1, t2);
+    tyMax = Math.max(t1, t2);
+  } else if (0 < yMin || 0 > yMax) {
+    return 0;
+  }
+
+  const tEnter = Math.max(txMin, tyMin);
+  const tExit = Math.min(txMax, tyMax);
+  if (tExit <= Math.max(0, tEnter)) {
+    return 0;
+  }
+  return tExit;
+}
+
+/**
+ * Computes the exact distance along unit ray (ux, uy) from a node center to clear
+ * both the wide top title pill and bottom icon badge of DraggableDiagramNode.
+ */
+export function computeNodeBoundaryOffset(
+  ux: number,
+  uy: number,
+  extraMargin: number = 8
+): number {
+  const pillExit = rayExitAxisAlignedBox(
+    ux,
+    uy,
+    -NODE_PILL_HALF_WIDTH,
+    NODE_PILL_HALF_WIDTH,
+    NODE_PILL_TOP_Y,
+    NODE_PILL_BOTTOM_Y
+  );
+  const iconExit = rayExitAxisAlignedBox(
+    ux,
+    uy,
+    -NODE_ICON_HALF_WIDTH,
+    NODE_ICON_HALF_WIDTH,
+    NODE_ICON_TOP_Y,
+    NODE_ICON_BOTTOM_Y
+  );
+  return Math.max(44, pillExit, iconExit) + extraMargin;
+}
+
+/**
+ * Trims a directed Bezier link cleanly outside both source and destination node
+ * silhouettes so the forward arrowhead is always 100% visible and the curve never flips.
+ */
+export function trimDirectedLinkEndpoints(
+  rawFromX: number,
+  rawFromY: number,
+  rawToX: number,
+  rawToY: number,
+  controlX: number,
+  controlY: number,
+  startMargin: number = 5,
+  endMargin: number = 12
+): { fromX: number; fromY: number; toX: number; toY: number } {
+  const totalDist = Math.hypot(rawToX - rawFromX, rawToY - rawFromY) || 1;
+  const fdx = controlX - rawFromX;
+  const fdy = controlY - rawFromY;
+  const flen = Math.hypot(fdx, fdy) || 1;
+  const fux = fdx / flen;
+  const fuy = fdy / flen;
+
+  const tdx = controlX - rawToX;
+  const tdy = controlY - rawToY;
+  const tlen = Math.hypot(tdx, tdy) || 1;
+  const tux = tdx / tlen;
+  const tuy = tdy / tlen;
+
+  let startOffset = computeNodeBoundaryOffset(fux, fuy, startMargin);
+  let endOffset = computeNodeBoundaryOffset(tux, tuy, endMargin);
+
+  const maxCombinedTrim = totalDist * 0.72;
+  if (startOffset + endOffset > maxCombinedTrim) {
+    const scale = maxCombinedTrim / (startOffset + endOffset);
+    startOffset *= scale;
+    endOffset *= scale;
+  }
+
+  return {
+    fromX: Math.round((rawFromX + fux * startOffset) * 10) / 10,
+    fromY: Math.round((rawFromY + fuy * startOffset) * 10) / 10,
+    toX: Math.round((rawToX + tux * endOffset) * 10) / 10,
+    toY: Math.round((rawToY + tuy * endOffset) * 10) / 10,
+  };
+}
+
 export function trimPointFromNodeCenter(
   nodeX: number,
   nodeY: number,
@@ -263,48 +381,43 @@ export function createBidirectionalFlowGeometry(params: {
   const controlX = Math.round((midX + nx * effectiveCurveOffset) * 10) / 10;
   const controlY = Math.round((midY + ny * effectiveCurveOffset) * 10) / 10;
 
-  const trimmedFrom = trimPointFromNodeCenter(
+  const { fromX, fromY, toX, toY } = trimDirectedLinkEndpoints(
     rawFromX,
     rawFromY,
-    controlX,
-    controlY,
-    52
-  );
-  const trimmedTo = trimPointFromNodeCenter(
     rawToX,
     rawToY,
     controlX,
     controlY,
-    56
+    5,
+    12
   );
-  const fromX = trimmedFrom.x;
-  const fromY = trimmedFrom.y;
-  const toX = trimmedTo.x;
-  const toY = trimmedTo.y;
 
   const pathD = `M ${fromX} ${fromY} Q ${controlX} ${controlY} ${toX} ${toY}`;
 
   const returnControlX = Math.round((midX + nx * returnOffset) * 10) / 10;
   const returnControlY = Math.round((midY + ny * returnOffset) * 10) / 10;
 
-  const trimmedRetFrom = trimPointFromNodeCenter(
+  const {
+    fromX: retFromX,
+    fromY: retFromY,
+    toX: retToX,
+    toY: retToY,
+  } = trimDirectedLinkEndpoints(
     rawToX,
     rawToY,
-    returnControlX,
-    returnControlY,
-    52
-  );
-  const trimmedRetTo = trimPointFromNodeCenter(
     rawFromX,
     rawFromY,
     returnControlX,
     returnControlY,
-    56
+    5,
+    12
   );
+  const trimmedRetFrom = { x: retFromX, y: retFromY };
+  const trimmedRetTo = { x: retToX, y: retToY };
 
   const returnPathD = `M ${trimmedRetFrom.x} ${trimmedRetFrom.y} Q ${returnControlX} ${returnControlY} ${trimmedRetTo.x} ${trimmedRetTo.y}`;
 
-  const forwardArrows: CurveArrowMarker[] = [0.22, 0.78, 0.98].map((t) =>
+  const forwardArrows: CurveArrowMarker[] = [0.22, 0.78, 0.99].map((t) =>
     sampleBezierPointAndAngle(fromX, fromY, controlX, controlY, toX, toY, t)
   );
   const returnArrows: CurveArrowMarker[] = [0.22, 0.78, 0.98].map((t) =>

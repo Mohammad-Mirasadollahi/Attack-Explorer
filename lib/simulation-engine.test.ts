@@ -1169,26 +1169,32 @@ describe('Attack Explorer Simulation Engine, AttackLibrary, AttackVisualizer & L
       'SketchWhiteboardSvg must not render backbone text pills on the canvas'
     );
 
-    // 2. SketchWhiteboardSvg MUST render two-way arrowheads (markerStart + markerEnd + backward/forward arrow tips) and a number-only badge
+    // 2. SketchWhiteboardSvg MUST render forward-only directed arrowheads (markerEnd + forward-arrow-tip, NO markerStart / backward-arrow-tip),
+    //    lock the traveling sphere strictly to keyPoints="0;1" along flow.pathD, and display a number-only badge
     assert.equal(
       svgSource.includes('markerStart='),
-      true,
-      'Single communication line must include markerStart for two-way arrowheads'
+      false,
+      'Directed communication line must NOT include markerStart (backward arrowhead)'
+    );
+    assert.equal(
+      svgSource.includes('backward-arrow-tip-'),
+      false,
+      'Directed communication line must NOT include backward-arrow-tip at start'
     );
     assert.equal(
       svgSource.includes('markerEnd='),
       true,
-      'Single communication line must include markerEnd for two-way arrowheads'
-    );
-    assert.equal(
-      svgSource.includes('backward-arrow-tip-'),
-      true,
-      'Single communication line must include backward-arrow-tip at start'
+      'Directed communication line must include markerEnd at destination'
     );
     assert.equal(
       svgSource.includes('forward-arrow-tip-'),
       true,
-      'Single communication line must include forward-arrow-tip at end'
+      'Directed communication line must include forward-arrow-tip at destination'
+    );
+    assert.equal(
+      svgSource.includes('keyPoints="0;1"'),
+      true,
+      'Traveling sphere animateMotion must lock keyPoints="0;1" to move strictly in arrow direction'
     );
     assert.equal(
       svgSource.includes('flow-step-circle-'),
@@ -1196,29 +1202,68 @@ describe('Attack Explorer Simulation Engine, AttackLibrary, AttackVisualizer & L
       'Single communication line must include number-only badge (flow-step-circle-)'
     );
 
-    // 3. Verify across all 85 scenarios that every communication link has 1 link per stage, no duplicate node pairs, and a numeric-only badge
+    // 3. Verify across all scenarios & all 3 environments that every communication link has:
+    //    - 1 directed link per stage, no duplicate node pairs, numeric-only badge
+    //    - positive dot product between raw node direction, trimmed path direction, and end arrowhead tangent (sphere ALWAYS moves into the arrowhead!)
+    const environments: ActiveEnvironmentId[] = ['WORKSTATION', 'SERVER', 'CLOUD'];
     for (const scenario of ATTACK_SCENARIOS) {
-      const schematic = buildWhiteboardSchematic(scenario, 0);
-      assert.equal(
-        schematic.flows.length,
-        scenario.stages.length,
-        `${scenario.id} must have 1 communication link per stage`
-      );
-      const seenPairs = new Set<string>();
-      for (const flow of schematic.flows) {
-        const pairKey = [flow.fromNodeId, flow.toNodeId].sort().join('<->');
+      for (const env of environments) {
+        const schematic = buildWhiteboardSchematic(scenario, 0, env);
         assert.equal(
-          seenPairs.has(pairKey),
-          false,
-          `${scenario.id} must have only 1 line between ${pairKey}`
+          schematic.flows.length,
+          scenario.stages.length,
+          `${scenario.id} (${env}) must have 1 communication link per stage`
         );
-        seenPairs.add(pairKey);
-        assert.ok(flow.stepNo >= 1, `${scenario.id} flow must have valid stepNo`);
-        assert.ok(
-          /^\d+(\.\d+)*$/.test(flow.sequenceCode || String(flow.stepNo)),
-          `${scenario.id} flow badge must be numeric only (got ${flow.sequenceCode})`
-        );
-        assert.ok(flow.pathD.startsWith('M '), `${scenario.id} flow must have valid SVG pathD`);
+        const nodeById = new Map(schematic.nodes.map((n) => [n.id, n]));
+        const seenPairs = new Set<string>();
+        for (const flow of schematic.flows) {
+          const pairKey = [flow.fromNodeId, flow.toNodeId].sort().join('<->');
+          assert.equal(
+            seenPairs.has(pairKey),
+            false,
+            `${scenario.id} (${env}) must have only 1 line between ${pairKey}`
+          );
+          seenPairs.add(pairKey);
+          assert.ok(flow.stepNo >= 1, `${scenario.id} flow must have valid stepNo`);
+          assert.ok(
+            /^\d+(\.\d+)*$/.test(flow.sequenceCode || String(flow.stepNo)),
+            `${scenario.id} flow badge must be numeric only (got ${flow.sequenceCode})`
+          );
+          assert.ok(flow.pathD.startsWith('M '), `${scenario.id} flow must have valid SVG pathD`);
+
+          const fromNode = nodeById.get(flow.fromNodeId);
+          const toNode = nodeById.get(flow.toNodeId);
+          assert.ok(fromNode && toNode, `${scenario.id} flow endpoints must resolve to nodes`);
+
+          // Raw direction (fromNode -> toNode) vs trimmed sphere travel vector (fromX,fromY -> toX,toY)
+          const rawDx = toNode.wx - fromNode.wx;
+          const rawDy = toNode.wy - fromNode.wy;
+          const travelDx = flow.toX - flow.fromX;
+          const travelDy = flow.toY - flow.fromY;
+          const travelDotRaw = rawDx * travelDx + rawDy * travelDy;
+          assert.ok(
+            travelDotRaw > 0,
+            `${scenario.id} (${env}) step ${flow.stepNo}: trimmed sphere path flipped opposite to node direction`
+          );
+
+          // Forward arrowhead tangent at t=0.99 must align positively with sphere motion direction
+          const endTip = flow.forwardArrows[flow.forwardArrows.length - 1];
+          assert.ok(endTip, `${scenario.id} flow must include end forwardArrow tip`);
+          const tipRad = (endTip.angleDeg * Math.PI) / 180;
+          const tipCos = Math.cos(tipRad);
+          const tipSin = Math.sin(tipRad);
+          const lastSegDx =
+            flow.xKeyframes[flow.xKeyframes.length - 1] -
+            flow.xKeyframes[flow.xKeyframes.length - 2];
+          const lastSegDy =
+            flow.yKeyframes[flow.yKeyframes.length - 1] -
+            flow.yKeyframes[flow.yKeyframes.length - 2];
+          const tipDotMotion = tipCos * lastSegDx + tipSin * lastSegDy;
+          assert.ok(
+            tipDotMotion > 0,
+            `${scenario.id} (${env}) step ${flow.stepNo}: forward arrowhead angle (${endTip.angleDeg}°) does not match sphere travel vector`
+          );
+        }
       }
     }
   });

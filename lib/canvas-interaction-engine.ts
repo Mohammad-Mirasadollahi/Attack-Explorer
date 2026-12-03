@@ -4,7 +4,7 @@ import {
   NetworkBackboneLink,
   NetworkZoneColumn,
   sampleBezierPointAndAngle,
-  trimPointFromNodeCenter,
+  trimDirectedLinkEndpoints,
   WhiteboardSketchFlow,
   WhiteboardSketchNode,
 } from './sketch-zones-and-drilldown';
@@ -279,48 +279,43 @@ export function recomputeGeometryForMovedBoard(
     const controlX = Math.round((midX + nx * curveOffset) * 10) / 10;
     const controlY = Math.round((midY + ny * curveOffset) * 10) / 10;
 
-    const trimmedFrom = trimPointFromNodeCenter(
+    const { fromX, fromY, toX, toY } = trimDirectedLinkEndpoints(
       rawFromX,
       rawFromY,
-      controlX,
-      controlY,
-      52
-    );
-    const trimmedTo = trimPointFromNodeCenter(
       rawToX,
       rawToY,
       controlX,
       controlY,
-      56
+      5,
+      12
     );
-    const fromX = trimmedFrom.x;
-    const fromY = trimmedFrom.y;
-    const toX = trimmedTo.x;
-    const toY = trimmedTo.y;
 
     const pathD = `M ${fromX} ${fromY} Q ${controlX} ${controlY} ${toX} ${toY}`;
 
     const returnControlX = Math.round((midX + nx * returnOffset) * 10) / 10;
     const returnControlY = Math.round((midY + ny * returnOffset) * 10) / 10;
 
-    const trimmedRetFrom = trimPointFromNodeCenter(
+    const {
+      fromX: retFromX,
+      fromY: retFromY,
+      toX: retToX,
+      toY: retToY,
+    } = trimDirectedLinkEndpoints(
       rawToX,
       rawToY,
-      returnControlX,
-      returnControlY,
-      52
-    );
-    const trimmedRetTo = trimPointFromNodeCenter(
       rawFromX,
       rawFromY,
       returnControlX,
       returnControlY,
-      56
+      5,
+      12
     );
+    const trimmedRetFrom = { x: retFromX, y: retFromY };
+    const trimmedRetTo = { x: retToX, y: retToY };
 
     const returnPathD = `M ${trimmedRetFrom.x} ${trimmedRetFrom.y} Q ${returnControlX} ${returnControlY} ${trimmedRetTo.x} ${trimmedRetTo.y}`;
 
-    const forwardArrows: CurveArrowMarker[] = [0.22, 0.78, 0.98].map((t) =>
+    const forwardArrows: CurveArrowMarker[] = [0.22, 0.78, 0.99].map((t) =>
       sampleBezierPointAndAngle(fromX, fromY, controlX, controlY, toX, toY, t)
     );
     const returnArrows: CurveArrowMarker[] = [0.22, 0.78, 0.98].map((t) =>
@@ -1384,45 +1379,39 @@ export function instantiateAttackVectorNode(params: {
   const returnControlX = Math.round((midX + nx * 36) * 10) / 10;
   const returnControlY = Math.round((midY + ny * 36) * 10) / 10;
 
-  const trimmedFrom = trimPointFromNodeCenter(
+  const { fromX, fromY, toX, toY } = trimDirectedLinkEndpoints(
     rawFromX,
     rawFromY,
-    controlX,
-    controlY,
-    52
-  );
-  const trimmedTo = trimPointFromNodeCenter(
     rawToX,
     rawToY,
     controlX,
     controlY,
-    56
+    5,
+    12
   );
 
-  const trimmedRetFrom = trimPointFromNodeCenter(
+  const {
+    fromX: retFromX,
+    fromY: retFromY,
+    toX: retToX,
+    toY: retToY,
+  } = trimDirectedLinkEndpoints(
     rawToX,
     rawToY,
-    returnControlX,
-    returnControlY,
-    52
-  );
-  const trimmedRetTo = trimPointFromNodeCenter(
     rawFromX,
     rawFromY,
     returnControlX,
     returnControlY,
-    56
+    5,
+    12
   );
-
-  const fromX = trimmedFrom.x;
-  const fromY = trimmedFrom.y;
-  const toX = trimmedTo.x;
-  const toY = trimmedTo.y;
+  const trimmedRetFrom = { x: retFromX, y: retFromY };
+  const trimmedRetTo = { x: retToX, y: retToY };
 
   const pathD = `M ${fromX} ${fromY} Q ${controlX} ${controlY} ${toX} ${toY}`;
   const returnPathD = `M ${trimmedRetFrom.x} ${trimmedRetFrom.y} Q ${returnControlX} ${returnControlY} ${trimmedRetTo.x} ${trimmedRetTo.y}`;
 
-  const forwardArrows: CurveArrowMarker[] = [0.22, 0.78, 0.98].map((t) =>
+  const forwardArrows: CurveArrowMarker[] = [0.22, 0.78, 0.99].map((t) =>
     sampleBezierPointAndAngle(fromX, fromY, controlX, controlY, toX, toY, t)
   );
   const returnArrows: CurveArrowMarker[] = [0.22, 0.78, 0.98].map((t) =>
