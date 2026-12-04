@@ -13,10 +13,25 @@ export function middleware(request: NextRequest) {
   ) {
     const rewriteUrl = request.nextUrl.clone();
     const originalPath = request.nextUrl.pathname;
+    const forwardParams = new URLSearchParams(request.nextUrl.searchParams);
+    forwardParams.delete('format');
+
+    const requestHeaders = new Headers(request.headers);
+    requestHeaders.set('x-agent-original-path', originalPath);
+    if (forwardParams.toString()) {
+      requestHeaders.set('x-agent-original-search', forwardParams.toString());
+    } else {
+      requestHeaders.delete('x-agent-original-search');
+    }
+
     rewriteUrl.pathname = '/api/agent-markdown';
     rewriteUrl.searchParams.set('path', originalPath);
     rewriteUrl.searchParams.delete('format');
-    return NextResponse.rewrite(rewriteUrl);
+    return NextResponse.rewrite(rewriteUrl, {
+      request: {
+        headers: requestHeaders,
+      },
+    });
   }
 
   const response = NextResponse.next();

@@ -32,6 +32,9 @@
 /llms-full.txt
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 
+/.well-known/security.txt
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
 # Revision query (?v=) is appended by the workbench loader, so these JSON
 # files can be cached forever on Workers Static Assets (Free / unlimited).
 /scenario-data/*

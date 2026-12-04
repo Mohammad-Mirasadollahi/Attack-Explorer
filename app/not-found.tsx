@@ -10,6 +10,17 @@ export const metadata: Metadata = {
     index: false,
     follow: true,
   },
+  openGraph: {
+    title: 'Page or Scenario Not Found (404) | Attack Explorer',
+    description: `The requested Attack Explorer page or cyber attack scenario could not be found. Browse our complete directory of ${ATTACK_SCENARIOS.length} MITRE ATT&CK & DFIR scenarios.`,
+    siteName: 'Attack Explorer',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary',
+    title: 'Page or Scenario Not Found (404) | Attack Explorer',
+    description: `The requested Attack Explorer page or cyber attack scenario could not be found. Browse our complete directory of ${ATTACK_SCENARIOS.length} MITRE ATT&CK & DFIR scenarios.`,
+  },
 };
 
 export default function NotFoundPage() {

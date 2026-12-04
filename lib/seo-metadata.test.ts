@@ -14,7 +14,10 @@ import {
   buildScenarioSeoTitle,
   buildScenarioSeoDescription,
   buildAgentMarkdownResponse,
+  resolveAgentMarkdownResponse,
   CANONICAL_CONTENT_LAST_MODIFIED,
+  OG_IMAGE_HEIGHT,
+  OG_IMAGE_WIDTH,
   formatCategoryAnchorId,
   getRelatedClusterScenarios,
   AUTHOR_PROFILE,
@@ -372,7 +375,7 @@ describe('SEO Audit Compliance Suite (Modules 01–09)', () => {
   it('enforces SERP-optimal scenario titles/descriptions, scoped JSON-LD graphs, full homepage crawl links, canonical security.txt, and deterministic sitemap dates', () => {
     const rootDir = process.cwd();
 
-    // 1. Every scenario page has unique SERP-optimal <title> (30–65 chars rendered) and <meta description> (115–160 chars)
+    // 1. Every scenario page has unique SERP-optimal <title> (30–60 chars rendered, no double parens) and <meta description> (120–160 chars)
     const seenTitles = new Set<string>();
     const seenDescriptions = new Set<string>();
     for (const scenario of ATTACK_SCENARIOS) {
@@ -381,12 +384,17 @@ describe('SEO Audit Compliance Suite (Modules 01–09)', () => {
       const seoDescription = buildScenarioSeoDescription(scenario);
 
       assert.ok(
-        renderedTitle.length >= 30 && renderedTitle.length <= 65,
-        `Scenario "${scenario.id}" rendered <title> length ${renderedTitle.length} out of SERP bounds (30–65): "${renderedTitle}"`
+        renderedTitle.length >= 30 && renderedTitle.length <= 60,
+        `Scenario "${scenario.id}" rendered <title> length ${renderedTitle.length} out of SERP bounds (30–60): "${renderedTitle}"`
+      );
+      assert.equal(
+        /\)\s*\(/.test(seoTitle),
+        false,
+        `Scenario "${scenario.id}" SEO title must not have double parentheticals: "${seoTitle}"`
       );
       assert.ok(
-        seoDescription.length >= 115 && seoDescription.length <= 160,
-        `Scenario "${scenario.id}" <meta description> length ${seoDescription.length} out of SERP bounds (115–160): "${seoDescription}"`
+        seoDescription.length >= 120 && seoDescription.length <= 160,
+        `Scenario "${scenario.id}" <meta description> length ${seoDescription.length} out of SERP bounds (120–160): "${seoDescription}"`
       );
       assert.equal(
         seenTitles.has(seoTitle),
@@ -406,51 +414,93 @@ describe('SEO Audit Compliance Suite (Modules 01–09)', () => {
       const [article, howTo] = jsonLd['@graph'];
       assert.ok(article.mainEntityOfPage?.['@id']?.endsWith(`/scenarios/${scenario.id}`));
       assert.ok(article.publisher?.logo?.url?.endsWith('/icon-512.png'));
+      assert.equal(article.isPartOf?.['@id'], 'https://www.attackexplorer.com/#website');
       assert.ok(howTo.image?.endsWith('/og-image.png'));
     }
 
-    // 2. Global WebSite + Organization schema in RootLayout; homepage FAQPage/TechArticle scoped to app/page.tsx
+    // 2. Global WebSite + Organization schema in RootLayout; homepage FAQPage/TechArticle & canonical '/' scoped to app/page.tsx
     const globalLd = buildGlobalSiteJsonLd('https://www.attackexplorer.com');
     assert.equal(globalLd['@graph'].length, 2);
     assert.equal(globalLd['@graph'][0]['@type'], 'WebSite');
+    assert.ok(globalLd['@graph'][0].description);
     assert.equal(globalLd['@graph'][1]['@type'], 'Organization');
     assert.ok(globalLd['@graph'][1].logo.url.endsWith('/icon-512.png'));
+    assert.equal(globalLd['@graph'][1].founder.name, AUTHOR_PROFILE.name);
 
     const layoutSrc = fs.readFileSync(path.join(rootDir, 'app/layout.tsx'), 'utf8');
     const homePageSrc = fs.readFileSync(path.join(rootDir, 'app/page.tsx'), 'utf8');
     assert.ok(layoutSrc.includes('buildGlobalSiteJsonLd'));
     assert.equal(layoutSrc.includes('buildRootJsonLd'), false);
+    assert.equal(
+      layoutSrc.includes("canonical: '/'"),
+      false,
+      'RootLayout must not set global canonical "/" so 404 pages never inherit homepage canonical'
+    );
     assert.ok(homePageSrc.includes('buildRootJsonLd'));
+    assert.ok(
+      homePageSrc.includes("canonical: '/'"),
+      'HomePage (app/page.tsx) must explicitly declare canonical "/"'
+    );
 
-    // 3. CollectionPage on /sources includes structured ItemList of all live scenarios
+    // 3. public/og-image.png pixel dimensions match declared OG_IMAGE_WIDTH x OG_IMAGE_HEIGHT
+    const ogPngBuf = fs.readFileSync(path.join(rootDir, 'public/og-image.png'));
+    assert.equal(ogPngBuf.subarray(1, 4).toString('ascii'), 'PNG');
+    const actualOgWidth = ogPngBuf.readUInt32BE(16);
+    const actualOgHeight = ogPngBuf.readUInt32BE(20);
+    assert.equal(
+      actualOgWidth,
+      OG_IMAGE_WIDTH,
+      `public/og-image.png width (${actualOgWidth}) must match declared OG_IMAGE_WIDTH (${OG_IMAGE_WIDTH})`
+    );
+    assert.equal(
+      actualOgHeight,
+      OG_IMAGE_HEIGHT,
+      `public/og-image.png height (${actualOgHeight}) must match declared OG_IMAGE_HEIGHT (${OG_IMAGE_HEIGHT})`
+    );
+
+    // 4. CollectionPage on /sources includes structured ItemList of all live scenarios
     const sourcesLd = buildSourcesJsonLd('https://www.attackexplorer.com');
     const collectionPage = sourcesLd['@graph'][0];
     assert.equal(collectionPage.mainEntity?.['@type'], 'ItemList');
     assert.equal(collectionPage.mainEntity?.numberOfItems, ATTACK_SCENARIOS.length);
 
-    // 4. Homepage agent Markdown lists every live scenario (no .slice(0, 15) cutoff)
-    const rootMd = buildAgentMarkdownResponse('/', undefined, 'https://www.attackexplorer.com');
+    // 5. Homepage agent Markdown lists every live scenario & unknown scenarios return HTTP 404 (no soft 404)
+    const rootMd = resolveAgentMarkdownResponse('/', undefined, 'https://www.attackexplorer.com');
+    assert.equal(rootMd.status, 200);
     for (const scenario of ATTACK_SCENARIOS) {
       assert.ok(
-        rootMd.includes(`/scenarios/${scenario.id}`),
+        rootMd.markdown.includes(`/scenarios/${scenario.id}`),
         `Homepage agent Markdown missing /scenarios/${scenario.id}`
       );
     }
+    const missingScenarioMd = resolveAgentMarkdownResponse(
+      '/scenarios/does-not-exist-xyz',
+      undefined,
+      'https://www.attackexplorer.com'
+    );
+    assert.equal(missingScenarioMd.status, 404);
+    assert.ok(missingScenarioMd.markdown.includes('404'));
 
-    // 5. Homepage SSR documentation links directly to live SCENARIO_CATALOG without stale hardcoded IDs
+    // 6. Homepage SSR documentation links directly to live SCENARIO_CATALOG without stale hardcoded IDs
     const seoDocSrc = fs.readFileSync(
       path.join(rootDir, 'components/SeoSemanticDocumentation.tsx'),
       'utf8'
     );
     assert.equal(seoDocSrc.includes('FEATURED_SCENARIO_IDS'), false);
 
-    // 6. Canonical domain alignment in security.txt and live scenario count in llms-full.txt
+    // 7. Canonical domain alignment in security.txt and live scenario count in llms.txt & llms-full.txt
     const securityTxt = fs.readFileSync(
       path.join(rootDir, 'public/.well-known/security.txt'),
       'utf8'
     );
     assert.ok(securityTxt.includes('Canonical: https://www.attackexplorer.com/.well-known/security.txt'));
     assert.ok(securityTxt.includes('Policy: https://www.attackexplorer.com/sources'));
+
+    const llmsTxt = fs.readFileSync(path.join(rootDir, 'public/llms.txt'), 'utf8');
+    assert.ok(
+      llmsTxt.includes(`(${ATTACK_SCENARIOS.length} Published)`),
+      `public/llms.txt heading must include "(${ATTACK_SCENARIOS.length} Published)"`
+    );
 
     const llmsFullTxt = fs.readFileSync(
       path.join(rootDir, 'public/llms-full.txt'),
@@ -461,7 +511,7 @@ describe('SEO Audit Compliance Suite (Modules 01–09)', () => {
       `public/llms-full.txt header count must match ${ATTACK_SCENARIOS.length} live scenarios`
     );
 
-    // 7. Deterministic sitemap lastModified derived from CANONICAL_CONTENT_LAST_MODIFIED
+    // 8. Deterministic sitemap lastModified derived from CANONICAL_CONTENT_LAST_MODIFIED
     const entries = sitemap();
     for (const entry of entries) {
       assert.ok(

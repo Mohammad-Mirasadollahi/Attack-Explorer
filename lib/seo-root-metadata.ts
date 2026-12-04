@@ -1,7 +1,9 @@
 import { SCENARIO_CATALOG } from './scenario-catalog';
 
 export const DEFAULT_SITE_URL = 'https://www.attackexplorer.com';
-export const CANONICAL_CONTENT_LAST_MODIFIED = '2026-12-01';
+export const CANONICAL_CONTENT_LAST_MODIFIED = '2026-12-03';
+export const OG_IMAGE_WIDTH = 1200;
+export const OG_IMAGE_HEIGHT = 630;
 
 const PLACEHOLDER_SITE_URL_PATTERN =
   /^(MY_APP_URL|YOUR_APP_URL|APP_URL|CHANGE_ME|TODO)$/i;
@@ -98,6 +100,8 @@ export function buildGlobalSiteJsonLd(siteUrlInput?: string) {
         '@id': `${siteUrl}/#website`,
         name: 'Attack Explorer',
         alternateName: 'Attack Explorer — Cyber Attack & MITRE ATT&CK Simulator',
+        description:
+          'Interactive step-by-step visual simulator and analyzer for cyber attacks, SIEM/Sysmon log analysis, and malware behavioral execution mapped to MITRE ATT&CK.',
         url: siteUrl,
         inLanguage: 'en',
         publisher: {
@@ -116,7 +120,10 @@ export function buildGlobalSiteJsonLd(siteUrlInput?: string) {
           height: 512,
         },
         founder: {
+          '@type': 'Person',
           '@id': `${siteUrl}/#author`,
+          name: AUTHOR_PROFILE.name,
+          url: `${siteUrl}/about`,
         },
         sameAs: [...AUTHOR_PROFILE.sameAs],
       },

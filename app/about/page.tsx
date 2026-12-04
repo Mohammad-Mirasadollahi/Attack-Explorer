@@ -5,6 +5,8 @@ import { LEGAL_COMPLIANCE_STATEMENT } from '@/lib/attack-sources-and-legal';
 import {
   AUTHOR_PROFILE,
   buildAboutJsonLd,
+  OG_IMAGE_HEIGHT,
+  OG_IMAGE_WIDTH,
   resolveSiteUrl,
 } from '@/lib/seo-metadata';
 import { ArrowLeft, ExternalLink, ShieldCheck, UserRound } from 'lucide-react';
@@ -34,8 +36,8 @@ export const metadata: Metadata = {
     images: [
       {
         url: '/og-image.png',
-        width: 1600,
-        height: 900,
+        width: OG_IMAGE_WIDTH,
+        height: OG_IMAGE_HEIGHT,
         alt: 'Attack Explorer — Cyber Attack & MITRE ATT&CK Simulator',
       },
     ],

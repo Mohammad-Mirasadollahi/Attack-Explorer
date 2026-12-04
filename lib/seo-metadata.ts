@@ -13,6 +13,8 @@ import {
   buildRootJsonLd,
   CANONICAL_CONTENT_LAST_MODIFIED,
   DEFAULT_SITE_URL,
+  OG_IMAGE_HEIGHT,
+  OG_IMAGE_WIDTH,
   PLATFORM_FAQ_ITEMS,
   resolveSiteUrl,
 } from './seo-root-metadata';
@@ -23,6 +25,8 @@ export {
   buildRootJsonLd,
   CANONICAL_CONTENT_LAST_MODIFIED,
   DEFAULT_SITE_URL,
+  OG_IMAGE_HEIGHT,
+  OG_IMAGE_WIDTH,
   PLATFORM_FAQ_ITEMS,
   resolveSiteUrl,
 };
@@ -51,12 +55,33 @@ function trimAtWordBoundary(text: string, maxLen: number): string {
 }
 
 /**
+ * Entity-first SERP title overrides for multi-clause scenario names so every
+ * rendered `<title>` (`%s | Attack Explorer`, 18-char suffix) stays strictly
+ * within 30–60 characters without mid-phrase cuts or double parentheticals.
+ */
+const SCENARIO_SEO_TITLE_OVERRIDES: Record<string, string> = {
+  'ransomware-shadow-wipe': 'LockBit 3.0 Ransomware Analysis (T1486)',
+  '3cx-desktopapp-supply-chain-lazarus': '3CX Supply-Chain Attack (CVE-2023-29059)',
+  'ai-rag-indirect-prompt-injection-mcp-tool-audit':
+    'RAG Prompt Injection & MCP Audit (T1190)',
+  'solarwinds-sunburst-orion-supply-chain':
+    'SolarWinds SUNBURST & SUNSPOT (T1195.002)',
+  'xz-utils-cve-2024-3094-backdoor': 'XZ Utils liblzma Backdoor (CVE-2024-3094)',
+  'zerologon-netlogon-cve-2020-1472': 'Zerologon Netlogon Bypass (CVE-2020-1472)',
+};
+
+/**
  * Strips leading vendor-citation prefixes (e.g. "Elastic Security Labs & MSRC — ")
  * while keeping attack-first names intact, then formats a concise SERP title
- * so `<title>` with the ` | Attack Explorer` template fits cleanly within ~40–64 chars
+ * so `<title>` with the ` | Attack Explorer` template fits cleanly within 30–60 chars
  * without mid-phrase cuts, dangling prepositions, or double parentheticals.
  */
 export function buildScenarioSeoTitle(scenario: AttackScenario): string {
+  const override = SCENARIO_SEO_TITLE_OVERRIDES[scenario.id];
+  if (override) {
+    return override;
+  }
+
   let coreName = scenario.name.replace(/\s+/g, ' ').trim();
   const dashIdx = coreName.indexOf(' — ');
   if (dashIdx > 0) {
@@ -72,7 +97,8 @@ export function buildScenarioSeoTitle(scenario: AttackScenario): string {
     coreName.toLowerCase().includes(primaryCode.toLowerCase()) ||
     /\(CVE-\d{4}-\d+\)/i.test(coreName);
   const suffix = hasCodeOrCveAlready ? '' : ` (${primaryCode})`;
-  const maxCoreLen = Math.max(18, 46 - suffix.length);
+  // Rendered title appends " | Attack Explorer" (18 chars); cap at 42 so total <= 60 chars.
+  const maxCoreLen = Math.max(16, 42 - suffix.length);
 
   let shortCore = coreName;
   if (shortCore.length > maxCoreLen) {
@@ -88,6 +114,16 @@ export function buildScenarioSeoTitle(scenario: AttackScenario): string {
       shortCore = shortCore.slice(0, bestSplit).trim();
     } else {
       shortCore = trimAtWordBoundary(shortCore, maxCoreLen);
+    }
+  }
+
+  // Prevent double parentheticals like "Name (Alias) (T1234)"
+  if (suffix && shortCore.endsWith(')')) {
+    const withoutTrailingParen = shortCore
+      .replace(/\s*\([^)]*\)\s*$/, '')
+      .trim();
+    if (withoutTrailingParen.length >= 10) {
+      shortCore = withoutTrailingParen;
     }
   }
 
@@ -442,7 +478,7 @@ export function buildScenarioJsonLd(
           },
         },
         isPartOf: {
-          '@id': `${siteUrl}/#webapp`,
+          '@id': `${siteUrl}/#website`,
         },
         about: attribution.mitreTechniques.map((tech) => ({
           '@type': 'Thing',
@@ -484,35 +520,43 @@ export function buildScenarioJsonLd(
   };
 }
 
+export interface AgentMarkdownResult {
+  markdown: string;
+  status: 200 | 404;
+}
+
 /**
- * Generates clean Markdown for AI agents and GEO crawlers negotiating `Accept: text/markdown`
- * (Module 06 Rule `ax/markdown-response`).
+ * Resolves clean Markdown and HTTP status (200 or 404) for AI agents and GEO crawlers
+ * negotiating `Accept: text/markdown` (Module 06 Rule `ax/markdown-response`).
  */
-export function buildAgentMarkdownResponse(
+export function resolveAgentMarkdownResponse(
   pathname: string,
   searchParams?: URLSearchParams,
   siteUrlInput?: string
-): string {
+): AgentMarkdownResult {
   const siteUrl = resolveSiteUrl(siteUrlInput);
 
   if (pathname === '/about' || pathname === '/about/') {
-    return [
-      `# About ${AUTHOR_PROFILE.name} — Creator of Attack Explorer`,
-      '',
-      `- **Role:** ${AUTHOR_PROFILE.role}`,
-      `- **Canonical URL:** ${siteUrl}/about`,
-      `- **GitHub:** https://github.com/Mohammad-Mirasadollahi`,
-      `- **X (Twitter):** https://x.com/M_Mirasadollahi`,
-      `- **LinkedIn:** https://www.linkedin.com/in/mohammad-mirasadollahi/`,
-      `- **Security Contact:** mailto:security@attackexplorer.org`,
-      '',
-      '## Platform Mission',
-      `Attack Explorer bridges high-level network architecture diagrams with low-level SIEM/Sysmon log and process memory forensics across ${ATTACK_SCENARIOS.length} documented adversary scenarios mapped to MITRE ATT&CK.`,
-      '',
-      '## Legal & Synthetic Telemetry Notice',
-      LEGAL_COMPLIANCE_STATEMENT.syntheticDataGuarantee,
-      '',
-    ].join('\n');
+    return {
+      status: 200,
+      markdown: [
+        `# About ${AUTHOR_PROFILE.name} — Creator of Attack Explorer`,
+        '',
+        `- **Role:** ${AUTHOR_PROFILE.role}`,
+        `- **Canonical URL:** ${siteUrl}/about`,
+        `- **GitHub:** https://github.com/Mohammad-Mirasadollahi`,
+        `- **X (Twitter):** https://x.com/M_Mirasadollahi`,
+        `- **LinkedIn:** https://www.linkedin.com/in/mohammad-mirasadollahi/`,
+        `- **Security Contact:** mailto:security@attackexplorer.org`,
+        '',
+        '## Platform Mission',
+        `Attack Explorer bridges high-level network architecture diagrams with low-level SIEM/Sysmon log and process memory forensics across ${ATTACK_SCENARIOS.length} documented adversary scenarios mapped to MITRE ATT&CK.`,
+        '',
+        '## Legal & Synthetic Telemetry Notice',
+        LEGAL_COMPLIANCE_STATEMENT.syntheticDataGuarantee,
+        '',
+      ].join('\n'),
+    };
   }
 
   if (pathname === '/sources' || pathname === '/sources/') {
@@ -525,21 +569,24 @@ export function buildAgentMarkdownResponse(
         `- [${sc.code}: ${sc.name}](${siteUrl}/scenarios/${sc.id}) — ${sc.shortSubtitle}`
     ).join('\n');
 
-    return [
-      '# Analytical Sources, Citations, Legal Compliance & Scenario Directory',
-      '',
-      `- **Canonical URL:** ${siteUrl}/sources`,
-      '',
-      '## Global Analytical Frameworks',
-      fwList,
-      '',
-      '## Legal & Synthetic Telemetry Notice',
-      LEGAL_COMPLIANCE_STATEMENT.syntheticDataGuarantee,
-      '',
-      `## Complete Scenario Directory (${ATTACK_SCENARIOS.length} Scenarios)`,
-      allScenariosList,
-      '',
-    ].join('\n');
+    return {
+      status: 200,
+      markdown: [
+        '# Analytical Sources, Citations, Legal Compliance & Scenario Directory',
+        '',
+        `- **Canonical URL:** ${siteUrl}/sources`,
+        '',
+        '## Global Analytical Frameworks',
+        fwList,
+        '',
+        '## Legal & Synthetic Telemetry Notice',
+        LEGAL_COMPLIANCE_STATEMENT.syntheticDataGuarantee,
+        '',
+        `## Complete Scenario Directory (${ATTACK_SCENARIOS.length} Scenarios)`,
+        allScenariosList,
+        '',
+      ].join('\n'),
+    };
   }
 
   // Check if a specific scenario was requested via /scenarios/[id] or ?scenario=<id>
@@ -552,50 +599,69 @@ export function buildAgentMarkdownResponse(
 
   if (targetScenarioId) {
     const scenario = ATTACK_SCENARIOS.find((s) => s.id === targetScenarioId);
-    if (scenario) {
-      const attribution = getScenarioAttribution(scenario);
-      const intel = getCuratedThreatIntel(scenario);
-      const relatedCluster = getRelatedClusterScenarios(scenario, 5);
-      const mitreList = attribution.mitreTechniques
-        .map((t) => `- **${t.id}** (${t.name} — *${t.tactic}*): ${t.url}`)
-        .join('\n');
-      const cveList = intel.cves
-        .map((c) => `- **${c.id}** (CVSS: ${c.cvss} · ${c.status}): ${c.description}`)
-        .join('\n');
-      const actorList = intel.actorGroups
-        .map(
-          (a) =>
-            `- **${a.name}** (*Aliases: ${a.aliases}* · Sectors: ${a.targetSectors}): ${a.notableCampaign}`
-        )
-        .join('\n');
-      const stagesList = scenario.stages
-        .map((st) => {
-          const specsText = st.keySpecs
-            .map((ks) => `${ks.term}: ${ks.value}`)
-            .join(' | ');
-          const stageEvents = scenario.telemetry.filter(
-            (ev) => ev.stageIndex === st.index
-          );
-          const mitigationText =
-            stageEvents[0]?.detectionRule?.mitigation ||
-            'Correlate Sysmon process creation, memory permissions, and SIEM detection rules.';
-          return `### Stage ${st.index}: ${st.title} (${st.mitreTechniqueId} · ${st.mitreTechniqueName})\n- **Summary:** ${st.description}\n- **Forensic Specs:** ${specsText}\n- **Defense & Mitigation:** ${mitigationText}`;
-        })
-        .join('\n\n');
-      const sourcesList = attribution.primarySources
-        .map(
-          (src) =>
-            `- **${src.organization} (${src.referenceCode}):** [${src.title}](${src.url}) — ${src.usageSummary}`
-        )
-        .join('\n');
-      const relatedLinks = relatedCluster
-        .map(
-          (rel) =>
-            `- [${rel.code}: ${rel.name}](${siteUrl}/scenarios/${rel.id}) — ${rel.shortSubtitle}`
-        )
-        .join('\n');
+    if (!scenario) {
+      return {
+        status: 404,
+        markdown: [
+          '# 404 — Attack Scenario Not Found',
+          '',
+          `No live Attack Explorer scenario matches \`${targetScenarioId}\`.`,
+          '',
+          '## Canonical Navigation',
+          `- [Interactive Workbench](${siteUrl}/)`,
+          `- [Complete Scenario Directory (${ATTACK_SCENARIOS.length} Scenarios)](${siteUrl}/sources)`,
+          `- [Concise LLM Guide](${siteUrl}/llms.txt)`,
+          `- [Full Scenario Encyclopedia for AI Agents](${siteUrl}/llms-full.txt)`,
+          '',
+        ].join('\n'),
+      };
+    }
 
-      return [
+    const attribution = getScenarioAttribution(scenario);
+    const intel = getCuratedThreatIntel(scenario);
+    const relatedCluster = getRelatedClusterScenarios(scenario, 5);
+    const mitreList = attribution.mitreTechniques
+      .map((t) => `- **${t.id}** (${t.name} — *${t.tactic}*): ${t.url}`)
+      .join('\n');
+    const cveList = intel.cves
+      .map((c) => `- **${c.id}** (CVSS: ${c.cvss} · ${c.status}): ${c.description}`)
+      .join('\n');
+    const actorList = intel.actorGroups
+      .map(
+        (a) =>
+          `- **${a.name}** (*Aliases: ${a.aliases}* · Sectors: ${a.targetSectors}): ${a.notableCampaign}`
+      )
+      .join('\n');
+    const stagesList = scenario.stages
+      .map((st) => {
+        const specsText = st.keySpecs
+          .map((ks) => `${ks.term}: ${ks.value}`)
+          .join(' | ');
+        const stageEvents = scenario.telemetry.filter(
+          (ev) => ev.stageIndex === st.index
+        );
+        const mitigationText =
+          stageEvents[0]?.detectionRule?.mitigation ||
+          'Correlate Sysmon process creation, memory permissions, and SIEM detection rules.';
+        return `### Stage ${st.index}: ${st.title} (${st.mitreTechniqueId} · ${st.mitreTechniqueName})\n- **Summary:** ${st.description}\n- **Forensic Specs:** ${specsText}\n- **Defense & Mitigation:** ${mitigationText}`;
+      })
+      .join('\n\n');
+    const sourcesList = attribution.primarySources
+      .map(
+        (src) =>
+          `- **${src.organization} (${src.referenceCode}):** [${src.title}](${src.url}) — ${src.usageSummary}`
+      )
+      .join('\n');
+    const relatedLinks = relatedCluster
+      .map(
+        (rel) =>
+          `- [${rel.code}: ${rel.name}](${siteUrl}/scenarios/${rel.id}) — ${rel.shortSubtitle}`
+      )
+      .join('\n');
+
+    return {
+      status: 200,
+      markdown: [
         `# ${scenario.code}: ${scenario.name}`,
         '',
         `> ${scenario.shortSubtitle}`,
@@ -634,48 +700,80 @@ export function buildAgentMarkdownResponse(
         '## Legal & Synthetic Telemetry Notice',
         LEGAL_COMPLIANCE_STATEMENT.syntheticDataGuarantee,
         '',
-      ].join('\n');
-    }
+      ].join('\n'),
+    };
+  }
+
+  if (pathname !== '/' && pathname !== '') {
+    return {
+      status: 404,
+      markdown: [
+        '# 404 — Page Not Found',
+        '',
+        `The requested route \`${pathname}\` does not exist on Attack Explorer.`,
+        '',
+        '## Canonical Navigation',
+        `- [Interactive Workbench](${siteUrl}/)`,
+        `- [About the Creator](${siteUrl}/about)`,
+        `- [Sources & Scenario Directory](${siteUrl}/sources)`,
+        `- [Concise LLM Guide](${siteUrl}/llms.txt)`,
+        '',
+      ].join('\n'),
+    };
   }
 
   // Default homepage / application summary markdown covering all live scenarios
-  const featuredScenarios = ATTACK_SCENARIOS
-    .map(
-      (sc) =>
-        `- [${sc.code}: ${sc.name}](${siteUrl}/scenarios/${sc.id}) — ${sc.shortSubtitle} (${sc.stages.map((s) => s.mitreTechniqueId).join(', ')})`
-    )
-    .join('\n');
+  const featuredScenarios = ATTACK_SCENARIOS.map(
+    (sc) =>
+      `- [${sc.code}: ${sc.name}](${siteUrl}/scenarios/${sc.id}) — ${sc.shortSubtitle} (${sc.stages.map((s) => s.mitreTechniqueId).join(', ')})`
+  ).join('\n');
 
   const frameworkLinks = GLOBAL_FRAMEWORK_SOURCES.map(
     (fw) => `- **${fw.organization} (${fw.referenceCode}):** [${fw.title}](${fw.url})`
   ).join('\n');
 
-  return [
-    '# Attack Explorer',
-    '',
-    '> Visual Cyber Attack, Log & Malware Analyzer mapped to MITRE ATT&CK.',
-    '',
-    'Attack Explorer is an interactive step-by-step visual simulator and analyzer for cyber attacks, SIEM/Sysmon log analysis, and malware behavioral execution mapped to the MITRE ATT&CK Enterprise Matrix.',
-    '',
-    '## Core Capabilities',
-    '- **Attack Simulation:** Step-by-step visual execution of real-world adversary scenarios across Workstation, Domain Controller, and Cloud environments.',
-    '- **Log Forensics:** Live Sysmon, Windows Event Log, and SIEM packet breakdown with correlated Sigma detection rules.',
-    '- **Behavioral Mapping:** Direct mapping to MITRE ATT&CK tactics, techniques, and sub-techniques (TTPs).',
-    '- **Process Memory Inspection:** Process hollowing, VAD memory forensics, and AMSI bypass flowcharts.',
-    '',
-    '## Key Scenarios Included',
-    featuredScenarios,
-    '',
-    '## Canonical Documentation & E-E-A-T Links',
-    `- **Interactive Simulator:** ${siteUrl}/`,
-    `- **About the Creator (${AUTHOR_PROFILE.name}):** ${siteUrl}/about`,
-    `- **Analytical Sources, Citations & Legal Compliance:** ${siteUrl}/sources`,
-    `- **Concise LLM Guide:** ${siteUrl}/llms.txt`,
-    `- **Full Scenario Encyclopedia for LLMs (${ATTACK_SCENARIOS.length} Scenarios):** ${siteUrl}/llms-full.txt`,
-    `- **Security Disclosure Policy:** ${siteUrl}/.well-known/security.txt`,
-    '',
-    '## Global Analytical Frameworks',
-    frameworkLinks,
-    '',
-  ].join('\n');
+  return {
+    status: 200,
+    markdown: [
+      '# Attack Explorer',
+      '',
+      '> Visual Cyber Attack, Log & Malware Analyzer mapped to MITRE ATT&CK.',
+      '',
+      'Attack Explorer is an interactive step-by-step visual simulator and analyzer for cyber attacks, SIEM/Sysmon log analysis, and malware behavioral execution mapped to the MITRE ATT&CK Enterprise Matrix.',
+      '',
+      '## Core Capabilities',
+      '- **Attack Simulation:** Step-by-step visual execution of real-world adversary scenarios across Workstation, Domain Controller, and Cloud environments.',
+      '- **Log Forensics:** Live Sysmon, Windows Event Log, and SIEM packet breakdown with correlated Sigma detection rules.',
+      '- **Behavioral Mapping:** Direct mapping to MITRE ATT&CK tactics, techniques, and sub-techniques (TTPs).',
+      '- **Process Memory Inspection:** Process hollowing, VAD memory forensics, and AMSI bypass flowcharts.',
+      '',
+      '## Key Scenarios Included',
+      featuredScenarios,
+      '',
+      '## Canonical Documentation & E-E-A-T Links',
+      `- **Interactive Simulator:** ${siteUrl}/`,
+      `- **About the Creator (${AUTHOR_PROFILE.name}):** ${siteUrl}/about`,
+      `- **Analytical Sources, Citations & Legal Compliance:** ${siteUrl}/sources`,
+      `- **Concise LLM Guide:** ${siteUrl}/llms.txt`,
+      `- **Full Scenario Encyclopedia for LLMs (${ATTACK_SCENARIOS.length} Scenarios):** ${siteUrl}/llms-full.txt`,
+      `- **Security Disclosure Policy:** ${siteUrl}/.well-known/security.txt`,
+      '',
+      '## Global Analytical Frameworks',
+      frameworkLinks,
+      '',
+    ].join('\n'),
+  };
+}
+
+/**
+ * Generates clean Markdown for AI agents and GEO crawlers negotiating `Accept: text/markdown`
+ * (Module 06 Rule `ax/markdown-response`).
+ */
+export function buildAgentMarkdownResponse(
+  pathname: string,
+  searchParams?: URLSearchParams,
+  siteUrlInput?: string
+): string {
+  return resolveAgentMarkdownResponse(pathname, searchParams, siteUrlInput)
+    .markdown;
 }

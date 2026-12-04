@@ -15,6 +15,8 @@ import {
   CANONICAL_CONTENT_LAST_MODIFIED,
   formatCategoryAnchorId,
   getRelatedClusterScenarios,
+  OG_IMAGE_HEIGHT,
+  OG_IMAGE_WIDTH,
   resolveSiteUrl,
 } from '@/lib/seo-metadata';
 import { formatAttackCategoryLabel } from '@/lib/attack-category-labels';
@@ -56,11 +58,24 @@ export async function generateMetadata({
   const { id } = await params;
   const scenario = ATTACK_SCENARIOS.find((s) => s.id === id);
   if (!scenario) {
+    const notFoundDescription = `The requested Attack Explorer scenario could not be found. Browse our complete directory of ${ATTACK_SCENARIOS.length} MITRE ATT&CK & DFIR scenarios.`;
     return {
-      title: 'Scenario Not Found',
+      title: 'Scenario Not Found (404)',
+      description: notFoundDescription,
       robots: {
         index: false,
         follow: true,
+      },
+      openGraph: {
+        title: 'Scenario Not Found (404) | Attack Explorer',
+        description: notFoundDescription,
+        siteName: 'Attack Explorer',
+        type: 'website',
+      },
+      twitter: {
+        card: 'summary',
+        title: 'Scenario Not Found (404) | Attack Explorer',
+        description: notFoundDescription,
       },
     };
   }
@@ -99,16 +114,16 @@ export async function generateMetadata({
       siteName: 'Attack Explorer',
       locale: 'en_US',
       type: 'article',
-      publishedTime: CANONICAL_CONTENT_LAST_MODIFIED,
-      modifiedTime: CANONICAL_CONTENT_LAST_MODIFIED,
+      publishedTime: `${CANONICAL_CONTENT_LAST_MODIFIED}T00:00:00.000Z`,
+      modifiedTime: `${CANONICAL_CONTENT_LAST_MODIFIED}T00:00:00.000Z`,
       authors: [`${siteUrl}/about`],
       section: categoryLabel,
       tags: keywords,
       images: [
         {
           url: '/og-image.png',
-          width: 1600,
-          height: 900,
+          width: OG_IMAGE_WIDTH,
+          height: OG_IMAGE_HEIGHT,
           alt: `${scenario.name} Interactive Attack Topology`,
         },
       ],

@@ -8,6 +8,8 @@ import {
 } from '@/lib/layout-preference';
 import {
   buildGlobalSiteJsonLd,
+  OG_IMAGE_HEIGHT,
+  OG_IMAGE_WIDTH,
   resolveSiteUrl,
 } from '@/lib/seo-root-metadata';
 import { ChunkRecoveryGuard } from '@/components/ChunkRecoveryGuard';
@@ -44,9 +46,6 @@ export const metadata: Metadata = {
   description:
     'An interactive step-by-step visual simulator and analyzer for cyber attacks, SIEM/Sysmon log analysis, and malware behavioral execution mapped to MITRE ATT&CK.',
   applicationName: 'Attack Explorer',
-  alternates: {
-    canonical: '/',
-  },
   keywords: [
     'MITRE ATT&CK',
     'Cyber Attack Simulator',
@@ -88,8 +87,8 @@ export const metadata: Metadata = {
     images: [
       {
         url: '/og-image.png',
-        width: 1600,
-        height: 900,
+        width: OG_IMAGE_WIDTH,
+        height: OG_IMAGE_HEIGHT,
         alt: 'Attack Explorer Interactive Simulation Canvas',
       },
     ],
