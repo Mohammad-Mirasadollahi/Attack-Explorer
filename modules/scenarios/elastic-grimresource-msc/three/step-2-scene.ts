@@ -7,9 +7,12 @@ import {
 } from '../choreography';
 import {
   buildCrackedHelpPrismTower,
+  buildDirectionalBeamRig,
+  buildGildedLedgerFolder,
   buildManagementSwitchboardDesk,
   buildSwitchboardHallEnvironment,
   createContactShadow,
+  createEncodedRibbonTexture,
   createSwitchboardPbrPalette,
   createSwitchboardPlaque,
   createSwitchboardTelemetryScreen,
@@ -35,7 +38,7 @@ export function buildGrimStep2Scene(
     )
   );
 
-  // LEFT: Management Switchboard Emitter Desk (MSHTML frame)
+  // LEFT: Management Switchboard Emitter Desk (MSHTML frame) with opened Gilded Ledger
   const desk = buildManagementSwitchboardDesk(
     palette,
     textures,
@@ -43,63 +46,151 @@ export function buildGrimStep2Scene(
     'res://apds.dll/redirect.html'
   );
   desk.group.position.set(-4.05, 0, 0.4);
-  desk.group.rotation.y = 0.24;
+  desk.group.rotation.y = 0.22;
   root.add(desk.group);
 
-  // CENTER: Cracked Help-Glass Prism Tower (apds.dll XSS)
+  const openLedger = buildGildedLedgerFolder(palette, textures);
+  openLedger.group.position.set(-3.92, 1.45, 0.56);
+  openLedger.group.rotation.y = 0.22;
+  openLedger.coverPivot.rotation.z = 2.08;
+  openLedger.indexCard.position.y = 0.26;
+  root.add(openLedger.group);
+
+  // CENTER: Cracked Triangular Help-Glass Prism Tower (apds.dll XSS)
   const prism = buildCrackedHelpPrismTower(palette, textures);
   prism.group.position.set(0.05, 0, 0.35);
   prism.group.scale.setScalar(1.16);
   root.add(prism.group);
 
-  // Incoming Amber Index Beam (Desk -> Prism)
-  const inBeamMat = new THREE.MeshBasicMaterial({
-    color: 0xfbbf24,
-    transparent: true,
-    opacity: 0.82,
-  });
-  const inBeam = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.065, 0.065, 3.85, 12),
-    inBeamMat
+  // Incoming Directional Amber Index Beam (Opened Desk Ledger -> Cracked Prism Core)
+  const inBeam = buildDirectionalBeamRig(
+    new THREE.Vector3(-3.45, 1.88, 0.52),
+    new THREE.Vector3(-0.28, 2.64, 0.35),
+    0xfbbf24,
+    0.055,
+    3
   );
-  inBeam.rotation.z = Math.PI / 2 - 0.12;
-  inBeam.position.set(-1.95, 2.38, 0.38);
-  root.add(inBeam);
+  root.add(inBeam.group);
 
-  // Deflected Crimson XSS Beam (Prism -> Script Relay Receiver)
-  const outBeamMat = new THREE.MeshBasicMaterial({
-    color: 0xf43f5e,
-    transparent: true,
-    opacity: 0.85,
-  });
-  const outBeam = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.075, 0.075, 3.75, 12),
-    outBeamMat
+  // Deflected Directional Crimson XSS Ray (Cracked Prism -> Hidden Brass Script Chute & Reel)
+  const outBeam = buildDirectionalBeamRig(
+    new THREE.Vector3(0.42, 2.52, 0.35),
+    new THREE.Vector3(3.15, 2.15, 0.44),
+    0xf43f5e,
+    0.06,
+    4
   );
-  outBeam.rotation.z = Math.PI / 2 + 0.18;
-  outBeam.position.set(2.05, 2.15, 0.38);
-  root.add(outBeam);
+  root.add(outBeam.group);
 
-  // RIGHT: Brass Script Relay Receiver (jscript.dll + vbscript.dll)
+  // RIGHT: Composite Brass Script Chute & Dual-Flange Tape Reel Receiver (jscript.dll + vbscript.dll)
   const receiver = new THREE.Group();
-  receiver.position.set(4.0, 0, 0.45);
-  receiver.add(createContactShadow(1.35, 1.05, textures, 0.44));
+  receiver.position.set(4.05, 0, 0.45);
+  receiver.add(createContactShadow(1.42, 1.1, textures, 0.46));
+
+  const recFoot = new THREE.Mesh(
+    new THREE.BoxGeometry(2.34, 0.16, 1.48),
+    palette.castIronMat
+  );
+  recFoot.position.y = 0.08;
+  receiver.add(recFoot);
 
   const recBase = new THREE.Mesh(
-    new THREE.BoxGeometry(2.15, 1.55, 1.38),
+    new THREE.BoxGeometry(2.16, 1.38, 1.36),
     palette.slateChassisMat
   );
-  recBase.position.y = 0.78;
+  recBase.position.y = 0.85;
+  recBase.castShadow = true;
+  recBase.receiveShadow = true;
   receiver.add(recBase);
 
+  const recDeck = new THREE.Mesh(
+    new THREE.BoxGeometry(2.24, 0.08, 1.42),
+    palette.polishedBrassMat
+  );
+  recDeck.position.y = 1.56;
+  receiver.add(recDeck);
+
+  // Twin vertical brass stanchions holding the horizontal-axle script reel
+  for (const rz of [-0.34, 0.34]) {
+    const post = new THREE.Mesh(
+      new THREE.BoxGeometry(0.16, 0.92, 0.1),
+      palette.agedBronzeMat
+    );
+    post.position.set(0, 2.02, rz);
+    receiver.add(post);
+  }
+
+  // Properly oriented Reel Assembly spinning smoothly around Z-axis (no coin wobble!)
+  const scriptReelPivot = new THREE.Group();
+  scriptReelPivot.position.set(0, 2.26, 0);
+
   const scriptRibbonMat = palette.crimsonCoreMat.clone();
-  const scriptReel = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.54, 0.54, 0.36, 22),
+  const reelDrum = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.44, 0.44, 0.42, 24),
     scriptRibbonMat
   );
-  scriptReel.rotation.x = Math.PI / 2;
-  scriptReel.position.set(0, 2.15, 0);
-  receiver.add(scriptReel);
+  reelDrum.rotation.x = Math.PI / 2;
+  scriptReelPivot.add(reelDrum);
+
+  // Front & back brass cheek flanges + 4 visible spokes so rotation reads crisply
+  for (const fz of [-0.22, 0.22]) {
+    const flange = new THREE.Mesh(
+      new THREE.TorusGeometry(0.58, 0.042, 10, 28),
+      palette.polishedBrassMat
+    );
+    flange.position.z = fz;
+    scriptReelPivot.add(flange);
+
+    for (let s = 0; s < 4; s++) {
+      const spoke = new THREE.Mesh(
+        new THREE.BoxGeometry(1.12, 0.06, 0.03),
+        palette.agedBronzeMat
+      );
+      spoke.position.z = fz;
+      spoke.rotation.z = (s * Math.PI) / 4;
+      scriptReelPivot.add(spoke);
+    }
+  }
+  const axle = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.08, 0.08, 0.78, 14),
+    palette.brushedSteelMat
+  );
+  axle.rotation.x = Math.PI / 2;
+  scriptReelPivot.add(axle);
+  receiver.add(scriptReelPivot);
+
+  // Angled brass intake script chute feeding into the reel
+  const scriptTex = createEncodedRibbonTexture(textures, '#f43f5e', '#3b0d1b', [
+    'javascript:eval(atob(...))',
+    'jscript.dll + vbscript.dll',
+    'LOCAL ZONE (NO wscript.exe)',
+  ]);
+  const tapeMat = new THREE.MeshStandardMaterial({
+    map: scriptTex,
+    color: 0xffffff,
+    emissive: 0x9f1239,
+    emissiveIntensity: 0.45,
+    roughness: 0.35,
+  });
+  const intakeTape = new THREE.Mesh(
+    new THREE.BoxGeometry(1.12, 0.04, 0.34),
+    tapeMat
+  );
+  intakeTape.position.set(-0.78, 1.98, 0);
+  intakeTape.rotation.z = 0.22;
+  receiver.add(intakeTape);
+
+  // Sealed bulkhead indicator badge proving zero outside child binary spawned
+  const noChildPlaque = createSwitchboardPlaque(
+    'IN-PROCESS ONLY',
+    'NO wscript.exe / powershell',
+    '#10b981',
+    textures,
+    1.86,
+    0.34
+  );
+  noChildPlaque.position.set(0, 1.24, 0.72);
+  receiver.add(noChildPlaque);
 
   const recPlaque = createSwitchboardPlaque(
     'BRASS SCRIPT CHUTE',
@@ -109,7 +200,7 @@ export function buildGrimStep2Scene(
     2.02,
     0.46
   );
-  recPlaque.position.set(0, 0.78, 0.74);
+  recPlaque.position.set(0, 0.66, 0.72);
   receiver.add(recPlaque);
   root.add(receiver);
 
@@ -131,11 +222,11 @@ export function buildGrimStep2Scene(
   root.add(screen);
 
   const primaryAnchor = new THREE.Object3D();
-  primaryAnchor.position.set(0.05, 2.85, 0.35);
+  primaryAnchor.position.set(0.05, 3.05, 0.35);
   root.add(primaryAnchor);
 
   const secondaryAnchor = new THREE.Object3D();
-  secondaryAnchor.position.set(4.0, 2.35, 0.45);
+  secondaryAnchor.position.set(4.05, 2.75, 0.45);
   root.add(secondaryAnchor);
 
   return {
@@ -155,20 +246,31 @@ export function buildGrimStep2Scene(
       const st = evaluateGrimStep2State(tNorm, mode);
 
       desk.cutawayDoor.rotation.y = -st.cutawayOpen * 1.32;
-      inBeam.visible = st.beamFireProgress > 0.05;
-      inBeam.scale.y = 0.25 + st.beamFireProgress * 0.75;
-      inBeamMat.opacity = 0.35 + st.beamFireProgress * 0.55;
+      openLedger.cardMat.emissiveIntensity = 0.55 + st.beamFireProgress * 0.95;
 
-      prism.prismMesh.rotation.y = timeSec * (0.7 + st.prismDeflectProgress * 2.8);
-      prism.ringMat.emissiveIntensity = 0.35 + st.prismDeflectProgress * 1.05;
-      prism.chuteGlowMat.emissiveIntensity = 0.4 + st.chuteRibbonProgress * 1.05;
+      // Phase 1: Amber beam travels forward from opened desk ledger into cracked prism
+      inBeam.setProgress(st.beamFireProgress, timeSec);
 
-      outBeam.visible = st.prismDeflectProgress > 0.08;
-      outBeam.scale.y = 0.25 + st.prismDeflectProgress * 0.75;
-      outBeamMat.opacity = 0.3 + st.prismDeflectProgress * 0.65;
+      // Phase 2: Cracked prism fractures flare crimson & deflect ray down brass chute
+      prism.prismGroup.rotation.y =
+        timeSec * (0.65 + st.prismDeflectProgress * 2.4);
+      prism.ringMat.emissiveIntensity = 0.35 + st.prismDeflectProgress * 1.1;
+      prism.crackMat.emissiveIntensity = 0.35 + st.prismDeflectProgress * 2.0;
+      prism.chuteGlowMat.emissiveIntensity = 0.4 + st.chuteRibbonProgress * 1.1;
+      prism.chutePulses.forEach((slug, idx) => {
+        const p = ((timeSec * 1.1 + idx / 3) % 1 + 1) % 1;
+        slug.position.x = -0.48 + p * 0.96;
+        slug.visible = st.prismDeflectProgress > 0.25;
+      });
 
-      scriptReel.rotation.y = timeSec * (1.2 + st.chuteRibbonProgress * 4.2);
-      scriptRibbonMat.emissiveIntensity = 0.35 + st.chuteRibbonProgress * 0.95;
+      outBeam.setProgress(st.prismDeflectProgress, timeSec);
+
+      // Phase 3: Brass script reel spins cleanly on its Z axle & tape scrolls continuously
+      scriptReelPivot.rotation.z =
+        -timeSec * (1.2 + st.chuteRibbonProgress * 4.6);
+      scriptRibbonMat.emissiveIntensity = 0.35 + st.chuteRibbonProgress * 1.05;
+      scriptTex.offset.x = -(timeSec * (0.4 + st.chuteRibbonProgress * 1.4)) % 1;
+      tapeMat.emissiveIntensity = 0.25 + st.chuteRibbonProgress * 0.85;
 
       return {
         glitchIntensity: st.prismDeflectProgress * 0.36,

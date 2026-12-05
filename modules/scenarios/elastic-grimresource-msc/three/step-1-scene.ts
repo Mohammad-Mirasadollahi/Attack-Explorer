@@ -6,10 +6,12 @@ import {
   type GrimCutawayMode,
 } from '../choreography';
 import {
+  buildDirectionalBeamRig,
   buildGildedLedgerFolder,
   buildManagementSwitchboardDesk,
   buildSwitchboardHallEnvironment,
   createContactShadow,
+  createStringTableCardTexture,
   createSwitchboardPbrPalette,
   createSwitchboardPlaque,
   createSwitchboardTelemetryScreen,
@@ -35,37 +37,100 @@ export function buildGrimStep1Scene(
     )
   );
 
-  // LEFT: Mailroom Delivery Tray with Gilded .msc Ledger
+  // LEFT: Mailroom Inbox Tray Pedestal (Downloads folder with Zone.Identifier = 3)
   const tray = new THREE.Group();
   tray.position.set(-3.9, 0, 0.55);
-  tray.add(createContactShadow(1.3, 1.0, textures, 0.42));
+  tray.add(createContactShadow(1.38, 1.05, textures, 0.44));
+
+  const trayFoot = new THREE.Mesh(
+    new THREE.BoxGeometry(2.26, 0.14, 1.48),
+    palette.castIronMat
+  );
+  trayFoot.position.y = 0.07;
+  tray.add(trayFoot);
 
   const trayPedestal = new THREE.Mesh(
-    new THREE.BoxGeometry(2.1, 1.18, 1.35),
-    palette.slateChassisMat
+    new THREE.BoxGeometry(2.12, 1.08, 1.36),
+    palette.mahoganyWoodMat
   );
-  trayPedestal.position.y = 0.59;
+  trayPedestal.position.y = 0.68;
+  trayPedestal.castShadow = true;
+  trayPedestal.receiveShadow = true;
   tray.add(trayPedestal);
 
+  // Brass-rimmed Mailroom Inbox Basket atop pedestal
+  const basketBase = new THREE.Mesh(
+    new THREE.BoxGeometry(1.76, 0.06, 1.18),
+    palette.agedBronzeMat
+  );
+  basketBase.position.y = 1.25;
+  tray.add(basketBase);
+
+  for (const [bx, by, bz, bw, bh, bd] of [
+    [0, 1.36, -0.56, 1.78, 0.22, 0.06],
+    [-0.86, 1.36, 0, 0.06, 0.22, 1.18],
+    [0.86, 1.36, 0, 0.06, 0.22, 1.18],
+  ]) {
+    const wall = new THREE.Mesh(
+      new THREE.BoxGeometry(bw, bh, bd),
+      palette.polishedBrassMat
+    );
+    wall.position.set(bx, by, bz);
+    tray.add(wall);
+  }
+
+  // Stacked ordinary paper folders inside inbox tray
+  for (let i = 0; i < 3; i++) {
+    const doc = new THREE.Mesh(
+      new THREE.BoxGeometry(1.35, 0.035, 0.92),
+      palette.parchmentCardMat
+    );
+    doc.position.set(-0.04 + i * 0.03, 1.3 + i * 0.04, -0.02);
+    doc.rotation.y = (i - 1) * 0.04;
+    tray.add(doc);
+  }
+
+  // Zone.Identifier = 3 amber archival tag clipped to front lip
+  const zoneTag = createSwitchboardPlaque(
+    'ZONE.IDENTIFIER = 3',
+    'Sysmon EID 15 · Downloads',
+    '#f59e0b',
+    textures,
+    1.56,
+    0.32
+  );
+  zoneTag.position.set(0, 1.48, 0.62);
+  tray.add(zoneTag);
+
   const trayPlaque = createSwitchboardPlaque(
-    'MAILROOM INBOX',
+    'MAILROOM INBOX TRAY',
     'Downloads\\sccm-update.msc',
     '#f59e0b',
     textures,
     1.95,
     0.46
   );
-  trayPlaque.position.set(0, 0.62, 0.72);
+  trayPlaque.position.set(0, 0.66, 0.72);
   tray.add(trayPlaque);
   root.add(tray);
 
-  // Sliding Gilded Filing Folder (.msc)
-  const ledger = buildGildedLedgerFolder(palette);
-  ledger.group.position.set(-3.9, 1.24, 0.55);
-  ledger.group.scale.setScalar(1.18);
+  // Sliding Gilded Administrative Filing Ledger (.msc) resting flush in tray -> glides onto desk blotter
+  const ledger = buildGildedLedgerFolder(palette, textures);
+  ledger.group.position.set(-3.9, 1.42, 0.55);
+  ledger.group.scale.setScalar(1.14);
   root.add(ledger.group);
 
-  // CENTER-RIGHT: Official Brass Management Switchboard Desk (mmc.exe)
+  // Directional delivery arc guide beam (Mailroom -> Management Desk)
+  const deliveryBeam = buildDirectionalBeamRig(
+    new THREE.Vector3(-2.95, 1.62, 0.52),
+    new THREE.Vector3(0.42, 1.62, 0.45),
+    0xf59e0b,
+    0.032,
+    3
+  );
+  root.add(deliveryBeam.group);
+
+  // CENTER-RIGHT: Official Brass Management Switchboard Desk (mmc.exe PID 6148)
   const desk = buildManagementSwitchboardDesk(
     palette,
     textures,
@@ -75,14 +140,40 @@ export function buildGrimStep1Scene(
   desk.group.position.set(1.65, 0, 0.35);
   root.add(desk.group);
 
-  // Hovering glowing StringTable index ribbon emerging from opened folder
-  const ribbonMat = palette.amberGlowMat.clone();
-  const stringTableCard = new THREE.Mesh(
-    new THREE.BoxGeometry(1.55, 0.46, 0.08),
+  // Hovering readable StringTable index card emerging from opened folder
+  const cardTex = createStringTableCardTexture(textures);
+  const ribbonMat = new THREE.MeshStandardMaterial({
+    map: cardTex,
+    color: 0xffffff,
+    emissive: 0xd97706,
+    emissiveIntensity: 0.45,
+    roughness: 0.32,
+    metalness: 0.1,
+  });
+  const stringTableCard = new THREE.Group();
+  const cardFrame = new THREE.Mesh(
+    new THREE.BoxGeometry(1.76, 0.92, 0.06),
+    palette.polishedBrassMat
+  );
+  stringTableCard.add(cardFrame);
+  const cardFace = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.68, 0.84),
     ribbonMat
   );
-  stringTableCard.position.set(1.65, 2.85, 0.35);
+  cardFace.position.z = 0.035;
+  stringTableCard.add(cardFace);
+  stringTableCard.position.set(1.65, 2.75, 0.52);
   root.add(stringTableCard);
+
+  // Preliminary amber targeting ray from rising StringTable card -> desk's built-in side glass prism
+  const prismTargetBeam = buildDirectionalBeamRig(
+    new THREE.Vector3(2.15, 2.55, 0.45),
+    new THREE.Vector3(2.91, 1.72, 0.25),
+    0xfbbf24,
+    0.032,
+    2
+  );
+  root.add(prismTargetBeam.group);
 
   // Rear Telemetry Monitor
   const screen = createSwitchboardTelemetryScreen(
@@ -102,11 +193,11 @@ export function buildGrimStep1Scene(
   root.add(screen);
 
   const primaryAnchor = new THREE.Object3D();
-  primaryAnchor.position.set(1.65, 2.55, 0.35);
+  primaryAnchor.position.set(1.65, 2.75, 0.35);
   root.add(primaryAnchor);
 
   const secondaryAnchor = new THREE.Object3D();
-  secondaryAnchor.position.set(-3.9, 1.85, 0.55);
+  secondaryAnchor.position.set(-3.9, 1.95, 0.55);
   root.add(secondaryAnchor);
 
   return {
@@ -125,23 +216,28 @@ export function buildGrimStep1Scene(
         cutawayMode === 'OPEN' || cutawayMode === 'SEALED' ? cutawayMode : 'AUTO';
       const st = evaluateGrimStep1State(tNorm, mode);
 
-      // Phase 1: Gilded folder glides from mailroom tray onto switchboard desk
+      // Phase 1: Gilded folder glides cleanly from mailroom inbox onto desk blotter (flush at y=1.45)
+      deliveryBeam.setProgress(st.folderSlideProgress, timeSec);
       ledger.group.position.x = -3.9 + st.folderSlideProgress * 5.55;
       ledger.group.position.y =
-        1.24 +
-        Math.sin(st.folderSlideProgress * Math.PI) * 0.72 +
-        st.folderSlideProgress * 0.24;
-      ledger.group.position.z = 0.55 - st.folderSlideProgress * 0.08;
+        1.42 +
+        Math.sin(st.folderSlideProgress * Math.PI) * 0.68 +
+        st.folderSlideProgress * 0.03;
+      ledger.group.position.z = 0.55 - st.folderSlideProgress * 0.04;
 
       // Phase 2: Cover flips open exposing crafted StringTable index card
-      ledger.coverPivot.rotation.z = st.coverFlipProgress * 2.05;
-      ledger.cardMat.emissiveIntensity = 0.28 + st.indexCardGlow * 1.05;
+      ledger.coverPivot.rotation.z = st.coverFlipProgress * 2.15;
+      ledger.indexCard.position.y = 0.128 + st.indexCardGlow * 0.14;
+      ledger.cardMat.emissiveIntensity = 0.28 + st.indexCardGlow * 1.1;
 
-      // Phase 3: StringTable card rises & glows amber while desk cutaway reveals internal bus
-      stringTableCard.visible = st.indexCardGlow > 0.06;
-      stringTableCard.position.y = 2.05 + st.indexCardGlow * 0.92 + Math.sin(timeSec * 3.1) * 0.06;
-      stringTableCard.rotation.y = Math.sin(timeSec * 1.4) * 0.22;
-      ribbonMat.emissiveIntensity = 0.35 + st.indexCardGlow * 0.95;
+      // Phase 3: Readable StringTable card rises & aims amber glimmer at desk's built-in glass prism
+      stringTableCard.visible = st.indexCardGlow > 0.05;
+      stringTableCard.position.y =
+        2.08 + st.indexCardGlow * 0.72 + Math.sin(timeSec * 3.0) * 0.05;
+      stringTableCard.rotation.y = Math.sin(timeSec * 1.2) * 0.14;
+      ribbonMat.emissiveIntensity = 0.35 + st.indexCardGlow * 0.85;
+      prismTargetBeam.setProgress(st.indexCardGlow, timeSec);
+      desk.builtInPrismMat.emissiveIntensity = 0.25 + st.indexCardGlow * 1.35;
 
       desk.cutawayDoor.rotation.y = -st.cutawayOpen * 1.32;
       desk.indicatorMat.color.setHex(st.indexCardGlow > 0.5 ? 0xf59e0b : 0x10b981);

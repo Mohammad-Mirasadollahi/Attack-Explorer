@@ -8,6 +8,7 @@ import {
   buildClockworkFoldingPress,
   buildCourierSurrogateBooth,
   buildCrackedHelpPrismTower,
+  buildDirectionalBeamRig,
   buildGildedLedgerFolder,
   buildManagementSwitchboardDesk,
   buildSwitchboardHallEnvironment,
@@ -16,6 +17,8 @@ import {
   createSwitchboardTelemetryScreen,
   disposeStepScene,
 } from './pbr-switchboard-assets';
+
+const _aimTarget = new THREE.Vector3();
 
 export function buildGrimBriefingPbrScene(
   isSoftwareGl = false
@@ -42,8 +45,8 @@ export function buildGrimBriefingPbrScene(
   desk.group.rotation.y = 0.22;
   root.add(desk.group);
 
-  const ledger = buildGildedLedgerFolder(palette);
-  ledger.group.position.set(-5.7, 1.46, 1.15);
+  const ledger = buildGildedLedgerFolder(palette, textures);
+  ledger.group.position.set(-5.78, 1.45, 1.1);
   ledger.group.rotation.y = 0.22;
   root.add(ledger.group);
 
@@ -52,38 +55,30 @@ export function buildGrimBriefingPbrScene(
   prism.group.position.set(-2.35, 0, 0.25);
   root.add(prism.group);
 
-  // Amber light beam from Ledger to Prism
-  const amberBeamMat = new THREE.MeshBasicMaterial({
-    color: 0xfbbf24,
-    transparent: true,
-    opacity: 0.78,
-  });
-  const beamToPrism = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.045, 0.045, 3.55, 10),
-    amberBeamMat
+  // Directional Amber Beam (Raised Ledger Index Card -> Cracked Prism Core)
+  const beamToPrism = buildDirectionalBeamRig(
+    new THREE.Vector3(-5.55, 1.78, 1.02),
+    new THREE.Vector3(-2.55, 2.28, 0.28),
+    0xfbbf24,
+    0.045,
+    3
   );
-  beamToPrism.rotation.z = Math.PI / 2 - 0.16;
-  beamToPrism.position.set(-4.05, 1.98, 0.65);
-  root.add(beamToPrism);
+  root.add(beamToPrism.group);
 
   // CENTER: Clockwork Folding Press (DotNetToJScript -> Airborne CLR Engine)
   const press = buildClockworkFoldingPress(palette, textures);
   press.group.position.set(0.85, 0, 0.28);
   root.add(press.group);
 
-  // Crimson deflected beam from Prism into Clockwork Press
-  const crimsonBeamMat = new THREE.MeshBasicMaterial({
-    color: 0xf43f5e,
-    transparent: true,
-    opacity: 0.8,
-  });
-  const beamToPress = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.05, 0.05, 3.1, 10),
-    crimsonBeamMat
+  // Directional Refracted Crimson Beam (Cracked Prism -> Clockwork Press Rollers)
+  const beamToPress = buildDirectionalBeamRig(
+    new THREE.Vector3(-2.1, 2.18, 0.26),
+    new THREE.Vector3(-0.08, 1.82, 0.28),
+    0xf43f5e,
+    0.05,
+    3
   );
-  beamToPress.rotation.z = Math.PI / 2 + 0.12;
-  beamToPress.position.set(-0.75, 2.02, 0.26);
-  root.add(beamToPress);
+  root.add(beamToPress.group);
 
   // RIGHT: Sealed Courier Booth (dllhost.exe + RwSection Twin Locker + Beacon)
   const booth = buildCourierSurrogateBooth(palette, textures);
@@ -91,39 +86,59 @@ export function buildGrimBriefingPbrScene(
   booth.group.rotation.y = -0.18;
   root.add(booth.group);
 
-  // Transfer conduit from Press into Courier Booth
-  const injectConduitMat = new THREE.MeshBasicMaterial({
-    color: 0x38bdf8,
-    transparent: true,
-    opacity: 0.72,
-  });
-  const injectConduit = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.055, 0.055, 3.45, 12),
-    injectConduitMat
-  );
-  injectConduit.rotation.z = Math.PI / 2 + 0.24;
-  injectConduit.position.set(2.65, 2.48, 0.36);
-  root.add(injectConduit);
+  // Overhead Brass Transfer Gantry Rail linking Folding Press -> Courier Booth
+  const railSpan = 3.55;
+  for (const rz of [0.22, 0.5]) {
+    const rail = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.032, 0.032, railSpan, 12),
+      palette.polishedBrassMat
+    );
+    rail.rotation.z = Math.PI / 2;
+    rail.position.set(2.65, 2.95, rz);
+    root.add(rail);
+  }
 
-  // FOREGROUND-RIGHT: Watchtower Lens Rig (Sysmon EID 7 + KQL + MSRC Patch)
-  const watchtower = buildWatchtowerLensRig(palette, textures);
+  // Sliding Crimson Twin-Locker Shuttle Crate (RwSection view mapped into dllhost.exe)
+  const shuttleGroup = new THREE.Group();
+  const shuttleTrolley = new THREE.Mesh(
+    new THREE.BoxGeometry(0.46, 0.14, 0.44),
+    palette.agedBronzeMat
+  );
+  shuttleTrolley.position.y = 0.48;
+  shuttleGroup.add(shuttleTrolley);
+
+  const shuttleCrateMat = palette.crimsonCoreMat.clone();
+  const shuttleCrate = new THREE.Mesh(
+    new THREE.BoxGeometry(0.64, 0.58, 0.48),
+    shuttleCrateMat
+  );
+  shuttleCrate.position.y = 0.08;
+  shuttleGroup.add(shuttleCrate);
+
+  const shuttleStrap = new THREE.Mesh(
+    new THREE.BoxGeometry(0.68, 0.08, 0.52),
+    palette.polishedBrassMat
+  );
+  shuttleStrap.position.y = 0.08;
+  shuttleGroup.add(shuttleStrap);
+  shuttleGroup.position.set(1.2, 2.48, 0.36);
+  shuttleGroup.visible = false;
+  root.add(shuttleGroup);
+
+  // Directional Sky-Crimson Transfer Beam along the gantry
+  const injectBeam = buildDirectionalBeamRig(
+    new THREE.Vector3(1.15, 2.98, 0.36),
+    new THREE.Vector3(3.55, 2.28, 0.44),
+    0x38bdf8,
+    0.04,
+    3
+  );
+  root.add(injectBeam.group);
+
+  // FOREGROUND-RIGHT: Brass Watchtower Optical Lens Rig (Sysmon EID 7/10 + KQL + MSRC Patch)
+  const watchtower = buildWatchtowerLensRig(palette, textures, 6.8);
   watchtower.group.position.set(6.75, 0, 2.55);
-  watchtower.group.rotation.y = -0.82;
   root.add(watchtower.group);
-
-  const scanBeamMat = new THREE.MeshBasicMaterial({
-    color: 0x10b981,
-    transparent: true,
-    opacity: 0.52,
-  });
-  const scanBeam = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.04, 0.26, 7.6, 12),
-    scanBeamMat
-  );
-  scanBeam.rotation.z = Math.PI / 2 + 0.08;
-  scanBeam.position.set(3.2, 2.38, 1.45);
-  scanBeam.visible = false;
-  root.add(scanBeam);
 
   // Rear Telemetry Wall Monitor
   const telemetryWall = createSwitchboardTelemetryScreen(
@@ -131,23 +146,23 @@ export function buildGrimBriefingPbrScene(
     [
       'HOST: mmc.exe (PID 6148) <- sccm-update.msc',
       'XSS:  apds.dll/redirect.html -> jscript.dll',
-      'CLR:  BinaryFormatter -> PASTELOADER (RAM)',
+      'CLR:  BinaryFormatter -> PASTELOADER (256 KB)',
       'INJ:  RwSection -> dllhost.exe (PID 7320)',
     ],
     '#f43f5e',
     textures,
-    3.95,
-    1.8
+    4.05,
+    1.82
   );
   telemetryWall.position.set(1.65, 4.38, -7.02);
   root.add(telemetryWall);
 
   const primaryAnchor = new THREE.Object3D();
-  primaryAnchor.position.set(-2.35, 2.65, 0.25);
+  primaryAnchor.position.set(-2.35, 2.85, 0.25);
   root.add(primaryAnchor);
 
   const secondaryAnchor = new THREE.Object3D();
-  secondaryAnchor.position.set(4.45, 2.95, 0.45);
+  secondaryAnchor.position.set(4.45, 3.15, 0.45);
   root.add(secondaryAnchor);
 
   return {
@@ -162,48 +177,94 @@ export function buildGrimBriefingPbrScene(
         cutawayMode === 'OPEN' || cutawayMode === 'SEALED' ? cutawayMode : 'AUTO';
       const st = evaluateGrimBriefingState(timeSec, mode);
 
-      // Act 1: Ledger opens on desk & index card glows
-      ledger.coverPivot.rotation.z = st.folderOpenProgress * 1.95;
-      ledger.cardMat.emissiveIntensity = 0.25 + st.folderOpenProgress * 0.95;
-      desk.cutawayDoor.rotation.y = -st.cutawayOpen * 1.3;
+      // Act 1: Ledger opens smoothly on desk & rigged index card rises/glows
+      ledger.coverPivot.rotation.z = st.folderOpenProgress * 2.05;
+      ledger.indexCard.position.y = 0.128 + st.folderOpenProgress * 0.22;
+      ledger.cardMat.emissiveIntensity = 0.28 + st.folderOpenProgress * 1.1;
+      desk.cutawayDoor.rotation.y = -st.cutawayOpen * 1.32;
+      desk.builtInPrismMat.emissiveIntensity = 0.3 + st.folderOpenProgress * 0.9;
 
-      // Act 2: Amber beam strikes prism -> crimson beam deflects into press
-      beamToPrism.visible = st.prismBeamProgress > 0.05;
-      amberBeamMat.opacity = 0.35 + st.prismBeamProgress * 0.55;
-      prism.prismMesh.rotation.y = timeSec * (0.6 + st.prismBeamProgress * 2.2);
-      prism.ringMat.emissiveIntensity = 0.35 + st.prismBeamProgress * 0.95;
-      beamToPress.visible = st.prismBeamProgress > 0.45;
-      crimsonBeamMat.opacity = 0.3 + st.prismBeamProgress * 0.62;
+      // Act 2: Amber beam strikes cracked prism -> fractures flare -> crimson beam refracts into press
+      beamToPrism.setProgress(Math.min(1, st.prismBeamProgress * 1.6), timeSec);
+      prism.prismGroup.rotation.y = timeSec * (0.55 + st.prismBeamProgress * 2.1);
+      prism.ringMat.emissiveIntensity = 0.35 + st.prismBeamProgress * 1.05;
+      prism.crackMat.emissiveIntensity = 0.35 + st.prismBeamProgress * 1.8;
+      prism.chuteGlowMat.emissiveIntensity = 0.35 + st.prismBeamProgress * 1.1;
+      prism.chutePulses.forEach((slug, idx) => {
+        const p = ((timeSec * 0.85 + idx / 3) % 1 + 1) % 1;
+        slug.position.x = -0.48 + p * 0.96;
+        slug.visible = st.prismBeamProgress > 0.35;
+      });
+      beamToPress.setProgress(
+        Math.max(0, (st.prismBeamProgress - 0.35) / 0.65),
+        timeSec
+      );
 
-      // Act 3: Clockwork rollers spin and airborne crimson CLR engine assembles
-      const spin = 1.2 + st.pressAssembleProgress * 5.0;
+      // Act 3: Clockwork rollers & meshed gears spin; airborne crimson engine assembles midair
+      const spin = 1.2 + st.pressAssembleProgress * 4.8;
       press.rollerTop.rotation.x = timeSec * spin;
       press.rollerBottom.rotation.x = -timeSec * spin;
-      const coreScale = 0.22 + st.pressAssembleProgress * 0.92;
-      press.airborneCore.scale.setScalar(coreScale);
-      press.airborneCore.rotation.y = timeSec * 1.65;
-      press.airborneCore.position.y = 2.95 + Math.sin(timeSec * 2.6) * 0.14;
-      press.coreMat.emissiveIntensity = 0.4 + st.pressAssembleProgress * 0.95;
+      press.gearTop.rotation.x = timeSec * spin;
+      press.gearBottom.rotation.x = -timeSec * spin;
 
-      // Act 4: Courier Booth cutaway opens, twin locker glows crimson, beacon activates
+      const coreScale = 0.22 + st.pressAssembleProgress * 0.88;
+      press.airborneCore.scale.setScalar(coreScale);
+      press.airborneCore.rotation.y = timeSec * 1.5;
+      press.coreHaloA.rotation.z = timeSec * 1.8;
+      press.coreHaloB.rotation.x = -timeSec * 1.4;
+      press.airborneCore.position.y = 3.12 + Math.sin(timeSec * 2.5) * 0.14;
+      press.coreMat.emissiveIntensity = 0.42 + st.pressAssembleProgress * 1.1;
+      press.coreSatellites.forEach((fin, idx) => {
+        const a = (idx * Math.PI) / 2;
+        const radius = 0.92 - st.pressAssembleProgress * 0.36;
+        fin.position.set(Math.cos(a) * radius, 0, Math.sin(a) * radius);
+      });
+
+      // Act 4: Crimson shuttle glides into Courier Booth -> twin locker ignites & radio waves pulse
       booth.doorPivot.rotation.y = -st.cutawayOpen * 1.38;
-      injectConduit.visible = st.boothInjectProgress > 0.08;
-      injectConduitMat.opacity = 0.25 + st.boothInjectProgress * 0.65;
-      const injected = st.boothInjectProgress > 0.52;
+      injectBeam.setProgress(st.boothInjectProgress, timeSec);
+      shuttleGroup.visible =
+        st.boothInjectProgress > 0.04 && st.boothInjectProgress < 0.92;
+      shuttleGroup.position.x = 1.15 + st.boothInjectProgress * 3.1;
+      shuttleGroup.position.y = 2.48 - st.boothInjectProgress * 0.42;
+
+      const injected = st.boothInjectProgress > 0.56;
       booth.lockerMat.color.setHex(injected ? 0xf43f5e : 0x38bdf8);
       booth.lockerMat.emissive.setHex(injected ? 0xe11d48 : 0x0284c7);
-      booth.lockerMat.emissiveIntensity = 0.45 + st.boothInjectProgress * 0.85;
+      booth.lockerMat.emissiveIntensity = 0.45 + st.boothInjectProgress * 0.95;
       booth.antennaLampMat.color.setHex(injected ? 0xf43f5e : 0x10b981);
       booth.antennaLampMat.emissive.setHex(injected ? 0xe11d48 : 0x059669);
       booth.antennaLampMat.emissiveIntensity = injected
-        ? 0.75 + Math.sin(timeSec * 10) * 0.45
+        ? 0.85 + Math.sin(timeSec * 10) * 0.45
         : 0.4;
 
-      // Act 5: Watchtower lens locks onto the switchboard prism + press triad
-      watchtower.turretHead.rotation.y = Math.sin(timeSec * 1.4) * 0.22 * (1 - st.watchtowerLock);
-      scanBeam.visible = st.watchtowerLock > 0.04;
-      scanBeamMat.opacity = 0.2 + st.watchtowerLock * 0.55;
-      desk.indicatorMat.color.setHex(st.watchtowerLock > 0.5 ? 0xf59e0b : injected ? 0xf43f5e : 0x10b981);
+      booth.radioWaves.forEach((wave, idx) => {
+        const mat = wave.material as THREE.MeshBasicMaterial;
+        if (!injected) {
+          mat.opacity = 0;
+          return;
+        }
+        const phase = ((timeSec * 0.85 + idx / 3) % 1 + 1) % 1;
+        wave.scale.setScalar(0.55 + phase * 3.2);
+        wave.position.y = 4.82 + phase * 0.35;
+        mat.opacity = (1 - phase) * 0.65;
+      });
+
+      // Act 5: Watchtower turret aims accurately from its lens onto the switchboard triad + booth
+      const sweepX = THREE.MathUtils.lerp(
+        4.45 + Math.sin(timeSec * 1.2) * 1.6,
+        1.1,
+        st.watchtowerLock
+      );
+      _aimTarget.set(sweepX, 2.25, 0.35);
+      watchtower.turretHead.lookAt(_aimTarget);
+      watchtower.beamCone.visible = st.watchtowerLock > 0.04;
+      watchtower.beamMat.opacity = 0.14 + st.watchtowerLock * 0.3;
+      watchtower.lensMat.emissiveIntensity = 0.45 + st.watchtowerLock * 1.15;
+
+      desk.indicatorMat.color.setHex(
+        st.watchtowerLock > 0.5 ? 0xf59e0b : injected ? 0xf43f5e : 0x10b981
+      );
 
       return {
         glitchIntensity: injected ? 0.34 : 0.08,

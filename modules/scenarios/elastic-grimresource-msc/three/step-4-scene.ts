@@ -8,12 +8,15 @@ import {
 import {
   buildClockworkFoldingPress,
   buildCourierSurrogateBooth,
+  buildDirectionalBeamRig,
   buildSwitchboardHallEnvironment,
   buildWatchtowerLensRig,
   createSwitchboardPbrPalette,
   createSwitchboardTelemetryScreen,
   disposeStepScene,
 } from './pbr-switchboard-assets';
+
+const _boothAim = new THREE.Vector3();
 
 export function buildGrimStep4Scene(
   isSoftwareGl = false
@@ -34,55 +37,88 @@ export function buildGrimStep4Scene(
     )
   );
 
-  // LEFT: Clockwork Press Source (PASTELOADER inside mmc.exe)
+  // LEFT: Clockwork Press Source (PASTELOADER inside mmc.exe PID 6148)
   const press = buildClockworkFoldingPress(palette, textures);
   press.group.position.set(-4.1, 0, 0.4);
-  press.group.scale.setScalar(0.95);
+  press.group.scale.setScalar(0.96);
   root.add(press.group);
 
   // CENTER: Sealed Courier Surrogate Booth (dllhost.exe PID 7320)
   const booth = buildCourierSurrogateBooth(palette, textures);
   booth.group.position.set(0.15, 0, 0.35);
-  booth.group.scale.setScalar(1.08);
+  booth.group.scale.setScalar(1.06);
   root.add(booth.group);
 
-  // Sliding shared twin-locker payload crate (RwSection mapping bridge)
+  // Overhead Brass Transfer Gantry Bridge linking Press -> Courier Booth
+  for (const rz of [0.22, 0.54]) {
+    const rail = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.04, 0.04, 4.35, 14),
+      palette.polishedBrassMat
+    );
+    rail.rotation.z = Math.PI / 2;
+    rail.position.set(-1.95, 2.92, rz);
+    root.add(rail);
+  }
+  for (const sx of [-3.35, -0.75]) {
+    const post = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.055, 0.075, 2.92, 12),
+      palette.castIronMat
+    );
+    post.position.set(sx, 1.46, 0.22);
+    root.add(post);
+  }
+
+  // Forward-flowing RwSection signal beam along bridge
+  const transferBeam = buildDirectionalBeamRig(
+    new THREE.Vector3(-3.35, 2.72, 0.38),
+    new THREE.Vector3(-0.75, 2.38, 0.38),
+    0xf43f5e,
+    0.042,
+    3
+  );
+  root.add(transferBeam.group);
+
+  // Composite Sliding Crimson Twin-Lock Payload Crate suspended from rolling trolley
+  const payloadGroup = new THREE.Group();
+  const trolley = new THREE.Mesh(
+    new THREE.BoxGeometry(0.54, 0.16, 0.48),
+    palette.agedBronzeMat
+  );
+  trolley.position.y = 0.56;
+  payloadGroup.add(trolley);
+
+  for (const hx of [-0.18, 0.18]) {
+    const hanger = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.025, 0.025, 0.32, 8),
+      palette.brushedSteelMat
+    );
+    hanger.position.set(hx, 0.38, 0);
+    payloadGroup.add(hanger);
+  }
+
   const payloadMat = palette.crimsonCoreMat.clone();
-  const payloadCrate = new THREE.Mesh(
-    new THREE.BoxGeometry(0.68, 0.68, 0.68),
+  const crateBody = new THREE.Mesh(
+    new THREE.BoxGeometry(0.76, 0.64, 0.56),
     payloadMat
   );
-  payloadCrate.position.set(-3.1, 2.25, 0.38);
-  root.add(payloadCrate);
+  crateBody.position.y = 0.04;
+  payloadGroup.add(crateBody);
 
-  // Overhead transfer rail linking Press to Courier Booth
-  const bridgeRail = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.06, 0.06, 4.15, 14),
-    palette.skySignalMat
-  );
-  bridgeRail.rotation.z = Math.PI / 2;
-  bridgeRail.position.set(-1.95, 2.25, 0.38);
-  root.add(bridgeRail);
+  for (const bx of [-0.26, 0.26]) {
+    const strap = new THREE.Mesh(
+      new THREE.BoxGeometry(0.08, 0.68, 0.6),
+      palette.polishedBrassMat
+    );
+    strap.position.set(bx, 0.04, 0);
+    payloadGroup.add(strap);
+  }
+  payloadGroup.position.set(-3.35, 2.36, 0.38);
+  root.add(payloadGroup);
 
-  // RIGHT: Watchtower Optical Inspection Rig (Sysmon EID 7/10 + MSRC Patch)
-  const watchtower = buildWatchtowerLensRig(palette, textures);
+  // RIGHT: Brass Watchtower Optical Inspection Rig (Sysmon EID 7/10 + KQL + MSRC Patch)
+  const watchtower = buildWatchtowerLensRig(palette, textures, 4.4);
   watchtower.group.position.set(4.15, 0, 0.65);
-  watchtower.group.rotation.y = -1.25;
   root.add(watchtower.group);
-
-  const inspectBeamMat = new THREE.MeshBasicMaterial({
-    color: 0x10b981,
-    transparent: true,
-    opacity: 0.56,
-  });
-  const inspectBeam = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.05, 0.32, 4.2, 14),
-    inspectBeamMat
-  );
-  inspectBeam.rotation.z = Math.PI / 2;
-  inspectBeam.position.set(2.15, 2.55, 0.5);
-  inspectBeam.visible = false;
-  root.add(inspectBeam);
 
   // Rear Telemetry Screen
   const screen = createSwitchboardTelemetryScreen(
@@ -102,11 +138,11 @@ export function buildGrimStep4Scene(
   root.add(screen);
 
   const primaryAnchor = new THREE.Object3D();
-  primaryAnchor.position.set(0.15, 2.72, 0.35);
+  primaryAnchor.position.set(0.15, 2.95, 0.35);
   root.add(primaryAnchor);
 
   const secondaryAnchor = new THREE.Object3D();
-  secondaryAnchor.position.set(4.15, 2.85, 0.65);
+  secondaryAnchor.position.set(4.15, 2.95, 0.65);
   root.add(secondaryAnchor);
 
   return {
@@ -127,15 +163,20 @@ export function buildGrimStep4Scene(
 
       press.rollerTop.rotation.x = timeSec * 3.4;
       press.rollerBottom.rotation.x = -timeSec * 3.4;
+      press.gearTop.rotation.x = timeSec * 3.4;
+      press.gearBottom.rotation.x = -timeSec * 3.4;
       press.airborneCore.rotation.y = timeSec * 1.6;
+      press.coreHaloA.rotation.z = timeSec * 1.9;
+      press.coreHaloB.rotation.x = -timeSec * 1.4;
 
-      // Phase 1: Shared RwSection payload glides from mmc press into dllhost booth
-      payloadCrate.position.x = -3.4 + st.lockerTransferProgress * 3.55;
-      payloadCrate.position.y = 2.25 - st.lockerTransferProgress * 0.48;
-      payloadCrate.rotation.y = timeSec * 2.1;
-      payloadCrate.visible = st.lockerTransferProgress < 0.96;
+      // Phase 1: Shared RwSection crimson crate glides along overhead gantry bridge into dllhost booth
+      transferBeam.setProgress(st.lockerTransferProgress, timeSec);
+      payloadGroup.position.x = -3.35 + st.lockerTransferProgress * 3.45;
+      payloadGroup.position.y = 2.36 - st.lockerTransferProgress * 0.24;
+      payloadGroup.visible = st.lockerTransferProgress < 0.94;
+      payloadMat.emissiveIntensity = 0.55 + st.lockerTransferProgress * 0.75;
 
-      // Phase 2: Booth door opens in cutaway, twin locker ignites crimson, radio beacon pulses
+      // Phase 2: Booth door opens in cutaway, real twin locker ignites crimson, roof radio mast pulses
       booth.doorPivot.rotation.y = -st.cutawayOpen * 1.38;
       const landed = st.lockerTransferProgress > 0.72;
       booth.lockerMat.color.setHex(landed ? 0xf43f5e : 0x38bdf8);
@@ -144,13 +185,32 @@ export function buildGrimStep4Scene(
       booth.antennaLampMat.color.setHex(landed ? 0xf43f5e : 0x10b981);
       booth.antennaLampMat.emissive.setHex(landed ? 0xe11d48 : 0x059669);
       booth.antennaLampMat.emissiveIntensity = landed
-        ? 0.75 + Math.sin(timeSec * 11) * 0.45
+        ? 0.85 + Math.sin(timeSec * 11) * 0.45
         : 0.4;
 
-      // Phase 3: Watchtower lens locks green detection beam onto compromised booth
-      inspectBeam.visible = st.watchtowerSweep > 0.05;
-      inspectBeamMat.opacity = 0.24 + st.watchtowerSweep * 0.56;
-      watchtower.lensMat.emissiveIntensity = 0.5 + st.watchtowerSweep * 0.95;
+      booth.radioWaves.forEach((wave, idx) => {
+        const mat = wave.material as THREE.MeshBasicMaterial;
+        if (!landed) {
+          mat.opacity = 0;
+          return;
+        }
+        const phase = ((timeSec * 0.95 + idx / 3) % 1 + 1) % 1;
+        wave.scale.setScalar(0.55 + phase * 3.4);
+        wave.position.y = 4.82 + phase * 0.38;
+        mat.opacity = (1 - phase) * 0.72;
+      });
+
+      // Phase 3: Watchtower optical turret sweeps & locks emerald beam squarely onto compromised booth
+      const sweepY = THREE.MathUtils.lerp(
+        2.9 + Math.sin(timeSec * 1.5) * 0.6,
+        2.15,
+        st.watchtowerSweep
+      );
+      _boothAim.set(0.15, sweepY, 0.35);
+      watchtower.turretHead.lookAt(_boothAim);
+      watchtower.beamCone.visible = st.watchtowerSweep > 0.05;
+      watchtower.beamMat.opacity = 0.16 + st.watchtowerSweep * 0.32;
+      watchtower.lensMat.emissiveIntensity = 0.5 + st.watchtowerSweep * 1.15;
 
       return {
         glitchIntensity: landed ? 0.32 : 0.1,
