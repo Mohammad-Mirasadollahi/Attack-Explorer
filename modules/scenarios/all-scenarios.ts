@@ -15,6 +15,7 @@ import { scenario as s_log4shell_dfir } from './log4shell-dfir';
 import { scenario as s_mmd_072_2026_artex_multi_agent_detection } from './mmd-072-2026-artex-multi-agent-detection';
 import { scenario as s_process_hollowing } from './process-hollowing';
 import { scenario as s_ransomware_shadow_wipe } from './ransomware-shadow-wipe';
+import { scenario as s_react2shell_rsc_flight_rce_cve_2025_55182 } from './react2shell-rsc-flight-rce-cve-2025-55182';
 import { scenario as s_runc_leaky_vessels_cwd_fd_escape_cve_2024_21626 } from './runc-leaky-vessels-cwd-fd-escape-cve-2024-21626';
 import { scenario as s_solarwinds_sunburst_orion_supply_chain } from './solarwinds-sunburst-orion-supply-chain';
 import { scenario as s_wannacry_eternalblue_smb_worm_cve_2017_0144 } from './wannacry-eternalblue-smb-worm-cve-2017-0144';
@@ -37,6 +38,7 @@ export const CANONICAL_ATTACK_SCENARIOS: AttackScenario[] = [
   s_mmd_072_2026_artex_multi_agent_detection,
   s_process_hollowing,
   s_ransomware_shadow_wipe,
+  s_react2shell_rsc_flight_rce_cve_2025_55182,
   s_runc_leaky_vessels_cwd_fd_escape_cve_2024_21626,
   s_solarwinds_sunburst_orion_supply_chain,
   s_wannacry_eternalblue_smb_worm_cve_2017_0144,

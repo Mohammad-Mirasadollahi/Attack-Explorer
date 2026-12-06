@@ -150,6 +150,13 @@ const SCENARIO_TECHNICAL_CLIPS: Record<
     'step-4': true,
     'memory-forensics': true,
   },
+  'react2shell-rsc-flight-rce-cve-2025-55182': {
+    'step-1': true,
+    'step-2': true,
+    'step-3': true,
+    'step-4': true,
+    'memory-forensics': true,
+  },
 };
 
 export function hasTechnicalClip(

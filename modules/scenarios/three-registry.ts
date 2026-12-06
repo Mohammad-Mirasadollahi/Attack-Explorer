@@ -114,6 +114,10 @@ const BESPOKE_SECTION_SCENE_LOADERS: Record<
     import('./mmd-072-2026-artex-multi-agent-detection/three').then(
       (mod) => mod.buildBespokeArtexSectionScene as BespokeSectionSceneFactory
     ),
+  'react2shell-rsc-flight-rce-cve-2025-55182': () =>
+    import('./react2shell-rsc-flight-rce-cve-2025-55182/three').then(
+      (mod) => mod.buildBespokeReact2ShellSectionScene as BespokeSectionSceneFactory
+    ),
 };
 
 export function loadBespokeSectionSceneFactory(

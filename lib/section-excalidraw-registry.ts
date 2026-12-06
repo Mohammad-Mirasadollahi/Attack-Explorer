@@ -26,6 +26,7 @@ import { WANNACRY_TECHNICAL_BOARDS } from '@/modules/scenarios/wannacry-eternalb
 import { STUXNET_TECHNICAL_BOARDS } from '@/modules/scenarios/ics-stuxnet-step7-s7comm-plc-ob1-ob35-block-injection-audit/excalidraw';
 import { GRIMRESOURCE_TECHNICAL_BOARDS } from '@/modules/scenarios/elastic-grimresource-msc/excalidraw';
 import { ARTEX_TECHNICAL_BOARDS } from '@/modules/scenarios/mmd-072-2026-artex-multi-agent-detection/excalidraw';
+import { REACT2SHELL_TECHNICAL_BOARDS } from '@/modules/scenarios/react2shell-rsc-flight-rce-cve-2025-55182/excalidraw';
 
 export type {
   BoardTooltip,
@@ -59,6 +60,7 @@ const SCENARIO_TECHNICAL_BOARDS: Record<
   'ics-stuxnet-step7-s7comm-plc-ob1-ob35-block-injection-audit': STUXNET_TECHNICAL_BOARDS,
   'elastic-grimresource-msc': GRIMRESOURCE_TECHNICAL_BOARDS,
   'mmd-072-2026-artex-multi-agent-detection': ARTEX_TECHNICAL_BOARDS,
+  'react2shell-rsc-flight-rce-cve-2025-55182': REACT2SHELL_TECHNICAL_BOARDS,
 };
 
 export function hasTechnicalWhiteboard(

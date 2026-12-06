@@ -512,6 +512,77 @@ test('Scenario #016 (XZ Utils CVE-2024-3094) satisfies cross-layer MITRE, lineag
   }
 });
 
+test('Scenario #021 (React2Shell CVE-2025-55182) satisfies cross-layer MITRE, memory, clip, and orthogonal Excalidraw invariants', async () => {
+  const { getScenarioAttribution } = await import('./attack-sources-and-legal');
+  const { ATTACK_SCENARIOS } = await import('./attack-scenarios');
+  const sid = 'react2shell-rsc-flight-rce-cve-2025-55182';
+  const scenario = ATTACK_SCENARIOS.find((s) => s.id === sid);
+  assert.ok(scenario, 'React2Shell scenario must be registered');
+  assert.equal(scenario.stages.length, 4);
+
+  const attribution = getScenarioAttribution(scenario);
+  assert.equal(attribution.scenarioId, sid);
+  assert.ok(attribution.primarySources.length >= 4);
+
+  assert.equal(hasTechnicalClip(sid, 'briefing'), false);
+  for (const key of ['step-1', 'step-2', 'step-3', 'step-4', 'memory-forensics'] as const) {
+    assert.equal(hasTechnicalClip(sid, key), true);
+  }
+
+  const clipFiles = [
+    { file: 'R2sStep1FlightIngressClip.tsx', prefix: 'r2s1' },
+    { file: 'R2sStep2ProtoGadgetClip.tsx', prefix: 'r2s2' },
+    { file: 'R2sStep3NodeExecShellClip.tsx', prefix: 'r2s3' },
+    { file: 'R2sStep4PatchDetectClip.tsx', prefix: 'r2s4' },
+    { file: 'R2sMemoryV8DiffClip.tsx', prefix: 'r2smem' },
+  ];
+  const prefixes = new Set<string>();
+  for (const clip of clipFiles) {
+    const src = fs.readFileSync(path.join(CLIPS_DIR, sid, clip.file), 'utf8');
+    assert.match(src, new RegExp(`<FilmBackdrop\\s+prefix="${clip.prefix}"`));
+    assert.equal(prefixes.has(clip.prefix), false);
+    prefixes.add(clip.prefix);
+    assert.doesNotMatch(src, /<g[^>]*className=[^>]*transform=\{?["'`]translate/);
+  }
+
+  for (const sectionKey of listTechnicalWhiteboardSections(sid)) {
+    const board = getTechnicalWhiteboard(sid, sectionKey);
+    assert.ok(board);
+    const boxes = new Map<string, { x: number; y: number; w: number; h: number }>();
+    for (const skel of board.skeletons) {
+      const s = skel as Record<string, unknown>;
+      if (
+        s.type === 'rectangle' &&
+        typeof s.id === 'string' &&
+        typeof s.x === 'number' &&
+        typeof s.y === 'number' &&
+        typeof s.width === 'number' &&
+        typeof s.height === 'number'
+      ) {
+        boxes.set(s.id, { x: s.x, y: s.y, w: s.width, h: s.height });
+      }
+    }
+    for (const skel of board.skeletons) {
+      const s = skel as Record<string, unknown>;
+      if (s.type !== 'arrow') continue;
+      const startId = (s.start as { id?: string } | undefined)?.id;
+      const endId = (s.end as { id?: string } | undefined)?.id;
+      if (!startId || !endId) continue;
+      const from = boxes.get(startId);
+      const to = boxes.get(endId);
+      assert.ok(from && to);
+      const sameRow = Math.abs(from.y - to.y) <= 24;
+      const sameCol = Math.abs(from.x + from.w / 2 - (to.x + to.w / 2)) <= 16;
+      assert.equal(
+        sameRow || sameCol,
+        true,
+        `Arrow ${String(s.id)} (${startId} -> ${endId}) in ${sid}/${sectionKey} is diagonal`
+      );
+    }
+  }
+});
+
+
 test('Scenario #020 (LSASS MiniDump via comsvcs.dll & Sysmon EID 10) satisfies cross-layer MITRE, lineage, memory, clip, and orthogonal Excalidraw invariants', async () => {
   const { getScenarioAttribution } = await import('./attack-sources-and-legal');
   const sid = 'dfir-lsass-minidump-comsvcs-sysmon-eid10';

@@ -18,6 +18,7 @@ import { WANNACRY_SECTION_SCENES } from './wannacry-section-3d-descriptors';
 import { STUXNET_SECTION_SCENES } from './stuxnet-section-3d-descriptors';
 import { GRIMRESOURCE_SECTION_SCENES } from './grimresource-section-3d-descriptors';
 import { ARTEX_SECTION_SCENES } from './artex-section-3d-descriptors';
+import { REACT2SHELL_SECTION_SCENES } from './react2shell-section-3d-descriptors';
 
 export type { StoryTechnicalMapping };
 
@@ -151,6 +152,12 @@ export type Anime3DSceneKind =
   | 'artex-step3-hatch'
   | 'artex-step4-eightgate'
   | 'artex-memory-tierdiff'
+  | 'react2shell-flight-briefing'
+  | 'react2shell-step1-ingress'
+  | 'react2shell-step2-proto'
+  | 'react2shell-step3-execve'
+  | 'react2shell-step4-patchgate'
+  | 'react2shell-memory-v8diff'
   | (string & {});
 
 export type StandardCameraPresetId = 'DIRECTOR' | 'VIEW_A' | 'VIEW_B' | 'VIEW_C';
@@ -1038,6 +1045,7 @@ const SCENARIO_SECTION_3D_REGISTRY: Record<
   'ics-stuxnet-step7-s7comm-plc-ob1-ob35-block-injection-audit': STUXNET_SECTION_SCENES,
   'elastic-grimresource-msc': GRIMRESOURCE_SECTION_SCENES,
   'mmd-072-2026-artex-multi-agent-detection': ARTEX_SECTION_SCENES,
+  'react2shell-rsc-flight-rce-cve-2025-55182': REACT2SHELL_SECTION_SCENES,
 };
 
 /**

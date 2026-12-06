@@ -68,6 +68,8 @@ const SCENARIO_SEO_TITLE_OVERRIDES: Record<string, string> = {
     'SolarWinds SUNBURST & SUNSPOT (T1195.002)',
   'xz-utils-cve-2024-3094-backdoor': 'XZ Utils liblzma Backdoor (CVE-2024-3094)',
   'zerologon-netlogon-cve-2020-1472': 'Zerologon Netlogon Bypass (CVE-2020-1472)',
+  'react2shell-rsc-flight-rce-cve-2025-55182':
+    'React2Shell RSC RCE (CVE-2025-55182)',
 };
 
 /**

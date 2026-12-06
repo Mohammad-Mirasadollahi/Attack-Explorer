@@ -2066,6 +2066,76 @@ export const SCENARIO_ATTRIBUTION_MAP: Record<
     syntheticDataNotice:
       'All source/destination IPv4 addresses (RFC 5737 198.51.100.62, 203.0.113.18; RFC 1918 10.30.14.22), tenant IDs, and hostnames (WEB-APP-04, DEV-OPS-09) are synthetic defensive lab values grounded in MMD-072-2026.',
   },
+  'react2shell-rsc-flight-rce-cve-2025-55182': {
+    scenarioId: 'react2shell-rsc-flight-rce-cve-2025-55182',
+    scenarioCode: 'CVE-2025-55182',
+    mitreTechniques: [
+      {
+        id: 'T1190',
+        name: 'Exploit Public-Facing Application: Unauthenticated RSC Flight Deserialization (CVE-2025-55182)',
+        tactic: 'Initial Access',
+        url: 'https://attack.mitre.org/techniques/T1190/',
+      },
+      {
+        id: 'T1059.007',
+        name: 'Command and Scripting Interpreter: JavaScript (Flight Prototype Traversal)',
+        tactic: 'Execution',
+        url: 'https://attack.mitre.org/techniques/T1059/007/',
+      },
+      {
+        id: 'T1059.004',
+        name: 'Command and Scripting Interpreter: Unix Shell Spawned From Node.js Worker',
+        tactic: 'Execution',
+        url: 'https://attack.mitre.org/techniques/T1059/004/',
+      },
+    ],
+    multiSourceSynthesis:
+      'Synthesizes 4 complementary authoritative disclosures: (1) the official React Security Advisory (3 December 2025) documenting the CVSS 10.0 pre-authentication unsafe deserialization bug in React Server Components Flight decoders (react-server-dom-webpack, react-server-dom-turbopack, and react-server-dom-parcel 19.0.0–19.2.0) and the hasOwnProperty own-property patch in 19.0.1, 19.1.2, and 19.2.1; (2) the NIST National Vulnerability Database (NVD CVE-2025-55182) cataloging CVSS 3.1 vector scoring and affected downstream frameworks including Next.js App Router, Vite RSC, React Router, Waku, Parcel, and Expo; (3) the CISA Known Exploited Vulnerabilities (KEV) Catalog confirming rapid active exploitation in the wild and federal remediation deadlines; and (4) MITRE ATT&CK T1190, T1059.007, and T1059.004 mapping edge WAF inspection, Linux Auditd/Falco node -> /bin/sh runtime hunting, and distroless container hardening.',
+    primarySources: [
+      {
+        id: 'react-official-advisory-cve-2025-55182',
+        organization: 'React Core Team (Meta Open Source)',
+        title: 'Critical Security Vulnerability in React Server Components (CVE-2025-55182)',
+        referenceCode: 'REACT-SA-2025-12-03',
+        licenseOrTerms: 'Public Security Advisory',
+        url: 'https://react.dev/blog/2025/12/03/critical-security-vulnerability-in-react-server-components',
+        usageSummary:
+          'Authoritative root-cause disclosure for React Server Components Flight deserialization, affected react-server-dom versions (19.0.0–19.2.0), and patched releases (19.0.1, 19.1.2, 19.2.1).',
+      },
+      {
+        id: 'nvd-cve-2025-55182',
+        organization: 'NIST National Vulnerability Database (NVD)',
+        title: 'CVE-2025-55182 Detail — Pre-Authentication RCE in React Server Components (CVSS 10.0)',
+        referenceCode: 'CVE-2025-55182',
+        licenseOrTerms: 'U.S. Government Public Domain',
+        url: 'https://nvd.nist.gov/vuln/detail/CVE-2025-55182',
+        usageSummary:
+          'Official CVE record, CVSS 10.0 severity metrics, CWE-502 unsafe deserialization classification, and affected CPE package ranges.',
+      },
+      {
+        id: 'cisa-kev-cve-2025-55182',
+        organization: 'Cybersecurity and Infrastructure Security Agency (CISA)',
+        title: 'CISA Known Exploited Vulnerabilities (KEV) Catalog — CVE-2025-55182 (React2Shell)',
+        referenceCode: 'CISA-KEV-2025-55182',
+        licenseOrTerms: 'U.S. Government Public Domain',
+        url: 'https://www.cisa.gov/known-exploited-vulnerabilities-catalog',
+        usageSummary:
+          'Confirms active in-the-wild exploitation of CVE-2025-55182 and establishes mandatory enterprise patching and defensive containment guidance.',
+      },
+      {
+        id: 'mitre-t1190-t1059-react2shell',
+        organization: 'The MITRE Corporation',
+        title: 'MITRE ATT&CK T1190 & T1059.007 / T1059.004 — Exploit Public-Facing Application & Server Scripting Execution',
+        referenceCode: 'ATT&CK-T1190',
+        licenseOrTerms: 'MITRE ATT&CK Terms of Use',
+        url: 'https://attack.mitre.org/techniques/T1190/',
+        usageSummary:
+          'Maps pre-authentication web framework exploitation, server-side JavaScript execution, and unexpected Unix shell child-process detection.',
+      },
+    ],
+    syntheticDataNotice:
+      'All IPv4 addresses (RFC 5737 198.51.100.84, 203.0.113.42; RFC 1918 10.42.8.19), container names (nextjs-prod-pod-3), and log snippets are strictly sanitized, de-identified educational simulations.',
+  },
 };
 
 export function getScenarioAttribution(

@@ -746,6 +746,44 @@ const ARTEX_CLIP_BY_SECTION: Partial<Record<Section3DKey, React.ComponentType>> 
   ),
 };
 
+const REACT2SHELL_CLIP_BY_SECTION: Partial<Record<Section3DKey, React.ComponentType>> = {
+  'step-1': dynamic(
+    () =>
+      import('./clips/react2shell-rsc-flight-rce-cve-2025-55182/R2sStep1FlightIngressClip').then(
+        (m) => m.R2sStep1FlightIngressClip
+      ),
+    { ssr: false, loading: () => <ClipLoading /> }
+  ),
+  'step-2': dynamic(
+    () =>
+      import('./clips/react2shell-rsc-flight-rce-cve-2025-55182/R2sStep2ProtoGadgetClip').then(
+        (m) => m.R2sStep2ProtoGadgetClip
+      ),
+    { ssr: false, loading: () => <ClipLoading /> }
+  ),
+  'step-3': dynamic(
+    () =>
+      import('./clips/react2shell-rsc-flight-rce-cve-2025-55182/R2sStep3NodeExecShellClip').then(
+        (m) => m.R2sStep3NodeExecShellClip
+      ),
+    { ssr: false, loading: () => <ClipLoading /> }
+  ),
+  'step-4': dynamic(
+    () =>
+      import('./clips/react2shell-rsc-flight-rce-cve-2025-55182/R2sStep4PatchDetectClip').then(
+        (m) => m.R2sStep4PatchDetectClip
+      ),
+    { ssr: false, loading: () => <ClipLoading /> }
+  ),
+  'memory-forensics': dynamic(
+    () =>
+      import('./clips/react2shell-rsc-flight-rce-cve-2025-55182/R2sMemoryV8DiffClip').then(
+        (m) => m.R2sMemoryV8DiffClip
+      ),
+    { ssr: false, loading: () => <ClipLoading /> }
+  ),
+};
+
 const SCENARIO_TECHNICAL_CLIPS_BY_ID: Record<
   string,
   Partial<Record<Section3DKey, React.ComponentType>>
@@ -770,6 +808,7 @@ const SCENARIO_TECHNICAL_CLIPS_BY_ID: Record<
   'ics-stuxnet-step7-s7comm-plc-ob1-ob35-block-injection-audit': STUXNET_CLIP_BY_SECTION,
   'elastic-grimresource-msc': GRIM_CLIP_BY_SECTION,
   'mmd-072-2026-artex-multi-agent-detection': ARTEX_CLIP_BY_SECTION,
+  'react2shell-rsc-flight-rce-cve-2025-55182': REACT2SHELL_CLIP_BY_SECTION,
 };
 
 export interface TechnicalClipEmbedProps {

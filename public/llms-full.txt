@@ -1,6 +1,6 @@
 # Attack Explorer — Full Scenario & MITRE ATT&CK Encyclopedia (llms-full.txt)
 
-> Comprehensive machine-readable index of all 20 live bespoke cyber attack scenarios, forensic telemetry traces, CVEs, and authoritative primary sources in Attack Explorer (https://www.attackexplorer.com).
+> Comprehensive machine-readable index of all 21 live bespoke cyber attack scenarios, forensic telemetry traces, CVEs, and authoritative primary sources in Attack Explorer (https://www.attackexplorer.com).
 
 ## Creator & E-E-A-T Attribution
 - **Creator:** Mohammad Mirasadollahi (@M_Mirasadollahi)
@@ -429,3 +429,26 @@
   - Microsoft Threat Intelligence — *Storm-0940 Distributed Spray & Multi-Tenant Vendor Service Principal Escalation Guidance*: https://www.microsoft.com/en-us/security/blog/
   - The MITRE Corporation — *MITRE ATT&CK T1098.001: Account Manipulation — Additional Cloud Credentials*: https://attack.mitre.org/techniques/T1098/001/
   - The MITRE Corporation — *MITRE ATT&CK T1595.003: Active Scanning — Wordlist Scanning*: https://attack.mitre.org/techniques/T1595/003/
+
+---
+
+## 21. React2Shell — React Server Components Flight Deserialization RCE (CVE-2025-55182)
+- **Scenario ID:** `react2shell-rsc-flight-rce-cve-2025-55182`
+- **Code:** CVE-2025-55182
+- **Canonical URL:** https://www.attackexplorer.com/scenarios/react2shell-rsc-flight-rce-cve-2025-55182
+- **Category:** Network & Web Application Exploitation (`NETWORK_WEB`)
+- **Severity:** CRITICAL
+- **MITRE ATT&CK Techniques:** T1190 (Exploit Public-Facing Application), T1059.007 (JavaScript Execution), T1059.004 (Unix Shell)
+- **CVEs / Advisories:** CVE-2025-55182 (10.0 CRITICAL · CISA KEV · Disclosed 3 Dec 2025)
+- **Executive Summary:** Grounded in the official React Security Advisory (3 December 2025), NIST NVD CVE-2025-55182, and the CISA KEV catalog, this scenario models React2Shell—a CVSS 10.0 pre-authentication unsafe deserialization vulnerability in React Server Components Flight decoders (`react-server-dom-webpack`, `react-server-dom-turbopack`, and `react-server-dom-parcel` versions `19.0.0`, `19.1.0`, `19.1.1`, and `19.2.0`) impacting default Next.js App Router and RSC frameworks. Because `ReactFlightReplyServer` resolved colon-delimited chunk paths without enforcing `Object.prototype.hasOwnProperty`, an unauthenticated `POST /` carrying a `Next-Action` header and `multipart/form-data` Flight stream could traverse inherited prototype chains into the JavaScript `Function` constructor, trigger server-side execution inside the Node.js V8 isolate, and spawn `/bin/sh` (`SYSCALL 59 execve`). Complete remediation pairs React `19.0.1` / `19.1.2` / `19.2.1` own-property patching with edge WAF / Suricata `sid:202555182`, distroless shell-free containers, Linux Auditd/Falco runtime detection, and correlated Sentinel KQL verification.
+- **Kill-Chain Stages (4):**
+  1. **[T1190] UNAUTHENTICATED NEXT-ACTION MULTIPART FLIGHT INGRESS**: Pre-auth `HTTP POST /` with `Next-Action` header and `multipart/form-data` Flight chunks enters default Next.js App Router endpoints before application login runs; inspected at the edge by WAF and Suricata `sid:202555182`.
+  2. **[T1059.007] UNSAFE FLIGHT DESERIALIZATION & MISSING OWN-PROPERTY PROTOTYPE TRAVERSAL**: Unpatched `ReactFlightReplyServer` (`19.0.0–19.2.0`) omits `Object.prototype.hasOwnProperty`, allowing chunk lookups to traverse inherited prototype keys into the `Function` constructor inside V8.
+  3. **[T1059.004] NODE.JS WORKER SHELL EXECUTION & POST-EXPLOITATION CREDENTIAL EXPOSURE**: Compromised `node` worker (`PID 4180`) invokes `SYSCALL 59` (`execve`) to spawn `/bin/sh` (`PID 4215`), exposing `.env` secrets and cloud IAM credentials while firing Auditd, Falco, and Sigma alerts.
+  4. **[T1190] OWN-PROPERTY PATCHING (REACT 19.2.1), EDGE VIRTUAL PATCHING & RUNTIME LOCK**: Upgrading to React `19.0.1` / `19.1.2` / `19.2.1` enforces `hasOwnProperty.call()`, reinforced by WAF rules, distroless shell-free images, and KQL correlation confirming zero unauthorized spawns.
+- **Primary Authoritative Sources (4):**
+  - React Core Team (Meta Open Source) — *Critical Security Vulnerability in React Server Components (CVE-2025-55182)*: https://react.dev/blog/2025/12/03/critical-security-vulnerability-in-react-server-components
+  - NIST National Vulnerability Database (NVD) — *CVE-2025-55182 Detail (CVSS 10.0)*: https://nvd.nist.gov/vuln/detail/CVE-2025-55182
+  - CISA — *Known Exploited Vulnerabilities (KEV) Catalog*: https://www.cisa.gov/known-exploited-vulnerabilities-catalog
+  - The MITRE Corporation — *MITRE ATT&CK T1190: Exploit Public-Facing Application*: https://attack.mitre.org/techniques/T1190/
+

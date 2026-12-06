@@ -454,8 +454,8 @@ describe('Section-to-3D Scene Registry & Canonical Overview Standard', () => {
 
     assert.equal(
       auditedStandaloneFiles,
-      94,
-      `Expected 94 MOD-18 standalone step/memory scene files across 19 scenarios, audited ${auditedStandaloneFiles}`
+      99,
+      `Expected 99 MOD-18 standalone step/memory scene files across 20 scenarios, audited ${auditedStandaloneFiles}`
     );
   });
 });

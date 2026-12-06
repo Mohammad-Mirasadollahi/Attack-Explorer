@@ -2024,6 +2024,59 @@ const CURATED_THREAT_INTEL: Record<
       },
     ],
   },
+  'react2shell-rsc-flight-rce-cve-2025-55182': {
+    scenarioId: 'react2shell-rsc-flight-rce-cve-2025-55182',
+    scenarioCode: 'CVE-2025-55182',
+    scenarioName: 'React2Shell — React Server Components Flight Deserialization RCE (CVE-2025-55182)',
+    summary:
+      'Disclosed on December 3, 2025 with a maximum CVSS 10.0 score and added immediately to the CISA KEV catalog, CVE-2025-55182 ("React2Shell") is a pre-authentication remote code execution vulnerability in the React Server Components (RSC) Flight protocol affecting react-server-dom-webpack, react-server-dom-turbopack, and react-server-dom-parcel 19.0.0–19.2.0 across default Next.js App Router and RSC frameworks. Missing own-property validation during Flight chunk deserialization enabled prototype chain traversal into server-side JavaScript execution and Node.js OS shell spawning.',
+    multiSourceSynthesis:
+      'Cross-vendor synthesis: React’s official December 3, 2025 advisory detailed the missing own-property check in ReactFlightReplyServer and shipped patched 19.0.1, 19.1.2, and 19.2.1 releases; NVD and CISA KEV confirmed CVSS 10.0 scoring and rapid active exploitation in the wild; and cloud/endpoint defenders documented Suricata/WAF Next-Action inspection, SBOM lockfile auditing, and Linux Auditd/Falco hunting for node -> /bin/sh spawns.',
+    cves: [
+      {
+        id: 'CVE-2025-55182',
+        cvss: '10.0 CRITICAL',
+        status: 'CISA KEV · Actively Exploited in Wild',
+        description:
+          'Pre-authentication unsafe deserialization in React Server Components Flight protocol (react-server-dom-* 19.0.0–19.2.0) permitting remote code execution in default Next.js App Router and RSC configurations.',
+      },
+    ],
+    actorGroups: [
+      {
+        name: 'Opportunistic Mass-Exploitation & Cryptomining Clusters',
+        aliases: 'Automated React2Shell Internet Scanners (Dec 2025+)',
+        targetSectors: 'Cloud SaaS, E-Commerce, Fintech, Developer Portals & Public Next.js Fleets',
+        notableCampaign:
+          'Scanned internet-facing App Router endpoints within hours of disclosure to harvest .env secrets, cloud IAM credentials, and deploy Linux miners and backdoors.',
+      },
+      {
+        name: 'Targeted Espionage & Backdoor Intrusion Clusters',
+        aliases: 'Post-Disclosure Linux Implant Operators',
+        targetSectors: 'Enterprise Technology, Telecom, Government & Cloud Infrastructure',
+        notableCampaign:
+          'Leveraged unpatched React Server Components deployments to drop persistent Linux reverse shells and credential stealers inside production containers.',
+      },
+    ],
+    realWorldAdvisories: [
+      'React Core Team (3 Dec 2025): Critical Security Vulnerability in React Server Components (CVE-2025-55182 — Fixed in 19.0.1, 19.1.2, 19.2.1).',
+      'NIST NVD & CISA KEV Catalog: CVE-2025-55182 (CVSS 10.0, Active Exploitation Confirmed).',
+      'MITRE ATT&CK T1190 / T1059.007 / T1059.004: Web Deserialization, Server-Side JavaScript & Container Shell Hunting.',
+    ],
+    groundedSources: [
+      {
+        title: 'React Security Advisory — Critical Security Vulnerability in React Server Components',
+        uri: 'https://react.dev/blog/2025/12/03/critical-security-vulnerability-in-react-server-components',
+      },
+      {
+        title: 'NIST NVD — CVE-2025-55182 Detail',
+        uri: 'https://nvd.nist.gov/vuln/detail/CVE-2025-55182',
+      },
+      {
+        title: 'CISA Known Exploited Vulnerabilities (KEV) Catalog',
+        uri: 'https://www.cisa.gov/known-exploited-vulnerabilities-catalog',
+      },
+    ],
+  },
 };
 
 export function getCuratedThreatIntel(

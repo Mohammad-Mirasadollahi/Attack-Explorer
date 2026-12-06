@@ -15,6 +15,7 @@ import { stepGuide as g_log4shell_dfir } from './log4shell-dfir';
 import { stepGuide as g_mmd_072_2026_artex_multi_agent_detection } from './mmd-072-2026-artex-multi-agent-detection';
 import { stepGuide as g_process_hollowing } from './process-hollowing';
 import { stepGuide as g_ransomware_shadow_wipe } from './ransomware-shadow-wipe';
+import { stepGuide as g_react2shell_rsc_flight_rce_cve_2025_55182 } from './react2shell-rsc-flight-rce-cve-2025-55182';
 import { stepGuide as g_runc_leaky_vessels_cwd_fd_escape_cve_2024_21626 } from './runc-leaky-vessels-cwd-fd-escape-cve-2024-21626';
 import { stepGuide as g_solarwinds_sunburst_orion_supply_chain } from './solarwinds-sunburst-orion-supply-chain';
 import { stepGuide as g_wannacry_eternalblue_smb_worm_cve_2017_0144 } from './wannacry-eternalblue-smb-worm-cve-2017-0144';
@@ -37,6 +38,7 @@ export const STATIC_SCENARIO_STEP_GUIDES: Record<string, RawScenarioStepGuideDat
   'mmd-072-2026-artex-multi-agent-detection': g_mmd_072_2026_artex_multi_agent_detection,
   'process-hollowing': g_process_hollowing,
   'ransomware-shadow-wipe': g_ransomware_shadow_wipe,
+  'react2shell-rsc-flight-rce-cve-2025-55182': g_react2shell_rsc_flight_rce_cve_2025_55182,
   'runc-leaky-vessels-cwd-fd-escape-cve-2024-21626': g_runc_leaky_vessels_cwd_fd_escape_cve_2024_21626,
   'solarwinds-sunburst-orion-supply-chain': g_solarwinds_sunburst_orion_supply_chain,
   'wannacry-eternalblue-smb-worm-cve-2017-0144': g_wannacry_eternalblue_smb_worm_cve_2017_0144,
