@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import esbuild from 'esbuild';
+import { fullEntry, shortEntry, withGenerated } from './llms-lists.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const OUT_DIR = path.join(ROOT, 'public', 'scenario-data');
@@ -38,9 +39,16 @@ const hash = createHash('sha256');
 for (const row of rows) {
   const fileName = `${row.scenario.id}.json`;
   keep.add(fileName);
-  const body = JSON.stringify({ scenario: row.scenario, guide: row.guide });
+  const body = JSON.stringify({ scenario: row.scenario, guide: row.guide, media: row.media });
   hash.update(body);
   fs.writeFileSync(path.join(OUT_DIR, fileName), body);
+}
+
+for (const [name, data] of Object.entries(source.collectIndexFiles())) {
+  keep.add(name);
+  const body = JSON.stringify(data);
+  hash.update(body);
+  fs.writeFileSync(path.join(OUT_DIR, name), body);
 }
 
 for (const existing of fs.readdirSync(OUT_DIR)) {
@@ -53,6 +61,19 @@ const catalog = {
 };
 fs.writeFileSync(CATALOG_PATH, JSON.stringify(catalog));
 fs.writeFileSync(DFIR_PATH, JSON.stringify(source.collectDfirRecords()));
+
+const SITE = 'https://www.attackexplorer.com';
+for (const [name, entry, before] of [
+  ['llms.txt', shortEntry(SITE), '## Canonical Documentation'],
+  ['llms-full.txt', fullEntry(SITE)],
+]) {
+  const file = path.join(ROOT, 'public', name);
+  const old = fs.readFileSync(file, 'utf8');
+  const text = withGenerated(old, rows, entry, before)
+    .replace(/\(\d+ Published\)/, `(${rows.length} Published)`)
+    .replace(/all \d+ live bespoke/, `all ${rows.length} live bespoke`);
+  if (text !== old) fs.writeFileSync(file, text);
+}
 
 const catalogBytes = fs.statSync(CATALOG_PATH).size;
 const dataBytes = [...keep].reduce(

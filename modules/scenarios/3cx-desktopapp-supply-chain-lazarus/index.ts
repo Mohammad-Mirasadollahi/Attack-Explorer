@@ -4,6 +4,7 @@ import type { RawScenarioStepGuideData } from '@/modules/scenarios/contracts';
 
 export const scenario: AttackScenario = {
   id: '3cx-desktopapp-supply-chain-lazarus',
+  affectedHost: { name: 'WKS-TRD-14', address: '10.10.8.41', os: 'Windows 11 Enterprise', kind: 'Target Workstation' },
   code: 'CVE-2023-29059',
   name: 'CrowdStrike, Kaspersky & Mandiant — Lazarus (SmoothOperator): 3CXDesktopApp Supply Chain & Gopuram',
   shortSubtitle: 'Supply Chain · Signed 3CX Build Tamper, 0xFEEDFACE RC4 & GitHub .ico Dead-Drop',
@@ -11,9 +12,9 @@ export const scenario: AttackScenario = {
   severity: 'CRITICAL',
   primaryMitrePhase: 1,
   overview:
-    'In Lazarus (SmoothOperator): 3CXDesktopApp Supply Chain & Gopuram (CVE-2023-29059, MITRE ATT&CK T1195.002, T1574.002, T1102.001, and T1555.003), threat actors pivot from an earlier X_TRADER compromise into the 3CX Windows build pipeline to ship trojanized DLLs inside a validly signed VoIP installer. The attack unfolds in one continuous arc: inserting rigged ffmpeg.dll and oversized d3dcompiler_47.dll prior to 3CX Authenticode signing, then side-loading ffmpeg.dll to RC4-decrypt shellcode past marker 0xFEEDFACE into unbacked RWX RAM, then fetching innocent GitHub IconStorages .ico files carrying hidden Base64 C2 trailers, then stealing browser credentials via ICONICSTEALER and selectively deploying Gopuram to high-value finance targets. Steps #1-#4 trace the full supply chain; Memory Forensics compares clean vs. trojanized d3dcompiler_47.dll and live RWX RAM. Primary detection: Sysmon Event ID 7/22, YARA 0xFEEDFACE memory rules, and behavioral EDR alerts on VoIP apps reading Chrome Login Data.',
+    'In Lazarus (SmoothOperator): 3CXDesktopApp Supply Chain & Gopuram (CVE-2023-29059, MITRE ATT&CK T1195.002, T1574.001, T1102.001, and T1555.003), threat actors pivot from an earlier X_TRADER compromise into the 3CX Windows build pipeline to ship trojanized DLLs inside a validly signed VoIP installer. The attack unfolds in one continuous arc: inserting rigged ffmpeg.dll and oversized d3dcompiler_47.dll prior to 3CX Authenticode signing, then side-loading ffmpeg.dll to RC4-decrypt shellcode past marker 0xFEEDFACE into unbacked RWX RAM, then fetching innocent GitHub IconStorages .ico files carrying hidden Base64 C2 trailers, then stealing browser credentials via ICONICSTEALER and selectively deploying Gopuram to high-value finance targets. Steps #1-#4 trace the full supply chain; Memory Forensics compares clean vs. trojanized d3dcompiler_47.dll and live RWX RAM. Primary detection: Sysmon Event ID 7/22, YARA 0xFEEDFACE memory rules, and behavioral EDR alerts on VoIP apps reading Chrome Login Data.',
   specs: [
-    { term: 'MITRE TECHNIQUES', value: 'T1195.002 (Supply Chain) · T1574.002 (Side-Load) · T1102.001 (.ico C2) · T1555.003' },
+    { term: 'MITRE TECHNIQUES', value: 'T1195.002 (Supply Chain) · T1574.001 (Side-Load) · T1102.001 (.ico C2) · T1555.003' },
     { term: 'ROOT CAUSE', value: 'Cascading Compromise (X_TRADER -> 3CX CI/CD Build Server · CVE-2023-29059)' },
     { term: 'PAYLOAD CHAIN', value: '3CXDesktopApp.exe (Signed) -> ffmpeg.dll -> d3dcompiler_47.dll (0xFEEDFACE RC4)' },
     { term: 'DEAD-DROP C2', value: 'raw.githubusercontent.com/IconStorages/images/main/icon12.ico (EOF Base64)' },
@@ -232,7 +233,7 @@ export const scenario: AttackScenario = {
       description:
         'When 3CXDesktopApp.exe (PID 7120) starts, side-loaded ffmpeg.dll locates magic marker 0xFEEDFACE inside d3dcompiler_47.dll and RC4-decrypts 312 KB of SmoothOperator shellcode into unbacked RWX RAM at 0x000001C948200000.',
       mitreTacticPhase: 4,
-      mitreTechniqueId: 'T1574.002',
+      mitreTechniqueId: 'T1574.001',
       mitreTechniqueName: 'Hijack Execution Flow: DLL Side-Loading',
       activeNodeIds: ['threecx_process', 'memory_payload', 'edr_watcher'],
       compromisedNodeIds: ['build_pipeline', 'trading_workstation', 'threecx_process', 'memory_payload'],
@@ -288,7 +289,7 @@ export const stepGuide: RawScenarioStepGuideData = {
     storyAnalogy:
       'Picture a gleaming white telecommunications assembly cleanroom where sleek business desk phones glide down an aluminum conveyor toward a heavy brass authenticity press. Just before an open phone reaches the press, a dark covert robotic arm drops from an upstream supplier vent and swaps in two rigged interior pieces: a crimson-toothed brass audio gear and a frosted glass prism hiding a glowing amber wax-sealed core inside its base. Moments later, the lid snaps shut and the official factory press stamps a completely genuine gold-and-emerald hologram right onto the phone top, so the quality inspector scans the authentic seal and waves it straight onto a trader office desk. Once plugged in at the desk, the phone shell splits open in cutaway: the rigged brass gear spins first, cracks open the amber core inside the frosted prism, and unwinds a glowing ribbon into a hidden micro-radio. That radio scans an innocent framed portrait tile hanging on a public art-gallery wall, peels a secret crimson address strip off the bottom border of the frame, siphons keycards right out of the trader desk folder, and opens a private beam to an elevated high-value vault while a violet behavioral watch monitor catches a desk telephone reaching into a credential drawer.',
     plainSummary:
-      'In this scenario (CVE-2023-29059, MITRE ATT&CK T1195.002, T1574.002, T1102.001, and T1555.003) documented jointly by CrowdStrike, Mandiant, and Kaspersky, Lazarus Group compromises the 3CX Windows build server via an upstream X_TRADER breach and ships a validly signed trojanized VoIP installer to WKS-TRD-14. The attack unfolds in one continuous arc: pre-signing tampering of ffmpeg.dll and d3dcompiler_47.dll, then DLL side-loading and 0xFEEDFACE RC4 decryption into unbacked RWX RAM, then GitHub IconStorages .ico steganographic C2 resolution, then ICONICSTEALER credential theft paired with selective Stage-2 Gopuram backdoor deployment. Steps #1-#4 trace the full kill chain, while Memory Forensics compares clean vs. trojanized d3dcompiler_47.dll alongside unbacked RWX implant regions.',
+      'In this scenario (CVE-2023-29059, MITRE ATT&CK T1195.002, T1574.001, T1102.001, and T1555.003) documented jointly by CrowdStrike, Mandiant, and Kaspersky, Lazarus Group compromises the 3CX Windows build server via an upstream X_TRADER breach and ships a validly signed trojanized VoIP installer to WKS-TRD-14. The attack unfolds in one continuous arc: pre-signing tampering of ffmpeg.dll and d3dcompiler_47.dll, then DLL side-loading and 0xFEEDFACE RC4 decryption into unbacked RWX RAM, then GitHub IconStorages .ico steganographic C2 resolution, then ICONICSTEALER credential theft paired with selective Stage-2 Gopuram backdoor deployment. Steps #1-#4 trace the full kill chain, while Memory Forensics compares clean vs. trojanized d3dcompiler_47.dll alongside unbacked RWX implant regions.',
     diagramTopologySummary:
       'On the diagram: Follow Step #1 from Node ① (3CX Build Pipeline) shipping the signed trojanized installer to Node ② (WKS-TRD-14), watch Step #2 execute inside Node ③ (3CXDesktopApp.exe PID 7120) decrypting Node ④ (0xFEEDFACE & RWX RAM), trace Step #3 fetching Node ⑤ (GitHub IconStorages .ico Dead-Drop), and see Step #4 trigger Node ⑥ (CrowdStrike / EDR Watch) as the VoIP app reads browser vaults.',
     documentedAdvisory:
@@ -312,7 +313,7 @@ export const stepGuide: RawScenarioStepGuideData = {
     },
     {
       stepNumber: 2,
-      mitreId: 'T1574.002',
+      mitreId: 'T1574.001',
       plainTitle: 'Side-Loading ffmpeg.dll & RC4-Decrypting the 0xFEEDFACE Payload Into RWX RAM',
       storyAnalogy:
         'Plugged in on the trader office desk, the sealed business phone powers up and splits open cleanly in cutaway. The rigged crimson-toothed brass audio gear spins first, extends an extractor fork to crack the bottom seam of the frosted glass prism, pulls out the glowing amber wax-sealed core, and unwinds its spinning golden cipher ribbon into a hovering holographic micro-radio right inside the phone cavity.',
@@ -334,7 +335,7 @@ export const stepGuide: RawScenarioStepGuideData = {
       simpleExplanation:
         'To prevent network defenders from immediately blocking a hardcoded malicious IP address—and to outwait automated sandboxes—the SmoothOperator shellcode sleeps for several days before fetching its live Command-and-Control address from a public GitHub dead-drop repository (raw.githubusercontent.com/IconStorages/images/main/icon1.ico through icon16.ico). Each downloaded .ico file renders as a completely normal Windows icon image if opened, but Lazarus appended an encrypted Base64 string strictly past the image End-of-File marker. The in-memory loader slices off that trailing Base64 strip, decrypts it to obtain the live lookalike domain (akamaitechcloudservices[.]com), and initiates HTTPS staging.',
       howItWorksInPractice:
-        'Abusing raw.githubusercontent.com as a Dead-Drop Resolver (MITRE T1102.001) lets the attacker blend C2 discovery into encrypted TLS 1.3 traffic destined for a universally trusted developer CDN while allowing instant C2 rotation simply by uploading updated .ico tiles. Even so, correlating Sysmon Event ID 22 (DNSQuery) and Sysmon Event ID 3 (NetworkConnect) immediately reveals a glaring process-to-network anomaly: a corporate desk VoIP phone (3CXDesktopApp.exe) has zero legitimate operational reason to download .ico files from a random GitHub repository and pivot to newly registered lookalike domains.',
+        'Abusing raw.githubusercontent.com as a Dead-Drop Resolver (MITRE T1102.001) lets the attacker blend C2 discovery into encrypted TLS 1.3 traffic destined for a universally trusted developer CDN while allowing instant C2 rotation simply by uploading updated .ico tiles. Even so, correlating Sysmon Event ID 22 (DNSQuery, which names the process behind each lookup) and Sysmon Event ID 3 (NetworkConnect) immediately reveals a glaring process-to-network anomaly: a corporate desk VoIP phone (3CXDesktopApp.exe) has zero legitimate operational reason to download .ico files from a random GitHub repository and pivot to newly registered lookalike domains.',
       diagramAlignment:
         'On the diagram, Step #3 shoots from Node ③ (3CXDesktopApp.exe PID 7120) to Node ⑤ (GitHub IconStorages & C2 via icon12.ico) while Node ⑥ (CrowdStrike / EDR Watch) logs Sysmon Event ID 22 and Event ID 3.',
       detectionAndEvidence:

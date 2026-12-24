@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ATTACK_SCENARIOS } from '@/lib/attack-scenarios';
+import { SCENARIO_CATALOG } from '@/lib/scenario-catalog';
 import {
   formatAttackCategoryLabel,
   getAttackCategoryGroupMeta,
@@ -60,7 +60,7 @@ export const metadata: Metadata = {
 export default function SourcesPage() {
   const sourcesJsonLd = JSON.stringify(buildSourcesJsonLd());
   const categoryCodes = Array.from(
-    new Set(ATTACK_SCENARIOS.map((sc) => sc.category))
+    new Set(SCENARIO_CATALOG.map((sc) => sc.category))
   ).sort(
     (a, b) =>
       getAttackCategoryGroupMeta(a).order - getAttackCategoryGroupMeta(b).order
@@ -186,7 +186,7 @@ export default function SourcesPage() {
           <div className="space-y-2">
             <h2 className="text-lg font-bold text-zinc-950 dark:text-white">
               Documented Attack &amp; DFIR Scenario Directory (
-              {ATTACK_SCENARIOS.length} Scenarios Across {categoryCodes.length}{' '}
+              {SCENARIO_CATALOG.length} Scenarios Across {categoryCodes.length}{' '}
               Categories)
             </h2>
             <div className="flex flex-wrap gap-1.5 pt-1">
@@ -204,7 +204,7 @@ export default function SourcesPage() {
 
           <div className="space-y-6">
             {categoryCodes.map((cat) => {
-              const catScenarios = ATTACK_SCENARIOS.filter(
+              const catScenarios = SCENARIO_CATALOG.filter(
                 (sc) => sc.category === cat
               );
               const anchorId = formatCategoryAnchorId(cat);
@@ -232,7 +232,7 @@ export default function SourcesPage() {
                           className="block p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 hover:border-indigo-500 transition-colors"
                         >
                           <div className="text-[11px] font-mono font-bold text-indigo-600 dark:text-indigo-400">
-                            {sc.code} · {sc.stages.length} Stages ·{' '}
+                            {sc.code} · {sc.stageCount} Stages ·{' '}
                             {sc.severity}
                           </div>
                           <div className="text-xs font-bold text-zinc-900 dark:text-white">

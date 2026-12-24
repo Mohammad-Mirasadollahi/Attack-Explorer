@@ -1,193 +1,98 @@
-import * as THREE from 'three';
+import type { AnimeMaterialLibrary } from '@/components/three/anime-toon-materials';
+import { Choreography } from '@/components/three/kit/choreography';
+import { counterHall } from '@/components/three/kit/sets/counter-hall';
+import { markSubject } from '@/components/three/kit/tags';
 import type { BespokeSection3DScene } from '@/modules/scenarios/process-hollowing/three/step-scene-builders';
-import {
-  DNSTUN_STEP_DURATION_SEC,
-  evaluateDnstunStep4State,
-} from '../choreography';
-import {
-  animateCarrierPigeon,
-  buildCarrierPigeon,
-  buildCoastalHarborWorld,
-  buildFortressSeawallWithBlockedShip,
-  buildHarborDispatchDesk,
-  buildOffshoreLighthouseAssembly,
-  createBrassPlaqueTexture,
-  createHarborPbrPalette,
-  disposeStepScene,
-} from './pbr-harbor-assets';
+import * as THREE from 'three';
+import { Cast, RED } from './cast';
 
-export function buildDnstunStep4Scene(
-  isSoftwareGl = false
-): BespokeSection3DScene {
-  const root = new THREE.Group();
-  const textures: THREE.Texture[] = [];
-  const palette = createHarborPbrPalette(textures, isSoftwareGl);
+const TOP = 0.99;
 
-  // Open Coastal Harbor Perimeter
-  const world = buildCoastalHarborWorld(palette, {
-    quayLeftX: -9.5,
-    quayRightX: 0.05,
-    quayDepth: 6.2,
-    includeStreetlamps: true,
-    includeCargoProps: true,
-    includeHeadlands: true,
-  });
-  root.add(world.group);
+/**
+ * Step 4. The counter of the messenger house. A guard puts the stranger's red sign on the list of refused addresses.
+ * The next coded card is answered with "no such address" at the counter and locked away. The blue tray stays empty.
+ */
+export function buildStep4Scene(materials: AnimeMaterialLibrary): BespokeSection3DScene {
+  const c = new Cast(materials);
+  const { shop } = c;
+  counterHall(c, { wall: 0xd3dfe6, floor: 0xa9b3b8, counter: 0x3f6f8f });
 
-  // Left: Compromised Clerk Desk — enclosed by dropping Emerald Quarantine Canopy in Phase 3!
-  const desk = buildHarborDispatchDesk(palette, {
-    includeSkylight: false,
-    includeClerk: true,
-  });
-  desk.group.position.set(-3.2, 0.28, 0.2);
-  desk.group.scale.setScalar(0.92);
-  root.add(desk.group);
+  // List of refused addresses: a stand with room for signs.
+  const list = c.put(shop.group('list of refused addresses'), 0.12, TOP, -1.02, 0.25);
+  shop.box(list, 'list foot', [0.34, 0.02, 0.18], 0x1e293b, [0, 0, 0]);
+  const back = shop.group('list board');
+  back.position.set(0, 0.02, -0.05);
+  back.rotation.x = -0.25;
+  list.add(back);
+  shop.box(back, 'board', [0.34, 0.36, 0.014], 0xf8fafc, [0, 0, 0]);
+  shop.box(back, 'board head', [0.34, 0.06, 0.006], 0x111827, [0, 0.3, 0.009], { ink: 0, bevel: 0 });
+  shop.box(back, 'board ledge', [0.3, 0.012, 0.04], 0x1e293b, [0, 0.03, 0.025], { ink: 0.002 });
+  // The sign of the stranger, on a plate of its own.
+  const sign = shop.group('red address sign');
+  shop.box(sign, 'sign plate', [0.18, 0.2, 0.01], RED, [0, 0, 0], { ink: 0.003 });
+  shop.put(sign, 'sign ring', new THREE.TorusGeometry(0.052, 0.009, 8, 28), 0xffffff, [0, 0.1, 0.008], { ink: 0 });
+  shop.bar(sign, 'sign dot', [0, 0.1, 0.006], [0, 0.1, 0.013], 0.018, 0xffffff, { ink: 0 });
+  c.root.updateMatrixWorld(true);
+  const seat = back.localToWorld(new THREE.Vector3(0, 0.043, 0.024));
+  const lean = new THREE.Euler().setFromQuaternion(back.getWorldQuaternion(new THREE.Quaternion()));
+  c.put(sign, 0.8, 1.1, -0.9);
 
-  // Center: Crenellated Stone Seawall + Blocked Ship + Rising Emerald Egress Lock Shield (DENY 53/853)!
-  const seawall = buildFortressSeawallWithBlockedShip(palette, {
-    includeBlockedShip: true,
-    height: 2.05,
-  });
-  seawall.group.position.set(0.0, 0, 0.15);
-  root.add(seawall.group);
+  // Answer plate of the counter: a black cross.
+  const refusal = c.put(shop.group('refusal plate'), 0.26, TOP, 0.4);
+  shop.box(refusal, 'refusal board', [0.2, 0.012, 0.2], 0xf8fafc, [0, 0, 0], { ink: 0.003 });
+  for (const k of [-1, 1]) shop.box(refusal, 'refusal cross', [0.19, 0.002, 0.03], 0x111827, [0, 0.012 + k * 0.0004, 0], { ink: 0, bevel: 0 }).rotation.y = (k * Math.PI) / 4;
 
-  // Right: Offshore Lighthouse enveloped by Descending Woven Emerald Harbor Sinkhole Net!
-  const lighthouse = buildOffshoreLighthouseAssembly(palette);
-  lighthouse.group.position.set(3.05, 0, 0.2);
-  lighthouse.sinkholeNet.visible = true;
-  lighthouse.sinkholeNet.position.y = 3.65;
-  root.add(lighthouse.group);
+  // Locked box for refused cards, and the tray that stays empty.
+  const box = c.put(shop.group('box for refused cards'), 2.0, 0, 0.0);
+  shop.box(box, 'box body', [0.5, 0.56, 0.72], 0x9f2435, [0, 0, 0]);
+  for (const k of [-1, 1]) shop.box(box, 'box rim', [0.024, 0.14, 0.72], 0x7f1d2c, [k * 0.238, 0.56, 0], { ink: 0.003 });
+  for (const k of [-1, 1]) shop.box(box, 'box rim', [0.5, 0.14, 0.024], 0x7f1d2c, [0, 0.56, k * 0.348], { ink: 0.003 });
+  c.put(shop.padlock(), 0, 0.3, 0.385, 0, box);
+  c.houseTray(2.15, -1.12);
 
-  // Intercepted Carrier Pigeon hovering & turning back at the Emerald Seawall Shield!
-  const blockedPigeon = buildCarrierPigeon(palette, { hasCrimsonScroll: true });
-  blockedPigeon.group.position.set(-1.35, 3.25, 0.35);
-  root.add(blockedPigeon.group);
+  const card = c.card();
+  const strip = c.coded();
+  strip.position.set(card.x0, card.top, 0);
+  card.add(strip);
+  c.put(card, 0, 1.1, 0.8);
 
-  // Brass Harbor Containment Plaque (framed cleanly inside bottom-left margin)
-  const plaqueTex = createBrassPlaqueTexture(
-    'RPZ SINKHOLE + EGRESS LOCK',
-    '10.255.255.53 · DENY DIRECT 53 / 853',
-    '#10B981',
-    textures
-  );
-  const plaque = new THREE.Mesh(
-    new THREE.BoxGeometry(2.3, 0.56, 0.07),
-    new THREE.MeshStandardMaterial({
-      color: 0xffffff,
-      map: plaqueTex,
-      roughness: 0.36,
-      metalness: 0.35,
-    })
-  );
-  plaque.position.set(-2.6, 0.68, 2.45);
-  plaque.rotation.x = -0.26;
-  root.add(plaque);
+  const clerk = c.messenger({ x: 1.4, z: 0.42, heading: -2.2 });
+  const guard = c.person({ name: 'guard', top: 'shirt', topColor: 0x9fb3c8, trousers: 0x273549, vest: 0x0f766e, hair: 'bun', hairColor: 0x3b2417, skin: 0xefc2a0 }, { x: 1.5, z: -1.05, heading: -Math.PI / 2 });
+  const helper = c.helper({ x: -2.5, z: 0.35, heading: Math.PI / 2 });
+  const play = new Choreography().add(clerk, guard, helper);
 
-  const primaryAnchor = new THREE.Object3D();
-  primaryAnchor.position.set(0.0, 2.95, 0.2);
-  root.add(primaryAnchor);
+  // Phase 1: the sign goes on the list.
+  play.carry(sign, { by: guard, hands: 'right', from: -1, to: 2.0, hold: [-0.14, 1.12, 0.36] });
+  guard.walk(0.4, [{ x: 0.74, z: -1.02 }], 1.7);
+  play.guide(sign, { by: guard, hand: 'right', from: 2.0, grip: new THREE.Vector3(0, 0.19, 0), close: 0.6, keys: [
+    { t: 2.7, at: [seat.x + 0.1, seat.y + 0.12, seat.z + 0.06], turn: lean },
+    { t: 3.4, at: seat.toArray() },
+  ] });
+  clerk.lookAt(1.6, sign, 4.4);
 
-  const secondaryAnchor = new THREE.Object3D();
-  secondaryAnchor.position.set(3.05, 4.95, 0.2);
-  root.add(secondaryAnchor);
+  // Phase 2: the coded card arrives.
+  play.carry(card, { by: helper, hands: 'both', from: -1, to: 7.4, place: { x: 0.0, y: TOP, z: -0.02 } });
+  helper.walk(3.9, [{ x: -1.3, z: -0.02 }, { x: -0.62, z: -0.02 }], 6.2);
+  clerk.walk(4.3, [{ x: 0.62, z: -0.02 }], 5.5);
+  clerk.turn(5.4, -Math.PI / 2, 6.0);
+  clerk.lookAt(7.6, sign, 8.7);
 
-  return {
-    root,
-    defaultCameraPos: new THREE.Vector3(0.1, 4.6, 13.6),
-    defaultCameraTarget: new THREE.Vector3(0.2, 2.5, 0.0),
-    primaryAnchor,
-    secondaryAnchor,
-    particleCenter: new THREE.Vector3(0.2, 2.6, 0.2),
-    update: (timeSec, _phaseIndex, _isDark, cutawayMode) => {
-      const tNorm =
-        ((timeSec % DNSTUN_STEP_DURATION_SEC) + DNSTUN_STEP_DURATION_SEC) %
-        DNSTUN_STEP_DURATION_SEC /
-        DNSTUN_STEP_DURATION_SEC;
-      const st = evaluateDnstunStep4State(tNorm, cutawayMode);
+  // Phase 3: refused at the counter.
+  play.guide(refusal, { by: clerk, hand: 'left', from: 9.6, grip: new THREE.Vector3(0.07, 0.014, 0), close: 0.4, keys: [
+    { t: 10.6, at: [0.08, TOP, 0.4] },
+  ] });
+  play.carry(card, { by: clerk, hands: 'both', from: 12.0, to: 15.6, place: { x: 1.97, y: 0.561, z: 0.0 } });
+  clerk.turn(12.8, Math.PI / 2, 13.7);
+  clerk.walk(13.6, [{ x: 1.54, z: 0.0 }], 14.6);
+  helper.lookAt(9.6, refusal, 12.0);
+  helper.turn(12.4, -Math.PI / 2, 13.3);
+  helper.walk(13.2, [{ x: -2.4, z: 0.3 }], 15.4);
+  guard.lookAt(5.6, card, 15.8);
 
-      // Animated open sea, buoy, blocked ship & reef surf
-      palette.waterTexture.offset.set(timeSec * 0.025, timeSec * 0.015);
-      world.buoyGroup.position.y = 0.05 + Math.sin(timeSec * 2.0) * 0.06;
-      seawall.blockedShip.position.y = 0.04 + Math.sin(timeSec * 1.7) * 0.05;
-      seawall.blockedShip.rotation.z = Math.sin(timeSec * 1.4) * 0.04;
-      const foamScale = 1 + Math.sin(timeSec * 2.4) * 0.04;
-      lighthouse.surfFoamRing.scale.set(foamScale, foamScale, 1);
-
-      // Phase 1: Woven Emerald Harbor Sinkhole Net lowers over the offshore lighthouse & dims its lantern!
-      lighthouse.sinkholeNet.visible = true;
-      lighthouse.sinkholeNet.position.y = THREE.MathUtils.lerp(
-        3.65,
-        0.16,
-        st.rpzNetDrop
-      );
-      lighthouse.sinkholeNet.rotation.y = timeSec * 0.42;
-
-      const lanternMat = lighthouse.lanternCore.material as THREE.MeshStandardMaterial;
-      const beamMat = lighthouse.beaconBeamA.material as THREE.MeshBasicMaterial;
-      const remainingLantern = Math.max(0.02, 1 - st.rpzNetDrop * 1.15);
-      lanternMat.emissiveIntensity = remainingLantern * 1.45;
-      beamMat.opacity = remainingLantern * 0.22;
-      lighthouse.beaconBeamA.visible = remainingLantern > 0.08;
-      lighthouse.beaconBeamB.visible = remainingLantern > 0.08;
-      if (remainingLantern > 0.08) {
-        lighthouse.fresnelRig.rotation.y = timeSec * 1.2 * remainingLantern;
-      }
-
-      // Phase 2: Tall Emerald Armored Egress Shield Wall & Energy Pillars rise along the Stone Seawall!
-      const shieldProg = st.seawallShutterRaise;
-      seawall.shieldWall.visible = shieldProg > 0.02;
-      seawall.shieldBars.visible = shieldProg > 0.02;
-      if (shieldProg > 0.02) {
-        const sy = Math.max(0.05, shieldProg);
-        seawall.shieldWall.scale.y = sy;
-        seawall.shieldWall.position.y = 2.05 + 1.5 * sy;
-        seawall.shieldBars.scale.y = sy;
-      }
-
-      // Carrier pigeon tries to approach seawall, gets blocked & banks back inside!
-      const blocked = shieldProg > 0.32;
-      if (blocked) {
-        blockedPigeon.group.position.set(
-          -1.45 - Math.sin(timeSec * 2.1) * 0.35,
-          3.15 + Math.sin(timeSec * 3.8) * 0.16,
-          0.35 + Math.cos(timeSec * 2.1) * 0.35
-        );
-        blockedPigeon.group.rotation.set(0, Math.PI * 0.85, 0.08);
-      } else {
-        blockedPigeon.group.position.set(
-          -1.85 + Math.sin(timeSec * 2.4) * 0.55,
-          3.25 + Math.sin(timeSec * 3.4) * 0.18,
-          0.35
-        );
-        blockedPigeon.group.rotation.set(0, 0.1, 0.06);
-      }
-      animateCarrierPigeon(blockedPigeon, timeSec, 11.5, 0.58, 0.5);
-
-      // Phase 3: Emerald Quarantine Glass Canopy lowers over WKSTN-FIN-14 Clerk Desk, halting slicing!
-      const qProg = st.workstationQuarantine;
-      desk.quarantineCanopy.visible = qProg > 0.02;
-      desk.quarantineCanopy.position.y = THREE.MathUtils.lerp(4.8, 0.02, qProg);
-
-      const activeWork = Math.max(0, 1 - qProg * 1.4);
-      const chop = Math.sin(timeSec * 4.5) * 0.5 + 0.5;
-      desk.guillotineArm.rotation.x = -0.06 - chop * 0.52 * activeWork;
-      desk.clerkRightArm.rotation.x = -chop * 0.28 * activeWork;
-      desk.cutawayRoof.rotation.x = -st.cutawayOpen * 0.9 * activeWork;
-      desk.ledgerSlips.forEach((slip, i) => {
-        slip.position.y =
-          1.2 +
-          (0.22 + i * 0.14) * activeWork +
-          Math.sin(timeSec * 2.5 + i) * 0.04 * activeWork;
-      });
-
-      return {
-        glitchIntensity: Math.max(0, 0.22 - st.rpzNetDrop * 0.2),
-        magicDustIntensity: 0.25 + st.rpzNetDrop * 0.5,
-        stasisIntensity:
-          0.25 + st.seawallShutterRaise * 0.45 + st.workstationQuarantine * 0.3,
-        brakeReleaseBoost: 0,
-      };
-    },
-    dispose: () => disposeStepScene(root, textures),
-  };
+  markSubject(guard.root, [0]);
+  markSubject(list, [0]);
+  markSubject(card, [1, 2]);
+  markSubject(clerk.root, [1, 2]);
+  markSubject(box, [2]);
+  return c.scene(play, [c.anchor(0.12, 1.6, -1.02), c.anchor(2.0, 1.2, 0.0)]);
 }

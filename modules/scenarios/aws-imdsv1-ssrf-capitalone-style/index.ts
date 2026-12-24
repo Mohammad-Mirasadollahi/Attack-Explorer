@@ -4,6 +4,7 @@ import { IMDS_TELEMETRY } from './telemetry';
 
 export const scenario: AttackScenario = {
   id: 'aws-imdsv1-ssrf-capitalone-style',
+  affectedHost: { name: 'ec2-waf-edge-01', address: 'i-0a9f21c84d7e301b2', os: 'Amazon EC2 Linux with nginx', kind: 'Cloud Environment' },
   code: 'T1552.005',
   name: 'AWS EC2 Reverse-Proxy SSRF to IMDSv1 IAM Role & S3 Exfiltration',
   shortSubtitle: 'Cloud & SaaS · Host-Header SSRF, Link-Local IMDSv1 STS Harvest, Off-VPC S3 Sync & IMDSv2 HopLimit=1',

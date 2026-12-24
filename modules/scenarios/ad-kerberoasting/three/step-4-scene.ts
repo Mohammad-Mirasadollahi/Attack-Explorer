@@ -1,251 +1,90 @@
 import * as THREE from 'three';
-import type { StandardCutawayMode } from '@/lib/section-3d-registry';
 import type { AnimeMaterialLibrary } from '@/components/three/anime-toon-materials';
+import { Choreography } from '@/components/three/kit/choreography';
+import { gatehouse } from '@/components/three/kit/sets/gatehouse';
+import { during } from '@/components/three/kit/stage';
+import { markSubject, movedBy } from '@/components/three/kit/tags';
 import type { BespokeSection3DScene } from '@/modules/scenarios/process-hollowing/three/step-scene-builders';
-import { disposeStepScene } from '@/components/three/step-stage-primitives';
-import {
-  KERB_STEP_DURATION_SEC,
-  evaluateKerbStep4State,
-} from '../choreography';
-import {
-  addContactShadow,
-  buildHotelRoomArchitecture,
-  buildMasterKeycard,
-  createHotelBrassPlaqueTexture,
-  createHotelPbrPalette,
-  createHotelTelemetryScreenTexture,
-} from './pbr-hotel-assets';
+import { Cast, TURN_GRIP } from './cast';
+
+const EAST = Math.PI / 2;
 
 /**
- * Standalone Photorealistic PBR 24s Step #4 Scene (`kerb-step4-pth`):
- * Penthouse Corridor with Courier Keycard Pedestal, Gliding Golden Master Keycard (Pass-the-Hash),
- * Swinging Mahogany Finance Suite Door (FIN-SQL01), EID 4624/7045 Alarm Lamp,
- * and Descending Armored Emerald AES-256 gMSA Vault Shield.
+ * Step 4. The found key opens the real door with the orange sign. The guard sees a key that fits, nods, greets and returns to his screen.
+ * Inside, the visitor puts a red device on the table, and its lamp starts to shine.
  */
-export function buildKerbStep4Scene(
-  _materials: AnimeMaterialLibrary,
-  isSoftwareGl = false
-): BespokeSection3DScene {
-  const root = new THREE.Group();
-  const textures: THREE.Texture[] = [];
-  const palette = createHotelPbrPalette(textures);
+export function buildRealDoorScene(materials: AnimeMaterialLibrary): BespokeSection3DScene {
+  const h = new Cast(materials);
+  const { shop } = h;
+  const set = gatehouse(h, { wall: 0xc6d0d8, inside: 0xe2d3bd });
+  const { leaf, grip } = set.door;
+  // The thin posts of the frame would draw one pointed line on the back wall.
+  h.root.traverse((o) => void (o.name === 'door frame' && (o.castShadow = false)));
+  const tip = h.doorLock(leaf);
+  // Edge-on to the light its shadow would be a stray line on the back wall.
+  h.open(h.put(h.sign(0.3), -0.026, 0.9, -0.12, -EAST, leaf));
+  h.doorSign(0.6, 2.38, 0.1);
+  const rail = set.door.leaf.parent!;
+  const hole = tip.clone().add(rail.position);
 
-  buildHotelRoomArchitecture(root, palette, 16, 11, 5.8);
+  // The room behind: ledgers of the finance office and its machine.
+  const rack = h.put(shop.rack(1.5, 0x44546a), 4.25, 0, -1.85);
+  for (const n of [1, 4, 7, 10]) {
+    const p = rack.slot(n);
+    h.put(shop.server(0x52647a), p.x + 4.25, p.y, p.z - 1.85);
+  }
+  const screen = h.put(shop.monitor(0x7a4a10, 0.44), 3.12, 0.82, -0.66, 0.15);
+  screen.name = 'finance screen';
 
-  // ── LEFT STATION: STOLEN HASH ORIGIN PEDESTAL (WKS-OPS-12) ──
-  const originGroup = new THREE.Group();
-  originGroup.position.set(-4.1, 0, 0.25);
-  addContactShadow(originGroup, palette.contactShadowTex, 2.2, 1.6);
+  const guard = h.person({ name: 'guard', hair: 'short', hairColor: 0x6b7280, skin: 0xc98f68, top: 'shirt', topColor: 0x24486b, trousers: 0x1f2937, headwear: 'cap', headwearColor: 0x16324a, shoes: 0x111827 }, { x: -1.4, z: -1.9, heading: 0 });
+  const visitor = h.visitor({ x: -3.7, z: 0.14, heading: EAST });
+  const key = h.put(h.bigKey([2, 0, 3], 0xe0a92c), -3.3, 1.15, 0.3);
+  const device = h.put(shop.group('red device'), -3.4, 1.05, 0.3);
+  shop.box(device, 'device case', [0.2, 0.07, 0.14], 0xc81e3a, [0, 0, 0], { bevel: 0.01 });
+  shop.box(device, 'device grille', [0.1, 0.004, 0.08], 0x7f1125, [-0.03, 0.07, 0], { bevel: 0, ink: 0 });
+  shop.bar(device, 'device aerial', [0.0, 0.06, 0.055], [0.0, 0.16, 0.055], 0.005, 0x1f2937, { ink: 0 });
+  const lamp = h.pilotLamp(device, 'device lamp', [0.065, 0.07, 0.035], 0xff3b30, 0x4c0b14);
+  const play = new Choreography().add(guard, visitor);
 
-  const originStand = new THREE.Mesh(new THREE.BoxGeometry(1.65, 1.5, 1.05), palette.mahogany);
-  originStand.position.y = 0.75;
-  originStand.castShadow = !isSoftwareGl;
-  originGroup.add(originStand);
-
-  const originTop = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.14, 1.22), palette.greenMarble);
-  originTop.position.y = 1.56;
-  originGroup.add(originTop);
-
-  const originPlaqueTex = createHotelBrassPlaqueTexture('WKS-OPS-12', 'PASS-THE-HASH · SMB/445', textures);
-  const originPlaque = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.48, 0.44),
-    new THREE.MeshStandardMaterial({ map: originPlaqueTex, roughness: 0.38, metalness: 0.42 })
-  );
-  originPlaque.position.set(0, 0.82, 0.54);
-  originGroup.add(originPlaque);
-
-  root.add(originGroup);
-
-  // Brass travel guide rail showing keycard corridor path
-  const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 5.6, 10), palette.brass);
-  rail.rotation.z = Math.PI / 2;
-  rail.position.set(-1.15, 2.15, 0.35);
-  root.add(rail);
-
-  // Gliding Golden Master Keycard
-  const keycard = buildMasterKeycard(palette);
-  keycard.scale.setScalar(1.32);
-  keycard.position.set(-4.1, 2.15, 0.35);
-  root.add(keycard);
-
-  // ── RIGHT-CENTER HERO: RESTRICTED FINANCE PENTHOUSE SUITE DOOR (FIN-SQL01) ──
-  const doorGroup = new THREE.Group();
-  doorGroup.position.set(2.35, 0, -0.1);
-  addContactShadow(doorGroup, palette.contactShadowTex, 3.6, 2.0);
-
-  const jambL = new THREE.Mesh(new THREE.BoxGeometry(0.36, 4.1, 0.56), palette.mahogany);
-  jambL.position.set(-1.26, 2.05, 0);
-  doorGroup.add(jambL);
-  const jambR = new THREE.Mesh(new THREE.BoxGeometry(0.36, 4.1, 0.56), palette.mahogany);
-  jambR.position.set(1.26, 2.05, 0);
-  doorGroup.add(jambR);
-  const header = new THREE.Mesh(new THREE.BoxGeometry(3.02, 0.48, 0.68), palette.mahogany);
-  header.position.set(0, 4.2, 0.04);
-  doorGroup.add(header);
-  const crown = new THREE.Mesh(new THREE.BoxGeometry(3.18, 0.14, 0.74), palette.brass);
-  crown.position.set(0, 4.48, 0.06);
-  doorGroup.add(crown);
-
-  const suitePlaqueTex = createHotelBrassPlaqueTexture('FINANCE SUITE', 'FIN-SQL01 · RESTRICTED', textures);
-  const suitePlaque = new THREE.Mesh(
-    new THREE.PlaneGeometry(2.2, 0.48),
-    new THREE.MeshStandardMaterial({ map: suitePlaqueTex, roughness: 0.36, metalness: 0.42 })
-  );
-  suitePlaque.position.set(0, 4.2, 0.4);
-  doorGroup.add(suitePlaque);
-
-  // Hinged oak-and-brass door leaf
-  const leafPivot = new THREE.Group();
-  leafPivot.position.set(-1.08, 0, 0);
-  const leaf = new THREE.Mesh(new THREE.BoxGeometry(2.14, 3.92, 0.18), palette.mahogany);
-  leaf.position.set(1.07, 1.96, 0);
-  leaf.castShadow = !isSoftwareGl;
-  leafPivot.add(leaf);
-  const panelInset = new THREE.Mesh(new THREE.BoxGeometry(1.68, 3.12, 0.21), palette.darkBronze);
-  panelInset.position.set(1.07, 1.96, 0);
-  leafPivot.add(panelInset);
-  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.36, 12), palette.brass);
-  handle.position.set(1.88, 1.78, 0.18);
-  leafPivot.add(handle);
-  doorGroup.add(leafPivot);
-
-  // Interior service module glowing crimson when SqlHealthDiag (EID 7045) installs
-  const serviceMat = new THREE.MeshStandardMaterial({
-    color: 0xe11d48,
-    emissive: 0xbe123c,
-    emissiveIntensity: 0.15,
-    roughness: 0.32,
+  const rest = { grip: 0.1, approach: new THREE.Vector3(0.05, -0.22, 0.97), back: new THREE.Vector3(0, 1, 0.2), watch: false, bend: false };
+  guard.reach('left', h.anchor(-1.22, 0.962, -1.54), { start: -2, hold: -1, release: 60, end: 61 }, rest);
+  const right = h.anchor(-1.58, 0.962, -1.54);
+  guard.reach('right', right, { start: -2, hold: -1, release: 4.3, end: 4.9 }, rest);
+  // A short greeting with the open hand, two nods, and back to the work.
+  guard.reach('right', h.anchor(-1.66, 1.42, -1.58), { start: 4.3, hold: 4.9, release: 5.5, end: 6.2 }, { grip: 0.08, approach: new THREE.Vector3(0.15, 1, 0.1).normalize(), back: new THREE.Vector3(-0.3, 0, -1), watch: false, bend: false });
+  guard.reach('right', right, { start: 5.5, hold: 6.2, release: 60, end: 61 }, rest);
+  // 1. To the door with the orange sign. The scene begins in the middle of the walk.
+  visitor.walk(-1, [{ x: 0.05, z: -0.44 }], 2.9);
+  const seen = h.anchor(0, 1.6, 0);
+  play.drive((t) => {
+    const { p } = visitor.placeAt(t);
+    const nod = Math.sin(Math.PI * during(t, 4.6, 5.0)) + 0.8 * Math.sin(Math.PI * during(t, 5.05, 5.45));
+    seen.position.set(p.x, 1.6 - nod * 1.1, p.z);
   });
-  const serviceBox = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.35, 0.65), serviceMat);
-  serviceBox.position.set(0.25, 1.3, -1.15);
-  doorGroup.add(serviceBox);
+  guard.lookAt(0.3, seen, 6.3);
+  // The key is in the far hand, so the device in the near one stays in sight.
+  play.carry(device, { by: visitor, hands: 'right', from: -3, to: 13.2, hold: [-0.22, 1.06, 0.1], place: { x: 2.72, y: 0.82, z: -0.76 } });
+  play.carry(key, { by: visitor, hands: 'left', from: -3, to: 3.4, hold: [0.13, 1.2, 0.33], grips: { left: TURN_GRIP }, place: { x: hole.x - 0.08, y: hole.y, z: hole.z, heading: 0 } });
+  // 2. The key fits, and the door slides open.
+  const along = { fingers: new THREE.Vector3(1, 0, 0), back: new THREE.Vector3(0, 0, -1) };
+  play.guide(key, { by: visitor, hand: 'left', from: 3.5, grip: TURN_GRIP, close: 0.75, fixed: along, keys: [{ t: 3.9, at: [hole.x + 0.022, hole.y, hole.z] }, { t: 4.1, at: [hole.x + 0.022, hole.y, hole.z] }, { t: 4.9, at: [hole.x + 0.022, hole.y, hole.z], turn: new THREE.Euler(1.2, 0, 0) }] });
+  play.ride(key, leaf, 5.0);
+  // He takes the handle near its upper end, so he need not bend.
+  const upper = h.put(new THREE.Group(), grip.position.x, 1.17, grip.position.z, 0, leaf);
+  visitor.reach('left', upper, { start: 4.95, hold: 5.6, release: 6.85, end: 7.4 }, { grip: 0.8 });
+  movedBy(leaf, { kind: 'hand', by: visitor.hands.left });
+  play.drive((t) => void (leaf.position.z = -0.75 * during(t, 5.75, 6.8)));
+  guard.lookAt(6.5, h.anchor(-1.9, 1.05, -1.4), 60);
+  // 3. Inside: a foreign device begins to work.
+  visitor.walk(7.6, [{ x: 0.9, z: -0.58 }, { x: 1.55, z: -1.14 }, { x: 2.72, z: -1.14 }], 11.6);
+  visitor.turn(11.4, 0, 12.2);
+  // He presses the switch, and the lamp answers. He goes on looking at it.
+  visitor.reach('left', h.anchor(2.785, 0.9, -0.725), { start: 13.3, hold: 13.9, release: 14.15, end: 14.8 }, { grip: 0.45, approach: 'above' });
+  visitor.lookAt(12.4, h.anchor(2.76, 0.88, -0.72), 60);
 
-  // Wall-mounted keycard reader & crimson/emerald status lamp
-  const readerBox = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.56, 0.16), palette.charcoalIron);
-  readerBox.position.set(-1.28, 2.08, 0.34);
-  doorGroup.add(readerBox);
-
-  const statusLampMat = new THREE.MeshStandardMaterial({
-    color: 0x10b981,
-    emissive: 0x059669,
-    emissiveIntensity: 0.4,
-    roughness: 0.25,
-  });
-  const statusLamp = new THREE.Mesh(new THREE.SphereGeometry(0.2, 16, 14), statusLampMat);
-  statusLamp.position.set(-1.28, 3.1, 0.36);
-  doorGroup.add(statusLamp);
-
-  // Hydraulic Armored Emerald AES-256 gMSA Shield descending across doorway
-  const emeraldShield = new THREE.Group();
-  emeraldShield.position.set(0, 5.5, 0.44);
-  const shieldFrame = new THREE.Mesh(new THREE.BoxGeometry(2.38, 3.78, 0.16), palette.brushedSteel);
-  emeraldShield.add(shieldFrame);
-  const shieldPane = new THREE.Mesh(new THREE.BoxGeometry(2.14, 3.52, 0.2), palette.emeraldShieldGlass);
-  emeraldShield.add(shieldPane);
-  const shieldTex = createHotelTelemetryScreenTexture(
-    'AES-256 gMSA VAULT LOCK',
-    [
-      { text: 'ETYPE: 0x12 AES-256 ONLY', color: '#34d399' },
-      { text: 'SECRET: 120-CHAR gMSA', color: '#a7f3d0' },
-      { text: 'NTLM PTH: BLOCKED', color: '#fde68a' },
-    ],
-    'EMERALD',
-    textures
-  );
-  const shieldBadge = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.86, 0.96),
-    new THREE.MeshStandardMaterial({ map: shieldTex, roughness: 0.34 })
-  );
-  shieldBadge.position.set(0, 0.08, 0.14);
-  emeraldShield.add(shieldBadge);
-  doorGroup.add(emeraldShield);
-
-  root.add(doorGroup);
-
-  // ── FAR-RIGHT TELEMETRY CONSOLE: EID 4624 + 7045 ALARM ──
-  const siemStand = new THREE.Group();
-  siemStand.position.set(5.35, 0, 0.45);
-  addContactShadow(siemStand, palette.contactShadowTex, 2.0, 1.4);
-  const siemBase = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.2, 0.78), palette.charcoalIron);
-  siemBase.position.y = 0.6;
-  siemStand.add(siemBase);
-  const siemTex = createHotelTelemetryScreenTexture(
-    'FIN-SQL01 · EID 4624/7045',
-    [
-      { text: 'LOGON TYPE 3 · NTLM PTH', color: '#fb7185' },
-      { text: 'SERVICE: SqlHealthDiag', color: '#fde68a' },
-      { text: 'FIX: AES-256 + AUTH SILO', color: '#34d399' },
-    ],
-    'AMBER',
-    textures
-  );
-  const siemScreen = new THREE.Mesh(
-    new THREE.PlaneGeometry(2.05, 1.22),
-    new THREE.MeshStandardMaterial({ map: siemTex, roughness: 0.34 })
-  );
-  siemScreen.position.set(0, 2.05, 0.08);
-  siemScreen.rotation.y = -0.32;
-  siemStand.add(siemScreen);
-  root.add(siemStand);
-
-  const primaryAnchor = new THREE.Object3D();
-  primaryAnchor.position.set(-2.3, 3.65, 0.3);
-  root.add(primaryAnchor);
-
-  const secondaryAnchor = new THREE.Object3D();
-  secondaryAnchor.position.set(2.35, 4.8, 0.2);
-  root.add(secondaryAnchor);
-
-  return {
-    root,
-    defaultCameraPos: new THREE.Vector3(0.0, 4.5, 13.8),
-    defaultCameraTarget: new THREE.Vector3(0.1, 2.35, 0.0),
-    primaryAnchor,
-    secondaryAnchor,
-    particleCenter: new THREE.Vector3(0.3, 2.2, 0.2),
-    update: (timeSec, _p, _d, cutawayMode: StandardCutawayMode = 'AUTO') => {
-      const tNorm =
-        (((timeSec % KERB_STEP_DURATION_SEC) + KERB_STEP_DURATION_SEC) %
-          KERB_STEP_DURATION_SEC) /
-        KERB_STEP_DURATION_SEC;
-      const frame = evaluateKerbStep4State(tNorm, cutawayMode);
-
-      // Master keycard glides smoothly along corridor to card reader
-      keycard.visible = frame.emeraldShieldDrop < 0.45;
-      keycard.position.set(
-        -4.1 + frame.keycardGlide * 5.05,
-        2.15 + Math.sin(frame.keycardGlide * Math.PI) * 0.65,
-        0.35
-      );
-      keycard.rotation.y = frame.keycardGlide * Math.PI * 0.4;
-
-      // Door swings open during breach, then closes cleanly as emerald shield lowers
-      const openAngle = frame.doorBreach * (1 - frame.emeraldShieldDrop * 0.95);
-      leafPivot.rotation.y = -openAngle * 1.15;
-      serviceMat.emissiveIntensity =
-        0.15 + frame.serviceInstall * (1 - frame.emeraldShieldDrop * 0.7) * 0.95;
-
-      // Lamp turns crimson during breach, then solid emerald under AES-256 gMSA defense
-      if (frame.doorBreach > 0.2 && frame.emeraldShieldDrop < 0.45) {
-        statusLampMat.color.setHex(0xe11d48);
-        statusLampMat.emissive.setHex(0xf43f5e);
-        statusLampMat.emissiveIntensity = 0.95 + Math.sin(timeSec * 8) * 0.15;
-      } else {
-        statusLampMat.color.setHex(0x10b981);
-        statusLampMat.emissive.setHex(0x10b981);
-        statusLampMat.emissiveIntensity = 0.4 + frame.emeraldShieldDrop * 0.55;
-      }
-
-      emeraldShield.visible = frame.emeraldShieldDrop > 0.04;
-      emeraldShield.position.y = 5.45 - frame.emeraldShieldDrop * 3.45;
-
-      return {
-        glitchIntensity: frame.doorBreach * (1 - frame.emeraldShieldDrop) * 0.45,
-        magicDustIntensity: frame.keycardGlide * 0.35,
-        stasisIntensity: frame.emeraldShieldDrop * 0.45,
-        brakeReleaseBoost: frame.keycardGlide * 0.35,
-      };
-    },
-    dispose: () => disposeStepScene(root, textures),
-  };
+  markSubject(visitor.root);
+  markSubject(key, [1]);
+  markSubject(leaf, [1]);
+  markSubject(device, [2]);
+  return h.scene(play, [h.anchor(0.5, 1.6, -0.26), h.anchor(2.72, 1.05, -0.76)], (t) => void (lamp.visible = t > 14.05));
 }

@@ -59,7 +59,7 @@ export function SketchNodeIcon({
         viewBox="0 0 110 90"
         className="w-full h-full overflow-visible drop-shadow-[1.5px_1.5px_0px_rgba(15,23,42,0.55)]"
       >
-        {/* 1. ATTACKER: Anime Hooded Hacker + Terminal & Phishing Hook */}
+        {/* 1. ATTACKER: Person with a red cap behind a laptop */}
         {iconType === 'ATTACKER' && (
           <g>
             <path
@@ -69,17 +69,32 @@ export function SketchNodeIcon({
               strokeWidth="2.6"
               strokeLinejoin="round"
             />
+            <path d="M 41 34 L 41 46 Q 42 50 45 50 L 65 50 Q 68 50 69 46 L 69 34 Z" fill="#2B1D14" />
             <path
-              d="M 35 55 C 35 28 75 28 75 55 Z"
-              fill="#1E293B"
+              d="M 44 33 L 44 44 C 44 57 66 57 66 44 L 66 33 Z"
+              fill="#E0AC85"
               stroke={strokeMain}
-              strokeWidth="2.4"
+              strokeWidth="2"
             />
             <path
-              d="M 44 43 L 52 46 M 66 43 L 58 46"
-              stroke="#FB7185"
-              strokeWidth="3"
+              d="M 50 40 L 50 42.5 M 60 40 L 60 42.5"
+              stroke={strokeMain}
+              strokeWidth="2.6"
               strokeLinecap="round"
+            />
+            <path
+              d="M 41 34 C 41 16 69 16 69 34 Q 55 37 41 34 Z"
+              fill="#7F1D1D"
+              stroke={strokeMain}
+              strokeWidth="2.4"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M 42 33 Q 55 28 68 33 Q 72 37 68 37 Q 55 33 42 37 Q 38 37 42 33 Z"
+              fill="#991B1B"
+              stroke={strokeMain}
+              strokeWidth="1.8"
+              strokeLinejoin="round"
             />
             <path
               d="M 28 52 L 82 52 L 78 72 L 32 72 Z"
@@ -97,7 +112,7 @@ export function SketchNodeIcon({
               fontFamily="monospace"
               fontWeight="bold"
             >
-              {'>_C2'}
+              {'>_'}
             </text>
           </g>
         )}
@@ -310,7 +325,7 @@ export function SketchNodeIcon({
               fontFamily="monospace"
               fontWeight="bold"
             >
-              CORP DC / SRV
+              SERVER
             </text>
           </g>
         )}
@@ -357,7 +372,7 @@ export function SketchNodeIcon({
               fontFamily="monospace"
               fontWeight="bold"
             >
-              SIEM / SYSMON
+              SIEM / LOGS
             </text>
           </g>
         )}
@@ -652,7 +667,7 @@ export function SketchNodeIcon({
               fontFamily="monospace"
               fontWeight="bold"
             >
-              RWX/RAM
+              01 10
             </text>
             <text
               x="55"
@@ -663,7 +678,7 @@ export function SketchNodeIcon({
               fontFamily="monospace"
               fontWeight="bold"
             >
-              VAD / NTDLL
+              DATA
             </text>
           </g>
         )}
@@ -703,7 +718,7 @@ export function SketchNodeIcon({
               fontFamily="monospace"
               fontWeight="bold"
             >
-              PID::EXEC
+              PROCESS
             </text>
             <text
               x="55"
@@ -714,7 +729,7 @@ export function SketchNodeIcon({
               fontFamily="monospace"
               fontWeight="bold"
             >
-              THREAD / API
+              RUNNING
             </text>
           </g>
         )}
@@ -791,7 +806,7 @@ export function SketchNodeIcon({
               fontFamily="monospace"
               fontWeight="bold"
             >
-              KDC / VAULT
+              DOMAIN KEYS
             </text>
           </g>
         )}

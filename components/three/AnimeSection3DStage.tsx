@@ -30,6 +30,7 @@ import {
   type BespokeSectionSceneFactory,
 } from '@/modules/scenarios/three-registry';
 import { isChunkLoadError } from '@/lib/chunk-load-recovery';
+import type { BespokeSection3DScene } from '@/modules/scenarios/process-hollowing/three/step-scene-builders';
 import {
   Camera,
   ChevronDown,
@@ -53,9 +54,38 @@ const _scratchCamTarget = new THREE.Vector3();
 const _scratchPrimary = new THREE.Vector3();
 const _scratchSecondary = new THREE.Vector3();
 
+/**
+ * Light and bloom of a stage, for the light and the dark theme. Sets built with the shared kit (they name their own light
+ * direction) were made and inspected under the first look; the older, larger dioramas carry lamps of their own.
+ */
+const LOOKS = {
+  lifeSize: {
+    light: { exposure: 1.02, environment: 1, fog: 0xdfeffc, fogDensity: 0.0105, sky: 0xdbeafe, ground: 0x64748b, hemi: 0.94, keyColor: 0xfff7ed, key: 1.72, rim: 0.78, bloom: [0.26, 0.32, 1.12] },
+    dark: { exposure: 0.96, environment: 1, fog: 0x0b1024, fogDensity: 0.0085, sky: 0x3b82f6, ground: 0x0f172a, hemi: 0.52, keyColor: 0xa5b4fc, key: 1.15, rim: 1.05, bloom: [0.42, 0.42, 0.98] },
+  },
+  diorama: {
+    light: { exposure: 0.84, environment: 0.28, fog: 0xcbdced, fogDensity: 0.0038, sky: 0xcce2f8, ground: 0x475569, hemi: 0.48, keyColor: 0xfff3e0, key: 1.16, rim: 0.34, bloom: [0.12, 0.2, 1.42] },
+    dark: { exposure: 0.94, environment: 0.45, fog: 0x0b1024, fogDensity: 0.0055, sky: 0x3b82f6, ground: 0x0f172a, hemi: 0.42, keyColor: 0xa5b4fc, key: 1.1, rim: 0.72, bloom: [0.28, 0.32, 1.08] },
+  },
+} as const;
+
+/** What scripts/qc.mjs needs to drive the real stage frame by frame. */
+export interface StageInspectionHandle {
+  scene: THREE.Scene;
+  camera: THREE.PerspectiveCamera;
+  renderer: THREE.WebGLRenderer;
+  bespoke: BespokeSection3DScene;
+  /** `draw: false` only moves the scene and the camera. */
+  renderAt: (timeSec: number, preset: StandardCameraPresetId, draw?: boolean) => void;
+}
+
 interface AnimeSection3DStageProps {
   descriptor: Section3DDescriptor;
   className?: string;
+  /** Inspection only: renders at full quality and hands over the live scene. */
+  onInspect?: (handle: StageInspectionHandle) => void;
+  /** Inspection only: a scene that is not in the registry. */
+  loadScene?: () => Promise<BespokeSectionSceneFactory>;
 }
 
 /**
@@ -69,10 +99,48 @@ interface AnimeSection3DStageProps {
  * - Direct DOM ref `.anime-floating-callout-card` 3D overlays (zero React re-renders)
  * - Software-WebGL (`SwiftShader`) `fenceSync` pacing + half-res bloom protection
  */
+/**
+ * Lays the grid of the shadow map along the walls and furniture of a set. The light comes slightly from the side, so an
+ * edge along the room would cross the rows of the map at a small angle, and its shadow would be a staircase. The view
+ * of the light is sheared by that angle: edges along x fall into one row, upright edges into one column.
+ */
+function fitShadow(light: THREE.DirectionalLight, root: THREE.Object3D) {
+  const cam = light.shadow.camera;
+  const view = new THREE.Matrix4().lookAt(light.position, light.target.position, cam.up).invert();
+  const slope = view.elements[1] / view.elements[0];
+  const shear = new THREE.Matrix4().set(1, 0, 0, 0, -slope, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1);
+  view.premultiply(shear);
+  // The map covers the height that the set really has in this view. People stay on its floor, so they need not be measured.
+  root.updateMatrixWorld(true);
+  const seen = new THREE.Box3();
+  const box = new THREE.Box3();
+  root.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh || (m as THREE.SkinnedMesh).isSkinnedMesh || !(m.castShadow || m.receiveShadow)) return;
+    if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+    seen.union(box.copy(m.geometry.boundingBox!).applyMatrix4(m.matrixWorld).applyMatrix4(view));
+  });
+  // Wide enough for a set of several rooms. A narrower view cuts shadows into triangles at its edge.
+  const wide = 7.5;
+  Object.assign(cam, { left: -wide, right: wide, top: Math.min(wide, seen.max.y + 0.3), bottom: Math.max(-wide, seen.min.y - 0.3) });
+  light.shadow.mapSize.set(3072, 2048);
+  // Also when the renderer builds the matrix again.
+  cam.updateProjectionMatrix = function () {
+    THREE.OrthographicCamera.prototype.updateProjectionMatrix.call(this);
+    this.projectionMatrix.multiply(shear);
+    this.projectionMatrixInverse.copy(this.projectionMatrix).invert();
+  };
+  cam.updateProjectionMatrix();
+}
+
 export function AnimeSection3DStage({
   descriptor,
   className = '',
+  onInspect,
+  loadScene,
 }: AnimeSection3DStageProps) {
+  const onInspectRef = useRef(onInspect);
+  const loadSceneRef = useRef(loadScene);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasMountRef = useRef<HTMLDivElement | null>(null);
   const primaryLabelRef = useRef<HTMLDivElement | null>(null);
@@ -177,7 +245,8 @@ export function AnimeSection3DStage({
   useEffect(() => {
     let live = true;
     const targetScenarioId = descriptor.scenarioId;
-    loadBespokeSectionSceneFactory(targetScenarioId)
+    const load = loadSceneRef.current ?? (() => loadBespokeSectionSceneFactory(targetScenarioId));
+    load()
       .then((factory) => {
         if (live) {
           setWebglError(null);
@@ -208,7 +277,7 @@ export function AnimeSection3DStage({
       Anime3DSceneKind,
       'bank-truck-briefing'
     >;
-    const isSoftwareGl = detectSoftwareWebGL();
+    const isSoftwareGl = !onInspectRef.current && detectSoftwareWebGL();
 
     let renderer: THREE.WebGLRenderer;
     try {
@@ -228,7 +297,6 @@ export function AnimeSection3DStage({
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     const isDarkNow = document.documentElement.classList.contains('dark');
     simRef.current.isDark = isDarkNow;
-    renderer.toneMappingExposure = isDarkNow ? 0.94 : 0.84;
     renderer.setPixelRatio(
       isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2)
     );
@@ -248,19 +316,12 @@ export function AnimeSection3DStage({
     mountEl.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    const fogColorLight = new THREE.Color(0xcbdced);
-    const fogColorDark = new THREE.Color(0x0b1024);
-
-    scene.background = (isDarkNow ? fogColorDark : fogColorLight).clone();
-    scene.fog = new THREE.FogExp2(
-      isDarkNow ? fogColorDark.getHex() : fogColorLight.getHex(),
-      isDarkNow ? 0.0055 : 0.0038
-    );
+    scene.background = new THREE.Color();
+    scene.fog = new THREE.FogExp2(0xffffff);
 
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
     const envTarget = pmremGenerator.fromScene(new RoomEnvironment(), 0.04);
     scene.environment = envTarget.texture;
-    scene.environmentIntensity = isDarkNow ? 0.45 : 0.28;
     pmremGenerator.dispose();
 
     const materials = createAnimeMaterialLibrary(renderer);
@@ -268,31 +329,34 @@ export function AnimeSection3DStage({
     sky.uniforms.uDarkMode.value = isDarkNow ? 1 : 0;
     scene.add(sky.mesh);
 
-    const hemiLight = new THREE.HemisphereLight(
-      isDarkNow ? 0x3b82f6 : 0xcce2f8,
-      isDarkNow ? 0x0f172a : 0x475569,
-      isDarkNow ? 0.42 : 0.48
-    );
+    // syncTheme sets colours and strengths of all lights.
+    const hemiLight = new THREE.HemisphereLight();
     scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight(
-      isDarkNow ? 0xa5b4fc : 0xfff3e0,
-      isDarkNow ? 1.1 : 1.16
-    );
+    const keyLight = new THREE.DirectionalLight();
     keyLight.position.set(16, 26, 18);
     keyLight.castShadow = !isSoftwareGl;
-    keyLight.shadow.mapSize.set(1024, 1024);
+    keyLight.shadow.mapSize.set(2048, 2048);
     scene.add(keyLight);
 
     const rimLight = new THREE.DirectionalLight(
-      new THREE.Color(descriptor.accentHex),
-      isDarkNow ? 0.72 : 0.34
+      new THREE.Color(descriptor.accentHex)
     );
     rimLight.position.set(-20, 14, -18);
     scene.add(rimLight);
 
     const bespoke = loadedFactory.factory(sceneKind, materials, isSoftwareGl);
     scene.add(bespoke.root);
+    // A set with rooms side by side brings its own light direction, so no shadow crosses into the next room.
+    const ownLight = bespoke.root.userData.keyLight as [number, number, number] | undefined;
+    const lifeSize = Boolean(ownLight);
+    if (ownLight) {
+      keyLight.position.set(...ownLight);
+      // More than this lets a bright line through above a skirting board; less draws spots on curved skin.
+      keyLight.shadow.normalBias = 0.01;
+      keyLight.shadow.radius = 2;
+      fitShadow(keyLight, bespoke.root);
+    }
 
     const pixelRatio = renderer.getPixelRatio();
 
@@ -308,7 +372,13 @@ export function AnimeSection3DStage({
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = !isSoftwareGl;
     controls.dampingFactor = 0.065;
-    controls.minDistance = 4.5;
+    // Life-size scenes place their cameras closer than the older, larger models.
+    const closest = Math.min(
+      ...descriptor.cameraPresets.map((p) =>
+        new THREE.Vector3(...p.position).distanceTo(new THREE.Vector3(...p.target))
+      )
+    );
+    controls.minDistance = Math.min(4.5, closest * 0.6);
     controls.maxDistance = 36;
     controls.maxPolarAngle = Math.PI * 0.475;
     controls.minPolarAngle = 0.14;
@@ -335,9 +405,9 @@ export function AnimeSection3DStage({
       : initialH;
     const bloomPass = new UnrealBloomPass(
       new THREE.Vector2(bloomResX, bloomResY),
-      isDarkNow ? 0.28 : 0.12,
-      isDarkNow ? 0.32 : 0.2,
-      isDarkNow ? 1.08 : 1.42
+      0,
+      0,
+      1
     );
     composer.addPass(bloomPass);
     const outputPass = new OutputPass();
@@ -354,24 +424,23 @@ export function AnimeSection3DStage({
     const syncTheme = () => {
       const dark = document.documentElement.classList.contains('dark');
       simRef.current.isDark = dark;
-      renderer.toneMappingExposure = dark ? 0.94 : 0.84;
-      scene.environmentIntensity = dark ? 0.45 : 0.28;
+      const look = LOOKS[lifeSize ? 'lifeSize' : 'diorama'][dark ? 'dark' : 'light'];
+      renderer.toneMappingExposure = look.exposure;
+      scene.environmentIntensity = look.environment;
       sky.uniforms.uDarkMode.value = dark ? 1 : 0;
-      const targetFog = dark ? fogColorDark : fogColorLight;
-      if (scene.background instanceof THREE.Color) {
-        scene.background.copy(targetFog);
-      }
-      if (scene.fog instanceof THREE.FogExp2) {
-        scene.fog.color.copy(targetFog);
-        scene.fog.density = dark ? 0.0055 : 0.0038;
-      }
-      hemiLight.color.setHex(dark ? 0x3b82f6 : 0xcce2f8);
-      hemiLight.groundColor.setHex(dark ? 0x0f172a : 0x475569);
-      hemiLight.intensity = dark ? 0.42 : 0.48;
-      keyLight.color.setHex(dark ? 0xa5b4fc : 0xfff3e0);
-      keyLight.intensity = dark ? 1.1 : 1.16;
-      rimLight.intensity = dark ? 0.72 : 0.34;
+      (scene.background as THREE.Color).setHex(look.fog);
+      const fog = scene.fog as THREE.FogExp2;
+      fog.color.setHex(look.fog);
+      fog.density = look.fogDensity;
+      hemiLight.color.setHex(look.sky);
+      hemiLight.groundColor.setHex(look.ground);
+      hemiLight.intensity = look.hemi;
+      keyLight.color.setHex(look.keyColor);
+      keyLight.intensity = look.key;
+      rimLight.intensity = look.rim;
+      [bloomPass.strength, bloomPass.radius, bloomPass.threshold] = look.bloom;
     };
+    syncTheme();
 
     const themeObserver = new MutationObserver(() => {
       syncTheme();
@@ -407,10 +476,6 @@ export function AnimeSection3DStage({
 
       bespoke.update(timeSec, phaseIdx, sim.isDark, sim.cutawayMode);
 
-      bloomPass.strength = sim.isDark ? 0.28 : 0.12;
-      bloomPass.threshold = sim.isDark ? 1.08 : 1.42;
-      bloomPass.radius = sim.isDark ? 0.32 : 0.2;
-
       // Smooth camera preset interpolation (with multi-act Director choreography that never clips hero framing)
       if (!sim.manualOrbit) {
         const preset =
@@ -423,39 +488,38 @@ export function AnimeSection3DStage({
           const viewA = descriptor.cameraPresets[1];
           const viewB = descriptor.cameraPresets[2];
           const viewC = descriptor.cameraPresets[3];
-          const phaseFocal =
-            totalPhases >= 5
-              ? phaseIdx === 1
-                ? viewB
-                : phaseIdx === 2
-                  ? viewB
-                  : phaseIdx === 3
-                    ? viewC
-                    : preset
+          const phase = descriptor.phases[phaseIdx];
+          const named = phase?.view && descriptor.cameraPresets.find((p) => p.id === phase.view);
+          const inOrder = [viewA, viewB, viewC, preset];
+          const phaseFocal = named
+            ? named
+            : totalPhases >= 5 && !lifeSize
+              ? [preset, viewB, viewB, viewC][phaseIdx] ?? preset
               : totalPhases >= 3
-                ? phaseIdx === 0
-                  ? viewA
-                  : phaseIdx === 1
-                    ? viewB
-                    : phaseIdx === 2
-                      ? viewC
-                      : preset
+                ? inOrder[phaseIdx] ?? preset
                 : phaseIdx === 0
                   ? preset
                   : viewB ?? preset;
           if (phaseFocal && phaseFocal.id !== 'DIRECTOR') {
-            const blendWeight = totalPhases >= 5 ? 0.24 : 0.32;
+            // Lean toward the active act's hero viewpoint so the whole stage stays legible while the camera tells the story
+            const pull = phase?.pull ?? (lifeSize ? 0.42 : totalPhases >= 5 ? 0.24 : 0.32);
             _scratchCamPos.lerp(
               new THREE.Vector3(...phaseFocal.position),
-              blendWeight
+              pull
             );
             _scratchCamTarget.lerp(
               new THREE.Vector3(...phaseFocal.target),
-              blendWeight
+              pull
             );
           }
-          _scratchCamPos.x += Math.sin(sim.elapsed * 0.24) * 0.45;
-          _scratchCamPos.y += Math.cos(sim.elapsed * 0.19) * 0.16;
+          if (lifeSize) {
+            const drift = Math.min(1, _scratchCamPos.distanceTo(_scratchCamTarget) / 12);
+            _scratchCamPos.x += Math.sin(sim.elapsed * 0.28) * 0.65 * drift;
+            _scratchCamPos.y += Math.cos(sim.elapsed * 0.22) * 0.22 * drift;
+          } else {
+            _scratchCamPos.x += Math.sin(sim.elapsed * 0.24) * 0.45;
+            _scratchCamPos.y += Math.cos(sim.elapsed * 0.19) * 0.16;
+          }
         }
         if (sim.snapCamera) {
           camera.position.copy(_scratchCamPos);
@@ -734,6 +798,25 @@ export function AnimeSection3DStage({
     renderBusy = true;
     lastTickTime = performance.now();
     frameId = window.requestAnimationFrame(tick);
+
+    onInspectRef.current?.({
+      scene,
+      camera,
+      renderer,
+      bespoke,
+      renderAt: (timeSec, preset, draw = true) => {
+        const sim = simRef.current;
+        sim.normalizedTime = timeSec / descriptor.durationSec;
+        sim.cameraPreset = preset;
+        sim.manualOrbit = false;
+        sim.snapCamera = true;
+        sim.elapsed = 0;
+        applySceneState(0);
+        camera.updateMatrixWorld();
+        bespoke.root.updateMatrixWorld(true);
+        if (draw) renderFrame();
+      },
+    });
 
     return () => {
       disposed = true;

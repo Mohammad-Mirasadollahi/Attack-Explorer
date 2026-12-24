@@ -99,7 +99,7 @@ export function buildLsassStep3Scene(
   root.add(magicPlaque.mesh);
   extraDisposables.push(magicPlaque.texture);
 
-  // Callout Anchors matching lsass-section-3d-descriptors.ts
+  // Callout Anchors matching sections.ts
   const primaryAnchor = new THREE.Object3D();
   primaryAnchor.position.set(-2.65, 1.85, 0.45);
   root.add(primaryAnchor);

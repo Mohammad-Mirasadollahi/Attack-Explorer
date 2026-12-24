@@ -181,7 +181,8 @@ function buildInternalStepGuideItems(
   parentNode: WhiteboardSketchNode,
   subBoard: InternalSubBoardSchematic,
   selectedSubNode: WhiteboardSketchNode | null,
-  activeEnvironment: ActiveEnvironmentId
+  activeEnvironment: ActiveEnvironmentId,
+  scenario: AttackScenario
 ): ScopedInternalStepGuideItem[] {
   const subNodeMap = new Map<string, WhiteboardSketchNode>(
     subBoard.subNodes.map((sn) => [sn.id, sn])
@@ -203,7 +204,8 @@ function buildInternalStepGuideItems(
     const toSubNode = subNodeMap.get(fl.toNodeId) || null;
     const taggedEv = tagTelemetryEventWithEnvironment(
       fl.telemetryEvent,
-      activeEnvironment
+      activeEnvironment,
+      scenario
     );
 
     const sequenceCode =
@@ -428,17 +430,18 @@ export function resolveInspectorScopeContext({
           expandedNode,
           internalSubBoard,
           effectiveScope === 'INTERNAL_SUBNODE' ? selectedSubNode : null,
-          activeEnvironment
+          activeEnvironment,
+          scenario
         )
       : [];
 
   const scopedTelemetryEvents: TaggedTelemetryEvent[] =
     effectiveScope !== 'MAIN_SCENARIO' && internalSubBoard
       ? relatedSubFlows.map((fl) =>
-          tagTelemetryEventWithEnvironment(fl.telemetryEvent, activeEnvironment)
+          tagTelemetryEventWithEnvironment(fl.telemetryEvent, activeEnvironment, scenario)
         )
       : scenario.telemetry.map((ev) =>
-          tagTelemetryEventWithEnvironment(ev, activeEnvironment)
+          tagTelemetryEventWithEnvironment(ev, activeEnvironment, scenario)
         );
 
   const subBoardStoryAnalogy =
@@ -553,14 +556,15 @@ export function resolveScopedTelemetrySelection({
     if (matchedSubFlow) {
       return tagTelemetryEventWithEnvironment(
         matchedSubFlow.telemetryEvent,
-        activeEnvironment
+        activeEnvironment,
+        scenario
       );
     }
   }
 
   const mainEv = scenario.telemetry.find((t) => t.id === selectedTelemetryId);
   if (mainEv) {
-    return tagTelemetryEventWithEnvironment(mainEv, activeEnvironment);
+    return tagTelemetryEventWithEnvironment(mainEv, activeEnvironment, scenario);
   }
 
   return null;
@@ -599,13 +603,14 @@ export function buildScopedCorrelatedLogs(
     );
   }
 
-  const profile = getActiveEnvironmentProfile(scopeContext.activeEnvironment);
+  const profile = getActiveEnvironmentProfile(scopeContext.activeEnvironment, scopeContext.scenario);
   const parentNode = scopeContext.expandedNode;
 
   return scopeContext.relatedSubFlows.map((fl) => {
     const taggedEv = tagTelemetryEventWithEnvironment(
       fl.telemetryEvent,
-      scopeContext.activeEnvironment
+      scopeContext.activeEnvironment,
+      scopeContext.scenario
     );
     const seqCode =
       fl.sequenceCode || `${parentNode.chainOrder}.${fl.stepNo}`;
@@ -622,7 +627,8 @@ export function buildScopedCorrelatedLogs(
       eventIds: extractEventIdsFromLog(taggedEv),
       correlatedRawLog: buildCorrelatedRawLog(
         taggedEv,
-        scopeContext.activeEnvironment
+        scopeContext.activeEnvironment,
+        scopeContext.scenario
       ),
     };
   });
@@ -2009,7 +2015,7 @@ export function buildScopedSequenceModel(
           st.fromSubNode?.sublabel || parentNode.sublabel;
         const receiverSublabel = st.toSubNode?.sublabel || parentNode.sublabel;
 
-        const envProfile = getActiveEnvironmentProfile(activeEnvironment);
+        const envProfile = getActiveEnvironmentProfile(activeEnvironment, scenario);
         const storyAnalogy = isSeparatedScenario
           ? `In this internal request/response exchange (#${st.sequenceCode}), sub-component "${initiatorLabel}" sends a direct operational request (#${st.forwardSeq}→ ${st.title}) to "${receiverLabel}" and waits for the return confirmation channel (⇠#${st.returnSeq} ${st.flow.returnLabel || 'ACK'}, verifying that the operation succeeded before the next internal component in ${parentNode.label} runs).`
           : st.storyAnalogy;
@@ -2174,7 +2180,8 @@ export function buildScopedSequenceModel(
       scenario.stages[(fl.stageIndex || fl.stepNo) - 1] || scenario.stages[0];
     const taggedEv = tagTelemetryEventWithEnvironment(
       fl.telemetryEvent,
-      activeEnvironment
+      activeEnvironment,
+      scenario
     );
 
     const sequenceCode = fl.sequenceCode || `${fl.stepNo}`;

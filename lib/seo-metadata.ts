@@ -1,4 +1,5 @@
-import { ATTACK_SCENARIOS, AttackScenario } from './attack-scenarios';
+import type { AttackScenario } from '@/modules/scenarios/types';
+import { SCENARIO_CATALOG, type ScenarioCatalogEntry } from './scenario-catalog';
 import { formatAttackCategoryLabel } from './attack-category-labels';
 import {
   getScenarioAttribution,
@@ -119,7 +120,7 @@ export function buildScenarioSeoTitle(scenario: AttackScenario): string {
     }
   }
 
-  // Prevent double parentheticals like "Name (Alias) (T1234)"
+  // Prevent double parentheticals like "Name (Alias) (T1055)"
   if (suffix && shortCore.endsWith(')')) {
     const withoutTrailingParen = shortCore
       .replace(/\s*\([^)]*\)\s*$/, '')
@@ -231,8 +232,8 @@ export function buildSourcesJsonLd(siteUrlInput?: string) {
         mainEntity: {
           '@type': 'ItemList',
           name: 'Attack Explorer Live MITRE ATT&CK & DFIR Scenario Directory',
-          numberOfItems: ATTACK_SCENARIOS.length,
-          itemListElement: ATTACK_SCENARIOS.map((sc, idx) => ({
+          numberOfItems: SCENARIO_CATALOG.length,
+          itemListElement: SCENARIO_CATALOG.map((sc, idx) => ({
             '@type': 'ListItem',
             position: idx + 1,
             name: `${sc.code}: ${sc.name}`,
@@ -267,16 +268,16 @@ export function buildSourcesJsonLd(siteUrlInput?: string) {
  * to enforce Cybersecurity Topic Cluster lateral internal linking.
  */
 export function getRelatedClusterScenarios(
-  scenario: AttackScenario,
+  scenario: Pick<AttackScenario, 'id' | 'category' | 'primaryMitrePhase'>,
   limit = 6
-): AttackScenario[] {
-  const sameCategory = ATTACK_SCENARIOS.filter(
+): ScenarioCatalogEntry[] {
+  const sameCategory = SCENARIO_CATALOG.filter(
     (s) => s.id !== scenario.id && s.category === scenario.category
   );
   if (sameCategory.length >= limit) {
     return sameCategory.slice(0, limit);
   }
-  const samePhase = ATTACK_SCENARIOS.filter(
+  const samePhase = SCENARIO_CATALOG.filter(
     (s) =>
       s.id !== scenario.id &&
       s.category !== scenario.category &&
@@ -287,7 +288,7 @@ export function getRelatedClusterScenarios(
     return picked.slice(0, limit);
   }
   const pickedIds = new Set<string>([scenario.id, ...picked.map((s) => s.id)]);
-  const crossClusterFallback = ATTACK_SCENARIOS.filter(
+  const crossClusterFallback = SCENARIO_CATALOG.filter(
     (s) => !pickedIds.has(s.id)
   ).sort(
     (a, b) =>
@@ -531,10 +532,18 @@ export interface AgentMarkdownResult {
  * Resolves clean Markdown and HTTP status (200 or 404) for AI agents and GEO crawlers
  * negotiating `Accept: text/markdown` (Module 06 Rule `ax/markdown-response`).
  */
+/** Scenario asked for via /scenarios/[id] or ?scenario=<id>. */
+export function requestedScenarioId(pathname: string, searchParams?: URLSearchParams): string | null {
+  const match = pathname.match(/^\/scenarios\/([^/]+)\/?$/);
+  return match ? decodeURIComponent(match[1]) : (searchParams?.get('scenario') || null);
+}
+
 export function resolveAgentMarkdownResponse(
   pathname: string,
   searchParams?: URLSearchParams,
-  siteUrlInput?: string
+  siteUrlInput?: string,
+  /** The scenario named by requestedScenarioId, which the caller has loaded. */
+  scenario?: AttackScenario
 ): AgentMarkdownResult {
   const siteUrl = resolveSiteUrl(siteUrlInput);
 
@@ -552,7 +561,7 @@ export function resolveAgentMarkdownResponse(
         `- **Security Contact:** mailto:security@attackexplorer.org`,
         '',
         '## Platform Mission',
-        `Attack Explorer bridges high-level network architecture diagrams with low-level SIEM/Sysmon log and process memory forensics across ${ATTACK_SCENARIOS.length} documented adversary scenarios mapped to MITRE ATT&CK.`,
+        `Attack Explorer bridges high-level network architecture diagrams with low-level SIEM/Sysmon log and process memory forensics across ${SCENARIO_CATALOG.length} documented adversary scenarios mapped to MITRE ATT&CK.`,
         '',
         '## Legal & Synthetic Telemetry Notice',
         LEGAL_COMPLIANCE_STATEMENT.syntheticDataGuarantee,
@@ -566,7 +575,7 @@ export function resolveAgentMarkdownResponse(
       (fw) =>
         `- **${fw.organization} (${fw.referenceCode}):** [${fw.title}](${fw.url}) — ${fw.usageSummary}`
     ).join('\n');
-    const allScenariosList = ATTACK_SCENARIOS.map(
+    const allScenariosList = SCENARIO_CATALOG.map(
       (sc) =>
         `- [${sc.code}: ${sc.name}](${siteUrl}/scenarios/${sc.id}) — ${sc.shortSubtitle}`
     ).join('\n');
@@ -584,23 +593,15 @@ export function resolveAgentMarkdownResponse(
         '## Legal & Synthetic Telemetry Notice',
         LEGAL_COMPLIANCE_STATEMENT.syntheticDataGuarantee,
         '',
-        `## Complete Scenario Directory (${ATTACK_SCENARIOS.length} Scenarios)`,
+        `## Complete Scenario Directory (${SCENARIO_CATALOG.length} Scenarios)`,
         allScenariosList,
         '',
       ].join('\n'),
     };
   }
 
-  // Check if a specific scenario was requested via /scenarios/[id] or ?scenario=<id>
-  const scenarioMatch = pathname.match(/^\/scenarios\/([^/]+)\/?$/);
-  const scenarioIdFromPath = scenarioMatch
-    ? decodeURIComponent(scenarioMatch[1])
-    : null;
-  const scenarioIdFromQuery = searchParams?.get('scenario') || null;
-  const targetScenarioId = scenarioIdFromPath || scenarioIdFromQuery;
-
+  const targetScenarioId = requestedScenarioId(pathname, searchParams);
   if (targetScenarioId) {
-    const scenario = ATTACK_SCENARIOS.find((s) => s.id === targetScenarioId);
     if (!scenario) {
       return {
         status: 404,
@@ -611,7 +612,7 @@ export function resolveAgentMarkdownResponse(
           '',
           '## Canonical Navigation',
           `- [Interactive Workbench](${siteUrl}/)`,
-          `- [Complete Scenario Directory (${ATTACK_SCENARIOS.length} Scenarios)](${siteUrl}/sources)`,
+          `- [Complete Scenario Directory (${SCENARIO_CATALOG.length} Scenarios)](${siteUrl}/sources)`,
           `- [Concise LLM Guide](${siteUrl}/llms.txt)`,
           `- [Full Scenario Encyclopedia for AI Agents](${siteUrl}/llms-full.txt)`,
           '',
@@ -627,7 +628,7 @@ export function resolveAgentMarkdownResponse(
       .join('\n');
     const cveList = intel.cves
       .map((c) => `- **${c.id}** (CVSS: ${c.cvss} · ${c.status}): ${c.description}`)
-      .join('\n');
+      .join('\n') || '- None. The attack does not depend on a software vulnerability.';
     const actorList = intel.actorGroups
       .map(
         (a) =>
@@ -673,7 +674,7 @@ export function resolveAgentMarkdownResponse(
         `- **Interactive Simulator:** ${siteUrl}/?scenario=${scenario.id}`,
         `- **Category:** ${scenario.category} | **Severity:** ${scenario.severity} | **Stages:** ${scenario.stages.length}`,
         `- **MITRE ATT&CK IDs:** ${scenario.stages.map((s) => s.mitreTechniqueId).join(', ')}`,
-        `- **CVEs / Advisories:** ${intel.cves.map((c) => `${c.id} (${c.cvss})`).join(', ')}`,
+        `- **CVEs / Advisories:** ${intel.cves.map((c) => `${c.id} (${c.cvss})`).join(', ') || 'none; the attack needs no software vulnerability'}`,
         `- **Attributed Threat Actors:** ${intel.actorGroups.map((a) => a.name).join(', ')}`,
         '',
         '## Scenario Overview',
@@ -725,9 +726,9 @@ export function resolveAgentMarkdownResponse(
   }
 
   // Default homepage / application summary markdown covering all live scenarios
-  const featuredScenarios = ATTACK_SCENARIOS.map(
+  const featuredScenarios = SCENARIO_CATALOG.map(
     (sc) =>
-      `- [${sc.code}: ${sc.name}](${siteUrl}/scenarios/${sc.id}) — ${sc.shortSubtitle} (${sc.stages.map((s) => s.mitreTechniqueId).join(', ')})`
+      `- [${sc.code}: ${sc.name}](${siteUrl}/scenarios/${sc.id}) — ${sc.shortSubtitle} (${sc.mitreIds.join(', ')})`
   ).join('\n');
 
   const frameworkLinks = GLOBAL_FRAMEWORK_SOURCES.map(
@@ -757,7 +758,7 @@ export function resolveAgentMarkdownResponse(
       `- **About the Creator (${AUTHOR_PROFILE.name}):** ${siteUrl}/about`,
       `- **Analytical Sources, Citations & Legal Compliance:** ${siteUrl}/sources`,
       `- **Concise LLM Guide:** ${siteUrl}/llms.txt`,
-      `- **Full Scenario Encyclopedia for LLMs (${ATTACK_SCENARIOS.length} Scenarios):** ${siteUrl}/llms-full.txt`,
+      `- **Full Scenario Encyclopedia for LLMs (${SCENARIO_CATALOG.length} Scenarios):** ${siteUrl}/llms-full.txt`,
       `- **Security Disclosure Policy:** ${siteUrl}/.well-known/security.txt`,
       '',
       '## Global Analytical Frameworks',
@@ -774,8 +775,9 @@ export function resolveAgentMarkdownResponse(
 export function buildAgentMarkdownResponse(
   pathname: string,
   searchParams?: URLSearchParams,
-  siteUrlInput?: string
+  siteUrlInput?: string,
+  scenario?: AttackScenario
 ): string {
-  return resolveAgentMarkdownResponse(pathname, searchParams, siteUrlInput)
+  return resolveAgentMarkdownResponse(pathname, searchParams, siteUrlInput, scenario)
     .markdown;
 }

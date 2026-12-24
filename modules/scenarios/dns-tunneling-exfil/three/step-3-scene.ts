@@ -1,314 +1,102 @@
-import * as THREE from 'three';
+import type { AnimeMaterialLibrary } from '@/components/three/anime-toon-materials';
+import { Choreography } from '@/components/three/kit/choreography';
+import { mailRoom } from '@/components/three/kit/sets/mail-room';
+import { during } from '@/components/three/kit/stage';
+import { markSubject } from '@/components/three/kit/tags';
 import type { BespokeSection3DScene } from '@/modules/scenarios/process-hollowing/three/step-scene-builders';
-import {
-  DNSTUN_STEP_DURATION_SEC,
-  evaluateDnstunStep3State,
-} from '../choreography';
-import {
-  buildCoastguardWatchtower,
-  buildCoastalHarborWorld,
-  buildOffshoreLighthouseAssembly,
-  createBrassPlaqueTexture,
-  createHarborPbrPalette,
-  disposeStepScene,
-} from './pbr-harbor-assets';
+import * as THREE from 'three';
+import { ART, Cast, HOUSE } from './cast';
 
-export function buildDnstunStep3Scene(
-  isSoftwareGl = false
-): BespokeSection3DScene {
-  const root = new THREE.Group();
-  const textures: THREE.Texture[] = [];
-  const palette = createHarborPbrPalette(textures, isSoftwareGl);
+const DECK = 0.8;
+const GAP = 0.78;
 
-  // Open Coastal Watchtower Promontory overlooking the bay
-  const world = buildCoastalHarborWorld(palette, {
-    quayLeftX: -8.2,
-    quayRightX: 8.2,
-    quayDepth: 5.8,
-    includeStreetlamps: false,
-    includeCargoProps: false,
-    includeHeadlands: true,
-  });
-  root.add(world.group);
-
-  // Centerpiece: Coastguard Watchtower with Brass Spyglass & Tipping Maritime Balance Scale
-  const watchtower = buildCoastguardWatchtower(palette, {
-    includeBalanceScale: true,
-  });
-  watchtower.group.position.set(0, 0.28, -0.65);
-  root.add(watchtower.group);
-
-  // Distant 4-Day-Old Offshore Rogue Island silhouette sitting out in the bay behind the right gauge!
-  const distantIsland = buildOffshoreLighthouseAssembly(palette);
-  distantIsland.group.position.set(2.3, 0, -6.5);
-  distantIsland.group.scale.setScalar(0.54);
-  distantIsland.beaconBeamA.visible = false;
-  distantIsland.beaconBeamB.visible = false;
-  root.add(distantIsland.group);
-
-  // Left Plinth: Calm Readable Harbor Names (Emerald Glass Manometer Columns + Readable Address Tags)
-  const leftBase = new THREE.Mesh(
-    new THREE.BoxGeometry(2.65, 0.26, 2.0),
-    palette.graniteCopingMat
-  );
-  leftBase.position.set(-2.95, 0.41, 0.45);
-  leftBase.receiveShadow = true;
-  root.add(leftBase);
-
-  const calmLiquids: THREE.Mesh[] = [];
-  for (let i = 0; i < 4; i++) {
-    const gx = -3.76 + i * 0.54;
-    const socket = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.2, 0.23, 0.14, 14),
-      palette.brushedBrassMat
-    );
-    socket.position.set(gx, 0.6, 0.45);
-    root.add(socket);
-
-    const glassTube = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.18, 0.18, 1.38, 14),
-      palette.frostedGlassMat
-    );
-    glassTube.position.set(gx, 1.34, 0.45);
-    root.add(glassTube);
-
-    const cap = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.21, 0.19, 0.08, 14),
-      palette.brushedBrassMat
-    );
-    cap.position.set(gx, 2.06, 0.45);
-    root.add(cap);
-
-    const liq = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.13, 0.13, 1.0, 12),
-      palette.emeraldRpzMat
-    );
-    liq.position.set(gx, 1.05, 0.45);
-    root.add(liq);
-    calmLiquids.push(liq);
+/**
+ * Step 3. The stranger's sorting room. The belt of the messenger house brings question cards.
+ * The stranger lays an answer on the first card, and the belt takes it back. Then each card brings a piece of the drawing.
+ */
+export function buildStep3Scene(materials: AnimeMaterialLibrary): BespokeSection3DScene {
+  const c = new Cast(materials);
+  const { shop } = c;
+  const { belt } = mailRoom(c, { wall: 0xb9a3a8, floor: 0x6f6a75, belt: 8.6 });
+  // Blue gates of the messenger house at both ends of the belt.
+  for (const x of [-1.75, 1.95]) {
+    const g = c.put(shop.group('gate of the messenger house'), x, 0, 0.1);
+    for (const z of [-1, 1]) shop.box(g, 'gate side', [0.16, 1.5, 0.07], HOUSE, [0, 0, z * 0.42]);
+    shop.box(g, 'gate roof', [0.2, 0.16, 0.95], HOUSE, [0, 1.5, 0]);
+    for (let i = 0; i < 5; i++) shop.box(g, 'gate strip', [0.008, 0.34, 0.13], 0x93c5fd, [0, 1.16, -0.29 + i * 0.145], { ink: 0, bevel: 0 });
   }
 
-  // Readable Normal Harbor Mail Tags floating neatly above left emerald baseline without overlap
-  const normalTagMat = new THREE.MeshStandardMaterial({
-    color: 0xffffff,
-    map: palette.normalTagTexture,
-    roughness: 0.42,
-    metalness: 0.05,
+  // Frame with two halves, beside the stranger.
+  const table = c.put(shop.desk(0.62, 0.4, 0x5b3b4a, 0x334155, 0.86), 0.52, 0, -0.5);
+  table.name = 'frame table';
+  const frame = c.put(shop.group('picture frame'), 0.52, 0.86, -0.48);
+  shop.box(frame, 'frame bed', [0.4, 0.01, 0.3], 0x111827, [0, 0, 0], { ink: 0.003 });
+  for (const k of [-1, 1]) shop.box(frame, 'frame edge', [0.42, 0.03, 0.02], 0xd4a017, [0, 0, k * 0.145], { ink: 0.002 });
+  for (const k of [-1, 1]) shop.box(frame, 'frame edge', [0.02, 0.03, 0.3], 0xd4a017, [k * 0.2, 0, 0], { ink: 0.002 });
+
+  const half = ART.w / 2;
+  const at0 = 0.1;
+  const cards = [0, 1, 2, 3].map((i) => {
+    const card = c.put(c.card(half), at0 - 1.75 - i * GAP, DECK + 0.003, 0.1);
+    const piece = c.piece(i % 2 ? 0 : 6, 6);
+    c.put(piece, card.position.x + card.x0, card.position.y + card.top, 0.1);
+    return { card, piece };
   });
-  const normalTags: THREE.Mesh[] = [];
-  for (let i = 0; i < 2; i++) {
-    const tag = new THREE.Mesh(
-      new THREE.BoxGeometry(1.18, 0.44, 0.05),
-      normalTagMat
-    );
-    tag.position.set(-3.55 + i * 1.28, 2.52 + i * 0.18, 0.62);
-    root.add(tag);
-    normalTags.push(tag);
-  }
+  // The first card carries only a short greeting.
+  const greeting = c.put(shop.group('greeting piece'), cards[0].piece.position.x, cards[0].piece.position.y, 0.1);
+  cards[0].piece.removeFromParent();
+  shop.box(greeting, 'greeting sheet', [half - 0.004, 0.008, ART.d], 0xf3ead2, [0, 0, 0], { bevel: 0.001, ink: 0.002 });
+  for (const [x, z] of [[-0.04, -0.07], [0.01, -0.07], [-0.015, -0.03]]) shop.box(greeting, 'code bar', [0.03, 0.0015, 0.024], 0x3b2f63, [x, 0.008, z], { ink: 0, bevel: 0 });
 
-  // Left Brass Plaque (comfortably inside left Director margin)
-  const leftPlaqueTex = createBrassPlaqueTexture(
-    'NORMAL HARBOR NAMES',
-    'ENTROPY ~2.9 · HIGH CACHE HIT',
-    '#10B981',
-    textures
-  );
-  const leftPlaque = new THREE.Mesh(
-    new THREE.BoxGeometry(2.32, 0.56, 0.07),
-    new THREE.MeshStandardMaterial({
-      color: 0xffffff,
-      map: leftPlaqueTex,
-      roughness: 0.36,
-      metalness: 0.35,
-    })
-  );
-  leftPlaque.position.set(-2.95, 0.76, 1.62);
-  leftPlaque.rotation.x = -0.28;
-  root.add(leftPlaque);
+  const side = c.put(shop.desk(0.56, 0.4, 0x5b3b4a, 0x334155, 0.86), -0.5, 0, -0.5);
+  side.name = 'answer table';
 
-  // Right Plinth: Towering Pulsing Crimson Gibberish Columns + Swirling Hex Slips + NOD 4-Day Alarm
-  const rightBase = new THREE.Mesh(
-    new THREE.BoxGeometry(2.85, 0.26, 2.0),
-    palette.graniteCopingMat
-  );
-  rightBase.position.set(2.95, 0.41, 0.45);
-  rightBase.receiveShadow = true;
-  root.add(rightBase);
+  // The answer waits on the left table, in front of the place for the greeting.
+  const answer = c.put(c.answer(), -0.36, 0.861, -0.44);
+  const stranger = c.stranger({ x: 0, z: -0.5, heading: 0 });
+  const play = new Choreography().add(stranger);
+  const run = (t: number) => 1.75 * during(t, 0.2, 3.2) + GAP * (during(t, 8.6, 10.6) + during(t, 13.0, 14.8) + 0.5 * during(t, 17.2, 18.2));
+  play.drive((t) => belt.run(run(t)));
+  const ride = (o: THREE.Object3D, from: number, to: number) => play.convey(o, { belt: belt.belt, from, to, run });
+  cards.forEach(({ card }) => ride(card, 0, 18.5));
 
-  const spikeLiquids: THREE.Mesh[] = [];
-  const spikeCapHeights = [2.45, 2.9, 3.32, 2.98, 2.55];
-  for (let i = 0; i < 5; i++) {
-    const gx = 1.91 + i * 0.52;
-    const h = spikeCapHeights[i];
-    const socket = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.19, 0.22, 0.14, 14),
-      palette.brushedBrassMat
-    );
-    socket.position.set(gx, 0.6, 0.45);
-    root.add(socket);
-
-    const glassTube = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.17, 0.17, h, 14),
-      palette.frostedGlassMat
-    );
-    glassTube.position.set(gx, 0.66 + h * 0.5, 0.45);
-    root.add(glassTube);
-
-    const cap = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.2, 0.18, 0.08, 14),
-      palette.brushedBrassMat
-    );
-    cap.position.set(gx, 0.66 + h + 0.04, 0.45);
-    root.add(cap);
-
-    const liq = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.125, 0.125, 1.0, 12),
-      palette.crimsonExfilMat.clone()
-    );
-    liq.position.set(gx, 1.1, 0.45);
-    root.add(liq);
-    spikeLiquids.push(liq);
-  }
-
-  // Swirling Scrambled Crimson Hex Paper Slips orbiting the towering entropy gauges!
-  const hexSlipMat = new THREE.MeshStandardMaterial({
-    color: 0xffffff,
-    map: palette.hexSlipTexture,
-    emissive: 0xe11d48,
-    emissiveIntensity: 0.35,
-    roughness: 0.42,
+  // Phase 1: the greeting arrives and is taken off the card.
+  ride(greeting, 0, 3.5);
+  const hold = { grip: new THREE.Vector3(0, 0.012, -0.09), close: 0.5 };
+  const field = at0 + cards[0].card.x0;
+  play.guide(greeting, { by: stranger, hand: 'right', from: 4.2, ...hold, keys: [
+    { t: 4.7, at: [field - 0.04, 1.0, 0.02] }, { t: 5.4, at: [-0.52, 1.03, -0.33] }, { t: 5.9, at: [-0.62, 0.861, -0.42] },
+  ] });
+  stranger.turn(4.7, -0.55, 5.3);
+  stranger.turn(6.1, 0.1, 6.7);
+  // Phase 2: the answer goes onto the card, and the belt takes both away.
+  play.guide(answer, { by: stranger, hand: 'right', from: 6.9, grip: new THREE.Vector3(0, 0.014, -0.07), close: 0.5, keys: [
+    { t: 7.4, at: [-0.2, 1.03, -0.28] }, { t: 7.9, at: [field - 0.02, 1.0, 0.04] }, { t: 8.3, at: [field, DECK + 0.003 + cards[0].card.top, 0.1] },
+  ] });
+  ride(answer, 8.5, 18.5);
+  // Phase 3: two pieces of the drawing go into the frame.
+  [1, 2].forEach((i) => {
+    const { piece } = cards[i];
+    const t = i === 1 ? 11.2 : 15.4;
+    ride(piece, 0, t - 0.1);
+    play.guide(piece, { by: stranger, hand: 'left', from: t, ...hold, keys: [
+      { t: t + 0.5, at: [field + 0.06, 1.0, 0.02] }, { t: t + 1.1, at: [0.42, 1.04, -0.34] }, { t: t + 1.6, at: [0.52 + (i === 1 ? -1 : 1) * (half / 2), 0.871, -0.48] },
+    ] });
   });
-  const gibberishSlips: THREE.Mesh[] = [];
-  for (let i = 0; i < 4; i++) {
-    const slip = new THREE.Mesh(
-      new THREE.BoxGeometry(0.96, 0.34, 0.04),
-      hexSlipMat
-    );
-    root.add(slip);
-    gibberishSlips.push(slip);
+  for (const t of [11.2, 15.4]) {
+    stranger.turn(t + 0.45, 0.6, t + 1.05);
+    stranger.turn(t + 1.9, 0.1, t + 2.5);
   }
+  ride(cards[3].piece, 0, 18.5);
+  stranger.lookAt(9.0, cards[1].card, 10.8);
 
-  // Right Brass Plaque: GIBBERISH FLOOD · NOD 4 DAYS (100% unclipped inside right Director margin!)
-  const rightPlaqueTex = createBrassPlaqueTexture(
-    'GIBBERISH FLOOD · NOD 4d',
-    'ENTROPY 4.41 · 412 UNIQUE / MIN',
-    '#F43F5E',
-    textures
-  );
-  const rightPlaque = new THREE.Mesh(
-    new THREE.BoxGeometry(2.45, 0.56, 0.07),
-    new THREE.MeshStandardMaterial({
-      color: 0xffffff,
-      map: rightPlaqueTex,
-      roughness: 0.36,
-      metalness: 0.35,
-    })
-  );
-  rightPlaque.position.set(2.95, 0.76, 1.62);
-  rightPlaque.rotation.x = -0.28;
-  root.add(rightPlaque);
-
-  const primaryAnchor = new THREE.Object3D();
-  primaryAnchor.position.set(-2.95, 3.15, 0.45);
-  root.add(primaryAnchor);
-
-  const secondaryAnchor = new THREE.Object3D();
-  secondaryAnchor.position.set(2.85, 4.15, 0.45);
-  root.add(secondaryAnchor);
-
-  return {
-    root,
-    defaultCameraPos: new THREE.Vector3(0.0, 4.5, 13.6),
-    defaultCameraTarget: new THREE.Vector3(0.0, 2.5, 0.0),
-    primaryAnchor,
-    secondaryAnchor,
-    particleCenter: new THREE.Vector3(0.0, 2.6, 0.3),
-    update: (timeSec, _phaseIndex, _isDark, cutawayMode) => {
-      const tNorm =
-        ((timeSec % DNSTUN_STEP_DURATION_SEC) + DNSTUN_STEP_DURATION_SEC) %
-        DNSTUN_STEP_DURATION_SEC /
-        DNSTUN_STEP_DURATION_SEC;
-      const st = evaluateDnstunStep3State(tNorm, cutawayMode);
-
-      // Animated open sea & distant 4-day-old island surf
-      palette.waterTexture.offset.set(timeSec * 0.024, timeSec * 0.014);
-      world.buoyGroup.position.y = 0.05 + Math.sin(timeSec * 2.1) * 0.06;
-      const foamScale = 1 + Math.sin(timeSec * 2.2) * 0.05;
-      distantIsland.surfFoamRing.scale.set(foamScale, foamScale, 1);
-
-      // Phase 1: Calm Low Emerald Liquid Columns & Steady Normal Harbor Tags
-      calmLiquids.forEach((liq, idx) => {
-        const h =
-          0.32 +
-          st.baselineCalmLevel * (0.42 + (idx % 2) * 0.16) +
-          Math.sin(timeSec * 1.8 + idx) * 0.05;
-        liq.scale.y = h;
-        liq.position.y = 0.66 + h * 0.5;
-      });
-      normalTags.forEach((tag, idx) => {
-        tag.position.y = 2.52 + idx * 0.18 + Math.sin(timeSec * 1.6 + idx) * 0.05;
-        tag.rotation.y = Math.sin(timeSec * 0.9 + idx) * 0.1;
-      });
-
-      // Phase 2: Towering Crimson Entropy Columns Surge Sky-High + Brass Balance Scale Tips Hard Right!
-      spikeLiquids.forEach((liq, idx) => {
-        const maxH = spikeCapHeights[idx] - 0.16;
-        const h =
-          0.38 +
-          st.entropySpikeHeight * (maxH - 0.42) +
-          Math.sin(timeSec * 4.4 + idx * 1.1) * 0.14 * (0.3 + st.entropySpikeHeight);
-        liq.scale.y = Math.max(0.2, Math.min(maxH, h));
-        liq.position.y = 0.66 + liq.scale.y * 0.5;
-        const m = liq.material as THREE.MeshStandardMaterial;
-        m.emissiveIntensity =
-          0.65 + st.entropySpikeHeight * 1.2 + Math.abs(Math.sin(timeSec * 5 + idx)) * 0.4;
-      });
-
-      // Swirling gibberish slips orbit the crimson cylinders
-      gibberishSlips.forEach((slip, idx) => {
-        const angle =
-          timeSec * (1.1 + st.entropySpikeHeight * 0.8) + (idx / 4) * Math.PI * 2;
-        const rad = 1.38 + Math.sin(timeSec * 2 + idx) * 0.12;
-        slip.position.set(
-          2.95 + Math.cos(angle) * rad,
-          1.75 + st.entropySpikeHeight * 1.25 + Math.sin(angle * 2) * 0.22,
-          0.45 + Math.sin(angle) * 0.65
-        );
-        slip.rotation.y = -angle + Math.PI * 0.5;
-        slip.visible = st.entropySpikeHeight > 0.05;
-      });
-
-      // Tipping Brass Balance Scale tilts heavily toward the right gibberish overload!
-      watchtower.balanceBeam.rotation.z =
-        -st.entropySpikeHeight * 0.25 -
-        Math.sin(timeSec * 3.0) * 0.02 * st.entropySpikeHeight;
-
-      // Brass Tripod Spyglass tracks right toward the 4-day-old offshore island
-      watchtower.spyglass.rotation.y = -0.35 - st.nodAlarmFlare * 0.45;
-
-      // Phase 3: Coastguard Watchtower Beacon Flares Pulsing Crimson & Sweeps Alarm Cone!
-      const beaconMat = watchtower.beacon.material as THREE.MeshStandardMaterial;
-      const alarmActive = st.nodAlarmFlare > 0.12;
-      watchtower.beaconSpinRig.visible = alarmActive;
-      if (alarmActive) {
-        beaconMat.color.setHex(0xf43f5e);
-        beaconMat.emissive.setHex(0xe11d48);
-        beaconMat.emissiveIntensity =
-          1.15 + Math.abs(Math.sin(timeSec * 7.2)) * 1.25;
-        watchtower.beaconSpinRig.rotation.y = timeSec * 2.6;
-      } else {
-        beaconMat.color.setHex(0x38bdf8);
-        beaconMat.emissive.setHex(0x0284c7);
-        beaconMat.emissiveIntensity = 0.85;
-      }
-
-      return {
-        glitchIntensity: st.entropySpikeHeight * 0.45 + st.nodAlarmFlare * 0.25,
-        magicDustIntensity: 0.24 + st.nodAlarmFlare * 0.55,
-        stasisIntensity: st.baselineCalmLevel * 0.22,
-        brakeReleaseBoost: 0,
-      };
-    },
-    dispose: () => disposeStepScene(root, textures),
-  };
+  markSubject(stranger.root, [0, 1, 2]);
+  markSubject(cards[0].card, [0]);
+  markSubject(answer, [1]);
+  markSubject(frame, [2]);
+  return c.scene(play, [c.anchor(-1.75, 1.95, 0.1), c.anchor(0.52, 1.2, -0.48)], (t) => {
+    // The frame holds the key to the code, so a piece in it shows the drawing.
+    cards[1].piece.read(t > 12.85);
+    cards[2].piece.read(t > 17.05);
+  });
 }

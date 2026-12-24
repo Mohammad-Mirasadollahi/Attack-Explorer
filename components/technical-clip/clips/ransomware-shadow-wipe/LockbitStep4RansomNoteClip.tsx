@@ -34,7 +34,7 @@ const BEATS = [
     story:
       'The saboteur dumps bleach over the local Security ledger to erase lateral PsExec and shadow-wipe footprints.',
     technical:
-      'wevtutil.exe cl Security / System / Application wipes local EVTX logs (MITRE ATT&CK T1070.001).',
+      'wevtutil.exe cl Security / System / Application wipes local EVTX logs (MITRE ATT&CK T1685.005).',
   },
   {
     id: 3,
@@ -91,7 +91,7 @@ export function LockbitStep4RansomNoteClip() {
     <AnimeClipStage
       testId="technical-clip-lockbit-step4"
       stageLabel="STEP #4"
-      mitreId="T1070.001"
+      mitreId="T1685.005"
       beats={BEATS}
       cameras={CAMERAS}
       build={build}
@@ -222,7 +222,7 @@ export function LockbitStep4RansomNoteClip() {
           <g className="lb4-wevt-panel">
             <rect x="0" y="0" width="360" height="370" rx="16" fill="url(#lb4-steel)" stroke="#a855f7" strokeWidth="2.4" />
             <text x="180" y="28" textAnchor="middle" fill="#e9d5ff" fontSize="12" fontWeight="700" fontFamily={FONT}>
-              3. LOG WIPE BOOMERANG · T1070.001
+              3. LOG WIPE BOOMERANG · T1685.005
             </text>
 
             {/* Local EVTX Wipe Attempt */}

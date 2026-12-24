@@ -1,0 +1,122 @@
+{
+  "components/three/kit/sets/archive.ts": {
+    "hash": "9ec3fee985d3f4eb",
+    "reviewer": "places-reviewer-6",
+    "date": "2026-12-23",
+    "realismScores": {
+      "shape": 4,
+      "proportion": 4,
+      "light": 4,
+      "place": 4,
+      "movement": 4
+    }
+  },
+  "components/three/kit/sets/corridor.ts": {
+    "hash": "bc3100ed5da9937b",
+    "reviewer": "places-reviewer-2",
+    "date": "2026-12-23",
+    "realismScores": {
+      "shape": 4,
+      "proportion": 4,
+      "light": 4,
+      "place": 4,
+      "movement": 4
+    }
+  },
+  "components/three/kit/sets/counter-hall.ts": {
+    "hash": "3ba33f99a6a841e0",
+    "reviewer": "places-reviewer-2",
+    "date": "2026-12-23",
+    "realismScores": {
+      "shape": 4,
+      "proportion": 4,
+      "light": 4,
+      "place": 4,
+      "movement": 4
+    }
+  },
+  "components/three/kit/sets/mail-room.ts": {
+    "hash": "17f506fb0a17f8ed",
+    "reviewer": "places-reviewer-2",
+    "date": "2026-12-23",
+    "realismScores": {
+      "shape": 4,
+      "proportion": 4,
+      "light": 4,
+      "place": 4,
+      "movement": 4
+    }
+  },
+  "components/three/kit/sets/office.ts": {
+    "hash": "794ec1b58b425edd",
+    "reviewer": "places-reviewer-2",
+    "date": "2026-12-23",
+    "realismScores": {
+      "shape": 4,
+      "proportion": 4,
+      "light": 4,
+      "place": 4,
+      "movement": 4
+    }
+  },
+  "components/three/kit/sets/server-room.ts": {
+    "hash": "c7d68812c034859e",
+    "reviewer": "places-reviewer-2",
+    "date": "2026-12-23",
+    "realismScores": {
+      "shape": 4,
+      "proportion": 4,
+      "light": 4,
+      "place": 4,
+      "movement": 4
+    }
+  },
+  "components/three/kit/sets/control-room.ts": {
+    "hash": "4f4a83844bcb1e2e",
+    "reviewer": "places-reviewer-3",
+    "date": "2026-12-23",
+    "realismScores": {
+      "shape": 4,
+      "proportion": 4,
+      "light": 4,
+      "place": 4,
+      "movement": 4
+    }
+  },
+  "components/three/kit/sets/evidence-lab.ts": {
+    "hash": "3ef00fce1b98a326",
+    "reviewer": "places-reviewer-7",
+    "date": "2026-12-23",
+    "realismScores": {
+      "shape": 4,
+      "proportion": 4,
+      "light": 4,
+      "place": 4,
+      "movement": 4
+    }
+  },
+  "components/three/kit/sets/workshop.ts": {
+    "hash": "c31f3419063923ec",
+    "reviewer": "places-reviewer-6",
+    "date": "2026-12-23",
+    "realismScores": {
+      "shape": 4,
+      "proportion": 4,
+      "light": 4,
+      "place": 4,
+      "movement": 4
+    }
+  },
+  "components/three/kit/sets/gatehouse.ts": {
+    "hash": "7d0302bba2a84aa1",
+    "reviewer": "places-reviewer-5",
+    "date": "2026-12-23",
+    "realismScores": {
+      "shape": 4,
+      "proportion": 4,
+      "light": 4,
+      "place": 4,
+      "movement": 4
+    }
+  }
+}

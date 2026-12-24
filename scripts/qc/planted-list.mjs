@@ -1,0 +1,23 @@
+/** Planted scenes: id → the check that must catch it. Built in harness/planted.ts. */
+export const PLANTED = {
+  'planted-sound': { expect: null, fault: 'no fault' },
+  'planted-people': { expect: null, fault: 'no fault, with people' },
+  'planted-parts': { expect: null, fault: 'no fault, with every kit object' },
+  'planted-grip': { expect: 'B9', fault: 'a crate slips through the hands that carry it' },
+  'planted-slide': { expect: 'B9', fault: 'a standing person glides over the floor' },
+  'planted-stance': { expect: 'B9', fault: 'a person turns and the feet stay behind' },
+  'planted-foot': { expect: 'B9', fault: 'a person walks off backwards without turning first' },
+  'planted-hidden': { expect: 'B1', fault: 'a pillar stands in front of the subject' },
+  'planted-tiny': { expect: 'B2', fault: 'the camera is far from the subject' },
+  'planted-sign': { expect: 'B3', fault: 'a sign sits under the story card' },
+  'planted-floating': { expect: 'B4', fault: 'a crate hangs in the air' },
+  'planted-edge': { expect: 'B4', fault: 'a van stands past the edge of the floor' },
+  'planted-clipping': { expect: 'B5', fault: 'the box is pushed through a post' },
+  'planted-teleport': { expect: 'B6', fault: 'the box jumps to its goal' },
+  'planted-popin': { expect: 'B6', fault: 'a crate appears from nothing' },
+  'planted-nocause': { expect: 'B7', fault: 'the box moves without a declared cause' },
+  'planted-falsecause': { expect: 'B7', fault: 'the declared pusher never touches the box' },
+  'planted-abrupt': { expect: 'B8', fault: 'the pusher starts and stops at full speed' },
+  'planted-static': { expect: 'B10', fault: 'nothing happens in the last phase' },
+  'planted-leak': { expect: 'A6', fault: 'a texture is never released' },
+};

@@ -4,6 +4,7 @@ import { STUXNET_ICS_TELEMETRY } from './telemetry';
 
 export const scenario: AttackScenario = {
   id: 'ics-stuxnet-step7-s7comm-plc-ob1-ob35-block-injection-audit',
+  affectedHost: { name: 'ENG-STEP7-04', address: '10.42.8.15', os: 'Windows with Siemens STEP 7', kind: 'Target Workstation' },
   code: 'T1574.001',
   name: 'CISA ICS-ALERT-10-196-01, Symantec Dossier & MITRE ICS — Stuxnet: SIMATIC STEP 7 s7otbxdx.dll Interception & S7comm PLC Logic Audit',
   shortSubtitle:
@@ -16,7 +17,7 @@ export const scenario: AttackScenario = {
   specs: [
     {
       term: 'MITRE TECHNIQUES',
-      value: 'T1091 (USB Air-Gap) · T1574.001 (s7otbxdx.dll) · T0831 (PLC Manipulation) · T0856 (21s Replay)',
+      value: 'T1091 (USB Air-Gap) · T1574.001 (s7otbxdx.dll) · T0831 (PLC Manipulation) · T1692.002 (21s Replay)',
     },
     {
       term: 'ADVISORY & ID',
@@ -296,7 +297,7 @@ export const scenario: AttackScenario = {
       description:
         'While rotors fracture, DB890 loops 21 seconds of pre-recorded 1,064 Hz sensor data onto the WinCC HMI; only a clean offline engineering laptop and passive TCP/102 tap comparing live PLC SRAM against the golden STEP 7 backup expose the sabotage.',
       mitreTacticPhase: 7,
-      mitreTechniqueId: 'T0856',
+      mitreTechniqueId: 'T1692.002',
       mitreTechniqueName: 'Spoof Reporting Message & Out-of-Band OT Integrity Audit',
       activeNodeIds: ['s7-315-plc', 'centrifuge-hmi', 'ot-dfir-audit'],
       compromisedNodeIds: ['usb-airgap'],
@@ -348,7 +349,7 @@ export const stepGuide: RawScenarioStepGuideData = {
       simpleExplanation:
         'Siemens SIMATIC STEP 7 (S7tgtopx.exe, PID 2644) communicates with S7-300 and S7-400 industrial controllers through a single core library: C:\\Windows\\System32\\s7otbxdx.dll. Stuxnet renames the genuine Siemens-signed library to s7otbxsx.dll and installs its own unsigned 109-export proxy DLL in place of s7otbxdx.dll (a classic DLL hijacking and API-forwarding interception technique).',
       howItWorksInPractice:
-        'The counterfeit s7otbxdx.dll forwards 93 ordinary exports directly to s7otbxsx.dll so engineering software keeps working normally, while hooking 16 critical block-management routines including s7blk_read, s7blk_write, s7blk_delete, and s7blk_findfirst. Whenever an engineer tries to inspect live code on the controller from an infected workstation, the shim filters out Stuxnet blocks and returns fake clean code.',
+        'The counterfeit s7otbxdx.dll forwards 93 ordinary exports directly to s7otbxsx.dll so engineering software keeps working normally, while hooking 16 critical block-management routines including s7blk_read, s7blk_write, s7blk_delete, and s7blk_findfirst (the functions that read, write, delete and list program blocks). Whenever an engineer tries to inspect live code on the controller from an infected workstation, the shim filters out Stuxnet blocks and returns fake clean code.',
       diagramAlignment:
         'Follow Step #2 from Node 2 (STEP 7 Engineering PC) into Node 3 (s7otbxdx.dll Proxy Shim) where 16 S7 exports are intercepted.',
       detectionAndEvidence:
@@ -361,9 +362,9 @@ export const stepGuide: RawScenarioStepGuideData = {
       storyAnalogy:
         'Through the rigged brass splitter, rogue punched timing cards drop straight down the copper cable into the steel controller cabinet. Every few weeks, the hidden timing card hijacks the main motor dial—spinning the tall silver centrifuge rotor wildly above its redline ceiling until steel rings shriek, then slamming the brake down to a crawl before returning to normal speed so metal fatigue fractures the shaft.',
       simpleExplanation:
-        'Once the s7otbxdx.dll shim confirms a target Siemens S7-315-2DP controller (10.42.12.20:102) attached over Profibus DP to Vacon or Fararo Paya frequency converters running between 807 Hz and 1,210 Hz, it issues S7comm Function 0x1A (RequestDownload) telegrams over ISO-TSAP TCP port 102. It injects rogue function FC1874, data block DB890, and cyclic 100 ms interrupt OB35, then prepends an unconditional call (UC FC1874) to main organization block OB1.',
+        'Once the s7otbxdx.dll shim confirms a target Siemens S7-315-2DP controller (10.42.12.20:102) attached over Profibus DP to Vacon or Fararo Paya frequency converters running between 807 Hz and 1,210 Hz, it issues S7comm Function 0x1A telegrams (RequestDownload, the command that asks the controller to accept a new program block) over ISO-TSAP TCP port 102. It injects rogue function FC1874, data block DB890, and cyclic 100 ms interrupt OB35, then prepends an unconditional call (UC FC1874) to main organization block OB1.',
       howItWorksInPractice:
-        'After waiting in silent observation mode to record baseline process data, OB35 periodically overrides the frequency converters: pushing rotor speed from safe 1,064 Hz up to destructive resonant 1,410 Hz for 15 minutes, returning to 1,064 Hz for 27 days, and then plunging to 2 Hz for 50 minutes. These severe harmonic stresses crack delicate centrifuge rotors and degrade cascade pressure without leaving an obvious single explosion.',
+        'After waiting in silent observation mode to record baseline process data, OB35 periodically overrides the frequency converters (the drives that set how fast the rotors turn): pushing rotor speed from safe 1,064 Hz up to destructive resonant 1,410 Hz for 15 minutes, returning to 1,064 Hz for 27 days, and then plunging to 2 Hz for 50 minutes. These severe harmonic stresses crack delicate centrifuge rotors and degrade cascade pressure without leaving an obvious single explosion.',
       diagramAlignment:
         'Follow Step #3 from Node 3 (s7otbxdx.dll Proxy Shim) into Node 4 (Siemens S7-315-2DP PLC) and Node 5 (Centrifuge Rotor & WinCC).',
       detectionAndEvidence:
@@ -371,12 +372,12 @@ export const stepGuide: RawScenarioStepGuideData = {
     },
     {
       stepNumber: 4,
-      mitreId: 'T0856',
+      mitreId: 'T1692.002',
       plainTitle: '21-Second DB890 HMI Replay Spoofing & Clean Offline Golden Backup Audit',
       storyAnalogy:
         'Even while crimson heat ripples across the trembling silver rotor, a tiny brass tape loop inside the controller cabinet replays twenty-one seconds of calm green needle footage up to the operator balcony. The illusion shatters only when independent inspectors carry in a sealed offline golden blueprint binder and clamp a passive reading tap onto the copper line, proving the live cabinet wiring does not match the factory blueprint.',
       simpleExplanation:
-        'To prevent control-room operators or automated safety shutoffs from noticing the 1,410 Hz overspeed, Stuxnet uses data block DB890 inside the S7-315 controller to record 21 seconds of healthy 1,064 Hz telemetry prior to each attack cycle. During sabotage, OB35 feeds that looped 21-second recording back to the WinCC operator screens (MITRE ICS T0856 — Spoof Reporting Message), keeping every gauge needle calm and green.',
+        'To prevent control-room operators or automated safety shutoffs from noticing the 1,410 Hz overspeed, Stuxnet uses data block DB890 inside the S7-315 controller to record 21 seconds of healthy 1,064 Hz telemetry prior to each attack cycle. During sabotage, OB35 feeds that looped 21-second recording back to the WinCC operator screens (MITRE ICS T1692.002 — Spoof Reporting Message), keeping every gauge needle calm and green.',
       howItWorksInPractice:
         'Because any infected STEP 7 workstation running the s7otbxdx.dll shim lies when reading blocks back from the controller, incident responders must never trust the local engineering PC. Connecting a verified clean offline programming laptop directly to PLC-CASCADE-01 and hashing live SRAM blocks against the sealed golden STEP 7 project archive immediately exposes OB1 size growth (412 B golden vs. 548 B hooked with UC FC1874), unauthorized OB35/FC1874/DB890 blocks, and passive TCP/102 download records.',
       diagramAlignment:

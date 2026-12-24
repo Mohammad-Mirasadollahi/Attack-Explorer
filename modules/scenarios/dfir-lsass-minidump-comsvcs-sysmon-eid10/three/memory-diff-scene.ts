@@ -157,7 +157,7 @@ export function buildLsassMemoryDiffScene(
   auditBeam.position.set(0, -2.5, 0.45);
   auditCarriage.add(auditBeam);
 
-  // Callout Anchors matching lsass-section-3d-descriptors.ts
+  // Callout Anchors matching sections.ts
   const primaryAnchor = new THREE.Object3D();
   primaryAnchor.position.set(-3.35, 2.3, 0.35);
   root.add(primaryAnchor);

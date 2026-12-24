@@ -9,12 +9,14 @@ const SCENARIOS_DIR = path.join(ROOT, 'modules/scenarios');
 
 const ROOT_FILES = new Set([
   'README.md',
+  'all-media.generated.ts',
   'all-scenarios.ts',
   'all-standard-patches.ts',
   'all-step-guides.ts',
   'architecture.test.ts',
   'category-labels.ts',
   'contracts.ts',
+  'three-loaders.generated.ts',
   'three-registry.ts',
   'types.ts',
 ]);
@@ -76,8 +78,8 @@ describe('scenario package architecture', () => {
   });
 
   it('requires one merged index.ts per package (no split scenario/guide/patch files)', () => {
-    const registry = fs.readFileSync(
-      path.join(SCENARIOS_DIR, 'three-registry.ts'),
+    const threeLoaders = fs.readFileSync(
+      path.join(SCENARIOS_DIR, 'three-loaders.generated.ts'),
       'utf8'
     );
     for (const id of packages()) {
@@ -106,7 +108,7 @@ describe('scenario package architecture', () => {
           true,
           `${id} three entry`
         );
-        assert.match(registry, new RegExp(`'${id}'`));
+        assert.match(threeLoaders, new RegExp(`'${id}'`));
       }
     }
   });
@@ -164,8 +166,12 @@ describe('scenario package architecture', () => {
             );
             continue;
           }
+          const typesFor: Record<string, string[]> = {
+            'sections.ts': ['@/lib/section-3d-registry'],
+            'references.ts': ['@/lib/attack-sources-and-legal', '@/lib/threat-intel-service'],
+          };
           assert.ok(
-            spec.startsWith('@/modules/scenarios/'),
+            spec.startsWith('@/modules/scenarios/') || typesFor[rel]?.includes(spec),
             `${id}/${rel} must not depend on ${spec}`
           );
         }

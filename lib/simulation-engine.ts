@@ -100,9 +100,34 @@ export const ACTIVE_ENVIRONMENT_LIST: ActiveEnvironmentProfile[] = [
   ACTIVE_ENVIRONMENT_PROFILES.CLOUD,
 ];
 
+export type HostSource = Pick<AttackScenario, 'affectedHost'>;
+
+/** The default environment is the scenario's own affected host. The other two are chosen by the reader in the settings. */
 export function getActiveEnvironmentProfile(
-  envId: ActiveEnvironmentId = DEFAULT_ACTIVE_ENVIRONMENT
+  envId: ActiveEnvironmentId = DEFAULT_ACTIVE_ENVIRONMENT,
+  scenario?: HostSource
 ): ActiveEnvironmentProfile {
+  const host = scenario?.affectedHost;
+  if (host && envId === DEFAULT_ACTIVE_ENVIRONMENT) {
+    return {
+      ...ACTIVE_ENVIRONMENT_PROFILES[DEFAULT_ACTIVE_ENVIRONMENT],
+      shortLabel: host.name,
+      badgeLabel: host.kind,
+      fullTitle: `${host.kind} (${host.name} · ${host.os})`,
+      hostname: host.name,
+      primaryHostname: host.name,
+      ipSubnet: host.address,
+      subnetBadge: host.address,
+      osOrPlatform: host.os,
+      osSummary: host.os,
+      telemetryTag: `HOST:${host.name}`,
+      environmentTag: `HOST:${host.name}`,
+      logCollectorLabel: `Logs of ${host.name}`,
+      architectureCode: host.name,
+      architectureHeadline: `ARCHITECTURE: ${host.kind.toUpperCase()} ${host.name}`,
+      architectureDescription: `${host.kind} ${host.name} (${host.address}), ${host.os}.`,
+    };
+  }
   return (
     ACTIVE_ENVIRONMENT_PROFILES[envId] ||
     ACTIVE_ENVIRONMENT_PROFILES.WORKSTATION
@@ -120,9 +145,10 @@ export interface TaggedTelemetryEvent extends TelemetryEvent {
 
 export function tagTelemetryEventWithEnvironment(
   event: TelemetryEvent,
-  envId: ActiveEnvironmentId = DEFAULT_ACTIVE_ENVIRONMENT
+  envId: ActiveEnvironmentId = DEFAULT_ACTIVE_ENVIRONMENT,
+  scenario?: HostSource
 ): TaggedTelemetryEvent {
-  const profile = getActiveEnvironmentProfile(envId);
+  const profile = getActiveEnvironmentProfile(envId, scenario);
   return {
     ...event,
     activeEnvironmentId: profile.id,
@@ -135,9 +161,10 @@ export function tagTelemetryEventWithEnvironment(
 
 function tagTelemetryListWithEnvironment(
   events: TelemetryEvent[],
-  envId: ActiveEnvironmentId = DEFAULT_ACTIVE_ENVIRONMENT
+  envId: ActiveEnvironmentId = DEFAULT_ACTIVE_ENVIRONMENT,
+  scenario?: HostSource
 ): TaggedTelemetryEvent[] {
-  return events.map((ev) => tagTelemetryEventWithEnvironment(ev, envId));
+  return events.map((ev) => tagTelemetryEventWithEnvironment(ev, envId, scenario));
 }
 
 export interface ComputedStageView {
@@ -391,7 +418,7 @@ export function computeStageView(
     ? currentStage.mitreTacticPhase
     : scenario.primaryMitrePhase;
 
-  const environmentProfile = getActiveEnvironmentProfile(activeEnvironment);
+  const environmentProfile = getActiveEnvironmentProfile(activeEnvironment, scenario);
 
   // In Overview (stage 0), show all telemetry events.
   // In Step 1..N, show telemetry events up to and including the current stage!
@@ -399,7 +426,8 @@ export function computeStageView(
     clampedStageIndex === 0
       ? scenario.telemetry
       : scenario.telemetry.filter((t) => t.stageIndex <= clampedStageIndex),
-    activeEnvironment
+    activeEnvironment,
+    scenario
   );
 
   const visibleTelemetry =
@@ -480,7 +508,7 @@ export function analyzeCustomLogInput(rawText: string): LogAnalysisFinding[] {
   if (/AmsiScanBuffer|amsi\.dll|0xB8,\s*0x57,\s*0x00,\s*0x07,\s*0x80|ReflectiveLoader|EventID>4104/i.test(text)) {
     findings.push({
       title: 'In-Memory AMSI Patching & Fileless PowerShell Execution',
-      mitreId: 'T1562.001',
+      mitreId: 'T1685',
       severity: 'CRITICAL',
       matchedPattern: 'AmsiScanBuffer / VirtualProtect / 0x80070057 Patch',
       explanation: 'The script modifies memory permissions on amsi.dll!AmsiScanBuffer to return E_INVALIDARG and blind Windows Defender before reflective loading.',
@@ -540,7 +568,7 @@ export function analyzeCustomLogInput(rawText: string): LogAnalysisFinding[] {
   if (/GUP\.exe|libcurl\.dll|CHRYSALIS|Lotus\s*Blossom/i.test(text)) {
     findings.push({
       title: 'Elastic Security Labs: Lotus Blossom WinGUp Side-Loading & CHRYSALIS',
-      mitreId: 'T1574.002',
+      mitreId: 'T1574.001',
       severity: 'CRITICAL',
       matchedPattern: 'GUP.exe side-loading libcurl.dll / CHRYSALIS',
       explanation: 'Signed Notepad++ updater GUP.exe side-loading malicious libcurl.dll to decrypt the CHRYSALIS backdoor in memory.',

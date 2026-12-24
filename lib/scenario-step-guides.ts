@@ -313,48 +313,6 @@ function formatNodeRef(
   return `Node ${circled} (#${order} ${label})`;
 }
 
-function weaveSequenceExchangeIntoPractice(
-  basePractice: string,
-  simpleExplanation: string,
-  opts: {
-    protocolOrEventId: string;
-    fromLabel: string;
-    toLabel: string;
-    actionLabel: string;
-    returnLabel: string;
-    stageTitle: string;
-    nextStageTitle?: string;
-    nextStageIndex?: number;
-    scenarioName: string;
-  }
-): string {
-  const cleanedPractice = normalizeStepGuideProse(basePractice);
-  if (/\([^)]{18,}\)/.test(cleanedPractice)) {
-    return cleanedPractice;
-  }
-
-  const proto = normalizeStepGuideProse(opts.protocolOrEventId);
-  const retLabel = normalizeStepGuideProse(opts.returnLabel || 'ACK');
-  const actLabel = normalizeStepGuideProse(opts.actionLabel || opts.stageTitle);
-  const fromClean = normalizeStepGuideProse(opts.fromLabel);
-  const toClean = normalizeStepGuideProse(opts.toLabel);
-
-  const nextOutcomeClause = opts.nextStageTitle
-    ? `and establishing the runtime state required for Step #${opts.nextStageIndex} ${normalizeStepGuideProse(opts.nextStageTitle)}`
-    : `and completing the final execution objective of ${normalizeStepGuideProse(opts.scenarioName)}`;
-
-  const combinedLower = `${simpleExplanation} ${cleanedPractice}`.toLowerCase();
-  if (
-    retLabel &&
-    retLabel.toLowerCase() !== 'ack' &&
-    !combinedLower.includes(retLabel.toLowerCase())
-  ) {
-    return `${cleanedPractice.replace(/\.?\s*$/, '.')} In the documented ${proto} exchange from ${fromClean} to ${toClean}, ${toClean} responds with ${retLabel} (confirming that the ${actLabel} request succeeded on ${toClean} ${nextOutcomeClause}).`;
-  }
-
-  return `${cleanedPractice.replace(/\.?\s*$/, '')} (completing the documented ${proto} ${actLabel} exchange from ${fromClean} to ${toClean} with ${retLabel} ${nextOutcomeClause}).`;
-}
-
 /**
  * Enhances a scenario's overview, stage descriptions, and telemetry explanations
  * with fluent, easy-to-understand, Story-to-Spec narratives strictly grounded
@@ -371,11 +329,6 @@ export function applyReadableStepGuidesToScenario(
     1,
     DEFAULT_ACTIVE_ENVIRONMENT
   );
-  const siemNode =
-    schematic.nodes[5] ||
-    schematic.nodes[schematic.nodes.length - 1] ||
-    null;
-
   const enhancedStages = scenario.stages.map((stage, sIdx) => {
     const stepGuide = guide.steps.find((s) => s.stepNumber === stage.index);
     if (!stepGuide) return stage;
@@ -392,32 +345,15 @@ export function applyReadableStepGuidesToScenario(
       schematic.nodes[1] ||
       null;
     const telemetryEvent =
+      scenario.telemetry.find((t) => t.id === flow?.id) ||
       scenario.telemetry.find((t) => t.stageIndex === stage.index) ||
       scenario.telemetry[stage.index - 1] ||
       null;
     const nextStage = scenario.stages[sIdx + 1];
-    const enrichedPractice = weaveSequenceExchangeIntoPractice(
-      stepGuide.howItWorksInPractice,
-      stepGuide.simpleExplanation,
-      {
-        protocolOrEventId:
-          telemetryEvent?.protocolOrEventId || stage.mitreTechniqueId,
-        fromLabel:
-          fromNode?.label || telemetryEvent?.sourceLabel || 'Source Host',
-        toLabel: toNode?.label || telemetryEvent?.targetLabel || 'Target Host',
-        actionLabel:
-          flow?.label || telemetryEvent?.shortAction || stage.title,
-        returnLabel:
-          flow?.returnLabel || telemetryEvent?.sizeOrCode || 'ACK',
-        stageTitle: stage.title,
-        nextStageTitle: nextStage?.title,
-        nextStageIndex: nextStage?.index,
-        scenarioName: scenario.name,
-      }
-    );
+    const enrichedPractice = normalizeStepGuideProse(stepGuide.howItWorksInPractice);
     const forwardCode = flow ? `#${flow.forwardSeq}→` : `#${stage.index}→`;
     const returnCode = flow ? `⇠#${flow.returnSeq}` : `⇠#${stage.index}`;
-    const syncedAlignment = `On the diagram, follow Step #${stage.index} / Link #${stage.index} (${forwardCode} ${flow?.label || stage.title} / ${returnCode} ${flow?.returnLabel || 'ACK'}) from ${formatNodeRef(fromNode, 1, 'Source')} to ${formatNodeRef(toNode, 2, 'Target')}, monitored by ${formatNodeRef(siemNode, 6, 'SIEM')}.`;
+    const syncedAlignment = `On the diagram, follow Step #${stage.index} / Link #${stage.index} (${forwardCode} ${flow?.label || stage.title} / ${returnCode} ${flow?.returnLabel || 'ACK'}) from ${formatNodeRef(fromNode, 1, 'Source')} to ${formatNodeRef(toNode, 2, 'Target')}.`;
 
     return {
       ...stage,
@@ -426,6 +362,7 @@ export function applyReadableStepGuidesToScenario(
   });
 
   const enhancedTelemetry = scenario.telemetry.map((event) => {
+    if (scenario.ownEventTexts) return event;
     const stepGuide = guide.steps.find((s) => s.stepNumber === event.stageIndex);
     if (!stepGuide) return event;
     const stageIdx = scenario.stages.findIndex(
@@ -437,21 +374,7 @@ export function applyReadableStepGuidesToScenario(
       schematic.flows.find((f) => f.stageIndex === event.stageIndex) ||
       schematic.flows[event.stageIndex - 1] ||
       null;
-    const enrichedPractice = weaveSequenceExchangeIntoPractice(
-      stepGuide.howItWorksInPractice,
-      stepGuide.simpleExplanation,
-      {
-        protocolOrEventId: event.protocolOrEventId,
-        fromLabel: event.sourceLabel,
-        toLabel: event.targetLabel,
-        actionLabel: flow?.label || event.shortAction,
-        returnLabel: flow?.returnLabel || event.sizeOrCode,
-        stageTitle: stage?.title || event.shortAction,
-        nextStageTitle: nextStage?.title,
-        nextStageIndex: nextStage?.index,
-        scenarioName: scenario.name,
-      }
-    );
+    const enrichedPractice = normalizeStepGuideProse(stepGuide.howItWorksInPractice);
     return {
       ...event,
       explanation: `${stepGuide.storyAnalogy} ${stepGuide.simpleExplanation} ${enrichedPractice} (${stepGuide.detectionAndEvidence})`,
@@ -618,6 +541,7 @@ export function buildDiagramStepGuideModel(
       const fromZone = fromNode ? zoneById.get(fromNode.zoneId) : null;
       const toZone = toNode ? zoneById.get(toNode.zoneId) : null;
       const telemetryEvent =
+        scenario.telemetry.find((t) => t.id === flow?.id) ||
         scenario.telemetry.find((t) => t.stageIndex === stage.index) ||
         scenario.telemetry[stage.index - 1] ||
         null;
@@ -640,32 +564,13 @@ export function buildDiagramStepGuideModel(
       const returnSeq = flow ? flow.returnSeq : String(stage.index);
       const forwardCode = `#${forwardSeq}→`;
       const returnCode = `⇠#${returnSeq}`;
-      const syncedAlignment = `On the diagram, follow Step #${stage.index} / Link #${stage.index} (${forwardCode} ${flow?.label || stage.title} / ${returnCode} ${flow?.returnLabel || 'ACK'}) from ${formatNodeRef(fromNode, 1, 'Source')} to ${formatNodeRef(toNode, 2, 'Target')}, monitored by ${formatNodeRef(siemNode, 6, 'SIEM')}.`;
+      const syncedAlignment = `On the diagram, follow Step #${stage.index} / Link #${stage.index} (${forwardCode} ${flow?.label || stage.title} / ${returnCode} ${flow?.returnLabel || 'ACK'}) from ${formatNodeRef(fromNode, 1, 'Source')} to ${formatNodeRef(toNode, 2, 'Target')}.`;
 
       const nextStage = scenario.stages[sIdx + 1];
       const simpleExplanationText = normalizeStepGuideProse(
         rawStep?.simpleExplanation || stage.description
       );
-      const practiceText = weaveSequenceExchangeIntoPractice(
-        rawStep?.howItWorksInPractice || stage.subtitle,
-        simpleExplanationText,
-        {
-          protocolOrEventId:
-            telemetryEvent?.protocolOrEventId || stage.mitreTechniqueId,
-          fromLabel:
-            fromNode?.label || telemetryEvent?.sourceLabel || 'Source Host',
-          toLabel:
-            toNode?.label || telemetryEvent?.targetLabel || 'Target Host',
-          actionLabel:
-            flow?.label || telemetryEvent?.shortAction || stage.title,
-          returnLabel:
-            flow?.returnLabel || telemetryEvent?.sizeOrCode || 'ACK',
-          stageTitle: stage.title,
-          nextStageTitle: nextStage?.title,
-          nextStageIndex: nextStage?.index,
-          scenarioName: scenario.name,
-        }
-      );
+      const practiceText = normalizeStepGuideProse(rawStep?.howItWorksInPractice || stage.subtitle);
       const continuationHint = normalizeStepGuideProse(
         flow?.traceMeta?.continuationHint ||
           (nextStage

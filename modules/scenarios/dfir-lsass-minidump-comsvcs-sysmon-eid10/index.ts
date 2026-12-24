@@ -4,6 +4,7 @@ import type { RawScenarioStepGuideData } from '@/modules/scenarios/contracts';
 
 export const scenario: AttackScenario = {
   id: 'dfir-lsass-minidump-comsvcs-sysmon-eid10',
+  affectedHost: { name: 'WKS-ADM-07', address: '10.20.14.37', os: 'Windows 11 Enterprise', kind: 'Target Workstation' },
   code: 'T1003.001',
   name: 'Microsoft Sysinternals & Splunk SURGe DFIR — LSASS MiniDump via comsvcs.dll & Sysmon EventID 10',
   shortSubtitle: 'Credential Access · rundll32.exe comsvcs.dll,#24, OpenProcess(0x1010) & MDMP Forensics',
@@ -329,7 +330,7 @@ export const stepGuide: RawScenarioStepGuideData = {
       simpleExplanation:
         'Windows blocks standard users from reading another system process’s memory, so LSASS dumping first requires a High-integrity administrative token holding SeDebugPrivilege (a privileged right allowing a process to inspect and open handles to SYSTEM processes). Security Event ID 4672 records SeDebugPrivilege assignment at logon for CORP\\adm_jchen, and the operator executes tasklist /fi "imagename eq lsass.exe" from cmd.exe (PID 4920) to resolve the live numeric Process ID (684) that comsvcs.dll expects as its first MiniDump parameter.',
       howItWorksInPractice:
-        'Because comsvcs.dll!MiniDump requires a numeric target Process ID rather than a symbolic process name, attackers almost always enumerate lsass.exe via tasklist /fi "imagename eq lsass.exe", PowerShell Get-Process lsass, or wmic process get Name,ProcessId moments before executing rundll32.exe. Internally, Windows kernel SeSinglePrivilegeCheck honors SeDebugPrivilege (privilege LUID 20) to override standard discretionary access control lists on SYSTEM processes—making a High-integrity Security Event ID 4672 followed within seconds by lsass.exe PID discovery an early, high-signal precursor before any credential bytes ever leave memory.',
+        'Because comsvcs.dll!MiniDump requires a numeric target Process ID rather than a symbolic process name, attackers almost always enumerate lsass.exe via tasklist /fi "imagename eq lsass.exe", PowerShell Get-Process lsass, or wmic process get Name,ProcessId moments before executing rundll32.exe. Internally, Windows kernel SeSinglePrivilegeCheck honors SeDebugPrivilege (privilege LUID 20, which lets a process open almost any other process) to override standard discretionary access control lists on SYSTEM processes—making a High-integrity Security Event ID 4672 followed within seconds by lsass.exe PID discovery an early, high-signal precursor before any credential bytes ever leave memory.',
       diagramAlignment:
         'On the diagram, Step #1 starts at Node ① (cmd.exe PID 4920 on WKS-ADM-07) confirming SeDebugPrivilege and staging Node ② (rundll32.exe PID 5412), observed by Node ⑥ (Sysmon EID 10 & PPL Watch).',
       detectionAndEvidence:
@@ -357,7 +358,7 @@ export const stepGuide: RawScenarioStepGuideData = {
       storyAnalogy:
         'With the vault glass swung into cutaway view, the brass X-ray camera fires a blazing crimson flash directly through every VIP safety-deposit box inside the vault. Moments later, an instant X-ray photo negative slides out of the camera onto a corridor packing table and slips into a plain courier sleeve so the insider can study every master passkey quietly off-site.',
       simpleExplanation:
-        'Once OpenProcess returns a valid handle to lsass.exe (PID 684), comsvcs.dll invokes dbgcore.dll!MiniDumpWriteDump using the MiniDumpWithFullMemory (0x2) flag. Windows reads the private virtual memory pages of lsasrv.dll!LogonSessionList (0x00007FF7A8100000), msv1_0.dll, and kerberos.dll (0x00007FFAD4200000), writing a 48.2 MB minidump file to C:\\Windows\\Temp\\debug.dmp that begins with the unmistakable 6-byte signature 4D 44 4D 50 93 A7 ("MDMP").',
+        'Once OpenProcess returns a valid handle to lsass.exe (PID 684), comsvcs.dll invokes dbgcore.dll!MiniDumpWriteDump using the MiniDumpWithFullMemory flag (0x2, which includes all readable memory of the process). Windows reads the private virtual memory pages of lsasrv.dll!LogonSessionList (0x00007FF7A8100000), msv1_0.dll, and kerberos.dll (0x00007FFAD4200000), writing a 48.2 MB minidump file to C:\\Windows\\Temp\\debug.dmp that begins with the unmistakable 6-byte signature 4D 44 4D 50 93 A7 ("MDMP").',
       howItWorksInPractice:
         'When the operator passes the trailing "full" keyword to comsvcs.dll!MiniDump, dbgcore.dll sets MINIDUMP_TYPE = MiniDumpWithFullMemory (0x00000002), enumerating every readable virtual memory range in lsass.exe via NtQueryVirtualMemory and copying them via NtReadVirtualMemory into the output file handle. Renaming the output dump to look harmless (such as report.txt, cache.dat, or logo.png) does not change its 6-byte magic header (4D 44 4D 50 93 A7) or its embedded ModuleListStream entries for lsasrv.dll and msv1_0.dll—so Sysmon Event ID 11 paired with YARA header inspection reliably unmasks the stolen memory snapshot.',
       diagramAlignment:

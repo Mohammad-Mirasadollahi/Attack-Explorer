@@ -213,10 +213,10 @@ export function SettingsDrawer({
                           </div>
                           <div className="min-w-0">
                             <div className="text-xs font-semibold text-zinc-900 dark:text-white break-words">
-                              {env.badgeLabel} ({env.shortLabel})
+                              {env.id === DEFAULT_ACTIVE_ENVIRONMENT ? 'System of the open scenario' : `${env.badgeLabel} (${env.shortLabel})`}
                             </div>
                             <div className="text-[10.5px] font-mono text-zinc-500 dark:text-zinc-400 break-words">
-                              {env.hostname} · {env.telemetryTag}
+                              {env.id === DEFAULT_ACTIVE_ENVIRONMENT ? 'Default' : `${env.hostname} · ${env.telemetryTag}`}
                             </div>
                           </div>
                         </div>

@@ -1,5 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { resolveAgentMarkdownResponse } from '@/lib/seo-metadata';
+import type { PreparedScenarioFile } from '@/lib/load-prepared-scenario';
+import { findScenarioCatalogEntry } from '@/lib/scenario-catalog';
+import { fetchScenarioAsset } from '@/lib/scenario-asset';
+import { registerScenarioMedia } from '@/lib/scenario-media';
+import { requestedScenarioId, resolveAgentMarkdownResponse } from '@/lib/seo-metadata';
 
 /**
  * Serves Module 06 AI-agent Markdown for a given site path.
@@ -19,9 +23,18 @@ export async function GET(req: NextRequest) {
     ? new URLSearchParams(headerSearch)
     : rawUrlParams;
 
+  const id = requestedScenarioId(originalPath, effectiveSearchParams);
+  let file: PreparedScenarioFile | undefined;
+  if (id && findScenarioCatalogEntry(id)) {
+    file = await (await fetchScenarioAsset(`${id}.json`, req.url))?.json();
+    if (file) registerScenarioMedia(id, file.media);
+  }
+
   const { markdown, status } = resolveAgentMarkdownResponse(
     originalPath,
-    effectiveSearchParams
+    effectiveSearchParams,
+    undefined,
+    file?.scenario
   );
 
   const headers: Record<string, string> = {

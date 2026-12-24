@@ -1,0 +1,9 @@
+{
+  "name": "attack-explorer-qc",
+  "private": true,
+  "description": "Browser driver for scripts/qc.mjs. Kept apart so the app never ships or depends on it.",
+  "type": "module",
+  "dependencies": {
+    "playwright-core": "1.49.1"
+  }
+}

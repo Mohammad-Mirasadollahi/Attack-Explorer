@@ -1,39 +1,23 @@
+import type { AnimeMaterialLibrary } from '@/components/three/anime-toon-materials';
 import type { BespokeSection3DScene } from '@/modules/scenarios/process-hollowing/three/step-scene-builders';
-import { buildDnsTunnelBriefingPbrScene } from './briefing-harbor-scene';
-import { buildDnstunMemoryDiffScene } from './memory-diff-scene';
-import { buildDnstunStep1Scene } from './step-1-scene';
-import { buildDnstunStep2Scene } from './step-2-scene';
-import { buildDnstunStep3Scene } from './step-3-scene';
-import { buildDnstunStep4Scene } from './step-4-scene';
+import { buildMemoryScene } from './memory-diff-scene';
+import { buildOverviewScene } from './overview-scene';
+import { buildStep1Scene } from './step-1-scene';
+import { buildStep2Scene } from './step-2-scene';
+import { buildStep3Scene } from './step-3-scene';
+import { buildStep4Scene } from './step-4-scene';
 
-export function buildBespokeDnsTunnelSectionScene(
-  sceneKind: string,
-  _materials?: unknown,
-  isSoftwareGl = false
-): BespokeSection3DScene {
-  switch (sceneKind) {
-    case 'dnstun-lighthouse-briefing':
-      return buildDnsTunnelBriefingPbrScene(isSoftwareGl);
-    case 'dnstun-step1-chunk':
-      return buildDnstunStep1Scene(isSoftwareGl);
-    case 'dnstun-step2-sysmon22':
-      return buildDnstunStep2Scene(isSoftwareGl);
-    case 'dnstun-step3-txtbeacon':
-      return buildDnstunStep3Scene(isSoftwareGl);
-    case 'dnstun-step4-rpz':
-      return buildDnstunStep4Scene(isSoftwareGl);
-    case 'dnstun-memory-entropydiff':
-      return buildDnstunMemoryDiffScene(isSoftwareGl);
-    default:
-      return buildDnsTunnelBriefingPbrScene(isSoftwareGl);
-  }
-}
-
-export {
-  buildDnsTunnelBriefingPbrScene,
-  buildDnstunStep1Scene,
-  buildDnstunStep2Scene,
-  buildDnstunStep3Scene,
-  buildDnstunStep4Scene,
-  buildDnstunMemoryDiffScene,
+const SCENES: Record<string, (materials: AnimeMaterialLibrary) => BespokeSection3DScene> = {
+  'dnstun-card-round-trip': buildOverviewScene,
+  'dnstun-coding-press': buildStep1Scene,
+  'dnstun-register-bypassed': buildStep2Scene,
+  'dnstun-belt-and-frame': buildStep3Scene,
+  'dnstun-address-refused': buildStep4Scene,
+  'dnstun-key-on-card': buildMemoryScene,
 };
+
+export function buildSectionScene(sceneKind: string, materials: AnimeMaterialLibrary): BespokeSection3DScene {
+  const build = SCENES[sceneKind];
+  if (!build) throw new Error(`dns-tunneling-exfil has no 3D scene "${sceneKind}"`);
+  return build(materials);
+}

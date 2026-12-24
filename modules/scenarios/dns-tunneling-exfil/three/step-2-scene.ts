@@ -1,221 +1,83 @@
-import * as THREE from 'three';
+import type { AnimeMaterialLibrary } from '@/components/three/anime-toon-materials';
+import { Choreography } from '@/components/three/kit/choreography';
+import { gatehouse } from '@/components/three/kit/sets/gatehouse';
+import { during } from '@/components/three/kit/stage';
+import { markSubject, movedBy } from '@/components/three/kit/tags';
 import type { BespokeSection3DScene } from '@/modules/scenarios/process-hollowing/three/step-scene-builders';
-import {
-  DNSTUN_STEP_DURATION_SEC,
-  evaluateDnstunStep2State,
-} from '../choreography';
-import {
-  animateCarrierPigeon,
-  buildCarrierPigeon,
-  buildCoastalHarborWorld,
-  buildFortressSeawallWithBlockedShip,
-  buildOffshoreLighthouseAssembly,
-  buildPostmasterTower,
-  createBrassPlaqueTexture,
-  createHarborPbrPalette,
-  disposeStepScene,
-  type CarrierPigeonAssembly,
-} from './pbr-harbor-assets';
+import * as THREE from 'three';
+import { Cast } from './cast';
 
-function evaluateRelayFlight(
-  u: number,
-  outPos: THREE.Vector3,
-  outTan: THREE.Vector3
-): void {
-  const c = Math.max(0, Math.min(1, u));
-  const x = -2.45 + c * 5.65;
-  const y = 2.68 + Math.sin(c * Math.PI) * 2.35 + c * 0.72;
-  const z = 0.25 + Math.sin(c * Math.PI * 2) * 0.35;
-  outPos.set(x, y, z);
+/**
+ * Step 2. The entrance of the boat yard. A colleague shows a question card at the desk, and the guard's register counts it.
+ * The helper walks past the desk and lays a coded card straight into the tray of the messenger house. The register does not move.
+ */
+export function buildStep2Scene(materials: AnimeMaterialLibrary): BespokeSection3DScene {
+  const c = new Cast(materials);
+  const { shop } = c;
+  const room = gatehouse(c, { wall: 0xcfd8c8, floor: 0x949a8c });
+  const top = 0.95;
 
-  const c2 = Math.min(1, c + 0.015);
-  const x2 = -2.45 + c2 * 5.65;
-  const y2 = 2.68 + Math.sin(c2 * Math.PI) * 2.35 + c2 * 0.72;
-  const z2 = 0.25 + Math.sin(c2 * Math.PI * 2) * 0.35;
-  outTan.set(x2 - x, y2 - y, z2 - z).normalize();
-}
-
-export function buildDnstunStep2Scene(
-  isSoftwareGl = false
-): BespokeSection3DScene {
-  const root = new THREE.Group();
-  const textures: THREE.Texture[] = [];
-  const palette = createHarborPbrPalette(textures, isSoftwareGl);
-
-  // Open Coastal Harbor-to-Sea Cross-Section (no backwall!)
-  const world = buildCoastalHarborWorld(palette, {
-    quayLeftX: -9.5,
-    quayRightX: 0.05,
-    quayDepth: 6.2,
-    includeStreetlamps: true,
-    includeCargoProps: true,
-    includeHeadlands: true,
+  // Register with five flags. Each push on the knob raises one.
+  const register = c.put(shop.group('register of questions'), -1.04, top, -1.34);
+  shop.box(register, 'register case', [0.3, 0.17, 0.12], 0x0f766e, [0, 0, 0]);
+  shop.box(register, 'register window', [0.26, 0.07, 0.004], 0xf8fafc, [0, 0.055, 0.061], { ink: 0, bevel: 0 });
+  const flags = [0, 1, 2, 3].map((i) => {
+    const f = shop.group(`flag ${i + 1}`);
+    f.position.set(-0.09 + i * 0.06, 0, 0.0);
+    register.add(f);
+    shop.box(f, 'flag', [0.045, 0.14, 0.012], 0xfacc15, [0, 0.02, 0.03], { ink: 0.002 });
+    movedBy(f, { kind: 'motor', by: register });
+    return f;
   });
-  root.add(world.group);
+  const knob = shop.group('register knob');
+  register.add(knob);
+  shop.bar(knob, 'knob stem', [0, 0.1, -0.03], [0, 0.23, -0.03], 0.01, 0xcbd5e1, { ink: 0.002 });
+  shop.bar(knob, 'knob head', [0, 0.23, -0.03], [0, 0.255, -0.03], 0.034, 0xef4444, { ink: 0.002 });
+  const press = new THREE.Object3D();
+  press.position.set(0, 0.257, -0.03);
+  knob.add(press);
 
-  // Left: Central Harbor Postmaster Dovecote Tower (DNS-INT-01)
-  const postmaster = buildPostmasterTower(palette);
-  postmaster.group.position.set(-2.9, 0.28, 0.15);
-  root.add(postmaster.group);
+  const tray = c.houseTray(0.12, -1.0);
+  const plain = c.put(c.plainCard(), -1.45, top, -1.12, Math.PI);
+  const long = c.card();
+  c.put(long, 0, 1.1, 0, 2.3);
+  const strip = c.coded();
+  strip.position.set(long.x0, long.top, 0);
+  long.add(strip);
 
-  // Center: Crenellated Stone Seawall + Barred Iron Portcullis + Blocked Cargo Ship
-  const seawall = buildFortressSeawallWithBlockedShip(palette, {
-    includeBlockedShip: true,
-    height: 2.15,
+  const guard = c.person({ name: 'guard', top: 'shirt', topColor: 0x9fb3c8, trousers: 0x273549, vest: 0x0f766e, hair: 'bun', hairColor: 0x3b2417, skin: 0xefc2a0 }, { ...room.spots.guard.stand, x: -1.32 });
+  const colleague = c.person({ name: 'colleague', top: 'shirt', topColor: 0xf2c14e, trousers: 0x3b4a5e, hair: 'short', hairColor: 0x5b3a1e, skin: 0xb77b56 }, { x: -1.45, z: -0.6, heading: Math.PI });
+  const helper = c.helper({ x: -2.3, z: 1.75, heading: 2.3 });
+
+  const play = new Choreography().add(guard, colleague, helper);
+  // Phase 1: the colleague's card is counted.
+  play.carry(plain, { by: colleague, hands: 'both', from: -1, to: 1.6, place: { x: -1.45, y: top, z: -1.12 } });
+  guard.lookAt(0.3, plain, 2.4);
+  guard.reach('left', press, { start: 2.0, hold: 2.8, release: 4.0, end: 4.7 }, { grip: 0.15, approach: 'above' });
+  movedBy(knob, { kind: 'hand', by: guard.hands.left });
+  play.drive((t) => {
+    knob.position.y = -0.035 * (during(t, 3.0, 3.4) - during(t, 3.5, 3.9));
+    flags[0].position.y = 0.105 * during(t, 3.15, 3.9);
   });
-  seawall.group.position.set(0.15, 0, 0.15);
-  root.add(seawall.group);
+  // Phase 2: it goes into the tray.
+  play.carry(plain, { by: colleague, hands: 'both', from: 4.6, to: 8.0, place: { x: 0.1, y: tray.top, z: -1.0, heading: Math.PI / 2 } });
+  colleague.turn(5.4, Math.PI / 2, 6.1);
+  colleague.walk(6.0, [{ x: -0.42, z: -0.98 }], 7.1);
+  colleague.turn(8.7, 0.6, 9.3);
+  colleague.walk(9.2, [{ x: 0.15, z: 0.35 }, { x: 2.0, z: 0.8 }], 11.4);
+  // Phase 3: the helper goes straight to the tray.
+  play.carry(long, { by: helper, hands: 'both', from: -1, to: 14.5, place: { x: 0.1, y: tray.top + 0.026, z: -1.0, heading: Math.PI / 2 } });
+  helper.walk(9.0, [{ x: -1.1, z: 0.65 }, { x: -0.75, z: -0.55 }, { x: -0.41, z: -0.98 }], 12.6);
+  helper.turn(12.65, Math.PI / 2, 13.3);
+  guard.lookAt(9.0, register, 15.5);
+  helper.lookAt(15.2, guard.bones.head, 16.5);
 
-  // Right: Offshore Rocky Island & Striped Brass-Lantern Lighthouse (Rogue Authoritative NS)
-  const lighthouse = buildOffshoreLighthouseAssembly(palette);
-  lighthouse.group.position.set(3.1, 0, 0.2);
-  root.add(lighthouse.group);
-
-  // Brass Harbor Plaque on Quay Edge
-  const plaqueTex = createBrassPlaqueTexture(
-    'DNS-INT-01 POSTMASTER',
-    'UNCACHED PORT 53 RELAY OVER SEAWALL',
-    '#38BDF8',
-    textures
-  );
-  const plaque = new THREE.Mesh(
-    new THREE.BoxGeometry(2.25, 0.58, 0.07),
-    new THREE.MeshStandardMaterial({
-      color: 0xffffff,
-      map: plaqueTex,
-      roughness: 0.36,
-      metalness: 0.35,
-    })
-  );
-  plaque.position.set(-2.65, 0.68, 2.75);
-  plaque.rotation.x = -0.26;
-  root.add(plaque);
-
-  // 3 Flapping Carrier Pigeons flying staggered outbound relay arcs over the seawall
-  const pigeons: CarrierPigeonAssembly[] = [];
-  for (let i = 0; i < 3; i++) {
-    const bird = buildCarrierPigeon(palette, { hasCrimsonScroll: true });
-    bird.group.scale.setScalar(i === 0 ? 1.08 : 0.88);
-    root.add(bird.group);
-    pigeons.push(bird);
-  }
-
-  // 3 Golden Coded TXT Return Signal Orbs streaming from the Lighthouse Lantern back to Postmaster!
-  const replyPulses: THREE.Mesh[] = [];
-  for (let i = 0; i < 3; i++) {
-    const orb = new THREE.Mesh(
-      new THREE.OctahedronGeometry(0.18, 1),
-      palette.amberLanternMat.clone()
-    );
-    orb.visible = false;
-    root.add(orb);
-    replyPulses.push(orb);
-  }
-
-  const primaryAnchor = new THREE.Object3D();
-  primaryAnchor.position.set(-2.9, 3.15, 0.15);
-  root.add(primaryAnchor);
-
-  const secondaryAnchor = new THREE.Object3D();
-  secondaryAnchor.position.set(3.1, 4.95, 0.2);
-  root.add(secondaryAnchor);
-
-  const tmpPos = new THREE.Vector3();
-  const tmpTan = new THREE.Vector3();
-
-  return {
-    root,
-    defaultCameraPos: new THREE.Vector3(0.2, 4.5, 13.6),
-    defaultCameraTarget: new THREE.Vector3(0.3, 2.5, 0.0),
-    primaryAnchor,
-    secondaryAnchor,
-    particleCenter: new THREE.Vector3(0.3, 2.6, 0.15),
-    update: (timeSec, _phaseIndex, _isDark, cutawayMode) => {
-      const tNorm =
-        ((timeSec % DNSTUN_STEP_DURATION_SEC) + DNSTUN_STEP_DURATION_SEC) %
-        DNSTUN_STEP_DURATION_SEC /
-        DNSTUN_STEP_DURATION_SEC;
-      const st = evaluateDnstunStep2State(tNorm, cutawayMode);
-
-      // Animated open sea, buoy, blocked ship & reef surf
-      palette.waterTexture.offset.set(timeSec * 0.028, timeSec * 0.016);
-      world.buoyGroup.position.y = 0.05 + Math.sin(timeSec * 2.0) * 0.06;
-      seawall.blockedShip.position.y = 0.04 + Math.sin(timeSec * 1.8) * 0.05;
-      seawall.blockedShip.rotation.z = Math.sin(timeSec * 1.5) * 0.04;
-      const foamScale = 1 + Math.sin(timeSec * 2.5) * 0.045;
-      lighthouse.surfFoamRing.scale.set(foamScale, foamScale, 1);
-
-      // Postmaster recursive carousel spins continuously as uncached slips arrive
-      postmaster.sortingWheel.rotation.z -= 0.045;
-      postmaster.weathervane.rotation.y = Math.sin(timeSec * 1.0) * 0.55;
-
-      // Phase 1+: Staggered Carrier-Pigeon Flock clears the stone seawall!
-      pigeons.forEach((bird, idx) => {
-        const u = ((st.pigeonArcProgress * 1.25 + idx * 0.31) % 1.0);
-        evaluateRelayFlight(u, tmpPos, tmpTan);
-        bird.group.position.copy(tmpPos);
-        bird.group.position.z += (idx - 1) * 0.38;
-        const pitch = Math.atan2(tmpTan.y, Math.hypot(tmpTan.x, tmpTan.z));
-        const yaw = Math.atan2(-tmpTan.z, tmpTan.x);
-        bird.group.rotation.set(0, yaw, pitch * 0.55);
-        animateCarrierPigeon(bird, timeSec, 13.0, 0.65, idx * 1.9);
-      });
-
-      // Phase 2+: Lighthouse Brass Fresnel Lantern Flashes Coded TXT Replies Back Across the Waves!
-      const lanternMat = lighthouse.lanternCore.material as THREE.MeshStandardMaterial;
-      const beamMat = lighthouse.beaconBeamA.material as THREE.MeshBasicMaterial;
-      const flash = Math.abs(Math.sin(timeSec * 5.2));
-      lanternMat.emissiveIntensity =
-        0.55 + st.lanternReplyPulse * (1.2 + flash * 1.15);
-      // Aim Fresnel sweeping beams back toward the harbor postmaster during reply pulses
-      lighthouse.fresnelRig.rotation.y =
-        st.lanternReplyPulse > 0.25
-          ? Math.sin(timeSec * 2.2) * 0.42
-          : timeSec * 1.4;
-      beamMat.opacity = 0.12 + st.lanternReplyPulse * (0.18 + flash * 0.16);
-
-      replyPulses.forEach((orb, idx) => {
-        const active = st.lanternReplyPulse > 0.08;
-        orb.visible = active;
-        if (active) {
-          const u = ((timeSec * 0.42 + idx * 0.33) % 1.0);
-          // Fly from Lighthouse (3.2) back to Postmaster (-2.5) along lower glittering path
-          orb.position.set(
-            THREE.MathUtils.lerp(3.2, -2.55, u),
-            3.85 - Math.sin(u * Math.PI) * 0.45 - u * 0.9,
-            0.35 + Math.cos(u * Math.PI * 2 + idx) * 0.2
-          );
-          orb.rotation.y = timeSec * 4.0;
-          orb.rotation.x = timeSec * 3.0;
-          const s = 0.75 + 0.4 * Math.sin(timeSec * 7 + idx);
-          orb.scale.setScalar(s);
-        }
-      });
-
-      // Phase 3: Watchtower Guards Illuminate Zeek Inspection Audit Ring Around the Postmaster Hub
-      postmaster.auditRing.visible = st.zeekHubMonitor > 0.08;
-      if (st.zeekHubMonitor > 0.08) {
-        postmaster.auditRing.rotation.z = timeSec * 1.6;
-        postmaster.auditRing.position.y =
-          2.05 + Math.sin(timeSec * 2.6) * 0.55;
-        const am = postmaster.auditRing.material as THREE.MeshStandardMaterial;
-        am.color.setHex(0x10b981);
-        am.emissive.setHex(0x059669);
-        am.emissiveIntensity = 0.7 + st.zeekHubMonitor * 1.1;
-      }
-
-      const pmBeacon = postmaster.beacon.material as THREE.MeshStandardMaterial;
-      pmBeacon.color.setHex(st.zeekHubMonitor > 0.5 ? 0x10b981 : 0x38bdf8);
-      pmBeacon.emissive.setHex(st.zeekHubMonitor > 0.5 ? 0x059669 : 0x0284c7);
-      pmBeacon.emissiveIntensity = 0.9 + st.zeekHubMonitor * 0.8;
-
-      return {
-        glitchIntensity: st.lanternReplyPulse * 0.24,
-        magicDustIntensity: 0.28 + st.lanternReplyPulse * 0.45,
-        stasisIntensity: st.zeekHubMonitor * 0.45,
-        brakeReleaseBoost: st.pigeonArcProgress * 0.35,
-      };
-    },
-    dispose: () => disposeStepScene(root, textures),
-  };
+  markSubject(register, [0]);
+  markSubject(guard.root, [0]);
+  markSubject(plain, [0, 1]);
+  markSubject(colleague.root, [1]);
+  markSubject(tray.g, [1, 2]);
+  markSubject(helper.root, [2]);
+  markSubject(long, [2]);
+  return c.scene(play, [c.anchor(-1.04, 1.5, -1.34), c.anchor(0.12, 1.5, -1.0)]);
 }

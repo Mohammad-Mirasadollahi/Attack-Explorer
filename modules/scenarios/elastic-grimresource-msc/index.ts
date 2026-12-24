@@ -4,6 +4,7 @@ import { GRIMRESOURCE_TELEMETRY } from './telemetry';
 
 export const scenario: AttackScenario = {
   id: 'elastic-grimresource-msc',
+  affectedHost: { name: 'WKS-OPS-22', address: '10.24.18.42', os: 'Windows workstation', kind: 'Target Workstation' },
   code: 'T1218.014',
   name: 'Elastic Security Labs & MSRC — GrimResource: MMC .msc apds.dll XSS, DotNetToJScript & dllhost.exe Injection',
   shortSubtitle:
@@ -332,7 +333,7 @@ export const stepGuide: RawScenarioStepGuideData = {
       storyAnalogy:
         'A polished gilded filing folder arrives through the mailroom and lands on the official brass management switchboard desk. Because security guards automatically wave through anything bound in the building’s own administrative folder format, the desk opens the rigged index card inside without ringing a single front-door bell.',
       simpleExplanation:
-        'Microsoft Management Console files (.msc) are structured XML documents normally used by administrators for snap-ins like Event Viewer or Disk Management. When an employee on WKS-OPS-22 (10.24.18.42) double-clicks sccm-update.msc from the Downloads folder, Windows Explorer automatically launches the legitimate Microsoft-signed C:\\Windows\\System32\\mmc.exe binary (PID 6148) to render the file.',
+        'Microsoft Management Console files (.msc) are structured XML documents normally used by administrators for snap-ins like Event Viewer or Disk Management. When an employee on WKS-OPS-22 (10.24.18.42) double-clicks sccm-update.msc from the Downloads folder, Windows Explorer automatically launches the legitimate Microsoft-signed C:\\Windows\\System32\\mmc.exe binary (the trusted Windows program that opens every console file, here PID 6148) to render the file.',
       howItWorksInPractice:
         'Inside the crafted .msc XML, the adversary edits the StringTable section (which stores UI strings and help links for snap-ins) to reference an embedded Windows resource URL pointing at res://C:\\Windows\\System32\\apds.dll/redirect.html followed by a fragment containing obfuscated script code. Because mmc.exe is digitally signed by Microsoft and lives in System32, basic executable allow-lists and Office macro policies allow the launch cleanly.',
       diagramAlignment:
@@ -347,9 +348,9 @@ export const stepGuide: RawScenarioStepGuideData = {
       storyAnalogy:
         'Opening the index tab shines a concentrated amber beam straight into an old cracked help-glass prism bolted to the switchboard frame. Instead of displaying a harmless manual page, the prism bends the beam right down a hidden brass script chute inside the desk, waking up automated switches that should never run during ordinary filing.',
       simpleExplanation:
-        'When mmc.exe renders the crafted StringTable link inside its legacy embedded MSHTML browser frame, it loads the built-in Windows Application Compatibility resource library C:\\Windows\\System32\\apds.dll. That DLL ships a legacy HTML helper page named redirect.html that fails to sanitize its #target= fragment before assigning it to the DOM.',
+        'When mmc.exe renders the crafted StringTable link inside its legacy embedded MSHTML browser frame, it loads the built-in Windows resource library C:\\Windows\\System32\\apds.dll (a signed system file that carries web pages of its own). That DLL ships a legacy HTML helper page named redirect.html that fails to sanitize its #target= fragment before assigning it to the DOM.',
       howItWorksInPractice:
-        'Because redirect.html reflects #target=javascript:... directly inside the Local Computer security zone, MSHTML executes the attacker’s obfuscated JScript/VBScript inline inside mmc.exe without ever spawning suspicious child binaries like powershell.exe, cmd.exe, or wscript.exe. Crucially, this forces mmc.exe to load apds.dll alongside mshtml.dll, jscript.dll, and vbscript.dll — an unmistakable library-load signature.',
+        'Because redirect.html reflects #target=javascript:... directly inside the Local Computer security zone (the zone where Windows trusts a page like a local file), MSHTML executes the attacker’s obfuscated JScript/VBScript inline inside mmc.exe without ever spawning suspicious child binaries like powershell.exe, cmd.exe, or wscript.exe. Crucially, this forces mmc.exe to load apds.dll alongside mshtml.dll, jscript.dll, and vbscript.dll — an unmistakable library-load signature.',
       diagramAlignment:
         'Follow Step #2 from Node 2 (Signed mmc.exe Host) into Node 3 (apds.dll XSS Prism) where redirect.html triggers jscript.dll.',
       detectionAndEvidence:
@@ -362,7 +363,7 @@ export const stepGuide: RawScenarioStepGuideData = {
       storyAnalogy:
         'Encoded paper strips pouring out of the brass script chute feed a compact clockwork folding press perched inside the desk drawer. With a brisk spin of its brass rollers, the press unfolds the flat strips into a complete running crimson engine suspended inside thin air—leaving zero stray metal shavings on the desktop for janitors to find.',
       simpleExplanation:
-        'Plain JScript inside MSHTML cannot easily invoke low-level Windows memory APIs on its own. To bridge into full native capabilities without writing an executable file to disk, GrimResource embeds a DotNetToJScript payload that instantiates .NET ActiveX objects directly from the reflected script.',
+        'Plain JScript inside MSHTML cannot easily invoke low-level Windows memory APIs on its own. To bridge into full native capabilities without writing an executable file to disk, GrimResource embeds a DotNetToJScript payload (a technique that lets a script load a .NET program straight into memory) that instantiates .NET ActiveX objects directly from the reflected script.',
       howItWorksInPractice:
         'The script decodes a Base64-encoded serialized .NET object stream into a System.IO.MemoryStream and passes it to System.Runtime.Serialization.Formatters.Binary.BinaryFormatter.Deserialize_2. That single call forces mmc.exe to load clr.dll and mscorlib and hydrate the PASTELOADER .NET assembly straight into unbacked private memory (logged as a dynamic zero-path assembly by .NET ETW Event ID 152).',
       diagramAlignment:
@@ -377,7 +378,7 @@ export const stepGuide: RawScenarioStepGuideData = {
       storyAnalogy:
         'Knowing the employee will soon close the filing folder, the airborne crimson engine opens a side hatch into a quiet sealed courier booth next door, slides a duplicate twin locker packed with a covert radio beacon inside, and walks out under the courier’s clean uniform—until watchtower inspectors lock onto the impossible prism-and-gears trail left on the switchboard desk.',
       simpleExplanation:
-        'If the user closes the empty MMC window, any code living solely inside mmc.exe would terminate. Therefore, PASTELOADER launches a clean sacrificial Windows COM surrogate process — C:\\Windows\\System32\\dllhost.exe (PID 7320) — and migrates the final Cobalt Strike Beacon payload into it.',
+        'If the user closes the empty MMC window, any code living solely inside mmc.exe would terminate. Therefore, PASTELOADER launches a clean sacrificial Windows COM surrogate process — C:\\Windows\\System32\\dllhost.exe (PID 7320, a normal Windows helper that hosts components for other programs) — and migrates the final Cobalt Strike Beacon payload into it.',
       howItWorksInPractice:
         'Using section-mapping techniques (such as NtCreateSection / NtMapViewOfSection RwSection mapping alongside DirtyCLR/indirect syscalls), PASTELOADER writes the Beacon shellcode into shared memory mapped inside dllhost.exe and resumes execution so Beacon dials synthetic C2 198.51.100.84:443 over TLS 1.3. Defenders defeat GrimResource end-to-end by patching CVE-2024-43572, blocking untrusted .msc execution via WDAC/ASR, and hunting via KQL for mmc.exe loading apds.dll + jscript.dll + clr.dll and opening PROCESS_ALL_ACCESS handles to dllhost.exe.',
       diagramAlignment:

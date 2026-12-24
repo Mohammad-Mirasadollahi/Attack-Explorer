@@ -1,0 +1,870 @@
+{
+  "scenarioId": "ad-kerberoasting",
+  "author": "author-kerb",
+  "inputsHash": "a005ee0c0ca9c639",
+  "kitParts": {
+    "components/three/kit/body.ts": "af21c2b4ea4a8ceb",
+    "components/three/kit/choreography.ts": "561f889571c51bf5",
+    "components/three/kit/parts.ts": "0275fb9652f7636b",
+    "components/three/kit/person.ts": "ff1c1e4d0b246a5d",
+    "components/three/kit/sets/archive.ts": "9bef0951370a5a2f",
+    "components/three/kit/sets/counter-hall.ts": "3ba33f99a6a841e0",
+    "components/three/kit/sets/evidence-lab.ts": "bd3a47f11eeebda7",
+    "components/three/kit/sets/gatehouse.ts": "7d0302bba2a84aa1",
+    "components/three/kit/sets/workshop.ts": "cfae20224b92a2a6",
+    "components/three/kit/stage.ts": "ee7a541b0f51be19",
+    "components/three/kit/tags.ts": "9be1f264e37a3ef8"
+  },
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4769",
+      "passage": "Windows Server 2016 and later OSs will display an updated version of Event 4769 after getting the January 14th, 2025 or later Security Cumulative Update"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4768",
+      "passage": "0x27 (DES, RC4, AES-Sk)"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4624",
+      "passage": "Logon Type moved to \"Logon Information:\" section"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4688",
+      "passage": "Include command line in process creation events"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon",
+      "passage": "The network connection event logs TCP/UDP connections on the machine. It is disabled by default."
+    },
+    {
+      "url": "https://support.microsoft.com/help/5021131",
+      "passage": "domain controllers assume a default value of 0x27 (39)"
+    },
+    {
+      "url": "https://support.microsoft.com/help/5073381",
+      "passage": "Windows updates released on and after April 14, 2026, change the Kerberos Key Distribution Center (KDC) default value for DefaultDomainSupportedEncTypes"
+    },
+    {
+      "url": "https://www.microsoft.com/en-us/security/blog/2024/10/11/microsofts-guidance-to-help-mitigate-kerberoasting/",
+      "passage": "RC4 is more susceptible to the cyberattack because it uses no salt or iterated hash"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/entra/architecture/service-accounts-group-managed",
+      "passage": "password management goes to the Windows OS, which changes the password every 30 days"
+    },
+    {
+      "url": "https://attack.mitre.org/techniques/T1558/003/",
+      "passage": "is used as the private key and is thus vulnerable to offline Brute Force attacks that may expose plaintext credentials"
+    },
+    {
+      "url": "https://attack.mitre.org/techniques/T1110/002/",
+      "passage": "Adversaries may use password cracking to attempt to recover usable credentials, such as plaintext passwords"
+    },
+    {
+      "url": "https://attack.mitre.org/techniques/T1078/002/",
+      "passage": "Adversaries may obtain and abuse credentials of a domain account"
+    },
+    {
+      "url": "https://attack.mitre.org/techniques/T1021/002/",
+      "passage": "Adversaries may use Valid Accounts to interact with a remote network share using Server Message Block (SMB)"
+    },
+    {
+      "url": "https://attack.mitre.org/techniques/T1569/002/",
+      "passage": "Adversaries may abuse the Windows service control manager to execute malicious commands or payloads"
+    },
+    {
+      "url": "https://attack.mitre.org/groups/G0102/",
+      "passage": "Wizard Spider has used Rubeus, MimiKatz Kerberos module, and the Invoke-Kerberoast cmdlet"
+    },
+    {
+      "url": "https://attack.mitre.org/campaigns/C0014/",
+      "passage": "Invoke-Kerberoast module to request encrypted service tickets and bruteforce the passwords of Windows service accounts offline"
+    },
+    {
+      "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa24-190a",
+      "passage": "The actor carried out a Kerberoasting attack in order to obtain valid network credentials from a server"
+    },
+    {
+      "url": "https://github.com/GhostPack/Rubeus/blob/master/Rubeus/lib/Roast.cs",
+      "passage": "(&(samAccountType=805306368)(servicePrincipalName=*)"
+    },
+    {
+      "url": "https://github.com/hashcat/hashcat/blob/master/src/modules/module_13100.c",
+      "passage": "Kerberos 5, etype 23, TGS-REP"
+    },
+    {
+      "url": "https://gist.github.com/Chick3nman/32e662a5bb63bc4f51b847bb422222fd",
+      "passage": "3478.0 MH/s"
+    },
+    {
+      "url": "https://gist.github.com/Chick3nman/32e662a5bb63bc4f51b847bb422222fd",
+      "passage": "2562.9 kH/s"
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc4757",
+      "passage": "K = MD4(UNICODE(password))"
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc3962",
+      "passage": "the value used is 00 00 10 00 (decimal 4,096, indicating 4,096 iterations)"
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc4120",
+      "passage": "EncryptedData ::= SEQUENCE { etype [0] Int32 -- EncryptionType --, kvno [1] UInt32 OPTIONAL, cipher [2] OCTET STRING"
+    },
+    {
+      "url": "https://adsecurity.org/?p=3513",
+      "passage": "setting the \"AdminCount\" attribute to 1"
+    },
+    {
+      "url": "https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/win_security_susp_rc4_kerberos.yml",
+      "passage": "TicketEncryptionType: '0x17'"
+    },
+    {
+      "url": "https://detection.wiki/service-control-manager/",
+      "passage": "A service was installed in the system"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows-server/security/kerberos/detect-remediate-rc4-kerberos",
+      "passage": "on Windows Server 2022 and earlier, msDS-SupportedEncryptionTypes always shows Data Encryption Standard (DES) and RC4 to ensure compatibility with older domain controllers, regardless of your settings"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winnt/ne-winnt-token_elevation_type",
+      "passage": "TokenElevationTypeDefault Value: 1 The token does not have a linked token."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4769",
+      "passage": "0x1F (DES, RC4, AES128-SHA96, AES256-SHA96)"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows-server/security/kerberos/detect-remediate-rc4-kerberos",
+      "passage": "on Windows Server 2022 and earlier, msDS-SupportedEncryptionTypes always shows Data Encryption Standard (DES) and RC4 to ensure compatibility with older domain controllers, regardless of your settings. Starting with Windows Server 2025, only AES-SHA1 and stronger algorithms are displayed. / Available Keys: RC4 is shown regardless of usage. / 0x1F: DES_CBC_CRC, DES_CBC_MD5, RC4-HMAC, AES128, AES256. An AES-only setting of 0x18 plus DES and RC4 (0x07) gives the 0x1F in the last event 4769."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4769",
+      "passage": "Windows Server 2016 and later OSs will display an updated version of Event 4769 after getting the January 14th, 2025 or later Security Cumulative Update. The sample XML has ServiceSupportedEncryptionTypes \"0x1F (DES, RC4, AES128-SHA96, AES256-SHA96)\", ServiceAvailableKeys \"AES-SHA1, RC4\", SessionKeyEncryptionType 0x12 and TicketOptions 0x40810000."
+    },
+    {
+      "url": "https://devblogs.microsoft.com/oldnewthing/20241003-00/?p=110336",
+      "passage": "Non-administrative users cannot split their token (there being no administrator privileges to split out), and administrative users cannot split their tokens if UAC is disabled."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winnt/ne-winnt-token_elevation_type",
+      "passage": "TokenElevationTypeDefault, value 1: The token does not have a linked token. This supports the new text for %%1936 (type 1)."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4688",
+      "passage": "%%1936: Type 1 is a full token with no privileges removed or groups disabled. / You must enable \"Include command line in process creation events\" group policy to include command line."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/GhostPack/Rubeus/master/Rubeus/lib/Roast.cs",
+      "passage": "\"if no user specified, filter out the krbtgt account and disabled accounts\"; filter \"(&(samAccountType=805306368)(servicePrincipalName=*){0}{1})\"; \"byte[] requestBytes = ticket.GetRequest();\"; output \"$krb5tgs${0}$*{1}${2}${3}*${4}${5}\""
+    },
+    {
+      "url": "https://support.microsoft.com/help/5021131",
+      "passage": "If the account does not have msds-SupportedEncryptionTypes set, or it is set to 0, domain controllers assume a default value of 0x27 (39). The default value 0x27 (DES, RC4, AES Session Keys) was chosen as the minimum change necessary."
+    },
+    {
+      "url": "https://support.microsoft.com/help/5073381",
+      "passage": "April 14, 2026 - Enforcement Phase with manual rollback: This phase changes the default value for DefaultDomainSupportedEncTypes to AES-SHA1 only: 0x18. If you need to leverage RC4 after April 2026, we recommend to explicitly enable RC4 within the msds-SupportedEncryptionTypes bitmask."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4768",
+      "passage": "Sample XML: AccountSupportedEncryptionTypes \"0x27 (DES, RC4, AES-Sk)\", PreAuthEncryptionType 0x12, TicketOptions 0x40810010, PreAuthType 2"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4624",
+      "passage": "Sample XML with the same field names: LogonType, LogonProcessName, AuthenticationPackageName, WorkstationName, KeyLength, IpAddress, ElevatedToken %%1842"
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc4757.txt",
+      "passage": "K = MD4(UNICODE(password)). The key used for RC4-HMAC is the same as the existing Windows NT key (NT Password Hash)."
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc3962.txt",
+      "passage": "tkey = random2key(PBKDF2(passphrase, salt, iter_count, keylength)); 00 00 10 00 (decimal 4,096, indicating 4,096 iterations)"
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc4120.txt",
+      "passage": "EncryptedData ::= SEQUENCE { etype [0] Int32, kvno [1] UInt32 OPTIONAL, cipher [2] OCTET STRING }. / Kerberos does not, by itself, provide authorization."
+    },
+    {
+      "url": "https://gist.githubusercontent.com/Chick3nman/32e662a5bb63bc4f51b847bb422222fd/raw",
+      "passage": "Hash-Mode 13100 (Kerberos 5, etype 23, TGS-REP): Speed.#1: 3478.0 MH/s. Hash-Mode 19700 (Kerberos 5, etype 18, TGS-REP): Speed.#1: 2562.9 kH/s. hashcat (v6.2.6). The ratio is 1,357, and 401 s x 1,357 is about 6.3 days."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/hashcat/hashcat/master/src/modules/module_13100.c",
+      "passage": "format 1: $krb5tgs$23$*user$realm$spn*$checksum$edata2 (Rubeus/Impacket)"
+    },
+    {
+      "url": "https://www.microsoft.com/en-us/security/blog/2024/10/11/microsofts-guidance-to-help-mitigate-kerberoasting/",
+      "passage": "RC4 is more susceptible to the cyberattack because it uses no salt or iterated hash. A weak password can still be brute forced even if AES is used for encryption. AD machine account credentials are long and randomly generated."
+    },
+    {
+      "url": "https://adsecurity.org/?p=3513",
+      "passage": "we need to create a user account in AD and give it a fake service principal name (SPN). It has to be fake so we know that when it's requested, this request is not valid and therefore is malicious."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/SigmaHQ/sigma/master/rules/windows/builtin/security/win_security_susp_rc4_kerberos.yml",
+      "passage": "id 496a0e47-0a33-4dca-b009-9e6ca3591f39; EventID: 4769, TicketOptions: '0x40810000', TicketEncryptionType: '0x17'; reduction: ServiceName|endswith: '$'"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/SigmaHQ/sigma/master/rules/windows/builtin/system/service_control_manager/win_system_service_install_uncommon.yml",
+      "passage": "Provider_Name: 'Service Control Manager', EventID: 7045, ImagePath|contains: '\\Windows\\Temp\\'"
+    },
+    {
+      "url": "https://www.ultimatewindowssecurity.com/securitylog/encyclopedia/event.aspx?eventid=90003",
+      "passage": "Sysmon event 3 fields: Initiated, SourcePort, SourcePortName, DestinationIsIpv6, DestinationIp, DestinationHostname, DestinationPort, DestinationPortName"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/event1644reader-analyze-ldap-query-performance",
+      "passage": "Set the value of the following Field Engineering registry entry to 5 ... event ID 1644 can be filtered to record LDAP searches"
+    },
+    {
+      "url": "https://attack.mitre.org/techniques/T1558/003/",
+      "passage": "Ensure strong password length (ideally 25+ characters) and complexity for service accounts. Wizard Spider has used Rubeus, MimiKatz Kerberos module, and the Invoke-Kerberoast cmdlet."
+    },
+    {
+      "url": "https://attack.mitre.org/campaigns/C0014/",
+      "passage": "threat actors used PowerSploit's Invoke-Kerberoast module to request encrypted service tickets and bruteforce the passwords of Windows service accounts offline"
+    },
+    {
+      "url": "https://attack.mitre.org/campaigns/C0024/",
+      "passage": "During the SolarWinds Compromise, APT29 obtained Ticket Granting Service (TGS) tickets for Active Directory Service Principle Names to crack offline."
+    },
+    {
+      "url": "https://attack.mitre.org/campaigns/C0049/",
+      "passage": "Leviathan used Kerberoasting techniques during Leviathan Australian Intrusions."
+    },
+    {
+      "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa24-190a",
+      "passage": "The actor carried out a Kerberoasting attack in order to obtain valid network credentials from a server [T1558.003]. Release Date July 08, 2024."
+    }
+  ],
+  "rounds": [
+    {
+      "round": 1,
+      "design": 1,
+      "kind": "full",
+      "checks": {
+        "A1": "pass",
+        "A2": "pass",
+        "A3": "pass",
+        "A4": "pass",
+        "A5": "pass",
+        "A6": "pass",
+        "B1": "pass",
+        "B2": "fail",
+        "B3": "pass",
+        "B4": "pass",
+        "B5": "fail",
+        "B6": "pass",
+        "B7": "fail",
+        "B8": "pass",
+        "B9": "pass",
+        "B10": "pass",
+        "B11": "fail",
+        "B12": "pass",
+        "B13": "fail",
+        "C1": "not-run",
+        "C2": "not-run",
+        "C3": "not-run",
+        "C4": "not-run",
+        "C5": "not-run",
+        "D1": "not-run",
+        "D2": "not-run",
+        "D3": "not-run",
+        "D4": "not-run",
+        "D5": "not-run"
+      },
+      "reviewers": {},
+      "minutes": 1.1
+    },
+    {
+      "round": 2,
+      "design": 1,
+      "kind": "full",
+      "checks": {
+        "A1": "pass",
+        "A2": "pass",
+        "A3": "pass",
+        "A4": "pass",
+        "A5": "pass",
+        "A6": "pass",
+        "B1": "pass",
+        "B2": "pass",
+        "B3": "pass",
+        "B4": "pass",
+        "B5": "pass",
+        "B6": "pass",
+        "B7": "pass",
+        "B8": "pass",
+        "B9": "pass",
+        "B10": "pass",
+        "B11": "pass",
+        "B12": "pass",
+        "B13": "pass",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass",
+        "C5": "pass",
+        "D1": "pass",
+        "D2": "pass",
+        "D3": "pass",
+        "D4": "fail",
+        "D5": "fail"
+      },
+      "reviewers": {
+        "C": "fact-reviewer-b02-kerb",
+        "D": "blind-reviewer-b02"
+      },
+      "minutes": 1.1,
+      "blindReviewer": "blind-reviewer-b02",
+      "blindAnswer": "Someone with an ordinary, valid badge looks up services in a directory and asks the central issuing desk for an item that is locked with one service's own lock, which he receives as a normal request. He then tries many keys on it in private until the weak one fits and uses that key to enter as the service, which stands for offline cracking of a service account's password from an issued ticket (Kerberoasting); a long key would have prevented it.",
+      "realismScores": {
+        "shape": 3,
+        "proportion": 3,
+        "light": 3,
+        "place": 2,
+        "movement": 3
+      }
+    }
+  ],
+  "defects": [
+    {
+      "id": "D-001",
+      "check": "B2",
+      "severity": "S2",
+      "atSeconds": 13.65,
+      "camera": "DIRECTOR",
+      "observed": "the subject (locked box, key) fills 6% of the frame",
+      "expected": "15% to 85%.",
+      "section": "briefing",
+      "surface": "3d",
+      "state": "FIXED",
+      "foundInRound": 1,
+      "foundBy": "qc-tool",
+      "seenAgainInRound": 1,
+      "cause": "scene",
+      "repair": "The visitor who tries the keys is now marked as subject together with box and key.",
+      "closedInRound": 2
+    },
+    {
+      "id": "D-002",
+      "check": "B7",
+      "severity": "S2",
+      "atSeconds": 17.83155,
+      "observed": "key moves but its declared cause touches or drives it for only 14% of the movement",
+      "expected": "A hand, motor, falling weight or touching part causes it.",
+      "section": "briefing",
+      "surface": "3d",
+      "state": "FIXED",
+      "foundInRound": 1,
+      "foundBy": "qc-tool",
+      "cause": "scene",
+      "repair": "The hand holds the bow of the key at its rim, so the hand moves while it turns the key.",
+      "closedInRound": 2
+    },
+    {
+      "id": "D-003",
+      "check": "B5",
+      "severity": "S2",
+      "atSeconds": 6.9993,
+      "observed": "visitor left palm goes 0.05 m into desk body",
+      "expected": "Solid things do not pass through each other.",
+      "section": "briefing",
+      "surface": "3d",
+      "state": "FIXED",
+      "foundInRound": 1,
+      "foundBy": "qc-tool",
+      "cause": "scene",
+      "repair": "The desk body is narrower and stands back under the top, so hands no longer pass through it.",
+      "closedInRound": 2
+    },
+    {
+      "id": "D-004",
+      "check": "B5",
+      "severity": "S2",
+      "atSeconds": 6.9993,
+      "observed": "visitor right palm goes 0.05 m into desk body",
+      "expected": "Solid things do not pass through each other.",
+      "section": "briefing",
+      "surface": "3d",
+      "state": "FIXED",
+      "foundInRound": 1,
+      "foundBy": "qc-tool",
+      "cause": "scene",
+      "repair": "The desk body is narrower and stands back under the top, so hands no longer pass through it.",
+      "closedInRound": 2
+    },
+    {
+      "id": "D-005",
+      "check": "B2",
+      "severity": "S2",
+      "atSeconds": 8,
+      "camera": "DIRECTOR",
+      "observed": "the subject (card with a service sign) fills 1% of the frame",
+      "expected": "15% to 85%.",
+      "section": "step-1",
+      "surface": "3d",
+      "state": "FIXED",
+      "foundInRound": 1,
+      "foundBy": "qc-tool",
+      "seenAgainInRound": 1,
+      "cause": "camera",
+      "repair": "Phase camera pulled closer to the table, and the searching visitor is marked as subject with the card.",
+      "closedInRound": 2
+    },
+    {
+      "id": "D-006",
+      "check": "B2",
+      "severity": "S2",
+      "atSeconds": 12.5,
+      "camera": "VIEW_C",
+      "observed": "the subject (card with a service sign, card with a service sign) fills 4% of the frame",
+      "expected": "15% to 85%.",
+      "section": "step-1",
+      "surface": "3d",
+      "state": "FIXED",
+      "foundInRound": 1,
+      "foundBy": "qc-tool",
+      "cause": "camera",
+      "repair": "Phase camera pulled closer to the table, and the searching visitor is marked as subject with the cards.",
+      "closedInRound": 2
+    },
+    {
+      "id": "D-007",
+      "check": "B13",
+      "severity": "S1",
+      "observed": "the 3d did not run: Error: locator.click: Target page, context or browser has been closed\nCall log:\n  - waiting for locator('[data-testid^=\"section-3d-cutaway-btn\"]').first()\n    - locator resolved to <button type=\"butto",
+      "expected": "It runs.",
+      "section": "step-2",
+      "surface": "3d",
+      "state": "FIXED",
+      "foundInRound": 1,
+      "foundBy": "qc-tool",
+      "cause": "process",
+      "repair": "The author stopped the round by mistake while it ran, which closed the browser. Nothing in the scenario caused it; the next round runs to the end.",
+      "closedInRound": 2
+    },
+    {
+      "id": "D-008",
+      "check": "B11",
+      "severity": "S2",
+      "atSeconds": 19.1,
+      "observed": "\"session key\" and \"key of svc_sql_prod (RC4)\" overlap by 52%",
+      "expected": "Texts do not cover each other.",
+      "section": "step-2",
+      "surface": "clip",
+      "state": "FIXED",
+      "foundInRound": 1,
+      "foundBy": "qc-tool",
+      "cause": "content",
+      "repair": "The plain ticket text fades out when the encrypted cover closes over it.",
+      "closedInRound": 2
+    },
+    {
+      "id": "D-009",
+      "check": "B13",
+      "severity": "S1",
+      "observed": "the board did not run: Error: mouse.move: Target page, context or browser has been closed",
+      "expected": "It runs.",
+      "section": "step-2",
+      "surface": "board",
+      "state": "FIXED",
+      "foundInRound": 1,
+      "foundBy": "qc-tool",
+      "cause": "process",
+      "repair": "The author stopped the round by mistake while it ran, which closed the browser. Nothing in the scenario caused it; the next round runs to the end.",
+      "closedInRound": 2
+    },
+    {
+      "id": "D-010",
+      "check": "B13",
+      "severity": "S1",
+      "observed": "the 3d did not run: Error: locator.click: Target page, context or browser has been closed\nCall log:\n  - waiting for locator('[data-testid^=\"section-3d-cutaway-btn\"]').first()\n    - locator resolved to <button type=\"butto",
+      "expected": "It runs.",
+      "section": "step-3",
+      "surface": "3d",
+      "state": "FIXED",
+      "foundInRound": 1,
+      "foundBy": "qc-tool",
+      "cause": "process",
+      "repair": "The author stopped the round by mistake while it ran, which closed the browser. Nothing in the scenario caused it; the next round runs to the end.",
+      "closedInRound": 2
+    },
+    {
+      "id": "D-011",
+      "check": "B13",
+      "severity": "S1",
+      "observed": "the clip did not run: Error: browser.newPage: Protocol error (Target.createBrowserContext): Failed to create browser context.",
+      "expected": "It runs.",
+      "section": "step-3",
+      "surface": "clip",
+      "state": "FIXED",
+      "foundInRound": 1,
+      "foundBy": "qc-tool",
+      "cause": "process",
+      "repair": "The author stopped the round by mistake while it ran, which closed the browser. Nothing in the scenario caused it; the next round runs to the end.",
+      "closedInRound": 2
+    },
+    {
+      "id": "D-012",
+      "check": "B13",
+      "severity": "S1",
+      "observed": "the board did not run: Error: browser.newPage: Protocol error (Target.createBrowserContext): Failed to create browser context.",
+      "expected": "It runs.",
+      "section": "step-3",
+      "surface": "board",
+      "state": "FIXED",
+      "foundInRound": 1,
+      "foundBy": "qc-tool",
+      "cause": "process",
+      "repair": "The author stopped the round by mistake while it ran, which closed the browser. Nothing in the scenario caused it; the next round runs to the end.",
+      "closedInRound": 2
+    },
+    {
+      "id": "D-013",
+      "check": "B13",
+      "severity": "S1",
+      "observed": "the 3d did not run: Error: browser.newPage: Protocol error (Target.createBrowserContext): Failed to create browser context.",
+      "expected": "It runs.",
+      "section": "step-4",
+      "surface": "3d",
+      "state": "FIXED",
+      "foundInRound": 1,
+      "foundBy": "qc-tool",
+      "cause": "process",
+      "repair": "The author stopped the round by mistake while it ran, which closed the browser. Nothing in the scenario caused it; the next round runs to the end.",
+      "closedInRound": 2
+    },
+    {
+      "id": "D-014",
+      "check": "B13",
+      "severity": "S1",
+      "observed": "the clip did not run: Error: browser.newPage: Target page, context or browser has been closed",
+      "expected": "It runs.",
+      "section": "step-4",
+      "surface": "clip",
+      "state": "FIXED",
+      "foundInRound": 1,
+      "foundBy": "qc-tool",
+      "cause": "process",
+      "repair": "The author stopped the round by mistake while it ran, which closed the browser. Nothing in the scenario caused it; the next round runs to the end.",
+      "closedInRound": 2
+    },
+    {
+      "id": "D-015",
+      "check": "B13",
+      "severity": "S1",
+      "observed": "the board did not run: Error: browser.newPage: Target page, context or browser has been closed",
+      "expected": "It runs.",
+      "section": "step-4",
+      "surface": "board",
+      "state": "FIXED",
+      "foundInRound": 1,
+      "foundBy": "qc-tool",
+      "cause": "process",
+      "repair": "The author stopped the round by mistake while it ran, which closed the browser. Nothing in the scenario caused it; the next round runs to the end.",
+      "closedInRound": 2
+    },
+    {
+      "id": "D-016",
+      "check": "B13",
+      "severity": "S1",
+      "observed": "the 3d did not run: Error: browser.newPage: Target page, context or browser has been closed",
+      "expected": "It runs.",
+      "section": "memory-forensics",
+      "surface": "3d",
+      "state": "FIXED",
+      "foundInRound": 1,
+      "foundBy": "qc-tool",
+      "cause": "process",
+      "repair": "The author stopped the round by mistake while it ran, which closed the browser. Nothing in the scenario caused it; the next round runs to the end.",
+      "closedInRound": 2
+    },
+    {
+      "id": "D-017",
+      "check": "B13",
+      "severity": "S1",
+      "observed": "the clip did not run: Error: browser.newPage: Target page, context or browser has been closed",
+      "expected": "It runs.",
+      "section": "memory-forensics",
+      "surface": "clip",
+      "state": "FIXED",
+      "foundInRound": 1,
+      "foundBy": "qc-tool",
+      "cause": "process",
+      "repair": "The author stopped the round by mistake while it ran, which closed the browser. Nothing in the scenario caused it; the next round runs to the end.",
+      "closedInRound": 2
+    },
+    {
+      "id": "D-018",
+      "check": "B13",
+      "severity": "S1",
+      "observed": "the board did not run: Error: browser.newPage: Target page, context or browser has been closed",
+      "expected": "It runs.",
+      "section": "memory-forensics",
+      "surface": "board",
+      "state": "FIXED",
+      "foundInRound": 1,
+      "foundBy": "qc-tool",
+      "cause": "process",
+      "repair": "The author stopped the round by mistake while it ran, which closed the browser. Nothing in the scenario caused it; the next round runs to the end.",
+      "closedInRound": 2
+    },
+    {
+      "id": "D-019",
+      "check": "D4",
+      "severity": "S2",
+      "section": "step-3",
+      "observed": "scene4-1-director, scene4-2-director, scene4-4-director and scene4-5-director: the pile of silver keys on the dark red mat hovers. The shadows lie clearly below and apart from the keys.",
+      "expected": "The keys lie flat on the mat or on each other, with the shadow touching them.",
+      "surface": "3d",
+      "state": "OPEN",
+      "foundInRound": 2,
+      "foundBy": "blind-reviewer-b02"
+    },
+    {
+      "id": "D-020",
+      "check": "D4",
+      "severity": "S2",
+      "section": "step-2",
+      "observed": "scene3-1-director and scene3-2-director: the open orange padlock sticks out sideways from the front of the box with its shackle pointing horizontally into the air. It stays like this in scene3-3-director while the clerk closes the lid.",
+      "expected": "The open padlock hangs down from the hasp by its shackle or lies on the counter.",
+      "surface": "3d",
+      "state": "OPEN",
+      "foundInRound": 2,
+      "foundBy": "blind-reviewer-b02"
+    },
+    {
+      "id": "D-021",
+      "check": "D4",
+      "severity": "S2",
+      "section": "briefing",
+      "observed": "scene1-3-director and scene1-7-view_b: the silver key hangs below a limp, open hand and is not held between the fingers. In scene1-1-director the blue card is likewise stuck under a drooping hand.",
+      "expected": "Thumb and forefinger visibly pinch the key or the card.",
+      "surface": "3d",
+      "state": "OPEN",
+      "foundInRound": 2,
+      "foundBy": "blind-reviewer-b02"
+    },
+    {
+      "id": "D-022",
+      "check": "D4",
+      "severity": "S2",
+      "section": "step-2",
+      "observed": "scene3-2-director and scene3-6-view_a: the blue card sits against the underside of the bent hand while the fingers point down past it, so it is not gripped.",
+      "expected": "The card is held by its edge between thumb and fingers.",
+      "surface": "3d",
+      "state": "OPEN",
+      "foundInRound": 2,
+      "foundBy": "blind-reviewer-b02"
+    },
+    {
+      "id": "D-023",
+      "check": "D4",
+      "severity": "S2",
+      "section": "step-4",
+      "observed": "scene5-1-director and scene5-4-director: the red device hangs under the fingertips without a grip. In scene5-1-director the gold key also points out of the same group of hands without a clear hold.",
+      "expected": "One hand closes around the device or carries it from below, and the other visibly holds the key.",
+      "surface": "3d",
+      "state": "OPEN",
+      "foundInRound": 2,
+      "foundBy": "blind-reviewer-b02"
+    },
+    {
+      "id": "D-024",
+      "check": "D4",
+      "severity": "S2",
+      "section": "step-3",
+      "observed": "scene4-4-director and scene4-8-view_c: while he takes off the padlock, the fingers go into the box lid and the hand overlaps the padlock instead of closing around it.",
+      "expected": "The fingers hold the padlock at its sides and stay above the lid.",
+      "surface": "3d",
+      "state": "OPEN",
+      "foundInRound": 2,
+      "foundBy": "blind-reviewer-b02"
+    },
+    {
+      "id": "D-025",
+      "check": "D4",
+      "severity": "S2",
+      "section": "step-1",
+      "observed": "scene2-1-director to scene2-5-director, also scene2-6-view_a and scene2-7-view_b: a thin dark blue bar begins in the middle of one shelf and runs right across the shelves and uprights near the top edge, with no visible support or purpose.",
+      "expected": "No bar, or a rail that is visibly attached at both ends.",
+      "surface": "3d",
+      "state": "OPEN",
+      "foundInRound": 2,
+      "foundBy": "blind-reviewer-b02"
+    },
+    {
+      "id": "D-026",
+      "check": "D4",
+      "severity": "S2",
+      "section": "memory-forensics",
+      "observed": "scene6-4-director and scene6-5-director: short loose dark and white lines appear on the floor and on the cabinet fronts to the left and right of the table and belong to no object.",
+      "expected": "Clean floor and cabinet fronts without stray lines.",
+      "surface": "3d",
+      "state": "OPEN",
+      "foundInRound": 2,
+      "foundBy": "blind-reviewer-b02"
+    },
+    {
+      "id": "D-027",
+      "check": "D4",
+      "severity": "S3",
+      "section": "memory-forensics",
+      "observed": "scene6-1-director, scene6-2-director and scene6-7-view_b: the microscope tube reaches the underside of the wall cabinet and seems to push into it.",
+      "expected": "The microscope stands free on the counter with a clear gap below the cabinet.",
+      "surface": "3d",
+      "state": "OPEN",
+      "foundInRound": 2,
+      "foundBy": "blind-reviewer-b02"
+    },
+    {
+      "id": "D-028",
+      "check": "D4",
+      "severity": "S3",
+      "section": "memory-forensics",
+      "observed": "scene6-1-director to scene6-5-director: the boxes, the mat and the man leave almost no shadow on the white table, although the wall cabinet throws a strong dark shadow on the wall.",
+      "expected": "Boxes and hands have contact shadows on the table that match the strength of the cabinet shadow.",
+      "surface": "3d",
+      "state": "OPEN",
+      "foundInRound": 2,
+      "foundBy": "blind-reviewer-b02"
+    },
+    {
+      "id": "D-029",
+      "check": "D4",
+      "severity": "S2",
+      "section": "step-3",
+      "observed": "scene4-1-director, scene4-5-director and also scene1-3-director: the keys are about as long as the man's hand and the padlock is about as big as his fist, which looks like toy hardware.",
+      "expected": "Keys about as long as a finger and a padlock that fits in the palm, or a closer camera instead of larger objects.",
+      "surface": "3d",
+      "state": "OPEN",
+      "foundInRound": 2,
+      "foundBy": "blind-reviewer-b02"
+    },
+    {
+      "id": "D-030",
+      "check": "D4",
+      "severity": "S3",
+      "section": "step-3",
+      "observed": "scene4-3-director and scene4-6-view_a: the open end of the wrench on the tool board consists of two loose blocks that do not join the handle, and the pliers hang below their nail without touching it.",
+      "expected": "A wrench in one piece, and tools that hang on their nails.",
+      "surface": "3d",
+      "state": "OPEN",
+      "foundInRound": 2,
+      "foundBy": "blind-reviewer-b02"
+    },
+    {
+      "id": "D-031",
+      "check": "D4",
+      "severity": "S3",
+      "section": "step-3",
+      "observed": "scene4-4-director and scene4-5-director: a rejected key lies across the gap between the blue and the dark red mat, half on each, so it is unclear whether it was rejected.",
+      "expected": "Rejected keys lie completely on the dark red mat.",
+      "surface": "3d",
+      "state": "OPEN",
+      "foundInRound": 2,
+      "foundBy": "blind-reviewer-b02"
+    },
+    {
+      "id": "D-032",
+      "check": "D4",
+      "severity": "S3",
+      "section": "step-3",
+      "observed": "scene4-5-director, and scene3-1-director before it: the box is empty when it is opened, and nobody is seen putting anything into it, so the viewer sees no content that is worth locking.",
+      "expected": "A visible item is placed in the box in scene 3 and is found in it in scene 4.",
+      "surface": "3d",
+      "state": "OPEN",
+      "foundInRound": 2,
+      "foundBy": "blind-reviewer-b02"
+    },
+    {
+      "id": "D-033",
+      "check": "D4",
+      "severity": "S3",
+      "section": "briefing",
+      "observed": "scene1-strip-phase2, last pictures: the man walks away with the box and leaves his blue card in the reader, while in scene3-4-director he takes the card with him.",
+      "expected": "He takes his card back in both scenes.",
+      "surface": "3d",
+      "state": "OPEN",
+      "foundInRound": 2,
+      "foundBy": "blind-reviewer-b02"
+    },
+    {
+      "id": "D-034",
+      "check": "D4",
+      "severity": "S3",
+      "section": "step-1",
+      "observed": "scene2-2-director and scene2-6-view_a: the full card drawer rests on the fingertips of a flat hand at its front edge, and no weight shows in the arms.",
+      "expected": "Both hands hold the drawer from below or at the sides, close to the body.",
+      "surface": "3d",
+      "state": "OPEN",
+      "foundInRound": 2,
+      "foundBy": "blind-reviewer-b02"
+    },
+    {
+      "id": "D-035",
+      "check": "D4",
+      "severity": "S3",
+      "section": "step-4",
+      "observed": "scene5-5-director and the last pictures of scene5-strip-phase3, also scene2-5-director: the man stands stiffly with hanging arms and stares straight into the camera without a reason.",
+      "expected": "He looks at the device or the screen, or turns to leave.",
+      "surface": "3d",
+      "state": "OPEN",
+      "foundInRound": 2,
+      "foundBy": "blind-reviewer-b02"
+    },
+    {
+      "id": "D-036",
+      "check": "D4",
+      "severity": "S3",
+      "section": "memory-forensics",
+      "observed": "scene6-strip-phase3: the hand reaches the long green key and then stays there almost unmoved until the end. The key is not lifted or gripped and is never tried in the green lock.",
+      "expected": "He picks up the green key and opens the green padlock, or clearly shows the key.",
+      "surface": "3d",
+      "state": "OPEN",
+      "foundInRound": 2,
+      "foundBy": "blind-reviewer-b02"
+    },
+    {
+      "id": "D-037",
+      "check": "D4",
+      "severity": "S3",
+      "section": "step-4",
+      "observed": "scene5-strip-phase1 and scene5-strip-phase2: the guard stands with both hands on the desk in the same pose the whole time and only turns his head while a visitor unlocks the door.",
+      "expected": "Small natural movement, for example a nod or a glance at the screen, that shows he accepts the visitor.",
+      "surface": "3d",
+      "state": "OPEN",
+      "foundInRound": 2,
+      "foundBy": "blind-reviewer-b02"
+    },
+    {
+      "id": "D-038",
+      "check": "D4",
+      "severity": "S3",
+      "section": "briefing",
+      "observed": "scene1-1-director, scene1-4-director and scene1-6-view_a: the lower hem of the red sweater ends in a jagged edge where it meets the trousers.",
+      "expected": "A smooth hem that lies over the trousers.",
+      "surface": "3d",
+      "state": "OPEN",
+      "foundInRound": 2,
+      "foundBy": "blind-reviewer-b02"
+    },
+    {
+      "id": "D-039",
+      "check": "D5",
+      "severity": "S2",
+      "section": "package",
+      "surface": "3d",
+      "observed": "compare-reviewer-b02, films unnamed: clearly better than process-hollowing, slightly weaker than the pilot (shape 4, proportion 3, light 4, place 4, movement 3 against 4 in all five), mainly because of loose grips, large keys and the floating pile of keys",
+      "expected": "Not judged weaker than the pilot",
+      "state": "OPEN",
+      "foundInRound": 2,
+      "foundBy": "blind-reviewer-b02"
+    }
+  ]
+}

@@ -4,6 +4,7 @@ import { AUKILL_TELEMETRY } from './telemetry';
 
 export const scenario: AttackScenario = {
   id: 'aukill-edr-killer-procxp152-byovd',
+  affectedHost: { name: 'SRV-APP-09', address: 'SRV-APP-09.corp.local', os: 'Windows Server', kind: 'Target Server' },
   code: 'T1543.003',
   name: 'AuKill EDR Killer — BYOVD Signed PROCEXP152.SYS PPL Bypass & HVCI Containment',
   shortSubtitle: 'Kernel & BYOVD · Signed Process Explorer Driver, IOCTL 0x8335003C/0004 Kill Loop & CodeIntegrity EID 3077',
@@ -13,7 +14,7 @@ export const scenario: AttackScenario = {
   overview:
     'Ransomware affiliates deploy AuKill (aukill.exe PID 5104) to drop an outdated Microsoft-signed Sysinternals Process Explorer driver (PROCEXP152.SYS) into Ring 0, abusing unauthenticated IOCTLs 0x8335003C (ZwOpenProcess) and 0x83350004 (ZwTerminateProcess) to bypass Protected Process Light (PPL) and continuously blind EDR sensors until HVCI and Microsoft Vulnerable Driver Block Rules halt the driver pre-load.',
   specs: [
-    { term: 'MITRE TECHNIQUES', value: 'T1543.003 (Kernel Service) · T1068 (Driver Exploit) · T1562.001 · T1486' },
+    { term: 'MITRE TECHNIQUES', value: 'T1543.003 (Kernel Service) · T1068 (Driver Exploit) · T1685 · T1486' },
     { term: 'VULNERABLE DRIVER', value: 'PROCEXP152.SYS v16.32 (Valid Microsoft Signature · Outdated)' },
     { term: 'KERNEL IOCTLS', value: '0x8335003C (ZwOpenProcess) · 0x83350004 (nt!ZwTerminateProcess)' },
     { term: 'BYPASSED ARMOR', value: 'PsProtectedSignerAntimalware-Light (PPL · MsMpEng.exe PID 2188)' },
@@ -246,7 +247,7 @@ export const scenario: AttackScenario = {
       description:
         'Using handle 0x03A4, aukill.exe loops IOCTL 0x83350004 (nt!ZwTerminateProcess) across Defender, CrowdStrike, SentinelOne, and Sophos processes, causing System Event ID 7031 crash bursts.',
       mitreTacticPhase: 4,
-      mitreTechniqueId: 'T1562.001',
+      mitreTechniqueId: 'T1685',
       mitreTechniqueName: 'Impair Defenses: Disable or Modify Tools',
       activeNodeIds: ['ring0-driver', 'edr-ppl', 'hvci-siem'],
       compromisedNodeIds: ['aukill-loader', 'scm-service', 'ring0-driver', 'edr-ppl'],
@@ -288,7 +289,7 @@ export const stepGuide: RawScenarioStepGuideData = {
     diagramTopologySummary:
       'Six-node kernel BYOVD chain connecting AuKill Loader (PID 5104), Service Control Manager (SCM), Ring 0 PROCEXP152.SYS, PPL-Protected EDR Sensors (MsMpEng.exe), File Vault & Ransom Stage, and HVCI Blocklist & SOC SIEM.',
     documentedAdvisory:
-      'Grounded in Sophos X-Ops AuKill BYOVD Report, Microsoft Vulnerable Driver Blocklist, LOLDrivers, and MITRE ATT&CK T1562.001 / T1543.003.',
+      'Grounded in Sophos X-Ops AuKill BYOVD Report, Microsoft Vulnerable Driver Blocklist, LOLDrivers, and MITRE ATT&CK T1685 / T1543.003.',
   },
   steps: [
     {
@@ -323,7 +324,7 @@ export const stepGuide: RawScenarioStepGuideData = {
     },
     {
       stepNumber: 3,
-      mitreId: 'T1562.001',
+      mitreId: 'T1685',
       plainTitle: 'Continuous Kernel Terminate Loop Blinds Every Security Watchtower',
       storyAnalogy:
         'Holding the unlocked master handle, the intruder cranks the shutoff dial repeatedly in an endless rhythm. One by one, the tall sapphire security watchtowers click dark, and every time an automatic backup generator tries to bring a watchtower back online, the wrench snaps its breaker right back down before a single camera can wake up.',

@@ -89,7 +89,7 @@ ReturnedKernelHandle=0x000003A4 (PROCESS_ALL_ACCESS)`,
     info: 'Continuous IOCTL 0x83350004 (nt!ZwTerminateProcess) loop kills MsMpEng.exe and competing EDR agents, triggering repeated System Event ID 7031 crashes and heartbeat loss',
     sizeOrCode: 'EID 7031 Burst',
     severity: 'CRITICAL',
-    mitreId: 'T1562.001',
+    mitreId: 'T1685',
     explanation:
       'Because termination runs from Ring 0 through a signed driver, user-mode EDR tamper protection cannot intercept the kill; the tight loop defeats SCM auto-restart and blinds the SOC.',
     rawLog: `System EventID=7031 | Computer=SRV-APP-09.corp.local

@@ -4,6 +4,7 @@ import { ARTEX_TELEMETRY } from './telemetry';
 
 export const scenario: AttackScenario = {
   id: 'mmd-072-2026-artex-multi-agent-detection',
+  affectedHost: { name: 'WEB-APP-04', address: '10.30.14.22', os: 'Web and build server', kind: 'Target Server' },
   code: 'T1595.003',
   name: 'MalwareMustDie & GTIG — ARTEX Multi-Agent Intrusion: Behavior-First Detection (MMD-072-2026)',
   shortSubtitle:

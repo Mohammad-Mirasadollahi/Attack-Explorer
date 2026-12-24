@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { filterScenarioCatalog } from '@/lib/scenario-catalog';
+import { useScenarioSearchText } from '@/lib/use-scenario-index';
 import {
   ActiveEnvironmentId,
   DEFAULT_ACTIVE_ENVIRONMENT,
@@ -101,11 +102,12 @@ export function AttackHeader({
     [graphNodes, nodeSearchQuery]
   );
 
+  const searchTexts = useScenarioSearchText(nodeSearchQuery.trim().length > 0);
   const matchedScenarios = useMemo(() => {
     const trimmed = nodeSearchQuery.trim();
     if (!trimmed) return [];
-    return filterScenarioCatalog(trimmed).slice(0, 8);
-  }, [nodeSearchQuery]);
+    return filterScenarioCatalog(trimmed, searchTexts).slice(0, 8);
+  }, [nodeSearchQuery, searchTexts]);
 
   // Close search dropdown when clicking outside
   useEffect(() => {

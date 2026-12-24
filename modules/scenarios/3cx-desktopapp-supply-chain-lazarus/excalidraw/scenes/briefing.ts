@@ -100,7 +100,7 @@ export function threeCxBriefingBoard(): TechnicalBoardDescriptor {
       },
     },
     skeletons: [
-      title(40, 12, 'T1195.002 / T1574.002 / T1102.001  3CXDesktopApp Supply-Chain Chain'),
+      title(40, 12, 'T1195.002 / T1574.001 / T1102.001  3CXDesktopApp Supply-Chain Chain'),
       box({
         id: cicd.id,
         x: cicd.x,

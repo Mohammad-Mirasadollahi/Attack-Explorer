@@ -91,7 +91,7 @@ export function lockbitBriefingBoard(): TechnicalBoardDescriptor {
       'lb0-sticky': {
         kind: 'note',
         title: 'Four High-Confidence Kill-Chain Signals',
-        module: 'MITRE T1569.002 · T1490 · T1486 · T1070.001',
+        module: 'MITRE T1569.002 · T1490 · T1486 · T1685.005',
         fields: [
           { key: 'stage1', type: 'System', value: 'EID 7045 + WinSec 5145' },
           { key: 'stage2', type: 'Sysmon', value: 'EID 1 (vssadmin) + EID 7036' },

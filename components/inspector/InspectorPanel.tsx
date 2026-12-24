@@ -41,7 +41,7 @@ export function InspectorPanel({
   onCloseInspectorPage,
   sidebarOpen = true,
 }: InspectorPanelProps) {
-  const envProfile = getActiveEnvironmentProfile(activeEnvironment);
+  const envProfile = getActiveEnvironmentProfile(activeEnvironment, scenario);
 
   const {
     activeStageIndex,
@@ -113,6 +113,7 @@ export function InspectorPanel({
                 currentStage={currentStage}
                 onClearTelemetrySelection={onClearTelemetrySelection}
                 activeEnvironment={activeEnvironment}
+                scenario={scenario}
                 scopeBadgeText={scopeContext?.scopeBadgeText}
                 effectiveScope={effectiveScope}
               />

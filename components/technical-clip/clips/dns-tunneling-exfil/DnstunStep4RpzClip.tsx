@@ -2,285 +2,101 @@
 
 import { useCallback } from 'react';
 import gsap from 'gsap';
+import { BLOCKED_NAME } from '@/modules/scenarios/dns-tunneling-exfil/samples';
 import { AnimeClipStage, type ClipTimelineApi } from '../../AnimeClipStage';
 import { FilmBackdrop } from '../../FilmBackdrop';
 import { clipPace } from '../../clipPace';
+import { INK, Panel, T } from './parts';
 
-const FONT = 'ui-monospace, monospace';
+/** The same refusal with two orders of work. Only the second one keeps the data inside. */
 
 const BEATS = [
-  {
-    id: 0,
-    tag: '01',
-    title: 'Perimeter firewall rules block direct outbound UDP/TCP 53 from all user workstations',
-    story: 'Harbor customs shuts every private side-dock so every ship must pass through the central signal tower.',
-    technical: 'Egress ACLs permit UDP/53 and DoH/DoT (853) exclusively from authorized internal recursive resolvers.',
-  },
-  {
-    id: 1,
-    tag: '02',
-    title: 'A DNS Response Policy Zone (RPZ) sinkhole intercepts the rogue exfiltration parent domain',
-    story: 'The signal master slides a brass customs gate over the smuggler lighthouse route, returning a dead channel.',
-    technical: 'BIND/Infoblox RPZ rule *.c2-harbor-relay.tld CNAME . rewrites every tunnel query to NXDOMAIN or sinkhole.',
-  },
-  {
-    id: 2,
-    tag: '03',
-    title: 'Real-time Shannon entropy and subdomain-rate analytics quarantine the compromised host',
-    story: 'The moment the alarm gate trips, harbor guards lock the pier and inspect the rogue clerk’s workstation.',
-    technical: 'EDR isolates WORKSTATION-04 (PID 4912 terminated) while preserving RAM and Sysmon EID 22 artifacts.',
-  },
-  {
-    id: 3,
-    tag: '04',
-    title: 'Layered DNS egress control, RPZ sinkholing, and EID 22 monitoring collapse covert exfiltration',
-    story: 'With side-docks sealed and the customs gate active, coded flags can never reach the offshore lighthouse.',
-    technical: 'Combine egress UDP/53 restriction + RPZ sinkhole + Zeek entropy scoring for defense-in-depth containment.',
-  },
+  { id: 0, tag: '01', title: 'Two entries name the domain', story: 'The address goes on the list of refused addresses.', technical: 'CNAME . means NXDOMAIN. One entry is for the domain, one for every name below it.' },
+  { id: 1, tag: '02', title: 'Default: ask first, refuse afterwards', story: 'The messenger carries the card out and only then looks at the list.', technical: 'By default BIND finishes the outside question before it applies the policy. The data in the name still reaches the attacker.' },
+  { id: 2, tag: '03', title: 'Better: refuse first', story: 'Now the list is read at the counter, and the card stays in the house.', technical: 'With qname-wait-recurse no the entry for the name takes effect before any question goes out.' },
+  { id: 3, tag: '04', title: 'No way around the resolver', story: 'The side door is closed as well.', technical: 'FW-EDGE-01 drops port 53 and port 853 from every computer except DNS-INT-01.' },
 ];
-
 const CAMERAS = [
-  { id: 'WIDE', transform: 'scale(1)' },
-  { id: 'EGRESS ACL', transform: 'scale(1.24) translate(102px, -18px)' },
-  { id: 'RPZ GATE', transform: 'scale(1.26) translate(-8px, -18px)' },
-  { id: 'CONTAINED', transform: 'scale(1.24) translate(-96px, -20px)' },
+  { id: 'BOTH ORDERS', transform: 'scale(1)' },
+  { id: 'ENTRIES', transform: 'scale(1.35) translate(10%, 14%)' },
+  { id: 'FIREWALL', transform: 'scale(1.35) translate(-2%, -14%)' },
 ];
 
 export function DnstunStep4RpzClip() {
-  const build = useCallback(({ root, setBeat }: ClipTimelineApi) => {
-    const q = (sel: string) => root.querySelectorAll(sel);
-    const tl = gsap.timeline();
+  const build = useCallback(({ q, setBeat }: ClipTimelineApi) => {
+    const tl = gsap.timeline({ defaults: { ease: 'power2.inOut' } });
+    gsap.set(q('.z1, .z2, .p1, .p2, .p3, .leak, .nx1, .nx2, .stay, .deny'), { autoAlpha: 0 });
+    gsap.set(q('.p1, .p2, .p3'), { x: 0 });
 
-    tl.set(q('.dt4-acl'), { y: -16, opacity: 0.35 });
-    tl.set(q('.dt4-w1, .dt4-w2'), { strokeDasharray: 220, strokeDashoffset: 220 });
-    tl.set(q('.dt4-mid'), { opacity: 0.28 });
-    tl.set(q('.dt4-gate'), { y: -36, opacity: 0 });
-    tl.set(q('.dt4-right'), { opacity: 0.28 });
-    tl.set(q('.dt4-badge'), { scale: 0.9, opacity: 0, transformOrigin: 'center center' });
-    tl.set(q('.dt4-bar'), { opacity: 0.25, y: 12 });
-
-    tl.addLabel('b0').call(() => setBeat(0), [], 'b0');
-    tl.to(q('.dt4-acl'), { y: 0, opacity: 1, duration: clipPace.travel, ease: 'power2.out' }, 'b0');
-    tl.to(q('.dt4-w1'), { strokeDashoffset: 0, duration: clipPace.travel, ease: 'none' }, 'b0');
+    tl.addLabel('beat0', 0).call(() => setBeat(0), [], 'beat0');
+    tl.to(q('.z1'), { autoAlpha: 1, duration: 0.7 }, 'beat0+=0.5');
+    tl.to(q('.z2'), { autoAlpha: 1, duration: 0.7 }, 'beat0+=1.6');
     tl.to({}, { duration: clipPace.hold });
 
-    tl.addLabel('b1').call(() => setBeat(1), [], 'b1');
-    tl.to(q('.dt4-mid'), { opacity: 1, duration: 0.4, ease: 'power2.out' }, 'b1');
-    tl.to(q('.dt4-gate'), { y: 0, opacity: 1, duration: clipPace.teach, ease: 'back.out(1.5)' }, 'b1+=0.14');
+    tl.addLabel('beat1').call(() => setBeat(1), [], 'beat1');
+    tl.to(q('.p1'), { autoAlpha: 1, duration: 0.3 }, 'beat1+=0.2');
+    tl.to(q('.p1'), { x: 330, duration: clipPace.travel }, 'beat1+=0.6');
+    tl.to(q('.p1'), { x: 780, duration: clipPace.teach }, 'beat1+=2');
+    tl.to(q('.leak'), { autoAlpha: 1, duration: 0.5 }, 'beat1+=3.9');
+    tl.to(q('.nx1'), { autoAlpha: 1, duration: 0.5 }, 'beat1+=4.7');
     tl.to({}, { duration: clipPace.hold });
 
-    tl.addLabel('b2').call(() => setBeat(2), [], 'b2');
-    tl.to(q('.dt4-w2'), { strokeDashoffset: 0, duration: 0.72, ease: 'none' }, 'b2');
-    tl.to(q('.dt4-right'), { opacity: 1, duration: 0.4, ease: 'power2.out' }, 'b2+=0.18');
-    tl.to(q('.dt4-badge'), { scale: 1, opacity: 1, stagger: 0.14, duration: clipPace.teach, ease: 'power2.out' }, 'b2+=0.26');
+    tl.addLabel('beat2').call(() => setBeat(2), [], 'beat2');
+    tl.to(q('.p2'), { autoAlpha: 1, duration: 0.3 }, 'beat2+=0.2');
+    tl.to(q('.p2'), { x: 330, duration: clipPace.travel }, 'beat2+=0.6');
+    tl.to(q('.nx2'), { autoAlpha: 1, duration: 0.5 }, 'beat2+=2.1');
+    tl.to(q('.stay'), { autoAlpha: 1, duration: 0.6 }, 'beat2+=2.9');
     tl.to({}, { duration: clipPace.hold });
 
-    tl.addLabel('b3').call(() => setBeat(3), [], 'b3');
-    tl.to(q('.dt4-bar'), { opacity: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'b3');
+    tl.addLabel('beat3').call(() => setBeat(3), [], 'beat3');
+    tl.to(q('.p3'), { autoAlpha: 1, duration: 0.3 }, 'beat3+=0.2');
+    tl.to(q('.p3'), { x: 330, duration: clipPace.travel }, 'beat3+=0.6');
+    tl.to(q('.deny'), { autoAlpha: 1, duration: 0.6 }, 'beat3+=2');
     tl.to({}, { duration: clipPace.end });
     return tl;
   }, []);
 
+  const lane = (y: number, head: string, mid: string, sub: string, color: string) => (
+    <g>
+      <T x={40} y={y - 14} fill={color} fontWeight={700}>{head}</T>
+      <rect x={400} y={y} width={300} height={74} rx={10} fill={INK.panel} stroke={color} strokeWidth={2.4} />
+      <T x={550} y={y - 12} textAnchor="middle" size={16} fill={INK.dim}>{`${mid} · ${sub}`}</T>
+      <line x1={214} y1={y + 37} x2={392} y2={y + 37} stroke={INK.line} strokeWidth={2} strokeDasharray="5 7" />
+      <line x1={708} y1={y + 37} x2={846} y2={y + 37} stroke={INK.line} strokeWidth={2} strokeDasharray="5 7" />
+    </g>
+  );
+  const card = (name: string, y: number) => (
+    <g className={name}>
+      <rect x={74} y={y + 17} width={132} height={40} rx={8} fill="#4c0f1f" stroke={INK.red} strokeWidth={2.2} />
+      <T x={140} y={y + 43} textAnchor="middle" size={16}>{`${BLOCKED_NAME.slice(0, 8)}…`}</T>
+    </g>
+  );
   return (
-    <AnimeClipStage
-      testId="technical-clip-dnstun-step4"
-      stageLabel="STEP #4"
-      mitreId="M1037"
-      beats={BEATS}
-      cameras={CAMERAS}
-      build={build}
-    >
-      <svg
-        viewBox="0 0 1200 640"
-        className="block h-full w-full"
-        role="img"
-        aria-label="DNS RPZ sinkhole enforcement, perimeter UDP/53 egress blocking, and host containment"
-      >
-        <defs>
-          <linearGradient id="dt4-slate" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#1e293b" />
-            <stop offset="100%" stopColor="#09111f" />
-          </linearGradient>
-          <linearGradient id="dt4-emerald" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#15803d" />
-            <stop offset="100%" stopColor="#14532d" />
-          </linearGradient>
-          <linearGradient id="dt4-sky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#0369a1" />
-            <stop offset="100%" stopColor="#0c4a6e" />
-          </linearGradient>
-        </defs>
-
+    <AnimeClipStage testId="technical-clip-dnstun-step4" stageLabel="STEP #4" mitreId="T1071.004" beats={BEATS} cameras={CAMERAS} build={build}>
+      <svg viewBox="0 0 1200 640" className="block h-full w-full" role="img" aria-label="A policy zone that is applied after the outside question leaks data, applied before it the data stays inside">
         <FilmBackdrop prefix="dt4" />
+        <Panel x={40} y={24} w={700} h={112} title="zone rpz.corp.example" stroke={INK.amber}>
+          <g className="z1"><T x={56} y={88}>cdn-status.example    CNAME  .</T></g>
+          <g className="z2"><T x={56} y={116}>*.cdn-status.example  CNAME  .</T></g>
+        </Panel>
+        <T x={770} y={84} fill={INK.dim}>CNAME . = this name does</T>
+        <T x={770} y={110} fill={INK.dim}>not exist (NXDOMAIN)</T>
+        <rect x={860} y={160} width={300} height={430} rx={12} fill="#2b0d16" stroke={INK.line} strokeWidth={2} />
+        <T x={1010} y={192} textAnchor="middle" size={16} fill={INK.dim}>internet · 198.51.100.77</T>
 
-        <text x="28" y="30" fill="#94a3b8" fontSize="12" fontFamily={FONT} letterSpacing="0.12em">
-          CONTAINMENT &amp; HARDENING · DNS RPZ SINKHOLE &amp; EGRESS FILTERING
-        </text>
-        <text x="1172" y="30" textAnchor="end" fill="#64748b" fontSize="12" fontFamily={FONT}>
-          MITRE M1037 · NETWORK FILTERING
-        </text>
-
-        {/* Left Bay: Perimeter Egress ACL */}
-        <rect x="38" y="96" width="292" height="378" rx="16" fill="url(#dt4-slate)" stroke="#38bdf8" strokeWidth="2.4" />
-        <rect x="54" y="110" width="260" height="34" rx="6" fill="url(#dt4-sky)" stroke="#7dd3fc" strokeWidth="1.2" />
-        <text x="184" y="132" textAnchor="middle" fill="#e0f2fe" fontSize="12" fontWeight="700" fontFamily={FONT}>
-          PERIMETER FIREWALL ACL
-        </text>
-
-        <g transform="translate(58, 168)">
-          <g className="dt4-acl">
-            <rect x="0" y="0" width="252" height="142" rx="10" fill="#081421" stroke="#38bdf8" strokeWidth="2" />
-            <text x="126" y="28" textAnchor="middle" fill="#86efac" fontSize="11" fontWeight="700" fontFamily={FONT}>
-              ALLOW: 10.10.0.53 → ANY:53
-            </text>
-            <text x="126" y="56" textAnchor="middle" fill="#fda4af" fontSize="11" fontWeight="700" fontFamily={FONT}>
-              DENY: LAN_USERS → ANY:53
-            </text>
-            <text x="126" y="84" textAnchor="middle" fill="#fda4af" fontSize="10.5" fontWeight="700" fontFamily={FONT}>
-              DENY: LAN_USERS → ANY:853 (DoT)
-            </text>
-            <text x="126" y="112" textAnchor="middle" fill="#fde68a" fontSize="10" fontFamily={FONT}>
-              Block public DoH endpoints at proxy
-            </text>
-          </g>
-        </g>
-
-        <rect x="58" y="330" width="252" height="122" rx="10" fill="#0f172a" stroke="#475569" strokeWidth="1.6" />
-        <text x="184" y="358" textAnchor="middle" fill="#7dd3fc" fontSize="10.8" fontWeight="700" fontFamily={FONT}>
-          NO BYPASS PATHS LEFT
-        </text>
-        <text x="184" y="384" textAnchor="middle" fill="#cbd5e1" fontSize="10" fontFamily={FONT}>
-          Implants cannot dial 8.8.8.8 directly
-        </text>
-        <text x="184" y="408" textAnchor="middle" fill="#cbd5e1" fontSize="10" fontFamily={FONT}>
-          100% of queries hit monitored RPZ
-        </text>
-        <text x="184" y="432" textAnchor="middle" fill="#86efac" fontSize="10" fontFamily={FONT}>
-          Full visibility in Zeek &amp; SIEM
-        </text>
-
-        {/* Connector 1 */}
-        <line x1="332" y1="228" x2="396" y2="228" stroke="#334155" strokeWidth="10" strokeLinecap="round" />
-        <line className="dt4-w1" x1="334" y1="228" x2="394" y2="228" stroke="#22c55e" strokeWidth="4.5" strokeDasharray="10 6" />
-
-        {/* Center Bay: DNS RPZ Sinkhole Gate */}
-        <g transform="translate(398, 96)">
-          <g className="dt4-mid">
-            <rect x="0" y="0" width="388" height="378" rx="16" fill="url(#dt4-slate)" stroke="#22c55e" strokeWidth="2.4" />
-            <rect x="16" y="14" width="356" height="34" rx="6" fill="url(#dt4-emerald)" stroke="#86efac" strokeWidth="1.2" />
-            <text x="194" y="36" textAnchor="middle" fill="#dcfce7" fontSize="12" fontWeight="700" fontFamily={FONT}>
-              DNS RPZ SINKHOLE · POLICY ZONE
-            </text>
-
-            <g transform="translate(22, 68)">
-              <g className="dt4-gate">
-                <rect x="0" y="0" width="344" height="190" rx="10" fill="#052e16" stroke="#22c55e" strokeWidth="2.4" />
-                <text x="172" y="30" textAnchor="middle" fill="#86efac" fontSize="12" fontWeight="800" fontFamily={FONT}>
-                  RPZ RULE MATCHED → DROP
-                </text>
-                <rect x="16" y="46" width="312" height="62" rx="6" fill="#09111f" stroke="#4ade80" strokeWidth="1.4" />
-                <text x="172" y="72" textAnchor="middle" fill="#fde68a" fontSize="10.8" fontWeight="700" fontFamily={FONT}>
-                  *.c2-harbor-relay.tld  CNAME  .
-                </text>
-                <text x="172" y="94" textAnchor="middle" fill="#86efac" fontSize="10.2" fontFamily={FONT}>
-                  Action: NXDOMAIN / Sinkhole 10.10.99.99
-                </text>
-                <text x="172" y="136" textAnchor="middle" fill="#f8fafc" fontSize="10.5" fontFamily={FONT}>
-                  Upstream forwarding immediately severed
-                </text>
-                <text x="172" y="162" textAnchor="middle" fill="#bbf7d0" fontSize="10" fontFamily={FONT}>
-                  Zero bytes reach 198.51.100.77
-                </text>
-              </g>
-            </g>
-
-            <rect x="22" y="278" width="344" height="82" rx="8" fill="#1e293b" stroke="#64748b" />
-            <text x="194" y="306" textAnchor="middle" fill="#fde68a" fontSize="10.8" fontWeight="700" fontFamily={FONT}>
-              AUTOMATED ENTROPY GUARDRAIL
-            </text>
-            <text x="194" y="330" textAnchor="middle" fill="#cbd5e1" fontSize="10" fontFamily={FONT}>
-              Rate-limits newly registered domains (&lt; 30 days)
-            </text>
-            <text x="194" y="348" textAnchor="middle" fill="#cbd5e1" fontSize="10" fontFamily={FONT}>
-              Triggers instant SOAR containment ticket
-            </text>
-          </g>
-        </g>
-
-        {/* Connector 2 */}
-        <line x1="788" y1="228" x2="852" y2="228" stroke="#334155" strokeWidth="10" strokeLinecap="round" />
-        <line className="dt4-w2" x1="790" y1="228" x2="850" y2="228" stroke="#22c55e" strokeWidth="4.5" strokeDasharray="10 6" />
-
-        {/* Right Bay: Endpoint Containment & Evidence Preservation */}
-        <g transform="translate(854, 96)">
-          <g className="dt4-right">
-            <rect x="0" y="0" width="308" height="378" rx="16" fill="url(#dt4-slate)" stroke="#22c55e" strokeWidth="2.4" />
-            <rect x="16" y="14" width="276" height="34" rx="6" fill="url(#dt4-emerald)" stroke="#86efac" strokeWidth="1.2" />
-            <text x="154" y="36" textAnchor="middle" fill="#dcfce7" fontSize="12" fontWeight="700" fontFamily={FONT}>
-              ENDPOINT CONTAINMENT
-            </text>
-
-            <g transform="translate(20, 70)">
-              <g className="dt4-badge">
-                <rect x="0" y="0" width="268" height="82" rx="8" fill="#052e16" stroke="#22c55e" strokeWidth="1.8" />
-                <text x="134" y="28" textAnchor="middle" fill="#86efac" fontSize="11" fontWeight="700" fontFamily={FONT}>
-                  HOST ISOLATED · WORKSTATION-04
-                </text>
-                <text x="134" y="50" textAnchor="middle" fill="#f8fafc" fontSize="10" fontFamily={FONT}>
-                  PID 4912 terminated; C2 loop broken
-                </text>
-                <text x="134" y="68" textAnchor="middle" fill="#fde68a" fontSize="9.8" fontFamily={FONT}>
-                  Volatile memory &amp; PCAP preserved
-                </text>
-              </g>
-            </g>
-
-            <g transform="translate(20, 170)">
-              <g className="dt4-badge">
-                <rect x="0" y="0" width="268" height="82" rx="8" fill="#081421" stroke="#38bdf8" strokeWidth="1.8" />
-                <text x="134" y="28" textAnchor="middle" fill="#7dd3fc" fontSize="11" fontWeight="700" fontFamily={FONT}>
-                  FORENSIC SCOPE CONFIRMED
-                </text>
-                <text x="134" y="50" textAnchor="middle" fill="#f8fafc" fontSize="10" fontFamily={FONT}>
-                  Exact exfil byte count from DNS logs
-                </text>
-                <text x="134" y="68" textAnchor="middle" fill="#cbd5e1" fontSize="9.8" fontFamily={FONT}>
-                  Credentials rotated for svc_backup
-                </text>
-              </g>
-            </g>
-
-            <rect x="20" y="272" width="268" height="86" rx="10" fill="#1e293b" stroke="#818cf8" strokeWidth="1.6" />
-            <text x="154" y="300" textAnchor="middle" fill="#c7d2fe" fontSize="11" fontWeight="700" fontFamily={FONT}>
-              ZERO RE-INFECTION VERIFIED
-            </text>
-            <text x="154" y="324" textAnchor="middle" fill="#86efac" fontSize="10.2" fontFamily={FONT}>
-              RPZ sinkhole stays active enterprise-wide
-            </text>
-            <text x="154" y="344" textAnchor="middle" fill="#cbd5e1" fontSize="9.8" fontFamily={FONT}>
-              0 residual hits over 24h watch window
-            </text>
-          </g>
-        </g>
-
-        {/* Bottom Hardening Bar */}
-        <g transform="translate(88, 506)">
-          <g className="dt4-bar">
-            <rect x="0" y="0" width="1024" height="90" rx="12" fill="#052e16" stroke="#22c55e" strokeWidth="2.4" />
-            <rect x="18" y="18" width="158" height="54" rx="8" fill="#14532d" stroke="#86efac" strokeWidth="1.6" />
-            <text x="97" y="42" textAnchor="middle" fill="#dcfce7" fontSize="12" fontWeight="700" fontFamily={FONT}>
-              RPZ CONTAINED
-            </text>
-            <text x="97" y="60" textAnchor="middle" fill="#fde68a" fontSize="10" fontFamily={FONT}>
-              MITRE M1037
-            </text>
-            <text x="198" y="40" fill="#dcfce7" fontSize="13.5" fontWeight="700" fontFamily={FONT}>
-              HARDENING STANDARD: Force all DNS through RPZ-protected resolvers and block direct UDP/53 + DoT
-            </text>
-            <text x="198" y="66" fill="#fde68a" fontSize="11.5" fontFamily={FONT}>
-              Centralized recursive DNS with RPZ sinkholing stops covert exfiltration before data crosses the border
-            </text>
-          </g>
+        {lane(214, 'default', 'DNS-INT-01', 'asks first', INK.red)}
+        {lane(364, 'qname-wait-recurse no', 'DNS-INT-01', 'rule first', INK.green)}
+        {lane(514, 'direct question', 'FW-EDGE-01', 'port 53, 853', INK.sky)}
+        {card('p1', 214)}
+        {card('p2', 364)}
+        {card('p3', 514)}
+        <g className="leak"><T x={1010} y={306} textAnchor="middle" fill={INK.red} fontWeight={700}>data has left</T></g>
+        <g className="nx1"><T x={40} y={312} size={16} fill={INK.dim}>NXDOMAIN comes too late</T></g>
+        <g className="nx2"><T x={40} y={462} size={16} fill={INK.green}>NXDOMAIN at once</T></g>
+        <g className="stay"><T x={1010} y={407} textAnchor="middle" fill={INK.green} fontWeight={700}>nothing arrives</T></g>
+        <g className="deny">
+          <T x={40} y={612} size={16} fill={INK.sky}>DNS-DENY SRC=10.10.44.14 DST=198.51.100.77 PROTO=UDP DPT=53</T>
+          <T x={1010} y={557} textAnchor="middle" fill={INK.green} fontWeight={700}>nothing arrives</T>
         </g>
       </svg>
     </AnimeClipStage>

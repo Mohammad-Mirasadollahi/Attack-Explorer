@@ -2,184 +2,98 @@
 
 import { useCallback } from 'react';
 import gsap from 'gsap';
-import {
-  AnimeClipStage,
-  type ClipBeat,
-  type ClipCamera,
-  type ClipTimelineApi,
-} from '../../AnimeClipStage';
+import { AnimeClipStage, type ClipTimelineApi } from '../../AnimeClipStage';
 import { FilmBackdrop } from '../../FilmBackdrop';
 import { clipPace } from '../../clipPace';
+import { INK, Panel, T } from './parts';
 
-const BEATS: ClipBeat[] = [
-  {
-    id: 0,
-    tag: '01',
-    title: 'Inspect the exposed LSASS security descriptor memory plate',
-    story: 'On the left, live controller memory still holds a rogue permission entry allowing a regular service account to act like a peer vault.',
-    technical: 'lsass.exe (ntdsai.dll) RAM holds non-DC ACE for svc_helpdesk_adm granting 1131f6aa & 1131f6ad.',
-  },
-  {
-    id: 1,
-    tag: '02',
-    title: 'Sweep the precision optical audit caliper across both memory states',
-    story: 'An overhead brass caliper glides across the divider, contrasting the exposed descriptor against the hardened baseline.',
-    technical: 'Memory diff compares AccessCheck() evaluation on IDL_DRSGetNCChanges (Opnum 3) before vs. after remediation.',
-  },
-  {
-    id: 2,
-    tag: '03',
-    title: 'Confirm DC-only hardened ACL plate rejecting non-controller peers',
-    story: 'On the right, only verified Domain Controllers hold replication badges and any side-street request is rejected immediately.',
-    technical: 'Hardened nTSecurityDescriptor restricts replication strictly to S-1-5-9; rogue callers receive STATUS_ACCESS_DENIED.',
-  },
+/** A search window runs over three rows of memory. Two rows contain the interface UUID, the third one contains readable text. */
+
+const UUID = '35 42 51 E3 06 4B D1 11 AB 04 00 C0 4F C2 DC D2'.split(' ');
+const TEXT = '48 00 61 00 73 00 68 00 20 00 4E 00 54 00 4C 00'.split(' ');
+
+const BEATS = [
+  { id: 0, tag: '01', title: 'Search for the 16 bytes of the interface', story: 'The examiner takes a template with holes for the pins.', technical: 'The UUID e3514235-4b06-11d1-ab04-00c04fc2dcd2 names drsuapi. In memory its first three parts have the lowest byte first.' },
+  { id: 1, tag: '02', title: 'A hit on the domain controller is normal', story: 'The template fits the case of the key office, as expected.', technical: 'lsass.exe, PID 712, offers this interface to other domain controllers.' },
+  { id: 2, tag: '03', title: 'A hit on a workstation is a clue', story: 'It also fits the case from the desk. That alone proves nothing.', technical: 'mimikatz.exe, PID 7312, contains the UUID in order to call the interface. Normal tools can contain it too.' },
+  { id: 3, tag: '04', title: 'The console text names the copied account', story: 'Under the small lid lies the red copy of the key.', technical: 'conhost.exe, PID 6920, still holds the screen text with the account and the key, while the window is open.' },
 ];
 
-const CAMERAS: ClipCamera[] = [
-  { id: 'WIDE', transform: 'scale(1)' },
-  { id: 'EXPOSED RAM', transform: 'scale(1.38) translate(16%, 4%)' },
-  { id: 'HARDENED RAM', transform: 'scale(1.38) translate(-16%, 4%)' },
-  { id: 'VERDICT BAR', transform: 'scale(1.34) translate(0%, -18%)' },
+const CAMERAS = [
+  { id: 'THREE MEMORIES', transform: 'scale(1)' },
+  { id: 'BYTES', transform: 'scale(1.35) translate(-8%, 4%)' },
+  { id: 'CONSOLE', transform: 'scale(1.35) translate(-8%, -13%)' },
 ];
+
+const CELL = 40;
+const X0 = 520;
+const ROWS = [
+  { y: 176, name: 'lsass.exe, PID 712', host: 'CORP-DC01', at: '0x00007FFB3C2A6E40', bytes: UUID, color: INK.green },
+  { y: 300, name: 'mimikatz.exe, PID 7312', host: 'WKS-ADMIN-07', at: '0x00007FF6A1D84C10', bytes: UUID, color: INK.amber },
+  { y: 424, name: 'conhost.exe, PID 6920', host: 'WKS-ADMIN-07', at: '0x000001E4B7C31A80', bytes: TEXT, color: INK.red },
+] as const;
 
 export function DcsyncMemoryAclDiffClip() {
   const build = useCallback(({ q, setBeat }: ClipTimelineApi) => {
     const tl = gsap.timeline({ defaults: { ease: 'power2.inOut' } });
+    gsap.set(q('.result, .letters, .screen'), { autoAlpha: 0 });
+    gsap.set(q('.window'), { y: 0, autoAlpha: 1 });
+    gsap.set(q('.byte'), { attr: { fill: INK.dim } });
+    const light = (row: number, at: string, color: string) => tl.to(q(`.byte-${row}`), { attr: { fill: color }, duration: 0.25, stagger: 0.05 }, at);
 
-    gsap.set(q('.dm-caliper'), { x: 0 });
-    gsap.set(q('.dm-left-alert'), { opacity: 0.35 });
-    gsap.set(q('.dm-right-shield'), { opacity: 0.35 });
-    gsap.set(q('.dm-summary'), { opacity: 0, y: 14 });
+    tl.addLabel('beat0', 0).call(() => setBeat(0), [], 'beat0');
+    tl.fromTo(q('.pattern'), { autoAlpha: 0.2 }, { autoAlpha: 1, duration: 0.25, stagger: 0.09 }, 'beat0+=0.4');
+    tl.to({}, { duration: clipPace.hold });
 
-    tl.addLabel('beat0', 0)
-      .call(() => setBeat(0), [], 'beat0')
-      .to(q('.dm-left-alert'), { opacity: 1, duration: clipPace.repeat }, 'beat0+=0.35')
-      .addLabel('beat1', '+=0.25')
-      .call(() => setBeat(1), [], 'beat1')
-      .to(q('.dm-caliper'), { x: 540, duration: clipPace.teach, ease: 'power2.inOut' }, 'beat1')
-      .addLabel('beat2', '-=0.5')
-      .call(() => setBeat(2), [], 'beat2')
-      .to(q('.dm-right-shield'), { opacity: 1, duration: clipPace.teach }, 'beat2')
-      .to(q('.dm-summary'), { opacity: 1, y: 0, duration: clipPace.repeat, ease: 'power3.out' }, '+=0.15')
-      .to({}, { duration: clipPace.end });
+    tl.addLabel('beat1').call(() => setBeat(1), [], 'beat1');
+    tl.to(q('.window'), { y: 92, duration: clipPace.travel }, 'beat1+=0.1');
+    light(0, 'beat1+=1.3', INK.green);
+    tl.to(q('.result-0'), { autoAlpha: 1, duration: 0.5 }, 'beat1+=2.3');
+    tl.to({}, { duration: clipPace.hold });
 
+    tl.addLabel('beat2').call(() => setBeat(2), [], 'beat2');
+    tl.to(q('.window'), { y: 216, duration: clipPace.travel }, 'beat2+=0.1');
+    light(1, 'beat2+=1.3', INK.amber);
+    tl.to(q('.result-1'), { autoAlpha: 1, duration: 0.5 }, 'beat2+=2.3');
+    tl.to({}, { duration: clipPace.hold });
+
+    tl.addLabel('beat3').call(() => setBeat(3), [], 'beat3');
+    tl.to(q('.window'), { autoAlpha: 0, duration: 0.4 }, 'beat3');
+    light(2, 'beat3+=0.4', INK.red);
+    tl.to(q('.letters'), { autoAlpha: 1, duration: 0.3, stagger: 0.12 }, 'beat3+=1.3');
+    tl.to(q('.result-2'), { autoAlpha: 1, duration: 0.5 }, 'beat3+=2.5');
+    tl.to(q('.screen'), { autoAlpha: 1, duration: 0.6 }, 'beat3+=3');
+    tl.to({}, { duration: clipPace.end });
     return tl;
   }, []);
 
   return (
-    <AnimeClipStage
-      testId="technical-clip-dcsync-memory"
-      stageLabel="MEMORY DIFF"
-      mitreId="T1003.006"
-      beats={BEATS}
-      cameras={CAMERAS}
-      build={build}
-    >
-      <svg viewBox="0 0 1200 640" className="h-full w-full select-none">
-        <FilmBackdrop prefix="dm" />
-        <defs>
-          <linearGradient id="dm-plate" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#1e293b" />
-            <stop offset="100%" stopColor="#090d16" />
-          </linearGradient>
-        </defs>
+    <AnimeClipStage testId="technical-clip-dcsync-memory" stageLabel="MEMORY" mitreId="T1003.006" beats={BEATS} cameras={CAMERAS} build={build}>
+      <svg viewBox="0 0 1200 640" className="block h-full w-full" role="img" aria-label="The bytes of the drsuapi interface are found in two processes, and the console text names the copied account">
+        <FilmBackdrop prefix="dcsm" />
+        <T x={40} y={70} size={19} fontWeight={700} fill={INK.sky}>search pattern: UUID of drsuapi</T>
+        <T x={40} y={98} size={16} fill={INK.dim}>e3514235-4b06-11d1-ab04-00c04fc2dcd2</T>
+        {UUID.map((b, i) => <T key={i} className="pattern" x={X0 + i * CELL + CELL / 2} y={108} textAnchor="middle" fill={INK.sky} fontWeight={700}>{b}</T>)}
+        <rect className="window" x={X0 - 4} y={84} width={CELL * 16 + 8} height={36} rx={8} fill="none" stroke={INK.sky} strokeWidth={3} />
 
-        {/* Overhead Caliper Rail */}
-        <rect x="52" y="54" width="1096" height="12" rx="6" fill="#334155" stroke="#64748b" />
-
-        {/* Left Plate: Exposed LSASS Memory Region */}
-        <g>
-          <rect x="52" y="102" width="516" height="392" rx="16" fill="url(#dm-plate)" stroke="#f43f5e" strokeWidth="2.2" />
-          <rect x="70" y="120" width="480" height="48" rx="10" fill="#4c0519" stroke="#fb7185" />
-          <text x="310" y="149" textAnchor="middle" fill="#fff1f2" fontSize="14.5" fontWeight="800" fontFamily="ui-monospace, monospace">
-            VULNERABLE · 0x7FF9D1100000
-          </text>
-
-          <g className="dm-left-alert">
-            <rect x="70" y="186" width="480" height="86" rx="10" fill="#1e0a12" stroke="#e11d48" />
-            <text x="90" y="214" fill="#fb7185" fontSize="13" fontWeight="800" fontFamily="ui-monospace, monospace">
-              ALLOW ACE: CORP\svc_dir_sync
-            </text>
-            <text x="90" y="238" fill="#fde68a" fontSize="12" fontFamily="ui-monospace, monospace">
-              ObjectType: 1131f6aa + 1131f6ad
-            </text>
-            <text x="90" y="260" fill="#fda4af" fontSize="11.5" fontFamily="ui-monospace, monospace">
-              AccessMask: 0x100 (Control Access)
-            </text>
+        {ROWS.map((r, k) => (
+          <g key={r.name}>
+            <T x={40} y={r.y} fontWeight={700}>{r.name}</T>
+            <T x={40} y={r.y + 26} size={16} fill={INK.dim}>{r.host}</T>
+            <T x={300} y={r.y + 26} size={16} fill={INK.dim}>{r.at}</T>
+            <rect x={X0 - 4} y={r.y} width={CELL * 16 + 8} height={36} rx={8} fill={INK.panel} stroke={INK.line} strokeWidth={1.6} />
+            {r.bytes.map((b, i) => <T key={i} className={`byte byte-${k}`} x={X0 + i * CELL + CELL / 2} y={r.y + 24} textAnchor="middle">{b}</T>)}
           </g>
-
-          <rect x="70" y="290" width="480" height="90" rx="10" fill="#0c1220" stroke="#334155" />
-          <text x="90" y="318" fill="#94a3b8" fontSize="12" fontWeight="700" fontFamily="ui-monospace, monospace">
-            IN-MEMORY EXPOSURE (ntdsai.dll)
-          </text>
-          <text x="90" y="344" fill="#fca5a5" fontSize="12" fontFamily="ui-monospace, monospace">
-            DRSGetNCChanges returns krbtgt hash directly
-          </text>
-          <text x="90" y="366" fill="#cbd5e1" fontSize="11.5" fontFamily="ui-monospace, monospace" className="cutaway-guts">
-            0x7FF9D1100040: 01 00 14 80 [ROGUE SID MATCH]
-          </text>
-
-          <rect x="70" y="400" width="480" height="72" rx="10" fill="#2b0812" stroke="#f43f5e" />
-          <text x="310" y="442" textAnchor="middle" fill="#fecdd3" fontSize="13.5" fontWeight="800" fontFamily="ui-monospace, monospace">
-            RESULT: FULL FOREST COMPROMISE VIA RPC
-          </text>
-        </g>
-
-        {/* Right Plate: Hardened LSASS Memory Region */}
-        <g>
-          <rect x="632" y="102" width="516" height="392" rx="16" fill="url(#dm-plate)" stroke="#10b981" strokeWidth="2.2" />
-          <rect x="650" y="120" width="480" height="48" rx="10" fill="#064e3b" stroke="#34d399" />
-          <text x="890" y="149" textAnchor="middle" fill="#ecfdf5" fontSize="14.5" fontWeight="800" fontFamily="ui-monospace, monospace">
-            HARDENED · 0x7FF9D1280000
-          </text>
-
-          <g className="dm-right-shield">
-            <rect x="650" y="186" width="480" height="86" rx="10" fill="#06221a" stroke="#10b981" />
-            <text x="670" y="214" fill="#34d399" fontSize="13" fontWeight="800" fontFamily="ui-monospace, monospace">
-              STRICT ACL: ENTERPRISE DCs ONLY (S-1-5-9)
-            </text>
-            <text x="670" y="238" fill="#a7f3d0" fontSize="12" fontFamily="ui-monospace, monospace">
-              Non-DC Replication ACEs: 0 (Purged)
-            </text>
-            <text x="670" y="260" fill="#7dd3fc" fontSize="11.5" fontFamily="ui-monospace, monospace">
-              krbtgt KVNO: v3 (Double Rotated)
-            </text>
-          </g>
-
-          <rect x="650" y="290" width="480" height="90" rx="10" fill="#0c1220" stroke="#334155" />
-          <text x="670" y="318" fill="#94a3b8" fontSize="12" fontWeight="700" fontFamily="ui-monospace, monospace">
-            IN-MEMORY ENFORCEMENT (ntdsai.dll)
-          </text>
-          <text x="670" y="344" fill="#6ee7b7" fontSize="12" fontFamily="ui-monospace, monospace">
-            Unprivileged DRSGetNCChanges -&gt; ACCESS_DENIED
-          </text>
-          <text x="670" y="366" fill="#cbd5e1" fontSize="11.5" fontFamily="ui-monospace, monospace" className="cutaway-guts">
-            0x7FF9D1280040: 01 00 14 80 [S-1-5-9 VERIFIED]
-          </text>
-
-          <rect x="650" y="400" width="480" height="72" rx="10" fill="#052e22" stroke="#10b981" />
-          <text x="890" y="442" textAnchor="middle" fill="#a7f3d0" fontSize="13.5" fontWeight="800" fontFamily="ui-monospace, monospace">
-            RESULT: PEER DC REPLICATION LOCKED TIGHT
-          </text>
-        </g>
-
-        {/* Sweeping Precision Optical Caliper Carriage */}
-        <g transform="translate(260, 44)">
-          <g className="dm-caliper">
-            <rect x="0" y="0" width="110" height="34" rx="8" fill="#d97706" stroke="#fef08a" strokeWidth="1.6" />
-            <text x="55" y="22" textAnchor="middle" fill="#0f172a" fontSize="11.5" fontWeight="900" fontFamily="ui-monospace, monospace">
-              AUDIT SCAN
-            </text>
-            <rect x="52" y="34" width="6" height="432" fill="#fbbf24" fillOpacity="0.65" filter="url(#dm-soft-glow)" />
-          </g>
-        </g>
-
-        {/* Bottom Diff Summary */}
-        <g className="dm-summary">
-          <rect x="52" y="520" width="1096" height="68" rx="14" fill="#0b1322" stroke="#38bdf8" strokeWidth="1.8" />
-          <text x="600" y="560" textAnchor="middle" fill="#e0f2fe" fontSize="14" fontWeight="800" fontFamily="ui-monospace, monospace" className="clip-label">
-            MEMORY DIFF: Restricting cached nTSecurityDescriptor ACEs to Enterprise DCs blocks DCSync at the kernel RPC check.
-          </text>
+        ))}
+        <T className="result result-0" x={X0} y={246} fill={INK.green}>expected: this server offers the interface</T>
+        <T className="result result-1" x={X0} y={370} fill={INK.amber}>a clue: ask which program this is, and why it is here</T>
+        {[...'Hash NTL'].map((c, i) => <T key={i} className="letters" x={X0 + (i * 2 + 1) * CELL} y={488} size={20} textAnchor="middle" fontWeight={700} fill={INK.red}>{c}</T>)}
+        <T className="result result-2" x={40} y={488} fill={INK.red}>two bytes per letter</T>
+        <g className="screen">
+          <Panel x={40} y={524} w={1124} h={82} stroke={INK.red} fill="#2b0d16" />
+          <T x={60} y={556}>SAM Username : krbtgt</T>
+          <T x={60} y={584}>Hash NTLM: (value left out here)</T>
+          <T x={1144} y={584} textAnchor="end" fill={INK.dim}>only on the workstation</T>
         </g>
       </svg>
     </AnimeClipStage>

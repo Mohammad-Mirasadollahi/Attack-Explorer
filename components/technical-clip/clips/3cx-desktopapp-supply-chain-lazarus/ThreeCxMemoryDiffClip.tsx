@@ -90,7 +90,7 @@ export function ThreeCxMemoryDiffClip() {
     <AnimeClipStage
       testId="technical-clip-threecx-memory"
       stageLabel="MEMORY FORENSICS"
-      mitreId="T1574.002 / T1140"
+      mitreId="T1574.001 / T1140"
       beats={BEATS}
       cameras={CAMERAS}
       build={build}

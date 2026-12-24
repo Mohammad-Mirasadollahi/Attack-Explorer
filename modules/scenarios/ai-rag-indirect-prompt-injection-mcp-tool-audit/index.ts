@@ -4,6 +4,7 @@ import { RAG_MCP_INJECTION_TELEMETRY } from './telemetry';
 
 export const scenario: AttackScenario = {
   id: 'ai-rag-indirect-prompt-injection-mcp-tool-audit',
+  affectedHost: { name: 'ai-agent-gw-02', address: '10.42.30.12', os: 'Linux AI agent gateway', kind: 'Target Server' },
   code: 'T1190',
   name: 'Enterprise RAG Indirect Prompt Injection & Privileged MCP Tool Exfiltration',
   shortSubtitle: 'AI & LLM Security · Poisoned PDF Chunk, Flat Context Hijack, MCP Webhook Exfil & Taint Policy Gate',
@@ -343,7 +344,7 @@ export const stepGuide: RawScenarioStepGuideData = {
       storyAnalogy:
         'In the hardened library wing, outside vendor brochures sit sealed behind a clear emerald glass partition on the reading desk so the butler treats them strictly as reference pictures, while a heavy emerald supervisor valve clamps the exterior pneumatic chute shut until a human manager turns the physical approval key.',
       simpleExplanation:
-        'Stopping indirect prompt injection requires deterministic architectural guardrails rather than relying solely on clever prompt wording. On ai-policy-gw-01, provenance taint-tracking labels retrieved external chunk chk_9042 as untrusted_external, per-user OAuth delegation limits read_secret_kb strictly to documents analyst@corp.local can access directly, and the MCP policy gate blocks any tainted session from invoking side-effecting egress tools like http_webhook_send without explicit human-in-the-loop approval.',
+        'Stopping indirect prompt injection requires deterministic architectural guardrails rather than relying solely on clever prompt wording. On ai-policy-gw-01, provenance taint-tracking (a label that stays attached to every piece of text and names where it came from) marks retrieved external chunk chk_9042 as untrusted_external, per-user OAuth delegation limits read_secret_kb strictly to documents analyst@corp.local can access directly, and the MCP policy gate blocks any tainted session from invoking side-effecting egress tools like http_webhook_send without explicit human-in-the-loop approval.',
       howItWorksInPractice:
         'The instant the hijacked model attempts http_webhook_send toward drop.collector-example.net, mcp-policy-enforcer returns DENY (enforcing fail-closed TAINTED_CONTEXT_TOOL_ESCALATION policy and outbound domain allowlisting) and emits a structured MITRE ATLAS AML.T0051 security event into SIEM naming the exact poisoned vector chunk chk_9042 so defenders can purge the supplier PDF immediately.',
       diagramAlignment:

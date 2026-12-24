@@ -91,7 +91,7 @@ export function AmsiStep2VirtualProtectClip() {
     <AnimeClipStage
       testId="technical-clip-amsi-step2"
       stageLabel="STEP 02 · VIRTUALPROTECT (0x20 RX -> 0x40 RWX) & ETW-TI"
-      mitreId="T1562.001"
+      mitreId="T1685"
       beats={BEATS}
       cameras={CAMERAS}
       build={build}
@@ -119,7 +119,7 @@ export function AmsiStep2VirtualProtectClip() {
             VirtualProtect(0x7FF9C2142840, 6, PAGE_EXECUTE_READWRITE [0x40], &amp;oldProtect)
           </text>
           <text x="1124" y="27" textAnchor="end" fill="#fbbf24" fontFamily={FONT} fontSize="12.5" fontWeight="700">
-            MITRE T1562.001 · KERNEL ETW-TI WITNESS
+            MITRE T1685 · KERNEL ETW-TI WITNESS
           </text>
         </g>
 

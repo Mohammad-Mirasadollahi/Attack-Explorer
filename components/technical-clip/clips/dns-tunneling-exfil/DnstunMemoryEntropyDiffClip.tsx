@@ -2,242 +2,115 @@
 
 import { useCallback } from 'react';
 import gsap from 'gsap';
+import { CDN_NAME, DATA_NAME, DATA_PLAIN, FILE_START, dataPart, entropy } from '@/modules/scenarios/dns-tunneling-exfil/samples';
 import { AnimeClipStage, type ClipTimelineApi } from '../../AnimeClipStage';
 import { FilmBackdrop } from '../../FilmBackdrop';
 import { clipPace } from '../../clipPace';
+import { INK, Panel, T } from './parts';
 
-const FONT = 'ui-monospace, monospace';
+/** Left the memory of the client, right the recorded name. The bars are calculated from the texts that are shown. */
+
+const HEX = dataPart(DATA_NAME);
+const ROWS = [
+  { name: 'file in memory', value: entropy(FILE_START), color: INK.green },
+  { name: 'tunnel labels', value: entropy(HEX), color: INK.red },
+  { name: 'delivery network', value: entropy(CDN_NAME), color: INK.sky },
+] as const;
+const SCALE = 120;
+const f = (n: number) => n.toFixed(2);
 
 const BEATS = [
-  {
-    id: 0,
-    tag: '01',
-    title: 'Baseline corporate DNS cache holds short, reusable, low-entropy FQDNs with high hit rates',
-    story: 'An ordinary harbor schedule lists a few familiar ferry names that repeat predictably all day long.',
-    technical: 'Healthy resolvers show mean label length ~14 chars, Shannon entropy ~2.7 bits/char, and > 82% cache hits.',
-  },
-  {
-    id: 1,
-    tag: '02',
-    title: 'DNS tunneling floods process memory and resolver tables with unique high-entropy Base32 strings',
-    story: 'Smuggler codebooks overflow the dock ledger with thousands of chaotic one-time callsigns.',
-    technical: 'Tunnel buffers show label length 48–63 chars, entropy 4.18 bits/char, and near-0% cache reuse.',
-  },
-  {
-    id: 2,
-    tag: '03',
-    title: 'In-memory DNS client cache & powershell.exe heap retain staged Base32 chunks and TXT buffers',
-    story: 'Inspecting the clerk’s desk drawer uncovers the torn cipher strips alongside the decoded lighthouse reply.',
-    technical: 'Memory forensics extracts Dnsapi.dll cache records, Base32 encoder loops, and decrypted TXT shell strings.',
-  },
-  {
-    id: 3,
-    tag: '04',
-    title: 'Comparing baseline vs tunnel entropy profiles yields a deterministic high-confidence DFIR signature',
-    story: 'Placing the ferry schedule next to the smuggler codebook makes the covert channel unmistakable.',
-    technical: 'Combine H(label) > 3.8 + unique-subdomains/domain > 100 + TXT TTL=0 to separate tunneling from CDNs.',
-  },
+  { id: 0, tag: '01', title: 'The recorded name cannot be read', story: 'The caught card shows only bars.', technical: 'Only the first 13 bytes are readable: header, signature and counter. The rest needs the key.' },
+  { id: 1, tag: '02', title: 'The memory holds the plain file', story: 'In the box of the helper lies the whole drawing.', technical: 'outgoing_buffer in PID 6120 keeps the file until the session ends, also the pieces that were already sent.' },
+  { id: 2, tag: '03', title: 'Entropy alone is a weak sign', story: 'The even look of the bars proves little. Other honest cards look the same.', technical: `Hexadecimal text can never exceed 4 bits per character. Here it is ${f(ROWS[1].value)}, and an ordinary name reaches ${f(ROWS[2].value)}.` },
+  { id: 3, tag: '04', title: 'The key joins both sides', story: 'The violet glass turns the bars back into the drawing.', technical: 'my_write_key from encryptor_t and the readable counter decrypt the packet. The result is the same as in memory: 8 bytes of command header, then the file.' },
 ];
-
 const CAMERAS = [
-  { id: 'WIDE', transform: 'scale(1)' },
-  { id: 'BASELINE', transform: 'scale(1.24) translate(102px, -18px)' },
-  { id: 'TUNNEL DIFF', transform: 'scale(1.24) translate(-96px, -18px)' },
-  { id: 'VERDICT', transform: 'scale(1.24) translate(-20px, -110px)' },
+  { id: 'BOTH SIDES', transform: 'scale(1)' },
+  { id: 'MEMORY', transform: 'scale(1.4) translate(14%, 13%)' },
+  { id: 'BARS', transform: 'scale(1.4) translate(8%, -12%)' },
 ];
+/** Bytes that are no visible characters appear as dots, as in every memory viewer. */
+const printable = (s: string) => s.replace(/[^ -~]/g, '.');
+/** The 16 bytes of one line of a memory view. */
+const dump = (from: number) => {
+  const part = DATA_PLAIN.slice(from, from + 16);
+  return { hex: [...part].map((c) => c.charCodeAt(0).toString(16).padStart(2, '0').toUpperCase()).join(' '), text: printable(part) };
+};
 
 export function DnstunMemoryEntropyDiffClip() {
-  const build = useCallback(({ root, setBeat }: ClipTimelineApi) => {
-    const q = (sel: string) => root.querySelectorAll(sel);
-    const tl = gsap.timeline();
+  const build = useCallback(({ q, setBeat }: ClipTimelineApi) => {
+    const tl = gsap.timeline({ defaults: { ease: 'power2.inOut' } });
+    gsap.set(q('.row, .bars, .key, .plain'), { autoAlpha: 0 });
+    gsap.set(q('.cipher'), { autoAlpha: 1 });
+    gsap.set(q('.bar'), { attr: { width: 0 } });
 
-    tl.set(q('.dtmem-left'), { opacity: 0.35, y: 12 });
-    tl.set(q('.dtmem-right'), { opacity: 0.25, y: 12 });
-    tl.set(q('.dtmem-row'), { x: -18, opacity: 0 });
-    tl.set(q('.dtmem-diff-pill'), { scale: 0.88, opacity: 0, transformOrigin: 'center center' });
-    tl.set(q('.dtmem-bar'), { opacity: 0.25, y: 12 });
-
-    tl.addLabel('b0').call(() => setBeat(0), [], 'b0');
-    tl.to(q('.dtmem-left'), { opacity: 1, y: 0, duration: clipPace.travel, ease: 'power2.out' }, 'b0');
+    tl.addLabel('beat0', 0).call(() => setBeat(0), [], 'beat0');
+    tl.from(q('.cipher'), { autoAlpha: 0, duration: clipPace.teach }, 'beat0+=0.4');
     tl.to({}, { duration: clipPace.hold });
 
-    tl.addLabel('b1').call(() => setBeat(1), [], 'b1');
-    tl.to(q('.dtmem-right'), { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out' }, 'b1');
-    tl.to(q('.dtmem-row'), { x: 0, opacity: 1, stagger: 0.14, duration: clipPace.teach, ease: 'power2.out' }, 'b1+=0.12');
+    tl.addLabel('beat1').call(() => setBeat(1), [], 'beat1');
+    [0, 1, 2, 3].forEach((i) => tl.to(q(`.row-${i}`), { autoAlpha: 1, duration: 0.5 }, `beat1+=${0.3 + i * 0.6}`));
     tl.to({}, { duration: clipPace.hold });
 
-    tl.addLabel('b2').call(() => setBeat(2), [], 'b2');
-    tl.to(q('.dtmem-diff-pill'), { scale: 1, opacity: 1, duration: clipPace.teach, ease: 'back.out(1.5)' }, 'b2');
+    tl.addLabel('beat2').call(() => setBeat(2), [], 'beat2');
+    tl.to(q('.bars'), { autoAlpha: 1, duration: 0.4 }, 'beat2+=0.2');
+    ROWS.forEach((r, i) => tl.to(q(`.bar-${i}`), { attr: { width: r.value * SCALE }, duration: clipPace.repeat }, `beat2+=${0.7 + i * 1.1}`));
     tl.to({}, { duration: clipPace.hold });
 
-    tl.addLabel('b3').call(() => setBeat(3), [], 'b3');
-    tl.to(q('.dtmem-bar'), { opacity: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'b3');
+    tl.addLabel('beat3').call(() => setBeat(3), [], 'beat3');
+    tl.to(q('.key'), { autoAlpha: 1, duration: 0.6 }, 'beat3+=0.3');
+    tl.to(q('.cipher'), { autoAlpha: 0, duration: 0.6 }, 'beat3+=1.6');
+    tl.to(q('.plain'), { autoAlpha: 1, duration: 0.7 }, 'beat3+=2.2');
     tl.to({}, { duration: clipPace.end });
     return tl;
   }, []);
 
   return (
-    <AnimeClipStage
-      testId="technical-clip-dnstun-memory"
-      stageLabel="MEMORY FORENSICS"
-      mitreId="T1048.003"
-      beats={BEATS}
-      cameras={CAMERAS}
-      build={build}
-    >
-      <svg
-        viewBox="0 0 1200 640"
-        className="block h-full w-full"
-        role="img"
-        aria-label="DNS memory and entropy forensics diff comparing normal corporate DNS cache against Base32 tunneling bursts"
-      >
-        <defs>
-          <linearGradient id="dtmem-slate" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#1e293b" />
-            <stop offset="100%" stopColor="#09111f" />
-          </linearGradient>
-          <linearGradient id="dtmem-emerald" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#15803d" />
-            <stop offset="100%" stopColor="#14532d" />
-          </linearGradient>
-          <linearGradient id="dtmem-crimson" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="#f43f5e" />
-            <stop offset="100%" stopColor="#9f1239" />
-          </linearGradient>
-        </defs>
-
-        <FilmBackdrop prefix="dtmem" />
-
-        <text x="28" y="30" fill="#94a3b8" fontSize="12" fontFamily={FONT} letterSpacing="0.12em">
-          MEMORY &amp; DNS CACHE FORENSICS · BASELINE VS HIGH-ENTROPY TUNNEL DIFF
-        </text>
-        <text x="1172" y="30" textAnchor="end" fill="#64748b" fontSize="12" fontFamily={FONT}>
-          DNSAPI HEAP · SHANNON ENTROPY
-        </text>
-
-        {/* Left Panel: Clean Baseline DNS Cache */}
-        <g transform="translate(42, 92)">
-          <g className="dtmem-left">
-            <rect x="0" y="0" width="510" height="386" rx="16" fill="url(#dtmem-slate)" stroke="#22c55e" strokeWidth="2.4" />
-            <rect x="18" y="14" width="474" height="36" rx="6" fill="url(#dtmem-emerald)" stroke="#86efac" strokeWidth="1.2" />
-            <text x="255" y="37" textAnchor="middle" fill="#dcfce7" fontSize="12.5" fontWeight="700" fontFamily={FONT}>
-              CLEAN BASELINE · CORPORATE DNS CACHE
-            </text>
-
-            <rect x="22" y="68" width="466" height="68" rx="8" fill="#052e16" stroke="#22c55e" strokeWidth="1.5" />
-            <text x="38" y="94" fill="#86efac" fontSize="11" fontWeight="700" fontFamily={FONT}>
-              api.github.com  (Type A · TTL 60s)
-            </text>
-            <text x="38" y="118" fill="#cbd5e1" fontSize="10.2" fontFamily={FONT}>
-              Entropy H = 2.64 · Label Len = 10 · Cache Hit = 91%
-            </text>
-
-            <rect x="22" y="150" width="466" height="68" rx="8" fill="#052e16" stroke="#22c55e" strokeWidth="1.5" />
-            <text x="38" y="176" fill="#86efac" fontSize="11" fontWeight="700" fontFamily={FONT}>
-              login.microsoftonline.com  (Type A · TTL 300s)
-            </text>
-            <text x="38" y="200" fill="#cbd5e1" fontSize="10.2" fontFamily={FONT}>
-              Entropy H = 2.89 · Label Len = 21 · Cache Hit = 96%
-            </text>
-
-            <rect x="22" y="232" width="466" height="68" rx="8" fill="#052e16" stroke="#22c55e" strokeWidth="1.5" />
-            <text x="38" y="258" fill="#86efac" fontSize="11" fontWeight="700" fontFamily={FONT}>
-              Process Attribution: msedge.exe / svchost.exe
-            </text>
-            <text x="38" y="282" fill="#cbd5e1" fontSize="10.2" fontFamily={FONT}>
-              Unique Subdomains / Base Domain: 1 – 6
-            </text>
-
-            <rect x="22" y="314" width="466" height="54" rx="8" fill="#09111f" stroke="#4ade80" strokeWidth="1.5" />
-            <text x="255" y="346" textAnchor="middle" fill="#86efac" fontSize="11.5" fontWeight="700" fontFamily={FONT}>
-              VERDICT: NORMAL LOW-ENTROPY RESOLUTION PROFILE
-            </text>
+    <AnimeClipStage testId="technical-clip-dnstun-memory" stageLabel="MEMORY" mitreId="T1041" beats={BEATS} cameras={CAMERAS} build={build}>
+      <svg viewBox="0 0 1200 640" className="block h-full w-full" role="img" aria-label="Plain file text in the memory of PID 6120 beside the encrypted DNS name, with their entropy">
+        <FilmBackdrop prefix="dtm" />
+        <Panel x={30} y={28} w={690} h={210} title="memory of dnscat2.exe, PID 6120" sub="outgoing_buffer, from 0x000000000295A040" stroke={INK.green}>
+          {[0, 1, 2, 3].map((i) => {
+            const d = dump(i * 16);
+            return (
+              <g key={i} className={`row row-${i}`}>
+                <T x={46} y={124 + i * 31} size={16}>{d.hex}</T>
+                <T x={536} y={124 + i * 31} size={16} fill={INK.green}>{d.text}</T>
+              </g>
+            );
+          })}
+        </Panel>
+        <Panel x={750} y={28} w={420} h={210} title="recorded name (Zeek dns.log)" sub="206 characters, first 128 shown" stroke={INK.red}>
+          <g className="cipher">
+            {[0, 1, 2, 3].map((i) => <T key={i} x={766} y={124 + i * 31} size={16} fill={INK.red}>{HEX.slice(i * 32, i * 32 + 32)}</T>)}
           </g>
+          <g className="plain">
+            {[0, 1, 2, 3].map((i) => <T key={i} x={766} y={124 + i * 31} size={16} fill={INK.green}>{printable(DATA_PLAIN.slice(i * 22, i * 22 + 22))}</T>)}
+          </g>
+        </Panel>
+
+        <g className="bars">
+          <T x={30} y={290} fontWeight={700}>entropy in bits per character</T>
+          {ROWS.map((r, i) => (
+            <g key={r.name}>
+              <T x={30} y={340 + i * 48} size={16} fill={INK.dim}>{r.name}</T>
+              <rect className={`bar bar-${i}`} x={210} y={318 + i * 48} width={0} height={32} rx={5} fill={r.color} fillOpacity={0.55} />
+              <T x={224} y={340 + i * 48} fontWeight={700}>{f(r.value)}</T>
+            </g>
+          ))}
+          <line x1={210 + 4 * SCALE} y1={306} x2={210 + 4 * SCALE} y2={456} stroke={INK.amber} strokeWidth={2.4} strokeDasharray="7 6" />
+          <T x={840} y={340} size={16} fill={INK.amber}>dashed line: 4.00, the most</T>
+          <T x={840} y={364} size={16} fill={INK.amber}>that hex text can reach</T>
+          <T x={840} y={412} size={16} fill={INK.dim}>better signs: length,</T>
+          <T x={840} y={436} size={16} fill={INK.dim}>number of different names</T>
         </g>
 
-        {/* Center Diff Badge */}
-        <g transform="translate(566, 232)">
-          <g className="dtmem-diff-pill">
-            <rect x="0" y="0" width="68" height="84" rx="12" fill="#312e81" stroke="#a5b4fc" strokeWidth="2.2" />
-            <text x="34" y="36" textAnchor="middle" fill="#fde68a" fontSize="13" fontWeight="800" fontFamily={FONT}>
-              DIFF
-            </text>
-            <text x="34" y="60" textAnchor="middle" fill="#fda4af" fontSize="10.5" fontWeight="700" fontFamily={FONT}>
-              +1.54 H
-            </text>
-          </g>
-        </g>
-
-        {/* Right Panel: Hijacked Tunnel Memory & Resolver Artifacts */}
-        <g transform="translate(648, 92)">
-          <g className="dtmem-right">
-            <rect x="0" y="0" width="510" height="386" rx="16" fill="url(#dtmem-slate)" stroke="#f43f5e" strokeWidth="2.4" />
-            <rect x="18" y="14" width="474" height="36" rx="6" fill="url(#dtmem-crimson)" stroke="#fecdd3" strokeWidth="1.2" />
-            <text x="255" y="37" textAnchor="middle" fill="#fff1f2" fontSize="12.5" fontWeight="700" fontFamily={FONT}>
-              COMPROMISED · BASE32 TUNNEL BUFFER &amp; HEAP
-            </text>
-
-            <g transform="translate(22, 68)">
-              <g className="dtmem-row">
-                <rect x="0" y="0" width="466" height="68" rx="8" fill="#180710" stroke="#f43f5e" strokeWidth="1.8" />
-                <text x="16" y="26" fill="#fda4af" fontSize="10.8" fontWeight="700" fontFamily={FONT}>
-                  0001.mfrggzdfmztwq2lknnwg233qn5xgg33n.c2...
-                </text>
-                <text x="16" y="50" fill="#fde68a" fontSize="10.2" fontFamily={FONT}>
-                  Entropy H = 4.18 · Label Len = 54 · Cache Hit = 0%
-                </text>
-              </g>
-            </g>
-
-            <g transform="translate(22, 150)">
-              <g className="dtmem-row">
-                <rect x="0" y="0" width="466" height="68" rx="8" fill="#180710" stroke="#f59e0b" strokeWidth="1.8" />
-                <text x="16" y="26" fill="#fde68a" fontSize="10.8" fontWeight="700" fontFamily={FONT}>
-                  TXT RDATA Buffer @ 0x000001E4A920C400
-                </text>
-                <text x="16" y="50" fill="#f8fafc" fontSize="10.2" fontFamily={FONT}>
-                  TTL = 0s · 228 B Base64 Shell Tasking in Heap
-                </text>
-              </g>
-            </g>
-
-            <g transform="translate(22, 232)">
-              <g className="dtmem-row">
-                <rect x="0" y="0" width="466" height="68" rx="8" fill="#180710" stroke="#f43f5e" strokeWidth="1.8" />
-                <text x="16" y="26" fill="#fda4af" fontSize="10.8" fontWeight="700" fontFamily={FONT}>
-                  Process Attribution: powershell.exe (PID 4912)
-                </text>
-                <text x="16" y="50" fill="#cbd5e1" fontSize="10.2" fontFamily={FONT}>
-                  Unique Subdomains / Base Domain: 6,280 in 15 min
-                </text>
-              </g>
-            </g>
-
-            <rect x="22" y="314" width="466" height="54" rx="8" fill="#450a0a" stroke="#fb7185" strokeWidth="1.6" />
-            <text x="255" y="346" textAnchor="middle" fill="#fecdd3" fontSize="11.5" fontWeight="700" fontFamily={FONT}>
-              VERDICT: COVERT DNS EXFILTRATION &amp; TXT C2 CONFIRMED
-            </text>
-          </g>
-        </g>
-
-        {/* Bottom Forensic Summary Bar */}
-        <g transform="translate(88, 506)">
-          <g className="dtmem-bar">
-            <rect x="0" y="0" width="1024" height="90" rx="12" fill="#1e1b4b" stroke="#818cf8" strokeWidth="2.4" />
-            <rect x="18" y="18" width="158" height="54" rx="8" fill="#312e81" stroke="#a5b4fc" strokeWidth="1.6" />
-            <text x="97" y="42" textAnchor="middle" fill="#e0e7ff" fontSize="12" fontWeight="700" fontFamily={FONT}>
-              ENTROPY DIFF
-            </text>
-            <text x="97" y="60" textAnchor="middle" fill="#fde68a" fontSize="10" fontFamily={FONT}>
-              DFIR ARTIFACT
-            </text>
-            <text x="198" y="40" fill="#e0e7ff" fontSize="13.5" fontWeight="700" fontFamily={FONT}>
-              FORENSIC PROOF: High Shannon entropy (4.18) + 0% cache hit + heap TXT buffers prove DNS tunneling
-            </text>
-            <text x="198" y="66" fill="#fde68a" fontSize="11.5" fontFamily={FONT}>
-              Comparing baseline cache reuse against Base32 query bursts separates C2 tunnels from benign CDN domains
-            </text>
-          </g>
+        <g className="key">
+          <rect x={30} y={490} width={1140} height={112} rx={10} fill="#1d1440" stroke={INK.violet} strokeWidth={2.4} />
+          <T x={48} y={522} fontWeight={700} fill={INK.violet}>encryptor_t.my_write_key (32 bytes, the first 16 shown, invented)</T>
+          <T x={48} y={552}>B1 4E 07 9C D2 65 3A F8 11 C9 7E 50 A4 2B E6 83</T>
+          <T x={48} y={582} size={16} fill={INK.dim}>key + counter from the packet → the recorded name becomes readable</T>
         </g>
       </svg>
     </AnimeClipStage>

@@ -85,7 +85,7 @@ export function buildLsassStep2Scene(
   root.add(telemetryPlaque.mesh);
   extraDisposables.push(telemetryPlaque.texture);
 
-  // Callout Anchors matching lsass-section-3d-descriptors.ts
+  // Callout Anchors matching sections.ts
   const primaryAnchor = new THREE.Object3D();
   primaryAnchor.position.set(-0.35, 2.5, 0.35);
   root.add(primaryAnchor);

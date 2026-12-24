@@ -173,7 +173,7 @@ export function buildLsassStep1Scene(
   linkBeam.position.set(0.0, 2.15, 0.25);
   root.add(linkBeam);
 
-  // Callout Anchors matching lsass-section-3d-descriptors.ts
+  // Callout Anchors matching sections.ts
   const primaryAnchor = new THREE.Object3D();
   primaryAnchor.position.set(-2.35, 2.35, 0.35);
   root.add(primaryAnchor);

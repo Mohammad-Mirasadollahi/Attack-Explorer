@@ -1,126 +1,71 @@
-import * as THREE from 'three';
+import type { AnimeMaterialLibrary } from '@/components/three/anime-toon-materials';
+import { Choreography } from '@/components/three/kit/choreography';
+import { workshop } from '@/components/three/kit/sets/workshop';
+import { during } from '@/components/three/kit/stage';
+import { markSubject, movedBy } from '@/components/three/kit/tags';
 import type { BespokeSection3DScene } from '@/modules/scenarios/process-hollowing/three/step-scene-builders';
-import {
-  DNSTUN_STEP_DURATION_SEC,
-  evaluateDnstunStep1State,
-} from '../choreography';
-import {
-  animateCarrierPigeon,
-  buildCarrierPigeon,
-  buildCountingHouseInterior,
-  buildHarborDispatchDesk,
-  createHarborPbrPalette,
-  disposeStepScene,
-} from './pbr-harbor-assets';
+import * as THREE from 'three';
+import { ART, Cast } from './cast';
 
-export function buildDnstunStep1Scene(
-  isSoftwareGl = false
-): BespokeSection3DScene {
-  const root = new THREE.Group();
-  const textures: THREE.Texture[] = [];
-  const palette = createHarborPbrPalette(textures, isSoftwareGl);
+const TOP = 0.86;
 
-  // Authentic Indoor Harbor Counting-House with Arched Harbor Window showing Blocked Ship & Seawall!
-  const room = buildCountingHouseInterior(palette, textures);
-  root.add(room.group);
+/**
+ * Step 1. A workshop. The helper lays a sheet into a press. Under the plate it is coded and cut into three pieces.
+ * Each piece goes into the free field of one question card, in front of the red address.
+ */
+export function buildStep1Scene(materials: AnimeMaterialLibrary): BespokeSection3DScene {
+  const c = new Cast(materials);
+  const { shop } = c;
+  workshop(c, { wall: 0xc4b49a, bench: 0xa87440 });
 
-  // Centerpiece: Rogue Clerk Slicing Ledger Sheets Into Tiny 56-Char Hex Pigeon Slips Under Blue Skylight Lens
-  const desk = buildHarborDispatchDesk(palette, {
-    includeSkylight: true,
-    includeClerk: true,
+  const at = { x: 0.36, z: -0.54 };
+  const press = c.put(shop.group('coding press'), at.x, TOP, at.z);
+  shop.box(press, 'press bed', [0.46, 0.04, 0.3], 0x33475b, [0, 0, 0]);
+  for (const k of [-1, 1]) shop.bar(press, 'press post', [k * 0.205, 0.04, 0.05], [k * 0.205, 0.46, 0.05], 0.013, 0xcbd5e1, { ink: 0.002 });
+  shop.box(press, 'press bridge', [0.46, 0.035, 0.05], 0x33475b, [0, 0.46, 0.05]);
+  const plate = shop.group('press plate');
+  press.add(plate);
+  shop.box(plate, 'plate', [0.375, 0.035, 0.26], 0x7c3aed, [0, 0, 0]);
+  for (const k of [-1, 1]) shop.bar(plate, 'plate sleeve', [k * 0.205, 0, 0.05], [k * 0.205, 0.05, 0.05], 0.022, 0x5b21b6, { ink: 0.002 });
+  for (const k of [-1, 1]) shop.box(plate, 'sleeve arm', [0.03, 0.03, 0.04], 0x5b21b6, [k * 0.186, 0.003, 0.05], { ink: 0 });
+  shop.bar(plate, 'plate stem', [0, 0.03, -0.05], [0, 0.11, -0.05], 0.014, 0xcbd5e1, { ink: 0.002 });
+  shop.bar(plate, 'plate handle', [-0.1, 0.12, -0.05], [0.1, 0.12, -0.05], 0.017, 0xfacc15, { ink: 0.002 });
+  const knob = new THREE.Object3D();
+  knob.position.set(0, 0.135, -0.05);
+  plate.add(knob);
+
+  const sheet = c.drawing();
+  c.put(sheet, at.x, TOP + 0.041, at.z);
+  const n = ART.cols / 3;
+  const w = ART.w / 3;
+  const pieces = [0, 1, 2].map((i) => c.put(c.piece(i * n, n), at.x + (i - 1) * w, TOP + 0.041, at.z));
+  const card = c.put(c.card(), -0.24, TOP + 0.001, -0.53);
+
+  const helper = c.helper({ x: 0.02, z: -1.02, heading: 0.3 });
+  const play = new Choreography().add(helper);
+  play.carry(sheet, { by: helper, hands: 'both', from: -1, to: 2.4, place: { x: at.x, y: TOP + 0.041, z: at.z, heading: 0 } });
+  helper.reach('left', knob, { start: 3.0, hold: 3.8, release: 6.6, end: 7.2 }, { grip: 0.75, approach: 'above' });
+  movedBy(plate, { kind: 'hand', by: helper.hands.left });
+  play.drive((t) => void (plate.position.y = 0.27 - 0.22 * (during(t, 4.0, 5.0) - during(t, 5.6, 6.5))));
+  helper.turn(6.7, 0.2, 7.2);
+  pieces.forEach((p, i) => {
+    const t = 7.9 + i * 2.6;
+    if (i) helper.turn(t - 0.9, i === 2 ? 0.5 : 0.35, t - 0.35);
+    helper.turn(t + 0.4, -0.3, t + 1.0);
+    const goal = [card.position.x + card.x0 + (i - 1) * w, card.position.y + card.top, card.position.z] as const;
+    play.guide(p, { by: helper, hand: 'right', from: t, grip: new THREE.Vector3(0, 0.012, -0.09), close: 0.5, keys: [
+      { t: t + 0.6, at: [at.x + (i - 1) * w * 0.7, TOP + 0.13, at.z - 0.1] },
+      { t: t + 1.2, at: [goal[0], TOP + 0.13, goal[2] - 0.02] },
+      { t: t + 1.6, at: [...goal] },
+    ] });
   });
-  desk.group.position.set(0, 0.28, 0.32);
-  desk.group.scale.setScalar(1.16);
-  root.add(desk.group);
 
-  // Eager Carrier Pigeon perched right beside the brass dispatch basket ready to receive a crimson leg slip!
-  const perchedPigeon = buildCarrierPigeon(palette, { hasCrimsonScroll: true });
-  perchedPigeon.group.position.set(1.36, 1.98, -0.05);
-  perchedPigeon.group.rotation.y = -2.35;
-  perchedPigeon.group.scale.setScalar(0.95);
-  root.add(perchedPigeon.group);
-
-  // Warm interior point glow from the brass banker's lamp onto the open harbor ledger
-  const deskWarmLight = new THREE.PointLight(0xfde68a, 1.4, 7.5, 1.6);
-  deskWarmLight.position.set(-1.1, 2.1, 0.35);
-  root.add(deskWarmLight);
-
-  const primaryAnchor = new THREE.Object3D();
-  primaryAnchor.position.set(-2.0, 1.85, 0.55);
-  root.add(primaryAnchor);
-
-  const secondaryAnchor = new THREE.Object3D();
-  secondaryAnchor.position.set(1.65, 4.45, 0.32);
-  root.add(secondaryAnchor);
-
-  return {
-    root,
-    defaultCameraPos: new THREE.Vector3(0.0, 4.3, 12.6),
-    defaultCameraTarget: new THREE.Vector3(0.0, 2.45, 0.0),
-    primaryAnchor,
-    secondaryAnchor,
-    particleCenter: new THREE.Vector3(0, 2.35, 0.32),
-    update: (timeSec, _phaseIndex, _isDark, cutawayMode) => {
-      const tNorm =
-        ((timeSec % DNSTUN_STEP_DURATION_SEC) + DNSTUN_STEP_DURATION_SEC) %
-        DNSTUN_STEP_DURATION_SEC /
-        DNSTUN_STEP_DURATION_SEC;
-      const st = evaluateDnstunStep1State(tNorm, cutawayMode);
-
-      // Gentle ocean ripples & blocked cargo ship bobbing outside the counting-house window
-      palette.waterTexture.offset.set(timeSec * 0.02, timeSec * 0.012);
-      room.blockedShip.position.y = 1.24 + Math.sin(timeSec * 1.7) * 0.05;
-      room.blockedShip.rotation.z = Math.sin(timeSec * 1.3) * 0.04;
-
-      // Phase 1: Clerk chops open harbor ledger with brass guillotine
-      const sliceMotion = Math.sin(st.guillotineSlice * Math.PI * 2.5);
-      desk.guillotineArm.rotation.x = -0.06 - Math.abs(sliceMotion) * 0.62;
-      desk.clerkRightArm.rotation.x = -Math.abs(sliceMotion) * 0.34;
-      desk.clerkHead.rotation.y = Math.sin(timeSec * 1.5) * 0.2;
-
-      // Three crisp hex-inscribed crimson slips lift cleanly from the desk toward the waiting pigeon!
-      desk.ledgerSlips.forEach((slip, i) => {
-        const lift = st.stripLiftProgress * (0.48 + i * 0.34);
-        slip.position.y = 1.2 + lift + Math.sin(timeSec * 2.8 + i * 1.1) * 0.05;
-        slip.position.x = 0.55 + (i - 1) * 0.16 + st.stripLiftProgress * 0.18;
-        slip.rotation.z =
-          Math.sin(timeSec * 2.2 + i) * 0.08 * (0.3 + st.stripLiftProgress);
-      });
-
-      // Perched pigeon hops slightly & flutters wings when slips rise
-      perchedPigeon.group.position.y =
-        1.98 + st.stripLiftProgress * 0.14 + Math.sin(timeSec * 4.2) * 0.03;
-      animateCarrierPigeon(
-        perchedPigeon,
-        timeSec,
-        4.5 + st.stripLiftProgress * 5.5,
-        0.18 + st.stripLiftProgress * 0.28,
-        0
-      );
-
-      // Phase 2: Cutaway glass hood opens cleanly so inspectors see inside the counting house
-      desk.cutawayRoof.rotation.x = -st.cutawayOpen * 1.22;
-
-      // Phase 3: Cobalt-Blue Sysmon EID 22 Skylight Lens locks onto the clerk's desk!
-      const lockStrength = st.skylightLockBeam;
-      desk.skylightIris.rotation.y = timeSec * (0.65 + lockStrength * 1.4);
-      desk.skylightBeam.visible = lockStrength > 0.04;
-      desk.reticleRing.visible = lockStrength > 0.04;
-      if (lockStrength > 0.04) {
-        const beamMat = desk.skylightBeam.material as THREE.MeshBasicMaterial;
-        beamMat.opacity = 0.08 + lockStrength * 0.22;
-        desk.reticleRing.rotation.z = -timeSec * 1.5;
-        const rScale = 1.18 - lockStrength * 0.18;
-        desk.reticleRing.scale.set(rScale, rScale, 1);
-      }
-
-      return {
-        glitchIntensity: st.stripLiftProgress * 0.26,
-        magicDustIntensity: 0.22 + st.skylightLockBeam * 0.55,
-        stasisIntensity: st.skylightLockBeam * 0.5,
-        brakeReleaseBoost: 0,
-      };
-    },
-    dispose: () => disposeStepScene(root, textures),
-  };
+  markSubject(card, [1, 2]);
+  markSubject(press, [0, 1]);
+  markSubject(helper.root, [0, 1, 2]);
+  return c.scene(play, [c.anchor(at.x, 1.5, at.z), c.anchor(-0.24, 1.0, -0.5)], (t) => {
+    // The plate covers the sheet completely while it changes.
+    sheet.visible = t < 5.3;
+    for (const p of pieces) p.visible = t >= 5.3;
+  });
 }

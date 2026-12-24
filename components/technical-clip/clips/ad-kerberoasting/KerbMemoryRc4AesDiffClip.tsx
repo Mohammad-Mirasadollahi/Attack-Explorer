@@ -2,178 +2,104 @@
 
 import { useCallback } from 'react';
 import gsap from 'gsap';
-import {
-  AnimeClipStage,
-  type ClipBeat,
-  type ClipCamera,
-  type ClipTimelineApi,
-} from '../../AnimeClipStage';
+import { AnimeClipStage, type ClipTimelineApi } from '../../AnimeClipStage';
 import { FilmBackdrop } from '../../FilmBackdrop';
 import { clipPace } from '../../clipPace';
+import { INK, T } from './parts';
 
-const BEATS: ClipBeat[] = [
-  {
-    id: 0,
-    tag: '01',
-    title: 'Inspect the vulnerable RC4-HMAC (0x17) Kerberos ticket in LSASS RAM',
-    story: 'Under the left microscope lens, the cached service ticket uses unsalted legacy RC4 with an extractable human password.',
-    technical: 'LSASS Kerberos ticket cache holds etype 0x17 (RC4-HMAC-MD5) encrypted with static MD4 NTLM hash.',
-  },
-  {
-    id: 1,
-    tag: '02',
-    title: 'Sweep the optical cipher strength analyzer across both memory banks',
-    story: 'The precision optical bridge glides right, contrasting offline crackability against 4,096-round PBKDF2 key derivation.',
-    technical: 'Analyzer compares 1.42 GH/s RC4 cracking against PBKDF2-SHA1 + AES-256-CTS-HMAC-SHA1-96.',
-  },
-  {
-    id: 2,
-    tag: '03',
-    title: 'Verify AES-256 (0x12) + 120-character rotating gMSA defense',
-    story: 'On the right plate, an automatically rotated 120-character machine secret makes offline brute-forcing mathematically impossible.',
-    technical: 'etype 0x12 (AES256-CTS-HMAC-SHA1-96) + msDS-GroupManagedServiceAccount 30-day automatic key rotation.',
-  },
+/** Two rows of bytes, one frame that goes over both, and two bars that show what one byte means for the attacker. */
+
+const RC4 = ['A0', '03', '02', '01', '17', 'A1', '03', '02', '01', '05', 'A2', '82', '04', '12', '04', '82'];
+const AES = ['A0', '03', '02', '01', '12', 'A1', '03', '02', '01', '01', 'A2', '82', '04', '2A', '04', '82'];
+const CELL = 60;
+const LEFT = 140;
+
+const BEATS = [
+  { id: 0, tag: '01', title: 'The same place in two tickets', story: 'Two boxes from the same desk stand side by side.', technical: 'EncryptedData of the ticket for svc_sql_prod (PID 4188) and for gmsa_sql01$ (PID 5324).' },
+  { id: 1, tag: '02', title: 'The fifth byte names the lock', story: 'One small mark tells which kind of padlock it is.', technical: 'A0 03 02 01 is the field etype. 17 means RC4, 12 means AES-256. The later bytes are the key version and the length.' },
+  { id: 2, tag: '03', title: 'AES makes a guess slower', story: 'A better padlock costs more time for each key.', technical: 'RTX 4090: 3,478.0 MH/s in mode 13100 and 2.5629 MH/s in mode 19700, about 1,357 times slower.' },
+  { id: 3, tag: '04', title: 'The password decides', story: 'A key with very many teeth is not found by trying.', technical: 'With AES the weak password would still fall after about six days. A long random password does not fall.' },
 ];
 
-const CAMERAS: ClipCamera[] = [
-  { id: 'WIDE', transform: 'scale(1)' },
-  { id: 'RC4 0x17', transform: 'scale(1.38) translate(16%, 4%)' },
-  { id: 'AES 0x12', transform: 'scale(1.38) translate(-16%, 4%)' },
-  { id: 'VERDICT', transform: 'scale(1.34) translate(0%, -18%)' },
+const CAMERAS = [
+  { id: 'ALL', transform: 'scale(1)' },
+  { id: 'BYTES', transform: 'scale(1.35) translate(10%, 12%)' },
+  { id: 'SPEED', transform: 'scale(1.3) translate(4%, -11%)' },
 ];
 
 export function KerbMemoryRc4AesDiffClip() {
   const build = useCallback(({ q, setBeat }: ClipTimelineApi) => {
     const tl = gsap.timeline({ defaults: { ease: 'power2.inOut' } });
+    gsap.set(q('.frame'), { x: 0, autoAlpha: 0 });
+    gsap.set(q('.lit, .meaning, .speed, .time'), { autoAlpha: 0 });
+    gsap.set(q('.bar-rc4, .bar-aes'), { attr: { width: 0 } });
 
-    gsap.set(q('.km-scanner'), { x: 0 });
-    gsap.set(q('.km-weak-meter'), { scaleX: 0.12, transformOrigin: 'left center' });
-    gsap.set(q('.km-strong-meter'), { scaleX: 0.12, transformOrigin: 'left center' });
-    gsap.set(q('.km-verdict'), { opacity: 0, y: 14 });
+    tl.addLabel('beat0', 0).call(() => setBeat(0), [], 'beat0');
+    tl.to(q('.frame'), { autoAlpha: 1, duration: 0.5 }, 'beat0+=1');
+    tl.to({}, { duration: clipPace.teach });
 
-    tl.addLabel('beat0', 0)
-      .call(() => setBeat(0), [], 'beat0')
-      .to(q('.km-weak-meter'), { scaleX: 0.94, duration: clipPace.repeat }, 'beat0+=0.35')
-      .addLabel('beat1', '+=0.25')
-      .call(() => setBeat(1), [], 'beat1')
-      .to(q('.km-scanner'), { x: 540, duration: clipPace.teach, ease: 'power2.inOut' }, 'beat1')
-      .addLabel('beat2', '-=0.5')
-      .call(() => setBeat(2), [], 'beat2')
-      .to(q('.km-strong-meter'), { scaleX: 1, duration: clipPace.teach }, 'beat2')
-      .to(q('.km-verdict'), { opacity: 1, y: 0, duration: clipPace.repeat, ease: 'power3.out' }, '+=0.15')
-      .to({}, { duration: clipPace.end });
+    tl.addLabel('beat1').call(() => setBeat(1), [], 'beat1');
+    tl.to(q('.frame'), { x: 4 * CELL, duration: clipPace.travel }, 'beat1');
+    tl.to(q('.lit'), { autoAlpha: 1, duration: 0.4 }, 'beat1+=1.4');
+    tl.to(q('.meaning'), { autoAlpha: 1, duration: 0.5 }, 'beat1+=1.8');
+    tl.to({}, { duration: clipPace.teach });
 
+    tl.addLabel('beat2').call(() => setBeat(2), [], 'beat2');
+    tl.to(q('.speed'), { autoAlpha: 1, duration: 0.4 }, 'beat2');
+    tl.to(q('.bar-rc4'), { attr: { width: 640 }, duration: clipPace.teach }, 'beat2+=0.4');
+    tl.to(q('.bar-aes'), { attr: { width: 3 }, duration: clipPace.teach }, 'beat2+=0.4');
+    tl.to({}, { duration: clipPace.hold });
+
+    tl.addLabel('beat3').call(() => setBeat(3), [], 'beat3');
+    tl.to(q('.time'), { autoAlpha: 1, duration: 0.6, stagger: 0.8 }, 'beat3+=0.4');
+    tl.to({}, { duration: clipPace.end });
     return tl;
   }, []);
 
+  const row = (bytes: string[], y: number, name: string, colour: string) => (
+    <g>
+      {bytes.map((b, i) => (
+        <g key={i}>
+          <rect x={LEFT + i * CELL + 2} y={y} width={CELL - 4} height={46} rx={6} fill="#1e293b" stroke={INK.line} strokeWidth={1.6} />
+          {i === 4 ? <rect className="lit" x={LEFT + i * CELL + 2} y={y} width={CELL - 4} height={46} rx={6} fill={colour} fillOpacity={0.4} stroke={colour} strokeWidth={3} /> : null}
+          <T x={LEFT + i * CELL + CELL / 2} y={y + 31} size={19} textAnchor="middle" fontWeight={i === 4 ? 700 : 400}>{b}</T>
+        </g>
+      ))}
+      <T x={LEFT} y={y - 14} fill={colour} fontWeight={700}>{name}</T>
+    </g>
+  );
+
   return (
-    <AnimeClipStage
-      testId="technical-clip-kerb-memory"
-      stageLabel="MEMORY FORENSICS"
-      mitreId="T1558.003"
-      beats={BEATS}
-      cameras={CAMERAS}
-      build={build}
-    >
-      <svg viewBox="0 0 1200 640" className="h-full w-full select-none">
-        <FilmBackdrop prefix="km" />
-        <defs>
-          <linearGradient id="km-chamber" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#1e293b" />
-            <stop offset="100%" stopColor="#090d16" />
-          </linearGradient>
-        </defs>
-
-        {/* Overhead Optical Analyzer Track */}
-        <rect x="52" y="52" width="1096" height="12" rx="6" fill="#334155" stroke="#64748b" />
-
-        {/* Left Microscope Plate: Vulnerable RC4-HMAC (0x17) */}
-        <g>
-          <rect x="52" y="98" width="516" height="394" rx="16" fill="url(#km-chamber)" stroke="#f43f5e" strokeWidth="2.2" />
-          <rect x="70" y="116" width="480" height="46" rx="10" fill="#4c0519" stroke="#fb7185" />
-          <text x="310" y="144" textAnchor="middle" fill="#fff1f2" fontSize="14.5" fontWeight="800" fontFamily="ui-monospace, monospace">
-            WEAK CACHE · 0x7FF9B4100000 (RC4 0x17)
-          </text>
-
-          <rect x="70" y="182" width="480" height="122" rx="10" fill="#150a10" stroke="#9f1239" />
-          <text x="88" y="210" fill="#fb7185" fontSize="13" fontWeight="800" fontFamily="ui-monospace, monospace">
-            ETYPE 23 (0x17) · RC4-HMAC-MD5
-          </text>
-          <text x="88" y="236" fill="#fde68a" fontSize="12" fontFamily="ui-monospace, monospace">
-            Key Derivation: Unsalted MD4(UTF16(Password))
-          </text>
-          <text x="88" y="262" fill="#fda4af" fontSize="12" fontFamily="ui-monospace, monospace">
-            GPU Crack Rate: 1.42 GH/s (Winter2024!SQL -&gt; 6s)
-          </text>
-          <text x="88" y="288" fill="#cbd5e1" fontSize="11.5" fontFamily="ui-monospace, monospace" className="cutaway-guts">
-            KerbRetrieveEncodedTicketMessage exports raw RAM blob
-          </text>
-
-          {/* Crackability Gauge Bar */}
-          <text x="72" y="338" fill="#fda4af" fontSize="12" fontWeight="800" fontFamily="ui-monospace, monospace">
-            OFFLINE CRACK RISK: CRITICAL (98%)
-          </text>
-          <rect x="70" y="352" width="480" height="24" rx="6" fill="#0f172a" stroke="#475569" />
-          <rect className="km-weak-meter" x="74" y="356" width="472" height="16" rx="4" fill="#e11d48" />
-
-          <rect x="70" y="398" width="480" height="72" rx="10" fill="#2b0812" stroke="#f43f5e" />
-          <text x="310" y="440" textAnchor="middle" fill="#fecdd3" fontSize="13.5" fontWeight="800" fontFamily="ui-monospace, monospace">
-            VERDICT: TRIVIALLY CRACKABLE OFFLINE
-          </text>
+    <AnimeClipStage testId="technical-clip-kerb-memory" stageLabel="MEMORY" mitreId="T1558.003" beats={BEATS} cameras={CAMERAS} build={build}>
+      <svg viewBox="0 0 1200 640" className="block h-full w-full" role="img" aria-label="The byte 17 or 12 in a service ticket shows RC4 or AES">
+        <FilmBackdrop prefix="kbm" />
+        {row(RC4, 70, 'svc_sql_prod, Rubeus.exe PID 4188', INK.orange)}
+        {row(AES, 176, 'gmsa_sql01$, powershell.exe PID 5324', INK.green)}
+        {[66, 172].map((y) => <rect key={y} className="frame" x={LEFT - 2} y={y} width={CELL + 4} height={54} rx={10} fill="none" stroke={INK.sky} strokeWidth={3.4} />)}
+        <g className="meaning">
+          <T x={LEFT + 5 * CELL} y={258} fill={INK.orange}>17 = RC4</T>
+          <T x={LEFT + 7 * CELL} y={258} fill={INK.green}>12 = AES-256</T>
         </g>
-
-        {/* Right Microscope Plate: Hardened AES-256 (0x12) + 120-Char gMSA */}
-        <g>
-          <rect x="632" y="98" width="516" height="394" rx="16" fill="url(#km-chamber)" stroke="#10b981" strokeWidth="2.2" />
-          <rect x="650" y="116" width="480" height="46" rx="10" fill="#064e3b" stroke="#34d399" />
-          <text x="890" y="144" textAnchor="middle" fill="#ecfdf5" fontSize="14.5" fontWeight="800" fontFamily="ui-monospace, monospace">
-            HARDENED · 0x7FF9B4200000 (AES-256 0x12)
-          </text>
-
-          <rect x="650" y="182" width="480" height="122" rx="10" fill="#061e17" stroke="#059669" />
-          <text x="668" y="210" fill="#34d399" fontSize="13" fontWeight="800" fontFamily="ui-monospace, monospace">
-            ETYPE 18 (0x12) · AES256-CTS-HMAC-SHA1-96
-          </text>
-          <text x="668" y="236" fill="#a7f3d0" fontSize="12" fontFamily="ui-monospace, monospace">
-            Key Derivation: 4,096x Salted PBKDF2-SHA1
-          </text>
-          <text x="668" y="262" fill="#7dd3fc" fontSize="12" fontFamily="ui-monospace, monospace">
-            Secret: 120-Char Auto-Rotated gMSA (Every 30d)
-          </text>
-          <text x="668" y="288" fill="#cbd5e1" fontSize="11.5" fontFamily="ui-monospace, monospace" className="cutaway-guts">
-            msDS-SupportedEncryptionTypes = 0x18 (AES only)
-          </text>
-
-          {/* Defense Strength Gauge Bar */}
-          <text x="652" y="338" fill="#6ee7b7" fontSize="12" fontWeight="800" fontFamily="ui-monospace, monospace">
-            OFFLINE RESISTANCE: MAXIMUM (INFEASIBLE)
-          </text>
-          <rect x="650" y="352" width="480" height="24" rx="6" fill="#0f172a" stroke="#475569" />
-          <rect className="km-strong-meter" x="654" y="356" width="472" height="16" rx="4" fill="#10b981" />
-
-          <rect x="650" y="398" width="480" height="72" rx="10" fill="#052e22" stroke="#10b981" />
-          <text x="890" y="440" textAnchor="middle" fill="#a7f3d0" fontSize="13.5" fontWeight="800" fontFamily="ui-monospace, monospace">
-            VERDICT: STOPS OFFLINE HASHCAT COLD
-          </text>
+        <T x={60} y={320} fill={INK.dim}>guesses per second, one RTX 4090</T>
+        <T x={60} y={366} fill={INK.orange}>RC4</T>
+        <rect x={140} y={346} width={640} height={30} rx={6} fill="#1e293b" />
+        <rect className="bar-rc4" x={140} y={346} width={640} height={30} rx={6} fill={INK.orange} />
+        <T className="speed" x={800} y={367}>3,478,000,000</T>
+        <T x={60} y={416} fill={INK.green}>AES</T>
+        <rect x={140} y={396} width={640} height={30} rx={6} fill="#1e293b" />
+        <rect className="bar-aes" x={140} y={396} width={3} height={30} fill={INK.green} />
+        <T className="speed" x={800} y={417}>2,562,900</T>
+        <g className="time">
+          <rect x={60} y={462} width={520} height={110} rx={12} fill="#3b1420" stroke={INK.red} strokeWidth={2.4} />
+          <T x={80} y={494} fontWeight={700}>Winter2024!SQL</T>
+          <T x={80} y={524}>RC4: less than 7 minutes</T>
+          <T x={80} y={552}>AES: the same list, about 6 days</T>
         </g>
-
-        {/* Overhead Moving Optical Scanner */}
-        <g transform="translate(260, 42)">
-          <g className="km-scanner">
-            <rect x="0" y="0" width="116" height="34" rx="8" fill="#0284c7" stroke="#7dd3fc" strokeWidth="1.6" />
-            <text x="58" y="22" textAnchor="middle" fill="#f0f9ff" fontSize="11.5" fontWeight="900" fontFamily="ui-monospace, monospace">
-              ETYPE DIFF
-            </text>
-            <rect x="55" y="34" width="6" height="432" fill="#38bdf8" fillOpacity="0.62" filter="url(#km-soft-glow)" />
-          </g>
-        </g>
-
-        {/* Bottom Verdict */}
-        <g className="km-verdict">
-          <rect x="52" y="518" width="1096" height="68" rx="14" fill="#0b1322" stroke="#10b981" strokeWidth="1.8" />
-          <text x="600" y="558" textAnchor="middle" fill="#ecfdf5" fontSize="14" fontWeight="800" fontFamily="ui-monospace, monospace" className="clip-label">
-            MEMORY DIFF: Eliminating RC4 (0x17) and migrating SPN accounts to 120-char AES-256 gMSAs neutralizes Kerberoasting.
-          </text>
+        <g className="time">
+          <rect x={620} y={462} width={520} height={110} rx={12} fill="#07231a" stroke={INK.green} strokeWidth={2.4} />
+          <T x={640} y={494} fontWeight={700}>password made by Windows</T>
+          <T x={640} y={524}>long and random, new every 30 days</T>
+          <T x={640} y={552}>not in any list, too long to guess</T>
         </g>
       </svg>
     </AnimeClipStage>

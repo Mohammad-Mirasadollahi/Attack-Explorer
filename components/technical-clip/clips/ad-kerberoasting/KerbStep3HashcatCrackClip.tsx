@@ -2,192 +2,114 @@
 
 import { useCallback } from 'react';
 import gsap from 'gsap';
-import {
-  AnimeClipStage,
-  type ClipBeat,
-  type ClipCamera,
-  type ClipTimelineApi,
-} from '../../AnimeClipStage';
+import { AnimeClipStage, type ClipTimelineApi } from '../../AnimeClipStage';
 import { FilmBackdrop } from '../../FilmBackdrop';
 import { clipPace } from '../../clipPace';
+import { INK, Panel, T } from './parts';
 
-const BEATS: ClipBeat[] = [
-  {
-    id: 0,
-    tag: '01',
-    title: 'Export the RC4 ticket blob to an air-gapped GPU cracking rig',
-    story: 'The attacker carries the sealed bronze ticket out of the network into a soundproof basement where domain lockouts cannot reach.',
-    technical: 'Exported $krb5tgs$23$ blob loaded into offline Hashcat mode -m 13100 on 198.51.100.77.',
-  },
-  {
-    id: 1,
-    tag: '02',
-    title: 'Saturate parallel MD4/RC4 GPU lanes at 1.42 GH/s',
-    story: 'Four GPU lanes spin through millions of wordlists and mutation rules per second because RC4 has zero key-stretching cost.',
-    technical: 'hashcat -m 13100 tgs.txt rockyou.txt -r best64.rule tests 1.42 billion candidates/sec offline.',
-  },
-  {
-    id: 2,
-    tag: '03',
-    title: 'Recover the plaintext secret while DC failed-logon counters stay at zero',
-    story: 'The service password snaps open cleanly while the corporate Domain Controller shows zero bad password attempts.',
-    technical: 'Plaintext secret cracked offline; CORP-DC01 Security EID 4625 (Failed Logon) count remains 0.',
-  },
+/** Guesses run through one line of three machines. The company side of the picture stays empty. */
+
+const GUESSES = [
+  { word: 'Summer2024!', ok: false },
+  { word: 'Winter2024!', ok: false },
+  { word: 'Winter2024!SQL', ok: true },
+] as const;
+
+const BEATS = [
+  { id: 0, tag: '01', title: 'The saved ticket is the test', story: 'The locked box stands in a private workshop. It is all that is needed.', technical: 'roast.txt contains a checksum and the encrypted part of the ticket in the format of hashcat mode 13100.' },
+  { id: 1, tag: '02', title: 'A guess becomes a key', story: 'A key is cut from the first idea and does not fit.', technical: 'RC4 key = MD4 of the password in UTF-16, without salt. The decrypted data gives a wrong checksum.' },
+  { id: 2, tag: '03', title: 'The next guess, millions of times', story: 'Key after key is tried. Nobody counts the failures.', technical: 'One RTX 4090 tests 3,478 million guesses per second in mode 13100. No packet goes to CORP-DC01.' },
+  { id: 3, tag: '04', title: 'One guess gives the right checksum', story: 'One key turns, and the padlock is open.', technical: 'Winter2024!SQL is the password of svc_sql_prod. The company still has no log line about it.' },
 ];
 
-const CAMERAS: ClipCamera[] = [
-  { id: 'WIDE', transform: 'scale(1)' },
-  { id: 'GPU LANES', transform: 'scale(1.38) translate(14%, 6%)' },
-  { id: 'CRACKED', transform: 'scale(1.4) translate(12%, -14%)' },
-  { id: 'ZERO 4625', transform: 'scale(1.38) translate(-18%, 2%)' },
+const CAMERAS = [
+  { id: 'BOTH SIDES', transform: 'scale(1)' },
+  { id: 'GUESSES', transform: 'scale(1.35) translate(12%, 4%)' },
+  { id: 'COMPANY', transform: 'scale(1.35) translate(-13%, 0%)' },
 ];
 
 export function KerbStep3HashcatCrackClip() {
   const build = useCallback(({ q, setBeat }: ClipTimelineApi) => {
     const tl = gsap.timeline({ defaults: { ease: 'power2.inOut' } });
+    gsap.set(q('.guess'), { x: 0, y: 0, autoAlpha: 0 });
+    gsap.set(q('.verdict, .count, .found, .file-lit'), { autoAlpha: 0 });
+    gsap.set(q('.machine'), { attr: { stroke: INK.line } });
+    const run = (i: number, at: string) => {
+      const g = q(`.guess-${i}`);
+      tl.to(g, { autoAlpha: 1, duration: 0.3 }, at);
+      tl.to(g, { y: 118, duration: clipPace.repeat }, `${at}+=0.5`);
+      tl.to(q('.machine-key'), { attr: { stroke: INK.orange }, duration: 0.3 }, `${at}+=1.3`);
+      tl.to(g, { y: 236, duration: clipPace.repeat }, `${at}+=1.9`);
+      tl.to(q('.machine-key'), { attr: { stroke: INK.line }, duration: 0.3 }, `${at}+=2.4`);
+      tl.to(q(`.verdict-${i}`), { autoAlpha: 1, duration: 0.3 }, `${at}+=3`);
+    };
 
-    gsap.set(q('.k3-lane-fill'), { scaleX: 0.08, transformOrigin: 'left center' });
-    gsap.set(q('.k3-cracked-box'), { opacity: 0, scale: 0.92 });
-    gsap.set(q('.k3-dc-zero'), { opacity: 0.4 });
+    tl.addLabel('beat0', 0).call(() => setBeat(0), [], 'beat0');
+    tl.to(q('.file-lit'), { autoAlpha: 1, duration: 0.6 }, 'beat0+=0.8');
+    tl.to({}, { duration: clipPace.teach });
 
-    tl.addLabel('beat0', 0)
-      .call(() => setBeat(0), [], 'beat0')
-      .to(q('.k3-lane-fill'), { scaleX: 0.45, duration: clipPace.travel, stagger: 0.15, ease: 'power2.out' }, 'beat0+=0.3')
-      .addLabel('beat1', '+=0.1')
-      .call(() => setBeat(1), [], 'beat1')
-      .to(q('.k3-lane-fill'), { scaleX: 1, duration: clipPace.teach, stagger: 0.2, ease: 'power2.out' }, 'beat1')
-      .addLabel('beat2', '+=0.15')
-      .call(() => setBeat(2), [], 'beat2')
-      .to(q('.k3-cracked-box'), { opacity: 1, scale: 1, duration: clipPace.teach, transformOrigin: 'center center' }, 'beat2')
-      .to(q('.k3-dc-zero'), { opacity: 1, duration: clipPace.repeat }, 'beat2+=0.3')
-      .to({}, { duration: clipPace.end });
+    tl.addLabel('beat1').call(() => setBeat(1), [], 'beat1');
+    run(0, 'beat1');
+    tl.to({}, { duration: clipPace.hold });
 
+    tl.addLabel('beat2').call(() => setBeat(2), [], 'beat2');
+    tl.set(q('.guess-0, .verdict-0'), { autoAlpha: 0 }, 'beat2');
+    run(1, 'beat2');
+    tl.to(q('.count'), { autoAlpha: 1, duration: 0.5 }, 'beat2+=2');
+    tl.to({}, { duration: clipPace.hold });
+
+    tl.addLabel('beat3').call(() => setBeat(3), [], 'beat3');
+    tl.set(q('.guess-1, .verdict-1'), { autoAlpha: 0 }, 'beat3');
+    run(2, 'beat3');
+    tl.to(q('.found'), { autoAlpha: 1, duration: 0.6 }, 'beat3+=3.4');
+    tl.to({}, { duration: clipPace.end });
     return tl;
   }, []);
 
   return (
-    <AnimeClipStage
-      testId="technical-clip-kerb-step3"
-      stageLabel="STEP #3"
-      mitreId="T1558.003"
-      beats={BEATS}
-      cameras={CAMERAS}
-      build={build}
-    >
-      <svg viewBox="0 0 1200 640" className="h-full w-full select-none">
-        <FilmBackdrop prefix="k3" />
-        <defs>
-          <linearGradient id="k3-gpu" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#1e293b" />
-            <stop offset="100%" stopColor="#090d16" />
-          </linearGradient>
-          <linearGradient id="k3-heat" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#d97706" />
-            <stop offset="55%" stopColor="#e11d48" />
-            <stop offset="100%" stopColor="#fb7185" />
-          </linearGradient>
-        </defs>
-
-        {/* Left 62% Chassis: Off-Network GPU Cracking Rig (198.51.100.77) */}
-        <g>
-          <rect x="44" y="64" width="712" height="422" rx="16" fill="url(#k3-gpu)" stroke="#f43f5e" strokeWidth="2" />
-          <rect x="64" y="84" width="672" height="44" rx="8" fill="#4c0519" stroke="#fb7185" />
-          <text x="84" y="111" fill="#fff1f2" fontSize="14" fontWeight="800" fontFamily="ui-monospace, monospace">
-            OFF-NETWORK GPU RIG (198.51.100.77) · hashcat -m 13100
-          </text>
-          <text x="716" y="111" textAnchor="end" fill="#fde047" fontSize="13" fontWeight="800" fontFamily="ui-monospace, monospace">
-            1.42 GH/s
-          </text>
-
-          {/* 3 Parallel Hardware MD4/RC4 Compute Lanes */}
-          {[
-            { y: 148, label: 'GPU LANE 0 · rockyou.txt + best64.rule', stat: '480 MH/s · Seasonal Patterns' },
-            { y: 214, label: 'GPU LANE 1 · Unsalted MD4 -> RC4-HMAC', stat: '475 MH/s · Zero Slowdown' },
-            { y: 280, label: 'GPU LANE 2 · Checksum Verify EncTicketPart', stat: '465 MH/s · MATCH FOUND @ 6s' },
-          ].map((lane, idx) => (
-            <g key={idx}>
-              <rect x="64" y={lane.y} width="672" height="52" rx="10" fill="#0d1424" stroke="#334155" />
-              <rect className="k3-lane-fill" x="68" y={lane.y + 4} width="664" height="44" rx="8" fill="url(#k3-heat)" fillOpacity="0.34" />
-              <text x="84" y={lane.y + 24} fill="#f8fafc" fontSize="12.5" fontWeight="800" fontFamily="ui-monospace, monospace">
-                {lane.label}
-              </text>
-              <text x="84" y={lane.y + 42} fill="#fde68a" fontSize="11.5" fontFamily="ui-monospace, monospace">
-                {lane.stat}
-              </text>
+    <AnimeClipStage testId="technical-clip-kerb-step3" stageLabel="STEP #3" mitreId="T1110.002" beats={BEATS} cameras={CAMERAS} build={build}>
+      <svg viewBox="0 0 1200 640" className="block h-full w-full" role="img" aria-label="Password guesses are tested offline against the saved ticket until one fits">
+        <FilmBackdrop prefix="kb3" />
+        <Panel at={[40, 44, 720, 540]} colour={INK.red}>
+          <T x={20} y={34} fill={INK.red} fontWeight={700}>computer of the attacker</T>
+          <T x={700} y={34} textAnchor="end" fill={INK.dim}>hashcat -m 13100</T>
+        </Panel>
+        <T x={70} y={140} fill={INK.dim}>1  guess</T>
+        <rect className="machine machine-key" x={250} y={222} width={270} height={68} rx={10} fill="#1a2440" stroke={INK.line} strokeWidth={2.6} />
+        <T x={70} y={250} fill={INK.dim}>2  make key</T>
+        <T x={70} y={274} size={15.5} fill={INK.dim}>MD4, no salt</T>
+        <rect className="machine" x={250} y={340} width={270} height={68} rx={10} fill="#1a2440" stroke={INK.line} strokeWidth={2.6} />
+        <T x={70} y={368} fill={INK.dim}>3  open ticket</T>
+        <T x={70} y={392} size={15.5} fill={INK.dim}>check checksum</T>
+        <path d="M385 164 V216 M385 292 V334" stroke={INK.line} strokeWidth={2.4} />
+        {GUESSES.map((g, i) => (
+          <g key={g.word}>
+            <g className={`guess guess-${i}`}>
+              <rect x={266} y={114} width={238} height={48} rx={8} fill={g.ok ? '#7c2d12' : '#1e293b'} stroke={g.ok ? INK.orange : INK.sky} strokeWidth={2.4} />
+              <T x={385} y={145} textAnchor="middle" fontWeight={700}>{g.word}</T>
             </g>
-          ))}
-
-          {/* Recovered Plaintext & Raw NTLM Hash Plate */}
-          <g className="k3-cracked-box">
-            <rect x="64" y="356" width="672" height="108" rx="12" fill="#231407" stroke="#fbbf24" strokeWidth="2.2" />
-            <text x="86" y="388" fill="#fde047" fontSize="14.5" fontWeight="900" fontFamily="ui-monospace, monospace">
-              CRACKED SECRET: Winter2024!SQL  (Elapsed: 6.0 seconds)
-            </text>
-            <text x="86" y="416" fill="#fff1f2" fontSize="13" fontWeight="700" fontFamily="ui-monospace, monospace" className="log-line">
-              NTLM HASH: 8846F7EAEE8FB117AD06BDD830B7586C
-            </text>
-            <text x="86" y="444" fill="#94a3b8" fontSize="11.5" fontFamily="ui-monospace, monospace" className="cutaway-guts">
-              Because RC4-HMAC uses unsalted MD4 directly, offline cracking scales linearly on commodity GPUs.
-            </text>
+            <T className={`verdict verdict-${i}`} x={544} y={381} fill={g.ok ? INK.green : INK.red} fontWeight={700}>{g.ok ? 'checksum fits' : 'wrong checksum'}</T>
           </g>
-        </g>
+        ))}
+        <rect x={60} y={446} width={680} height={56} rx={9} fill="#1e293b" stroke={INK.line} strokeWidth={2} />
+        <rect className="file-lit" x={60} y={446} width={680} height={56} rx={9} fill="none" stroke={INK.orange} strokeWidth={3} />
+        <T x={76} y={480} size={15.5}>roast.txt  $krb5tgs$23$*svc_sql_prod$corp.local$MSSQLSvc/…</T>
+        <T className="count" x={76} y={548} fill={INK.sky}>3,478 million guesses per second</T>
+        <T className="found" x={724} y={548} textAnchor="end" fill={INK.orange} fontWeight={700}>password found</T>
 
-        {/* Air-Gap Firewall Divider */}
-        <g>
-          <line x1="788" y1="68" x2="788" y2="484" stroke="#64748b" strokeWidth="3" strokeDasharray="10 8" />
-          <rect x="760" y="220" width="56" height="122" rx="8" fill="#0f172a" stroke="#94a3b8" />
-          <text x="788" y="274" textAnchor="middle" fill="#cbd5e1" fontSize="11" fontWeight="800" fontFamily="ui-monospace, monospace">
-            AIR
-          </text>
-          <text x="788" y="294" textAnchor="middle" fill="#cbd5e1" fontSize="11" fontWeight="800" fontFamily="ui-monospace, monospace">
-            GAP
-          </text>
-          <text x="788" y="314" textAnchor="middle" fill="#38bdf8" fontSize="10" fontWeight="700" fontFamily="ui-monospace, monospace">
-            0 PKT
-          </text>
-        </g>
-
-        {/* Right 30% Chassis: Completely Silent Domain Controller Monitor */}
-        <g className="k3-dc-zero">
-          <rect x="824" y="64" width="332" height="422" rx="16" fill="url(#k3-gpu)" stroke="#38bdf8" strokeWidth="2" />
-          <rect x="842" y="84" width="296" height="44" rx="8" fill="#082f49" stroke="#38bdf8" />
-          <text x="990" y="111" textAnchor="middle" fill="#e0f2fe" fontSize="13.5" fontWeight="800" fontFamily="ui-monospace, monospace">
-            CORP-DC01 TELEMETRY
-          </text>
-
-          <rect x="842" y="152" width="296" height="128" rx="12" fill="#071525" stroke="#0284c7" strokeWidth="1.6" />
-          <text x="990" y="184" textAnchor="middle" fill="#7dd3fc" fontSize="12.5" fontWeight="800" fontFamily="ui-monospace, monospace">
-            SECURITY EID 4625 (FAILED LOGON)
-          </text>
-          <text x="990" y="246" textAnchor="middle" fill="#38bdf8" fontSize="54" fontWeight="900" fontFamily="ui-monospace, monospace">
-            0
-          </text>
-
-          <rect x="842" y="300" width="296" height="164" rx="12" fill="#0b1322" stroke="#334155" />
-          <text x="860" y="330" fill="#fde68a" fontSize="12" fontWeight="800" fontFamily="ui-monospace, monospace">
-            WHY LOCKOUT RULES MISS THIS:
-          </text>
-          <text x="860" y="358" fill="#cbd5e1" fontSize="11.5" fontFamily="ui-monospace, monospace">
-            • 0 network auth packets to DC
-          </text>
-          <text x="860" y="384" fill="#cbd5e1" fontSize="11.5" fontFamily="ui-monospace, monospace">
-            • 0 EID 4740 account lockouts
-          </text>
-          <text x="860" y="410" fill="#cbd5e1" fontSize="11.5" fontFamily="ui-monospace, monospace">
-            • Brute-force thresholds never fire
-          </text>
-          <text x="860" y="442" fill="#34d399" fontSize="11.5" fontWeight="700" fontFamily="ui-monospace, monospace">
-            Fix: 120-char gMSA + AES-256
-          </text>
-        </g>
-
-        {/* Bottom Footplate */}
-        <g className="clip-label">
-          <rect x="44" y="512" width="1112" height="74" rx="14" fill="#0b1322" stroke="#334155" strokeWidth="1.5" />
-          <text x="600" y="555" textAnchor="middle" fill="#e2e8f0" fontSize="13.5" fontWeight="700" fontFamily="ui-monospace, monospace">
-            SILENT CRACKING: Every guess runs offline on attacker GPUs — EID 4769 (Step 2) was the last alert before lateral movement.
-          </text>
-        </g>
+        <line x1={790} y1={60} x2={790} y2={580} stroke={INK.dim} strokeWidth={2} strokeDasharray="7 8" />
+        <Panel at={[820, 44, 340, 540]} colour={INK.sky}>
+          <T x={20} y={34} fill={INK.sky} fontWeight={700}>company</T>
+          <T x={20} y={88}>CORP-DC01</T>
+          <T x={20} y={150} fill={INK.dim}>failed logon, 4625</T>
+          <T x={318} y={150} textAnchor="end" fontWeight={700}>0</T>
+          <T x={20} y={196} fill={INK.dim}>locked accounts</T>
+          <T x={318} y={196} textAnchor="end" fontWeight={700}>0</T>
+          <T x={20} y={242} fill={INK.dim}>packets received</T>
+          <T x={318} y={242} textAnchor="end" fontWeight={700}>0</T>
+          <T x={20} y={330} size={15.5} fill={INK.dim}>The last trace is event</T>
+          <T x={20} y={354} size={15.5} fill={INK.dim}>4769 of step 2.</T>
+        </Panel>
       </svg>
     </AnimeClipStage>
   );

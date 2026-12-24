@@ -104,7 +104,7 @@ export function briefingBoard(): TechnicalBoardDescriptor {
       },
     },
     skeletons: [
-      title(40, 12, 'T1562.001 / T1620  AMSI Memory Bypass & Reflective Load'),
+      title(40, 12, 'T1685 / T1620  AMSI Memory Bypass & Reflective Load'),
       box({
         id: word.id,
         x: word.x,

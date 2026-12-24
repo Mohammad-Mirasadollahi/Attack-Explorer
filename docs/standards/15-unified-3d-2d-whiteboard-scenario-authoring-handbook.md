@@ -83,39 +83,52 @@ Every rebuilt scenario follows the exact self-contained package layout pioneered
    │
    ▼
 /modules/scenarios/<scenario-id>/
-├── index.ts                                           # 1. Core AttackScenario + stepGuide + sources
+├── index.ts                                           # 1. Core AttackScenario + stepGuide
+├── references.ts                                      #    `attribution` + `intel` (own sources, CVEs, actors)
+├── sections.ts                                        #    `sections`: story + technical text per 3D section
 ├── choreography.ts                                    # 2. Pure deterministic 0%..100% timeline engine
 ├── choreography.test.ts                               #    + fast unit tests (node:test)
 ├── three/                                             # 3. Bespoke 3D world & articulated props (free visual style)
-│   ├── index.ts                                       #    (lazy-loaded ONLY via three-registry.ts)
+│   ├── index.ts                                       #    exports `buildSectionScene`, loaded lazily
+│   ├── step-<n>-scene.ts, memory-diff-scene.ts        #    One standalone set per section (MOD-18, QC check A4)
 │   ├── scene-builders.ts                              #    Hero models & environment geometry
 │   └── step-scene-builders.ts                         #    Per-section scenes + dispose()
 └── excalidraw/                                        # 4. Bespoke modular chalk whiteboards (MOD-13)
-    ├── chalk.ts / helpers.ts / types.ts / index.ts
+    ├── index.ts                                       #    exports `boards`
+    ├── chalk.ts / helpers.ts / types.ts
     └── scenes/ (briefing.ts, step-1..N.ts, optional memory.ts)
    │
    ▼
-/components/technical-clip/clips/<scenario-id>/        # 5. Bespoke free-form 2D SVG+GSAP clips (MOD-14)
-/modules/scenarios/three-registry.ts                   # 6. Dynamic import() registration (zero `/` bloat)
-/lib/section-excalidraw-registry.ts                    #    + Lazy whiteboard registry wiring
-/lib/section-technical-clip-registry.ts                #    + Lazy 2D clip registry wiring
+/components/technical-clip/clips/<scenario-id>/        # 5. Bespoke per-step free-form SVG+GSAP clips (MOD-14)
+└── <Name>Step<N><Topic>Clip.tsx, <Name>Memory<Topic>Clip.tsx
+   │
+   ▼
+npm run scenarios:registry                             # 6. Registers all of the above. No shared file is edited.
 ```
+
+### Data That the Shared Page Reads
+
+Shared code draws the main diagram, the process view and the log view from `index.ts`. Station A (`A3`) refuses a scenario that breaks one of these rules:
+
+- **`affectedHost`** names the host, address, system and kind of the machine where the evidence lies. Name and address also stand in the nodes or logs.
+- **`processTree`** has at least three real levels, for example `systemd`, service and shell. With fewer levels the page builds a chain of its own and shows wrong parents.
+- **`telemetry`** gives each step one event between two nodes that no earlier step has joined. Arrow number N belongs to step N, and texts use the same number.
 
 ### Mandatory 7-Step Single-Episode Workflow
 
 1. **Select Next Scenario in Exact Sidebar Order**: Read [`MASTER-BACKLOG-SIDEBAR-ORDER.md`](../redesign-backlog/MASTER-BACKLOG-SIDEBAR-ORDER.md) and load its preserved primary sources from [`PRESERVED-SOURCES-BY-SIDEBAR-ORDER.md`](../redesign-backlog/PRESERVED-SOURCES-BY-SIDEBAR-ORDER.md).
 2. **Draft & Get User Approval on the Creative Plan (`MOD-17 §3 Principle 3`)**: Write `/docs/screenplays/bespoke/<NNN>-<scenario-id>.md` passing both **Mute Test** and **Swap Test** (free-form—no fixed animation template). **Do not write code until approved.**
 3. **Author Complete Scenario Technical Data & Prose**: Build `/modules/scenarios/<id>/index.ts` from primary sources with authentic kill-chain stages, real SIEM/Sysmon/EDR/CloudTrail/Auditd telemetry, CLI breakdowns, optional documented `memoryBlocks`, and 100% aligned Story + Technical prose (`MOD-01..MOD-05`, `MOD-08`, `MOD-11`). Run `npm run scenarios:registry`.
-4. **Build Bespoke 3D Choreography & World**: Implement `choreography.ts`, `choreography.test.ts`, and `three/*` in any visual style and structure suited to the scenario, reusing only shared playback chrome (`MOD-09`, `MOD-10`), wired lazily into `three-registry.ts`.
-5. **Build Bespoke 2D Technical Clips & Excalidraw Whiteboards**: Implement bespoke free-form per-step 2D animations (`MOD-14`, strictly omitting `briefing`) and modular Excalidraw boards (`MOD-13`), wired via dynamic `import()`.
+4. **Build Bespoke 3D Choreography & World**: Implement `choreography.ts`, `choreography.test.ts`, and `three/*` in any visual style suited to the scenario, reusing only shared playback chrome (`MOD-09`, `MOD-10`).
+5. **Build Bespoke 2D Silent Lecture Clips & Excalidraw Whiteboards**: Implement bespoke free-form per-step clips (`MOD-14`, strictly omitting `briefing`) and modular Excalidraw boards (`MOD-13`). Run `npm run scenarios:registry` again.
 6. **Run Full Automated Tests, Build, Lint & Static Data Sync**:
    ```bash
    npx --yes tsx --test modules/scenarios/<id>/choreography.test.ts lib/documentation-standards.test.ts lib/section-3d-registry.test.ts lib/technical-clips.test.ts modules/scenarios/architecture.test.ts lib/scenario-step-guides.test.ts lib/seo-metadata.test.ts
-   node scripts/generate-scenario-data.mjs
+   npm run scenarios:registry
    npm run build
    npm run lint
    ```
-7. **Execute Frame-by-Frame Browser Director's Review (`1440×900`)**: Inspect every Act (`0%..100%`) across 3D cameras, Cutaway modes, 2D silent lectures, and Excalidraw whiteboards in Playwright (`MOD-17 §3 Principle 5`). Fix all visual defects, update `llms-full.txt`, and mark the episode `COMPLETED` in `MASTER-BACKLOG-SIDEBAR-ORDER.md`.
+7. **Execute Frame-by-Frame Browser Director's Review (`1440×900`)**: Inspect every Act (`0%..100%`) across 3D cameras, Cutaway modes, 2D silent lectures, and Excalidraw whiteboards in Playwright (`MOD-17 §3 Principle 5`). For `ROADMAP-500` scenarios, [`QC-500`](../roadmap/QUALITY-CONTROL.md) replaces this review. Fix all visual defects and mark the episode `COMPLETED` in `MASTER-BACKLOG-SIDEBAR-ORDER.md`.
 
 ---
 

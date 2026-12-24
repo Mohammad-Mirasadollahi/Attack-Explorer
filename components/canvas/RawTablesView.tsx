@@ -36,7 +36,7 @@ export function RawTablesView({
   const activeStageIndex = stageView.currentStage
     ? stageView.currentStage.index
     : 0;
-  const envProfile = getActiveEnvironmentProfile(activeEnvironment);
+  const envProfile = getActiveEnvironmentProfile(activeEnvironment, scenario);
 
   const { nodes: sketchNodes } = useMemo(
     () =>

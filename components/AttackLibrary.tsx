@@ -6,7 +6,7 @@ import {
   queryAttackLibraryItems,
   type AttackLibraryItem,
 } from '@/lib/attack-library-service';
-import { SCENARIO_CATALOG } from '@/lib/scenario-catalog';
+import { useLibraryItems } from '@/lib/use-scenario-index';
 import type { AttackCategory } from '@/modules/scenarios/types';
 import {
   ChevronDown,
@@ -58,10 +58,8 @@ export function AttackLibrary({
     Record<string, boolean>
   >({});
 
-  const libraryItems = useMemo(
-    () => SCENARIO_CATALOG.map((entry) => entry.library),
-    []
-  );
+  const loadedItems = useLibraryItems(isOpen);
+  const libraryItems = useMemo(() => loadedItems ?? [], [loadedItems]);
   const data = useMemo(
     () =>
       queryAttackLibraryItems(
@@ -316,7 +314,7 @@ export function AttackLibrary({
             <div className="py-12 text-center">
               <ShieldAlert className="w-6 h-6 text-zinc-400 mx-auto mb-2" />
               <p className="text-xs text-zinc-500">
-                No matching attack scenarios.
+                {loadedItems ? 'No matching attack scenarios.' : 'Loading scenarios…'}
               </p>
             </div>
           )}

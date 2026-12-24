@@ -95,7 +95,7 @@ export function buildLsassBriefingVaultScene(
   boothRig.group.position.set(0.15, 0, -2.55);
   root.add(boothRig.group);
 
-  // Callout Anchors matching lsass-section-3d-descriptors.ts
+  // Callout Anchors matching sections.ts
   const primaryAnchor = new THREE.Object3D();
   primaryAnchor.position.set(0.2, 2.5, 0.35);
   root.add(primaryAnchor);

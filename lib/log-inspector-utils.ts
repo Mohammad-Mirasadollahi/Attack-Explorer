@@ -4,6 +4,7 @@ import {
   ActiveEnvironmentProfile,
   DEFAULT_ACTIVE_ENVIRONMENT,
   getActiveEnvironmentProfile,
+  type HostSource,
   TaggedTelemetryEvent,
   tagTelemetryEventWithEnvironment } from './simulation-engine';
 
@@ -149,9 +150,10 @@ export function extractEventIdsFromLog(
  */
 export function buildCorrelatedRawLog(
   event: TelemetryEvent,
-  activeEnvironment: ActiveEnvironmentId = DEFAULT_ACTIVE_ENVIRONMENT
+  activeEnvironment: ActiveEnvironmentId = DEFAULT_ACTIVE_ENVIRONMENT,
+  scenario?: HostSource
 ): string {
-  const profile = getActiveEnvironmentProfile(activeEnvironment);
+  const profile = getActiveEnvironmentProfile(activeEnvironment, scenario);
   const envHeader = `[ACTIVE_ENVIRONMENT: ${profile.badgeLabel} | Tag: ${profile.telemetryTag} | Host: ${profile.hostname} (${profile.ipSubnet})]`;
 
   let baseLog = event.rawLog;
@@ -195,7 +197,7 @@ ${baseLog}
   </System>
   <EventData>
     <Data Name="ActiveEnvironment">${profile.badgeLabel} (${profile.telemetryTag})</Data>
-    <Data Name="NewProcessId">0x131c (${pid})</Data>
+    <Data Name="NewProcessId">0x${Number(pid).toString(16)} (${pid})</Data>
     <Data Name="NewProcessName">${img}</Data>
     <Data Name="TokenElevationType">%%1936 (Type 1 - Full Token)</Data>
     <Data Name="CommandLine">${cmd}</Data>
@@ -216,9 +218,9 @@ export function buildCorrelatedStepLogs(
   activeStageIndex: number,
   activeEnvironment: ActiveEnvironmentId = DEFAULT_ACTIVE_ENVIRONMENT
 ): EnrichedStepLog[] {
-  const profile = getActiveEnvironmentProfile(activeEnvironment);
+  const profile = getActiveEnvironmentProfile(activeEnvironment, scenario);
   return scenario.telemetry.map((rawEvent) => {
-    const event = tagTelemetryEventWithEnvironment(rawEvent, activeEnvironment);
+    const event = tagTelemetryEventWithEnvironment(rawEvent, activeEnvironment, scenario);
     const stage = scenario.stages.find((s) => s.index === event.stageIndex);
     const stageTitle: string = stage
       ? stage.title
@@ -238,7 +240,7 @@ export function buildCorrelatedStepLogs(
       environmentTag: profile.telemetryTag,
       isActiveStep,
       eventIds: extractEventIdsFromLog(event),
-      correlatedRawLog: buildCorrelatedRawLog(event, activeEnvironment) };
+      correlatedRawLog: buildCorrelatedRawLog(event, activeEnvironment, scenario) };
   });
 }
 

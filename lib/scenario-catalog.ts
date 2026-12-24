@@ -1,5 +1,4 @@
 import catalogJson from './scenario-catalog.generated.json';
-import type { AttackLibraryItem } from './attack-library-service';
 import type { AttackCategory } from '@/modules/scenarios/types';
 
 export interface ScenarioCatalogEntry {
@@ -12,8 +11,6 @@ export interface ScenarioCatalogEntry {
   primaryMitrePhase: number;
   stageCount: number;
   mitreIds: string[];
-  searchText: string;
-  library: AttackLibraryItem;
 }
 
 interface ScenarioCatalogFile {
@@ -37,8 +34,17 @@ export function findScenarioCatalogEntry(
   return SCENARIO_CATALOG.find((entry) => entry.id === scenarioId);
 }
 
-export function filterScenarioCatalog(searchQuery: string): ScenarioCatalogEntry[] {
+/** `texts` comes from _search.json; until it is loaded, only names, codes and technique IDs match. */
+export function filterScenarioCatalog(
+  searchQuery: string,
+  texts?: Record<string, string> | null
+): ScenarioCatalogEntry[] {
   const query = searchQuery.trim().toLowerCase();
   if (!query) return SCENARIO_CATALOG;
-  return SCENARIO_CATALOG.filter((entry) => entry.searchText.includes(query));
+  return SCENARIO_CATALOG.filter((entry) =>
+    (
+      texts?.[entry.id] ??
+      [entry.id, entry.code, entry.name, entry.shortSubtitle, ...entry.mitreIds].join(' ').toLowerCase()
+    ).includes(query)
+  );
 }

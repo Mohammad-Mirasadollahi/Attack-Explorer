@@ -4,6 +4,7 @@ import { SUNBURST_TELEMETRY } from './telemetry';
 
 export const scenario: AttackScenario = {
   id: 'solarwinds-sunburst-orion-supply-chain',
+  affectedHost: { name: 'ORION-MON-01', address: 'ORION-MON-01.corp.local', os: 'Windows Server with SolarWinds Orion', kind: 'Target Server' },
   code: 'T1195.002',
   name: 'SolarWinds SUNSPOT Build-Server Hijack, SUNBURST Backdoor & Golden SAML',
   shortSubtitle: 'Supply Chain & CI/CD · Mid-Compile Source Swap, Valid Authenticode, DGA CNAME & AD FS Golden SAML',

@@ -99,7 +99,7 @@ export function AukillStep3KillLoopClip() {
     <AnimeClipStage
       testId="technical-clip-aukill-step3"
       stageLabel="STEP #3"
-      mitreId="T1562.001"
+      mitreId="T1685"
       beats={BEATS}
       cameras={CAMERAS}
       build={build}
@@ -135,7 +135,7 @@ export function AukillStep3KillLoopClip() {
           CONTINUOUS IOCTL 0x83350004 KILL LOOP · WATCHTOWER BLACKOUT &amp; HEARTBEAT SILENCE
         </text>
         <text x="1172" y="30" textAnchor="end" fill="#fb7185" fontSize="12" fontFamily={FONT}>
-          MITRE T1562.001 · SYSTEM EID 7031
+          MITRE T1685 · SYSTEM EID 7031
         </text>
 
         {/* LEFT ZONE: Continuous Ring 0 Kill Loop Relay Console */}
@@ -280,7 +280,7 @@ export function AukillStep3KillLoopClip() {
               EDR BLACKOUT
             </text>
             <text x="105" y="60" textAnchor="middle" fill="#fde68a" fontSize="10" fontFamily={FONT}>
-              MITRE T1562.001
+              MITRE T1685
             </text>
             <text x="214" y="38" fill="#f8fafc" fontSize="13.5" fontWeight="700" fontFamily={FONT}>
               PLAYBOOK: Correlate System EID 7031/7034 AV/EDR crash bursts with sudden SOC heartbeat loss

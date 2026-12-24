@@ -90,7 +90,7 @@ export function buildLsassStep4Scene(
   sealRing.position.set(3.65, 0.045, 0.25);
   root.add(sealRing);
 
-  // Callout Anchors matching lsass-section-3d-descriptors.ts
+  // Callout Anchors matching sections.ts
   const primaryAnchor = new THREE.Object3D();
   primaryAnchor.position.set(0.35, 3.6, -1.2);
   root.add(primaryAnchor);

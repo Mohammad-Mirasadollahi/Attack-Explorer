@@ -1,0 +1,509 @@
+{
+  "scenarioId": "dfir-dcsync-drsuapi-replication-eid4662",
+  "author": "author-dcsync",
+  "inputsHash": "4b0ba748bb54ff43",
+  "kitParts": {
+    "components/three/kit/body.ts": "af21c2b4ea4a8ceb",
+    "components/three/kit/choreography.ts": "561f889571c51bf5",
+    "components/three/kit/parts.ts": "0275fb9652f7636b",
+    "components/three/kit/person.ts": "ff1c1e4d0b246a5d",
+    "components/three/kit/sets/control-room.ts": "4f4a83844bcb1e2e",
+    "components/three/kit/sets/counter-hall.ts": "3ba33f99a6a841e0",
+    "components/three/kit/sets/evidence-lab.ts": "bd3a47f11eeebda7",
+    "components/three/kit/sets/gatehouse.ts": "7d0302bba2a84aa1",
+    "components/three/kit/sets/mail-room.ts": "17f506fb0a17f8ed",
+    "components/three/kit/sets/office.ts": "794ec1b58b425edd",
+    "components/three/kit/stage.ts": "ee7a541b0f51be19",
+    "components/three/kit/tags.ts": "9be1f264e37a3ef8"
+  },
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-drsr/b63730ac-614c-431c-9501-28d6aca91894",
+      "passage": "4.1.10 IDL_DRSGetNCChanges (Opnum 3): The IDL_DRSGetNCChanges method replicates updates from an NC replica on the server."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-drsr/b5fc7747-3020-418c-bdb3-6c9f78cc8315",
+      "passage": "if IsGetNCChangesPermissionGranted(msgIn) == FALSE then return ERROR_DRA_ACCESS_DENIED"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-drsr/2fe42873-129f-4f10-a0fa-2e2360fe6ce9",
+      "passage": "a DC client MUST request integrity and encryption of the RPC messages by specifying an authentication level of \"packet privacy\" (RPC_C_AUTHN_LEVEL_PKT_PRIVACY)."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-drsr/e6076eab-53f6-4aad-9041-888c5734b715",
+      "passage": "version number is 4.0 for the drsuapi interface and 1.0 for the dsaop interface"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/adschema/r-ds-replication-get-changes",
+      "passage": "Display-Name Replicating Directory Changes, Rights-GUID 1131f6aa-9c07-11d1-f79f-00c04fc2dcd2"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/adschema/r-ds-replication-get-changes-all",
+      "passage": "Control access right that allows the replication of secret domain data. Rights-GUID 1131f6ad-9c07-11d1-f79f-00c04fc2dcd2"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4662",
+      "passage": "This event generates only if appropriate SACL was set for Active Directory object and performed operation meets this SACL. 0x100 Control Access: Access allowed only after extended rights checks supported by the object are performed."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4624",
+      "passage": "The event XML has Task 12544 and the fields LogonProcessName, AuthenticationPackageName, WorkstationName, IpAddress and IpPort."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4769",
+      "passage": "0x1F KRB_AP_ERR_BAD_INTEGRITY Integrity check on decrypted field failed. The event XML has IpAddress, IpPort and Status."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4724",
+      "passage": "Subcategory: Audit User Account Management. This event generates every time an account attempted to reset the password for another account."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-reset-the-krbtgt-password",
+      "passage": "You must wait 10 hours between password resets. 10 hours are the default Maximum lifetime for user ticket and Maximum lifetime for service ticket policy settings. The password history value for the krbtgt account is 2."
+    },
+    {
+      "url": "https://www.cisa.gov/eviction-strategies-tool/info-countermeasures/CM0050",
+      "passage": "The KRBTGT account's password should be reset twice as the account has a two-password history. Waiting at least 10 hours before performing a second reset will ensure the reset fully propagates within large AD environments."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/archive/blogs/nathangau/using-scom-to-detect-golden-tickets",
+      "passage": "The easiest way to detect if one is in your environment is if it is used after you've done the double reset. This will generate an event ID of 4769 on a domain controller with a failure code of 0x1F. In this scenario, you may want to simply do a quick double reset, but do understand that every legitimate ticket will now fail."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/cc771151(v=ws.11)",
+      "passage": "/R {<User> | <Group>}: Deletes all ACEs for the users or groups that you specify."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/replication-error-8453",
+      "passage": "Error NT AUTHORITY\\ENTERPRISE DOMAIN CONTROLLERS doesn't have Replicating Directory Changes. Error CONTOSO\\Domain Controllers doesn't have Replicating Directory Changes All access rights for the naming context: DC=contoso,DC=com"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-2000-server/cc961743(v=technet.10)",
+      "passage": "Replicating Directory Changes, Replication Synchronize, and Manage Replication Topology permissions to the Enterprise Domain Controllers group."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/reference-connect-accounts-permissions",
+      "passage": "Replicate Directory Changes, Replicate Directory Changes All: Password hash sync"
+    },
+    {
+      "url": "https://adsecurity.org/?p=1729",
+      "passage": "Any member of Administrators, Domain Admins, or Enterprise Admins as well as Domain Controller computer accounts are able to run DCSync to pull password data. It is possible to use a regular domain user account to run DCSync. Identify all Domain Controller IP addresses and add to \"Replication Allow List\"."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/gentilkiwi/mimikatz/master/mimikatz/modules/lsadump/kuhl_m_lsadump_dc.c",
+      "passage": "The options L\"domain\", L\"user\" and L\"all\" are read; IDL_DRSGetNCChanges(hDrs, 8, &getChReq, &dwOutVersion, &getChRep); the printed text is \"SAM Username         : \" and \"  Hash %s: \" with the prefix L\"NTLM\"."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/MichaelGrafnetter/DSInternals/master/Documentation/PowerShell/Get-ADReplAccount.md",
+      "passage": "Reads one or more accounts through the MS-DRSR protocol, including secret attributes."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/fortra/impacket/master/impacket/dcerpc/v5/epm.py",
+      "passage": "\\x35\\x42\\x51\\xe3\\x06\\x4b\\xd1\\x11\\xab\\x04\\x00\\xc0\\x4f\\xc2\\xdc\\xd2\\x04\\x00: ntdsai.dll"
+    },
+    {
+      "url": "https://blog.nviso.eu/2021/11/15/detecting-dcsync-and-dcshadow-network-traffic/",
+      "passage": "The UUID for DRSUAPI is e3514235-4b06-11d1-ab04-00c04fc2dcd2. In network packet format, it is 35 42 51 e3 06 4b d1 11 ab 04 00 c0 4f c2 dc d2. Replication traffic should only occur between DCs."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/SigmaHQ/sigma/master/rules/windows/builtin/security/win_security_ad_replication_non_machine_account.yml",
+      "passage": "A SACL must be configured on the domain NC root object to generate Event 4662. auditpol /set /subcategory:\"Directory Service Access\" /success:enable"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/SigmaHQ/sigma/master/rules/windows/builtin/security/win_security_account_backdoor_dcsync_rights.yml",
+      "passage": "id: 2c99737c-585d-4431-b61a-c911d86ff32f; EventID: 5136; AttributeLDAPDisplayName: 'ntSecurityDescriptor'; Audit events are generated only for objects with configured system access control lists (SACLs)."
+    },
+    {
+      "url": "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1003.006/mimikatz/zeek-dce_rpc.log",
+      "passage": "\"id.orig_p\":63562, \"id.resp_p\":49666, \"named_pipe\":\"49666\", \"endpoint\":\"drsuapi\", \"operation\":\"DRSGetNCChanges\""
+    },
+    {
+      "url": "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1003.006/mimikatz/windows-security.log",
+      "passage": "07/20/2022 06:33:56 AM, EventCode=4662 and EventCode=4624 share Logon ID 0x16184E8; Source Port: 63562, the same port as in the Zeek line."
+    },
+    {
+      "url": "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1003.006/mimikatz/xml-windows-security.log",
+      "passage": "EventID 4662, Task 14080, ObjectServer DS, ObjectType %{19195a5b-6da0-11d0-afd3-00c04fd930c9}, OperationType Object Access, AccessMask 0x100, Properties %%7688 {1131f6ad-9c07-11d1-f79f-00c04fc2dcd2} {19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/securityevent",
+      "passage": "AccessMask string: Hexadecimal mask for the requested or performed operation. IpPort string: The network port number associated with the event. Properties string: Depends on Object Type."
+    },
+    {
+      "url": "https://volatility3.readthedocs.io/en/stable/volatility3.plugins.windows.consoles.html",
+      "passage": "Looks for Windows console buffers. Walks the process list and returns the conhost instances."
+    },
+    {
+      "url": "https://attack.mitre.org/techniques/T1003/006/",
+      "passage": "During the SolarWinds Compromise, APT29 used privileged accounts to replicate directory service data with domain controllers. During C0027, Scattered Spider performed domain replication. Storm-0501 has utilized DCSync to extract credentials from victims."
+    },
+    {
+      "url": "https://attack.mitre.org/techniques/T1078/002/",
+      "passage": "Tactics: Stealth, Persistence, Privilege Escalation, Initial Access"
+    },
+    {
+      "url": "https://attack.mitre.org/techniques/T1558/001/",
+      "passage": "Adversaries who have the KRBTGT account password hash may forge Kerberos ticket-granting tickets (TGT), also known as a golden ticket. Reset the built-in KRBTGT account password twice, which will invalidate any existing golden tickets."
+    },
+    {
+      "url": "https://attack.mitre.org/groups/G1004/",
+      "passage": "including in the government, manufacturing, higher education, energy, healthcare, technology, telecommunications, and media sectors. Associated Groups: DEV-0537, Strawberry Tempest"
+    },
+    {
+      "url": "https://attack.mitre.org/groups/G1053/",
+      "passage": "Storm-0501 is a financially motivated cyber criminal group that uses commodity and open-source tools to conduct ransomware operations."
+    },
+    {
+      "url": "https://attack.mitre.org/groups/G0016/",
+      "passage": "Associated Groups: IRON RITUAL, IRON HEMLOCK, NobleBaron, Dark Halo, NOBELIUM, ... Midnight Blizzard"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-drsr/b63730ac-614c-431c-9501-28d6aca91894",
+      "passage": "4.1.10 IDL_DRSGetNCChanges (Opnum 3). The IDL_DRSGetNCChanges method replicates updates from an NC replica on the server. hDrs: The RPC context handle returned by the IDL_DRSBind method."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-drsr/3f5d9495-9563-44de-876a-ce6f880e3fb2",
+      "passage": "uuid (e3514235-4b06-11d1-ab04-00c04fc2dcd2), version(4.0), interface drsuapi"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-drsr/15bbda52-7742-4ce3-9327-018647b0fc26",
+      "passage": "if not AccessCheckCAR(ncRoot, Ds-Replication-Get-Changes) then ... if IsRevealSecretRequest(msgIn) then if AccessCheckCAR(ncRoot, Ds-Replication-Get-Changes-All) = false"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-drsr/a3eb3b9e-73fc-4896-aa3a-cc6adc1d1523",
+      "passage": "a client MUST request integrity and encryption of the RPC messages by specifying an authentication level of \"packet privacy\" (RPC_C_AUTHN_LEVEL_PKT_PRIVACY)"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/adschema/r-ds-replication-get-changes",
+      "passage": "1131f6aa-9c07-11d1-f79f-00c04fc2dcd2"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/adschema/r-ds-replication-get-changes-all",
+      "passage": "Control access right that allows the replication of secret domain data. 1131f6ad-9c07-11d1-f79f-00c04fc2dcd2"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/replication-error-8453",
+      "passage": "NT AUTHORITY\\ENTERPRISE DOMAIN CONTROLLERS doesn't have Replicating Directory Changes ... CONTOSO\\Domain Controllers doesn't have Replicating Directory Changes All"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4662",
+      "passage": "This event generates only if appropriate SACL was set for Active Directory object. Logon ID: hexadecimal value that can help you correlate this event with recent events that might contain the same Logon ID, for example 4624. 0x100 Control Access"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4769",
+      "passage": "0x1F KRB_AP_ERR_BAD_INTEGRITY Integrity check on decrypted field failed"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4724",
+      "passage": "Subcategory: Audit User Account Management; fields TargetUserName and SubjectUserName"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-5136",
+      "passage": "To generate this event, the modified object must have an appropriate entry in SACL: the \"Write\" action auditing for specific attributes."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-reset-the-krbtgt-password",
+      "passage": "You should perform this operation twice. You must wait 10 hours between password resets. ... The password history value for the krbtgt account is 2"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/answers/questions/87978/reset-krbtgt-password",
+      "passage": "Breach Recovery: Changing the KRBTGT account password twice in rapid succession (before AD replication completes) will invalidate all existing TGTs forcing clients to re-authenticate ... is desired if a compromise is suspected (community answer, not named by the scenario)"
+    },
+    {
+      "url": "https://www.cisa.gov/eviction-strategies-tool/info-countermeasures/CM0050",
+      "passage": "The first account reset for the KRBTGT needs to be allowed to replicate prior to the second reset to avoid any issues. Waiting at least 10 hours before performing a second reset will ensure the reset fully propagates within large AD environments."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/cc771151(v=ws.11)",
+      "passage": "/R {<User> | <Group>} [{<User> | <Group>}] ... You can delete ACEs for multiple users and groups in a single /R parameter"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/reference-connect-accounts-permissions",
+      "passage": "Password hash sync: Replicate Directory Changes, Replicate Directory Changes All. The account name is prefixed with MSOL_"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/securityevent",
+      "passage": "Columns AccessMask, Computer, IpAddress, IpPort, Properties, SubjectLogonId, TargetLogonId (string), LogonType (int)"
+    },
+    {
+      "url": "https://adsecurity.org/?p=1729",
+      "passage": "Any member of Administrators, Domain Admins, or Enterprise Admins as well as Domain Controller computer accounts are able to run DCSync ... It is possible to use a regular domain user account to run DCSync."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/gentilkiwi/mimikatz/master/mimikatz/modules/lsadump/kuhl_m_lsadump_dc.c",
+      "passage": "Options L\"all\", L\"user\"; IDL_DRSGetNCChanges(hDrs, 8, &getChReq, ...); output L\"SAM Username         : \" and L\"  Hash %s: \" with L\"NTLM\""
+    },
+    {
+      "url": "https://blog.nviso.eu/2021/11/15/detecting-dcsync-and-dcshadow-network-traffic/",
+      "passage": "The UUID for DRSUAPI is 35 42 51 e3 06 4b d1 11 ab 04 00 c0 4f c2 dc d2. ... The IDS needs to be positioned inside the network, at a location where traffic between domain controllers and non-domain controllers can be inspected."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/zeek/zeek/master/scripts/base/protocols/dce-rpc/consts.zeek",
+      "passage": "[\"e3514235-4b06-11d1-ab04-00c04fc2dcd2\",0x03] = \"DRSGetNCChanges\""
+    },
+    {
+      "url": "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1003.006/mimikatz/zeek-dce_rpc.log",
+      "passage": "\"id.orig_h\":\"10.0.1.15\",\"id.orig_p\":63562,\"id.resp_p\":49666,\"rtt\":0.00083...,\"named_pipe\":\"49666\",\"endpoint\":\"drsuapi\",\"operation\":\"DRSGetNCChanges\""
+    },
+    {
+      "url": "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1003.006/mimikatz/windows-security.log",
+      "passage": "4624: Logon ID 0x16184E8, Source Network Address 10.0.1.15, Source Port 63562; 4662 events with the same Logon ID 0x16184E8 and Access Mask 0x100"
+    },
+    {
+      "url": "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1003.006/mimikatz/xml-windows-security.log",
+      "passage": "4624 Task 12544, TargetDomainName ATTACKRANGE.LOCAL, LogonProcessName Kerberos, WorkstationName -; 4662 AccessMask 0x100, Properties %%7688 {1131f6aa-9c07-11d1-f79f-00c04fc2dcd2} {19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/SigmaHQ/sigma/master/rules/windows/builtin/security/win_security_ad_replication_non_machine_account.yml",
+      "passage": "id: 17d619c1-e020-4347-957e-1d1207455c93. A SACL must be configured on the domain NC root object ... The OS audit subcategory must also be enabled: \"Directory Service Access\""
+    },
+    {
+      "url": "https://raw.githubusercontent.com/SigmaHQ/sigma/master/rules/windows/builtin/security/win_security_account_backdoor_dcsync_rights.yml",
+      "passage": "id: 2c99737c-585d-4431-b61a-c911d86ff32f. EventID: 5136, AttributeLDAPDisplayName: 'ntSecurityDescriptor'. Audit events are generated only for objects with configured system access control lists (SACLs)."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/fortra/impacket/master/impacket/examples/secretsdump.py",
+      "passage": "request = drsuapi.DRSGetNCChanges()"
+    },
+    {
+      "url": "https://attack.mitre.org/techniques/T1558/001/",
+      "passage": "Adversaries who have the KRBTGT account password hash may forge Kerberos ticket-granting tickets (TGT), also known as a golden ticket. ... reset the built-in KRBTGT account password twice"
+    },
+    {
+      "url": "https://attack.mitre.org/techniques/T1003/006/",
+      "passage": "During C0027, Scattered Spider performed domain replication. LAPSUS$ has used DCSync attacks to gather credentials for privilege escalation routines. Storm-0501 has utilized DCSync to extract credentials from victims."
+    },
+    {
+      "url": "https://attack.mitre.org/campaigns/C0024/",
+      "passage": "Victims of this campaign included government, consulting, technology, telecom, and other organizations. APT29 used privileged accounts to replicate directory service data with domain controllers."
+    },
+    {
+      "url": "https://attack.mitre.org/groups/G1004/",
+      "passage": "Associated Groups: DEV-0537, Strawberry Tempest. ... government, manufacturing, higher education, energy, healthcare, technology, telecommunications, and media sectors."
+    },
+    {
+      "url": "https://attack.mitre.org/groups/G1053/",
+      "passage": "Storm-0501 has utilized DCSync to extract credentials from victims."
+    }
+  ],
+  "rounds": [
+    {
+      "round": 1,
+      "design": 1,
+      "kind": "full",
+      "checks": {
+        "A1": "pass",
+        "A2": "pass",
+        "A3": "pass",
+        "A4": "pass",
+        "A5": "pass",
+        "A6": "pass",
+        "B1": "pass",
+        "B2": "pass",
+        "B3": "pass",
+        "B4": "pass",
+        "B5": "pass",
+        "B6": "pass",
+        "B7": "pass",
+        "B8": "pass",
+        "B9": "pass",
+        "B10": "pass",
+        "B11": "pass",
+        "B12": "pass",
+        "B13": "pass",
+        "C1": "not-run",
+        "C2": "not-run",
+        "C3": "not-run",
+        "C4": "not-run",
+        "C5": "not-run",
+        "D1": "not-run",
+        "D2": "not-run",
+        "D3": "not-run",
+        "D4": "not-run",
+        "D5": "not-run"
+      },
+      "reviewers": {},
+      "minutes": 3.9
+    },
+    {
+      "round": 2,
+      "design": 1,
+      "kind": "full",
+      "checks": {
+        "A1": "pass",
+        "A2": "pass",
+        "A3": "pass",
+        "A4": "pass",
+        "A5": "pass",
+        "A6": "pass",
+        "B1": "pass",
+        "B2": "pass",
+        "B3": "pass",
+        "B4": "pass",
+        "B5": "pass",
+        "B6": "pass",
+        "B7": "pass",
+        "B8": "pass",
+        "B9": "pass",
+        "B10": "pass",
+        "B11": "pass",
+        "B12": "pass",
+        "B13": "pass",
+        "C1": "fail",
+        "C2": "fail",
+        "C3": "pass",
+        "C4": "pass",
+        "C5": "fail",
+        "D1": "not-run",
+        "D2": "not-run",
+        "D3": "not-run",
+        "D4": "not-run",
+        "D5": "not-run"
+      },
+      "reviewers": {
+        "C": "fact-reviewer-b02-dcsync"
+      },
+      "minutes": 2.3
+    },
+    {
+      "round": 3,
+      "design": 1,
+      "kind": "full",
+      "checks": {
+        "A1": "pass",
+        "A2": "pass",
+        "A3": "pass",
+        "A4": "pass",
+        "A5": "pass",
+        "A6": "pass",
+        "B1": "pass",
+        "B2": "pass",
+        "B3": "pass",
+        "B4": "pass",
+        "B5": "pass",
+        "B6": "pass",
+        "B7": "pass",
+        "B8": "pass",
+        "B9": "pass",
+        "B10": "pass",
+        "B11": "pass",
+        "B12": "pass",
+        "B13": "pass",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass",
+        "C5": "pass",
+        "D1": "not-run",
+        "D2": "not-run",
+        "D3": "not-run",
+        "D4": "not-run",
+        "D5": "not-run"
+      },
+      "reviewers": {
+        "C": "fact-reviewer-b02-dcsync-2"
+      },
+      "minutes": 1.7
+    }
+  ],
+  "defects": [
+    {
+      "id": "D-001",
+      "check": "C5",
+      "severity": "S2",
+      "section": "step-3",
+      "observed": "The attack step description and simpleExplanation contain a damaged copy of howItWorksInPractice in brackets. The punctuation is lost, and the address of the attacker reads \"10201488\" (\"shows the address 10201488 and the port 50412\"). In the description the same text then follows a second time, correctly.",
+      "expected": "The address must be 10.20.14.88 as everywhere else in the file (4624 log, Zeek log, boards, clips). Remove the damaged bracket from both texts. This is an internal contradiction, so no outside source is needed.",
+      "state": "FIXED",
+      "foundInRound": 2,
+      "foundBy": "fact-reviewer-b02-dcsync",
+      "cause": "process",
+      "repair": "Removed the shared generator that copied text without its dots; wrote a real explanation in brackets",
+      "closedInRound": 3
+    },
+    {
+      "id": "D-002",
+      "check": "C5",
+      "severity": "S2",
+      "section": "step-2",
+      "observed": "The attack step description and simpleExplanation contain a damaged copy of howItWorksInPractice in brackets. The command reads \"lsadump::dcsync /domain:corpexample /user:krbtgt the option /user limits the copy...\", without the dot in the domain name and without sentence ends.",
+      "expected": "The command must be lsadump::dcsync /domain:corp.example /user:krbtgt, as in the Sysmon log, the process tree and howItWorksInPractice. Remove the damaged bracket from both texts. The option names are confirmed by https://raw.githubusercontent.com/gentilkiwi/mimikatz/master/mimikatz/modules/lsadump/kuhl_m_lsadump_dc.c",
+      "state": "FIXED",
+      "foundInRound": 2,
+      "foundBy": "fact-reviewer-b02-dcsync",
+      "cause": "process",
+      "repair": "Removed the shared generator that copied text without its dots; wrote a real explanation in brackets",
+      "closedInRound": 3
+    },
+    {
+      "id": "D-003",
+      "check": "C5",
+      "severity": "S2",
+      "section": "step-4",
+      "observed": "The attack step description and simpleExplanation contain a damaged copy of howItWorksInPractice in brackets. The command runs into the explanation: \"dsacls \"DC=corp,DC=example\" /R CORP\\svc_dirsync it deletes all entries of this account from the list, and disable the account Otherwise the attacker simply asks for the new key Then reset krbtgt and wait...\".",
+      "expected": "The command ends after CORP\\svc_dirsync (syntax /R {<User> | <Group>}, https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/cc771151(v=ws.11)). Remove the damaged bracket from both texts.",
+      "state": "FIXED",
+      "foundInRound": 2,
+      "foundBy": "fact-reviewer-b02-dcsync",
+      "cause": "process",
+      "repair": "Removed the shared generator that copied text without its dots; wrote a real explanation in brackets",
+      "closedInRound": 3
+    },
+    {
+      "id": "D-004",
+      "check": "C2",
+      "severity": "S2",
+      "section": "step-1",
+      "observed": "The dsacls listing says it is shortened to the two replication rights, but CORP\\Domain Controllers has only \"Replicating Directory Changes All\", and there is no entry that gives domain controllers \"Replicating Directory Changes\". The step text, the board (\"Domain Controllers, both rights? yes\"), the tooltip dc1-dcs and the step-1 clip say that the entry Domain Controllers holds both rights.",
+      "expected": "By default, domain controllers get the first right through another group: Microsoft's DCDIAG text expects \"Replicating Directory Changes\" for NT AUTHORITY\\ENTERPRISE DOMAIN CONTROLLERS and \"Replicating Directory Changes All\" for CONTOSO\\Domain Controllers (https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/replication-error-8453, also https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-2000-server/cc961743(v=technet.10)). Add the line \"Allow NT AUTHORITY\\ENTERPRISE DOMAIN CONTROLLERS  Replicating Directory Changes\" to the listing and make board, tooltip, clip and text agree with it.",
+      "state": "FIXED",
+      "foundInRound": 2,
+      "foundBy": "fact-reviewer-b02-dcsync",
+      "cause": "content",
+      "repair": "Listing, board, tooltip, clip and texts give the first right to ENTERPRISE DOMAIN CONTROLLERS and the second to Domain Controllers",
+      "closedInRound": 3
+    },
+    {
+      "id": "D-005",
+      "check": "C5",
+      "severity": "S2",
+      "section": "memory-forensics",
+      "observed": "Tooltip dcm-res says about the console text: \"this text is the only place here that names the account\". The picture text also says \"Only the console text of the workstation also holds the krbtgt key\".",
+      "expected": "The file contradicts both. Sysmon event 1 and the command line of mimikatz.exe (PID 7312) name /user:krbtgt, so the account is named there too. Tooltip dc2-w3 places the received key in \"mimikatz.exe and console window\". Say for example that the console text shows the account together with the received key, and that the network traffic does not.",
+      "state": "FIXED",
+      "foundInRound": 2,
+      "foundBy": "fact-reviewer-b02-dcsync",
+      "cause": "content",
+      "repair": "The tooltip says that the console text shows the account together with the received key; event 1 names only the account",
+      "closedInRound": 3
+    },
+    {
+      "id": "D-006",
+      "check": "C1",
+      "severity": "S2",
+      "section": "package",
+      "observed": "The entry for Storm-0501 gives as target sectors \"Ransomware victims in several sectors\", and the text above it says that the entries repeat what the MITRE pages state.",
+      "expected": "The MITRE page names no sectors. It says only that the group is financially motivated and uses commodity and open-source tools to conduct ransomware operations (https://attack.mitre.org/groups/G1053/). Write \"No sectors listed by MITRE\" or name another source.",
+      "state": "FIXED",
+      "foundInRound": 2,
+      "foundBy": "fact-reviewer-b02-dcsync",
+      "cause": "content",
+      "repair": "Storm-0501: no sectors listed by MITRE",
+      "closedInRound": 3
+    },
+    {
+      "id": "D-007",
+      "check": "C1",
+      "severity": "S3",
+      "section": "step-1",
+      "observed": "A new grant \"can be seen in event 5136 ... if the audit subcategory Directory Service Changes is on\". The definition line of the rule names only the subcategory too.",
+      "expected": "The SigmaHQ rule that the file names as its model also requires an audit entry: \"Audit events are generated only for objects with configured system access control lists (SACLs)\" (https://raw.githubusercontent.com/SigmaHQ/sigma/master/rules/windows/builtin/security/win_security_account_backdoor_dcsync_rights.yml). Add the SACL on the domain object as a second condition.",
+      "state": "FIXED",
+      "foundInRound": 2,
+      "foundBy": "fact-reviewer-b02-dcsync",
+      "cause": "content",
+      "repair": "The SACL on the domain object is named as the second condition of event 5136",
+      "closedInRound": 3
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import { scenarioMedia } from './scenario-media';
 import { MITRE_PHASES, type AttackScenario } from '@/modules/scenarios/types';
 import { BATCH_1_TO_4_CURATED_INTEL } from './batch1-to-4-attributions-and-intel';
 import { VULNCHECK_CWP_AND_DFIR_CURATED_INTEL } from './dfir-records';
@@ -181,74 +182,14 @@ const CURATED_THREAT_INTEL: Record<
       },
     ],
   },
-  'log4shell-dfir': {
-    scenarioId: 'log4shell-dfir',
-    scenarioCode: 'T1190 / CVE-2021-44228',
-    scenarioName: 'Log4Shell JNDI Injection & Post-Exploitation',
-    summary:
-      'Apache Log4j2 JNDI lookup injection (CVE-2021-44228) enables unauthenticated remote code execution when untrusted HTTP headers or parameters containing ${jndi:ldap://...} strings are logged by vulnerable JVM services.',
-    multiSourceSynthesis:
-      'Cross-vendor synthesis: Apache Foundation & NIST NVD define the MessagePatternConverter JNDI lookup flaw; Swiss GOVCERT.ch & LunaSec dissect the LDAP JavaNamingReference (javaCodeBase + javaFactory) and URLClassLoader remote bytecode execution; and CISA ED 22-02 correlates Nginx HTTP logs, Zeek LDAP flows, and Linux auditd execve events.',
-    cves: [
-      {
-        id: 'CVE-2021-44228',
-        cvss: '10.0 CRITICAL',
-        status: 'CISA KEV · Active Exploitation',
-        description:
-          'Apache Log4j2 JNDI features do not protect against attacker-controlled LDAP and RMI directory endpoints, allowing remote class loading.',
-      },
-      {
-        id: 'CVE-2021-45046',
-        cvss: '9.0 CRITICAL',
-        status: 'CISA KEV · Bypass Patch',
-        description:
-          'Incomplete fix in Log4j 2.15.0 allowing Thread Context Map (MDC) input data to trigger JNDI lookup RCE.',
-      },
-    ],
-    actorGroups: [
-      {
-        name: 'APT41 (Winnti / Barium)',
-        aliases: 'Wicked Panda, Brass Typhoon',
-        targetSectors: 'Telecommunications, Healthcare, Technology, Gaming',
-        notableCampaign:
-          'Exploited public-facing VMware Horizon and Spring Boot servers within hours of disclosure to deploy stealthy Linux backdoors.',
-      },
-      {
-        name: 'Lazarus Group (Aquatic Panda / MuddyWater)',
-        aliases: 'HIDDEN COBRA, Seedworm',
-        targetSectors: 'Financial, Defense, Energy, Critical Infrastructure',
-        notableCampaign:
-          'Targeted unpatched enterprise Java appliances with LDAP/RMI JNDI callbacks to establish reverse bash shells and lateral tunnels.',
-      },
-    ],
-    realWorldAdvisories: [
-      'CISA Alert AA22-174A: Iranian Government-Sponsored Actors Exploit Log4Shell in VMware Horizon Systems.',
-      'NSA & CISA Joint Guidance: Mitigating Log4Shell and Other Log4j-Related Vulnerabilities.',
-      'Swiss NCSC / GOVCERT.ch: Technical Anatomy of Log4Shell JNDI Remote Class Loading.',
-    ],
-    groundedSources: [
-      {
-        title: 'NVD — CVE-2021-44228 Detail (Apache Log4j2)',
-        uri: 'https://nvd.nist.gov/vuln/detail/CVE-2021-44228',
-      },
-      {
-        title: 'CISA Apache Log4j Vulnerability Guidance',
-        uri: 'https://www.cisa.gov/news-events/news/apache-log4j-vulnerability-guidance',
-      },
-      {
-        title: 'Swiss NCSC / GOVCERT.ch — Log4j Zero-Day Technical Analysis',
-        uri: 'https://www.ncsc.admin.ch/ncsc/en/home/aktuell/im-fokus/log4j.html',
-      },
-    ],
-  },
   'amsi-reflective-dll': {
     scenarioId: 'amsi-reflective-dll',
-    scenarioCode: 'T1562.001 / T1620',
+    scenarioCode: 'T1685 / T1620',
     scenarioName: 'In-Memory AMSI Bypass & Reflective DLL Loading',
     summary:
       'Fileless PowerShell and CLR post-exploitation frameworks routinely patch amsi.dll!AmsiScanBuffer in virtual memory before invoking [System.Reflection.Assembly]::Load() or reflective PE loaders so payloads never touch NTFS disk.',
     multiSourceSynthesis:
-      'Cross-vendor synthesis: Microsoft Learn defines how amsi.dll!AmsiScanBuffer bridges PowerShell to Windows Defender; MDSec & MITRE T1562.001/T1620 dissect the 6-byte VirtualProtect prologue patch (mov eax, 0x80070057; ret) and in-memory CLR reflection; and Microsoft PowerShell Team documents pre-patch EventID 4104 and kernel EtwTiLogProtectVM detections.',
+      'Cross-vendor synthesis: Microsoft Learn defines how amsi.dll!AmsiScanBuffer bridges PowerShell to Windows Defender; MDSec & MITRE T1685/T1620 dissect the 6-byte VirtualProtect prologue patch (mov eax, 0x80070057; ret) and in-memory CLR reflection; and Microsoft PowerShell Team documents pre-patch EventID 4104 and kernel EtwTiLogProtectVM detections.',
     cves: [
       {
         id: 'CVE-2023-23397',
@@ -282,7 +223,7 @@ const CURATED_THREAT_INTEL: Record<
       },
     ],
     realWorldAdvisories: [
-      'MITRE ATT&CK T1562.001: Impair Defenses — Disable or Modify Tools (AMSI & ETW Patching).',
+      'MITRE ATT&CK T1685: Disable or Modify Tools (AMSI & ETW Patching).',
       'MITRE ATT&CK T1620: Reflective Code Loading in CLR & Native Process Heaps.',
       'Microsoft PowerShell Team: Detecting Memory Patching via Script Block Logging (EventID 4104) & ETW.',
     ],
@@ -292,8 +233,8 @@ const CURATED_THREAT_INTEL: Record<
         uri: 'https://attack.mitre.org/techniques/T1620/',
       },
       {
-        title: 'MITRE ATT&CK T1562.001 — Impair Defenses',
-        uri: 'https://attack.mitre.org/techniques/T1562/001/',
+        title: 'MITRE ATT&CK T1685 — Disable or Modify Tools',
+        uri: 'https://attack.mitre.org/techniques/T1685/',
       },
       {
         title: 'Microsoft Learn — Antimalware Scan Interface (AMSI) Architecture',
@@ -431,11 +372,18 @@ const CURATED_THREAT_INTEL: Record<
       'Cross-vendor synthesis: CISA/FBI/MS-ISAC Advisory AA23-165A documents LockBit 3.0 PsExec lateral deployment (EventID 7045) and vssadmin/bcdedit recovery wiping; Trend Micro & Sophos X-Ops dissect LockBit Black’s intermittent head-only encryption using Windows I/O Completion Ports; and Microsoft Learn defines VSS & Sysmon EventID 1/11 telemetry.',
     cves: [
       {
-        id: 'CVE-2023-4966 & CVE-2024-1709',
-        cvss: '10.0 CRITICAL',
-        status: 'CISA KEV · Ransomware Initial Access',
+        id: 'CVE-2023-4966',
+        cvss: '9.4 CRITICAL',
+        status: 'CISA KEV',
         description:
-          'ConnectWise ScreenConnect & Citrix NetScaler vulnerabilities exploited by LockBit 3.0 and BlackCat affiliates prior to VSS shadow wipe.',
+          'Citrix NetScaler ADC and Gateway disclose session data. CISA AA23-325A describes its use by LockBit 3.0 affiliates to get in.',
+      },
+      {
+        id: 'CVE-2024-1709',
+        cvss: '10.0 CRITICAL',
+        status: 'CISA KEV',
+        description:
+          'ConnectWise ScreenConnect 23.9.7 and earlier let an attacker bypass authentication.',
       },
       {
         id: 'CVE-2021-36934',
@@ -589,15 +537,15 @@ const CURATED_THREAT_INTEL: Record<
   },
   'elastic-lotus-blossom-chrysalis': {
     scenarioId: 'elastic-lotus-blossom-chrysalis',
-    scenarioCode: 'T1574.002',
+    scenarioCode: 'T1574.001',
     scenarioName: 'Elastic Security Labs — Lotus Blossom APT: WinGUp DLL Side-Loading & CHRYSALIS Backdoor',
     summary:
       'Documented by Elastic Security Labs and Cisco Talos, Lotus Blossom (Spring Dragon / Billbug) uses a legitimate signed Notepad++ updater binary (GUP.exe) to side-load a malicious libcurl.dll, decrypting the CHRYSALIS and Sagerunex backdoors in memory with custom API hashing and HTTPS C2.',
     multiSourceSynthesis:
-      'Cross-vendor synthesis: Elastic Security Labs reverse-engineered the 3-piece WinGUp (GUP.exe) + malicious libcurl.dll + encrypted conf.bin loader chain and the CHRYSALIS implant; Cisco Talos correlated Lotus Blossom’s Sagerunex backdoor evolution and regional telecom/defense targeting; and MITRE G0030/T1574.002 mapped the Sysmon EventID 7 unsigned-DLL detection rules.',
+      'Cross-vendor synthesis: Elastic Security Labs reverse-engineered the 3-piece WinGUp (GUP.exe) + malicious libcurl.dll + encrypted conf.bin loader chain and the CHRYSALIS implant; Cisco Talos correlated Lotus Blossom’s Sagerunex backdoor evolution and regional telecom/defense targeting; and MITRE G0030/T1574.001 mapped the Sysmon EventID 7 unsigned-DLL detection rules.',
     cves: [
       {
-        id: 'MITRE-T1574.002',
+        id: 'MITRE-T1574.001',
         cvss: '8.6 HIGH',
         status: 'Active Nation-State Espionage (Lotus Blossom)',
         description:
@@ -623,7 +571,7 @@ const CURATED_THREAT_INTEL: Record<
     realWorldAdvisories: [
       'Elastic Security Labs: Lotus Blossom Espionage Tradecraft & CHRYSALIS Backdoor Analysis.',
       'Cisco Talos Intelligence: Spring Dragon / Lotus Blossom Sagerunex Backdoor & Side-Loading Campaigns.',
-      'MITRE ATT&CK Group G0030 (Lotus Blossom) & T1574.002 (DLL Side-Loading).',
+      'MITRE ATT&CK Group G0030 (Lotus Blossom) & T1574.001 (DLL Side-Loading).',
     ],
     groundedSources: [
       {
@@ -1359,12 +1307,12 @@ const CURATED_THREAT_INTEL: Record<
   },
   'kaspersky-toddycat-eset-dll': {
     scenarioId: 'kaspersky-toddycat-eset-dll',
-    scenarioCode: 'T1574.002',
+    scenarioCode: 'T1574.001',
     scenarioName: 'Kaspersky GReAT & ESET — ToddyCat APT: ESET DLL Side-Loading (CVE-2024-11859), TCESB & Samurai',
     summary:
       'Documented by Kaspersky GReAT and ESET (CVE-2024-11859), ToddyCat APT abuses the standalone signed ESET Command Line Scanner (ecls.exe) to side-load a malicious version.dll / http_dll.dll proxy loader (TCESB / LoFiSe), decrypting the modular Samurai passive backdoor in memory and deploying the TomBerBil credential stealer while forwarding exports to the real DLL.',
     multiSourceSynthesis:
-      'Cross-vendor synthesis: Kaspersky GReAT uncovered ToddyCat’s TCESB, Samurai, and TomBerBil toolset and how export forwarding (#pragma comment(linker, "/export:...")) keeps the host binary running cleanly; ESET PSIRT (CVE-2024-11859) documented the DLL search-order flaw in ecls.exe; and MITRE T1574.002 defines the Sysmon EventID 7 unsigned-DLL detection rule.',
+      'Cross-vendor synthesis: Kaspersky GReAT uncovered ToddyCat’s TCESB, Samurai, and TomBerBil toolset and how export forwarding (#pragma comment(linker, "/export:...")) keeps the host binary running cleanly; ESET PSIRT (CVE-2024-11859) documented the DLL search-order flaw in ecls.exe; and MITRE T1574.001 defines the Sysmon EventID 7 unsigned-DLL detection rule.',
     cves: [
       {
         id: 'CVE-2024-11859',
@@ -1393,7 +1341,7 @@ const CURATED_THREAT_INTEL: Record<
     realWorldAdvisories: [
       'Kaspersky GReAT (Securelist): ToddyCat — Keep Calm and Continue Espionage (Samurai, Ninja, LoFiSe & TCESB).',
       'ESET Security Advisory & NIST NVD: CVE-2024-11859 DLL Search Order Hijacking in ESET Command Line Scanner.',
-      'MITRE ATT&CK T1574.002: Hijack Execution Flow — DLL Side-Loading.',
+      'MITRE ATT&CK T1574.001: Hijack Execution Flow — DLL.',
     ],
     groundedSources: [
       {
@@ -1405,8 +1353,8 @@ const CURATED_THREAT_INTEL: Record<
         uri: 'https://nvd.nist.gov/vuln/detail/CVE-2024-11859',
       },
       {
-        title: 'MITRE ATT&CK T1574.002 — Hijack Execution Flow: DLL Side-Loading',
-        uri: 'https://attack.mitre.org/techniques/T1574/002/',
+        title: 'MITRE ATT&CK T1574.001 — Hijack Execution Flow: DLL',
+        uri: 'https://attack.mitre.org/techniques/T1574/001/',
       },
     ],
   },
@@ -1586,15 +1534,7 @@ const CURATED_THREAT_INTEL: Record<
       'An external attacker exploits a misconfigured EC2 reverse proxy (WAF/proxy tier) via unvalidated SSRF to query the link-local Instance Metadata Service v1 endpoint (169.254.169.254/latest/meta-data/iam/security-credentials/WAF-Role) with a single unauthenticated GET request, harvests temporary STS ASIA* credentials, and runs bulk aws s3 sync exfiltration from an external IP until detected by GuardDuty InstanceCredentialExfiltration.OutsideAWS and remediated via IMDSv2 session tokens.',
     multiSourceSynthesis:
       'Cross-vendor synthesis: AWS EC2 documentation details why IMDSv1 accepts stateless GET requests over reverse proxies while IMDSv2 enforces PUT session tokens with TTL and HttpPutResponseHopLimit=1; AWS GuardDuty & CloudTrail document external STS replay telemetry; and Palo Alto Unit 42 & MITRE T1552.005 catalog least-privilege IAM role scoping.',
-    cves: [
-      {
-        id: 'MITRE-T1552.005',
-        cvss: '9.1 CRITICAL',
-        status: 'Cloud Architecture Misconfiguration · IMDSv1',
-        description:
-          'Unauthenticated SSRF access to AWS EC2 IMDSv1 link-local metadata endpoint leaking temporary IAM role STS credentials.',
-      },
-    ],
+    cves: [],
     actorGroups: [
       {
         name: 'Cloud-Native SSRF & Credential Exfiltration Clusters',
@@ -1639,15 +1579,7 @@ const CURATED_THREAT_INTEL: Record<
       'APT29 (Midnight Blizzard / UNC2452) planted the SUNSPOT implant on the SolarWinds Orion build server to monitor MsBuild.exe and silently swap InventoryManager.cs during compilation, embedding the SUNBURST backdoor inside legitimately Authenticode-signed SolarWinds.Orion.Core.BusinessLayer.dll updates shipped to ~18,000 organizations, followed by 12–14 day dormancy, avsvmcloud[.]com DNS DGA C2, TEARDROP memory loading, and AD FS Golden SAML federation takeover.',
     multiSourceSynthesis:
       'Cross-vendor synthesis: CrowdStrike reverse-engineered the SUNSPOT build-pipeline MsBuild.exe source-swap mechanism; Mandiant disclosed SUNBURST dormancy, blocklists, and DNS DGA telemetry; and CISA AA20-352A & Microsoft documented TEARDROP and Golden SAML cloud persistence.',
-    cves: [
-      {
-        id: 'MITRE-T1195.002',
-        cvss: '9.8 CRITICAL',
-        status: 'CISA Emergency Directive 21-01 · Supply Chain',
-        description:
-          'Pre-signing build-pipeline compromise injecting SUNBURST into SolarWinds Orion Platform 2019.4 HF 5 through 2020.2.1.',
-      },
-    ],
+    cves: [],
     actorGroups: [
       {
         name: 'APT29 (Midnight Blizzard / UNC2452 / NOBELIUM)',
@@ -1692,15 +1624,7 @@ const CURATED_THREAT_INTEL: Record<
       'Documented by Sophos X-Ops and tracked in LOLDrivers, the AuKill Bring-Your-Own-Vulnerable-Driver (BYOVD) tool drops an outdated Microsoft-signed Sysinternals Process Explorer driver (PROCEXP152.sys), registers it via SCM (Event ID 7045 / Sysmon EID 6), and sends DeviceIoControl IOCTLs (0x8335003C / 0x83350004) to obtain Ring 0 PROCESS_ALL_ACCESS handles across Protected Process Light (PPL) boundaries, continuously terminating EDR/AV processes prior to ransomware encryption.',
     multiSourceSynthesis:
       'Cross-vendor synthesis: Sophos X-Ops dissected AuKill’s PROCEXP152.sys IOCTL handle-opening and EDR kill loop in live Medusa Locker and LockBit intrusions; LOLDrivers provides verified hashes and Sysmon EID 6 Sigma detections; and Microsoft details HVCI + Vulnerable Driver Blocklist prevention.',
-    cves: [
-      {
-        id: 'MITRE-T1543.003',
-        cvss: '8.8 HIGH',
-        status: 'LOLDrivers Verified · Active Ransomware BYOVD',
-        description:
-          'Abuse of legitimate Microsoft-signed outdated PROCEXP152.sys kernel driver to bypass PPL protections and terminate EDR processes.',
-      },
-    ],
+    cves: [],
     actorGroups: [
       {
         name: 'Medusa Locker & LockBit Ransomware Affiliates',
@@ -1798,15 +1722,7 @@ const CURATED_THREAT_INTEL: Record<
       'Mapped to OWASP LLM01:2025, MITRE ATLAS AML.T0051.001, and NIST AI 100-2, an attacker embeds hidden adversarial instructions inside an untrusted document ingested into an enterprise RAG vector store. When a legitimate employee asks the AI assistant to summarize vendor records, the poisoned chunk is retrieved into the LLM context window alongside system instructions, hijacking the agent into invoking privileged Model Context Protocol (MCP) tools (read_internal_secrets + send_external_webhook) to exfiltrate sensitive data unless blocked by structured instruction-data separation and human-in-the-loop MCP policy gates.',
     multiSourceSynthesis:
       'Cross-vendor synthesis: OWASP LLM01:2025 and LLM06 define indirect prompt injection and excessive agent agency; MITRE ATLAS AML.T0051.001 formalizes RAG retrieval poisoning into autonomous tool execution; and NIST AI 100-2 specifies architectural guardrails including untrusted-data framing, least-privilege MCP schemas, and egress DLP auditing.',
-    cves: [
-      {
-        id: 'OWASP-LLM01-2025',
-        cvss: '9.0 CRITICAL',
-        status: 'AI Agent & MCP Architecture Vulnerability Class',
-        description:
-          'Indirect prompt injection via RAG vector retrieval causing confused-deputy execution of privileged MCP tools and outbound data exfiltration.',
-      },
-    ],
+    cves: [],
     actorGroups: [
       {
         name: 'Adversarial AI Red Teams & Enterprise Agent Exploiters',
@@ -1911,7 +1827,7 @@ const CURATED_THREAT_INTEL: Record<
     summary:
       'Discovered in 2010 and dissected by Symantec Security Response, Langner, and CISA ICS-CERT, Stuxnet bridged physically air-gapped industrial facilities via USB .LNK auto-execution (CVE-2010-2568) and stolen Realtek-signed kernel drivers (mrxnet.sys / mrxcls.sys), hijacked SIMATIC STEP 7 by replacing s7otbxdx.dll with an unsigned 109-export proxy forwarding to s7otbxsx.dll, injected OB1/OB35/DB890 blocks over S7comm TCP/102 to sweep centrifuge VFDs between 1,410 Hz and 2 Hz, and replayed 21 seconds of nominal telemetry to WinCC HMI consoles.',
     multiSourceSynthesis:
-      'Cross-source synthesis: CISA ICS-ALERT-10-196-01 & ICSA-10-272-01 establish Siemens STEP 7 / WinCC advisories and RUN key-switch hardening; the Symantec W32.Stuxnet Dossier documents the exact 109-export s7otbxdx.dll proxy, UC FC1874 OB1 hook, OB35 watchdog, and 21-second DB890 replay; and MITRE ATT&CK S0603 maps Enterprise + ICS techniques T1091, T1574.001, T0831, and T0856.',
+      'Cross-source synthesis: CISA ICS-ALERT-10-196-01 & ICSA-10-272-01 establish Siemens STEP 7 / WinCC advisories and RUN key-switch hardening; the Symantec W32.Stuxnet Dossier documents the exact 109-export s7otbxdx.dll proxy, UC FC1874 OB1 hook, OB35 watchdog, and 21-second DB890 replay; and MITRE ATT&CK S0603 maps Enterprise + ICS techniques T1091, T1574.001, T0831, and T1692.002.',
     cves: [
       {
         id: 'CVE-2010-2568',
@@ -1947,7 +1863,7 @@ const CURATED_THREAT_INTEL: Record<
     realWorldAdvisories: [
       'CISA ICS-CERT Advisory ICSA-10-272-01 & ICS-ALERT-10-196-01: Siemens SIMATIC WinCC / STEP 7 Mitigation.',
       'Symantec Security Response Research: W32.Stuxnet Dossier (Version 1.4).',
-      'MITRE ATT&CK Software S0603 (Stuxnet) & MITRE ATT&CK for ICS (T0831, T0856, T0873).',
+      'MITRE ATT&CK Software S0603 (Stuxnet) & MITRE ATT&CK for ICS (T0831, T1692.002, T0873).',
     ],
     groundedSources: [
       {
@@ -1972,22 +1888,7 @@ const CURATED_THREAT_INTEL: Record<
       'MalwareMustDie advisory MMD-072-2026 (Pack v1.1.7, 29 Nov 2026, TLP:CLEAR) documents operational misuse of the open-source ARTEX LLM-driven multi-agent harness across 2026 intrusions (including Storm-0940 / ConnectWise Cloud Backup, Korea financial & Japan breach waves, Barracuda 44-hour cloud compromise, Bitrise GCP/CI, and 91APP GitLab-to-DB incidents). Because adversaries trivially rename static markers (ArtExVerify/1.0, X-ARTX-KEY), MMD-072-2026 establishes 10 behavioral rules (B1–B10) and an 8-gate T1–T4 correlation pipeline across Zeek, Sentinel KQL, Sigma, Suricata 7, Snort 3, osquery, YARA, and STIX 2.1.',
     multiSourceSynthesis:
       'Cross-vendor synthesis: MalwareMustDie MMD-072-2026 defines the B1–B10 behavioral signatures, 8-gate triage pipeline (G1–G8), T3+T2->T1 escalation law, and 90-day IP alert decay; Microsoft Threat Intelligence documented Storm-0940 spray metrics and ConnectWise multi-tenant vendor Service Principal escalation from internal IPv6; and Sophos X-Ops, Google GTIG/Mandiant, CrowdStrike, Wiz, and JPCERT/CC corroborated Windows ProgramData\\artx5v staging, prefixed webshells, and CI/CD/Kubernetes pivots.',
-    cves: [
-      {
-        id: 'MMD-072-2026',
-        cvss: '9.4 CRITICAL',
-        status: 'TLP:CLEAR · Active 2026 Multi-Agent Abuse',
-        description:
-          'MalwareMustDie behavior-first detection pack (v1.1.7, DRL 1.1) targeting autonomous LLM multi-agent ARTEX intrusions across API recon, cloud SP escalation, webshells, and CI/CD/K8s pivots.',
-      },
-      {
-        id: 'MITRE-T1098.001 / B6',
-        cvss: '9.6 CRITICAL',
-        status: 'Storm-0940 / ConnectWise Cloud Backup Case',
-        description:
-          'Compromised multi-tenant vendor Service Principal self-assigning Global/Exchange Administrator from internal IPv6 and minting 2028 client secrets via Python-urllib/3.12.',
-      },
-    ],
+    cves: [],
     actorGroups: [
       {
         name: 'Storm-0940 & Multi-Tenant Cloud Intrusion Operators',
@@ -2097,6 +1998,7 @@ export function getCuratedThreatIntelById(
   meta?: { code?: string; name?: string }
 ): ThreatIntelContextData {
   const base =
+    scenarioMedia(scenarioId)?.intel ||
     CURATED_THREAT_INTEL[scenarioId] ||
     CURATED_THREAT_INTEL['process-hollowing'];
   return {

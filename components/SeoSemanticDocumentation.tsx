@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import { SCENARIO_CATALOG } from '@/lib/scenario-catalog';
+import { readLibraryItems } from '@/lib/prepared-scenario-file';
 import {
   GLOBAL_FRAMEWORK_SOURCES,
   LEGAL_COMPLIANCE_STATEMENT,
@@ -14,7 +14,7 @@ import { AUTHOR_PROFILE, PLATFORM_FAQ_ITEMS } from '@/lib/seo-root-metadata';
  * link directly from the homepage without retired or broken slugs.
  */
 export function SeoSemanticDocumentation() {
-  const featuredScenarios = SCENARIO_CATALOG;
+  const featuredScenarios = readLibraryItems();
 
   return (
     <section
@@ -55,11 +55,11 @@ export function SeoSemanticDocumentation() {
       <h3>Featured Cyber Attack &amp; DFIR Investigation Scenarios</h3>
       <ul>
         {featuredScenarios.map((sc) => (
-          <li key={sc.id}>
-            <Link href={`/scenarios/${sc.id}`}>
+          <li key={sc.scenarioId}>
+            <Link href={`/scenarios/${sc.scenarioId}`}>
               {sc.code}: {sc.name} — {sc.shortSubtitle}
             </Link>{' '}
-            <span>{sc.library.overview}</span>
+            <span>{sc.overview}</span>
           </li>
         ))}
       </ul>

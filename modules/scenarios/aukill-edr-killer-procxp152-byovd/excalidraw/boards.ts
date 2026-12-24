@@ -165,11 +165,11 @@ export const AUKILL_TECHNICAL_BOARDS: Partial<Record<Section3DKey, TechnicalBoar
   'step-3': makeOrthogonalBoard({
     sectionKey: 'step-3',
     boardBadge: 'WHITEBOARD #3 · IOCTL 0x83350004 CONTINUOUS EDR KILL LOOP',
-    title: 'T1562.001: Ring 0 nt!ZwTerminateProcess Silences Watchtowers & Defeats Restart',
+    title: 'T1685: Ring 0 nt!ZwTerminateProcess Silences Watchtowers & Defeats Restart',
     subtitle: 'How continuous polling triggers System EID 7031 bursts and SOC heartbeat silence',
     chalkHint: 'Hover boxes for IOCTL 0x83350004 loop, EID 7031 telemetry, and dead-man-switch alerts.',
     header: 'STEP 3 · CONTINUOUS IOCTL 0x83350004 KILL LOOP & TELEMETRY BLINDNESS',
-    footer: 'Reference: MITRE ATT&CK T1562.001 & Windows System Service Crash Telemetry',
+    footer: 'Reference: MITRE ATT&CK T1685 & Windows System Service Crash Telemetry',
     p: 'ak3',
     r1: [
       { id: 'ak3-lp', label: 'aukill.exe Kill Loop\nIOCTL 0x83350004\nEvery 100ms Poll', stroke: PAL.crimson, fill: PAL.crimsonFill, tip: { kind: 'api', title: 'Persistent Killer', module: 'PID 5104', fields: [{ key: 'Targets', value: 'Defender/CS/S1/Sophos' }], explain: 'Continuously scans for restarting security processes and kills them again.' } },

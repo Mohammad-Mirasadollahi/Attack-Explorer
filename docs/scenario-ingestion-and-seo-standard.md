@@ -105,77 +105,20 @@ Follow these 7 steps in exact order whenever adding one or more scenarios/articl
    - At least 2 `keySpecs` items per stage with exact technical values.
 7. **`telemetry` & `detectionRule`:** Realistic Sysmon / Windows Security / Linux Auditd / CloudTrail logs and actionable `detectionRule.mitigation`.
 
-### Step 2: Register Scenario in `/lib/attack-scenarios.ts`
-Import your new scenario batch and append it to `RAW_ATTACK_SCENARIOS`. Because `ATTACK_SCENARIOS` is the single source of truth, registering a scenario here automatically wires it into:
-- `/app/sitemap.ts` (XML Sitemap `<url>` entry)
-- `/app/scenarios/[id]/page.tsx` (`generateStaticParams()`, `generateMetadata()`, SSR HTML, Answer-First Fact Sheet, Topic Cluster Lateral Links, and JSON-LD)
-- `/app/sources/page.tsx` (Crawlable HTML Directory of all scenarios)
-- `/components/SeoSemanticDocumentation.tsx` (Root SSR semantic directory)
+### Step 2: Register the Scenario
+Run `npm run scenarios:registry`. It finds the package by its folder and writes every shared file: sitemap and page data, catalog, search index, scene, board and clip loaders, `llms.txt` and `llms-full.txt`. No shared file is edited by hand.
 
-### Step 3: Register Primary Source Citations & Threat Intel Entities
-1. **Primary Sources (`/lib/attack-sources-and-legal.ts` or batch attribution module):**
-   - Ensure `getScenarioAttribution(scenario)` returns **at least 3 primary sources** (`primarySources`) with accurate `organization`, `title`, `referenceCode`, `url`, and `usageSummary`.
-   - If the user or advisory provides a specific reference URL, add an explicit entry in `CUSTOM_SCENARIO_SOURCES[scenario.id]` so the exact URL is emitted in both visible HTML and Schema.org `TechArticle.citation`.
-2. **Threat Intel Entities (`/lib/threat-intel-service.ts` or batch intel module):**
-   - Ensure `getCuratedThreatIntel(scenario)` returns accurate `cves` (`id`, `cvss`, `severity`, `summary`) and `threatActors` (`name`, `aliases`, `origin`, `campaigns`). These automatically populate both the visible **Answer-First Forensic Fact Sheet** on `/scenarios/[id]` and the `mentions` / `keywords` arrays in Schema.org `TechArticle` JSON-LD.
+### Step 3: Write the Scenario's Own Sources (`/modules/scenarios/<id>/references.ts`)
+1. **`attribution`**: at least 3 primary sources, each with `organization`, `title`, `referenceCode`, `url` and `usageSummary`. They appear on the page and in Schema.org `TechArticle.citation`.
+2. **`intel`**: the CVEs and threat actors. They fill the fact sheet on `/scenarios/[id]` and the `mentions` and `keywords` of the `TechArticle` data.
+
+A scenario without this file would show the sources of another scenario. Check `A3` of [`QC-500`](./roadmap/QUALITY-CONTROL.md) refuses that. The 11 oldest scenarios still keep their sources in `/lib/` until they are rebuilt.
 
 ### Step 4: Update Step-by-Step Operational Guides (If Custom Guides Needed)
 Verify `getScenarioStepGuide(scenario)` in `/lib/scenario-step-guides.ts` produces rich per-stage operational narratives, inspection checklists, and command breakdowns.
 
-### Step 5: Update Publication Timestamp & Regenerate `/public/llms-full.txt` + `/public/llms.txt`
-1. Update `CANONICAL_CONTENT_LAST_MODIFIED` in `/lib/seo-metadata.ts` and `LAST_MODIFIED_DATE` in `/app/sitemap.ts` when publishing a new batch.
-2. Run this one-liner from the workspace root to regenerate `/public/llms-full.txt` from `ATTACK_SCENARIOS`:
-
-```bash
-npx --yes tsx -e '
-import fs from "node:fs";
-import { ATTACK_SCENARIOS } from "./lib/attack-scenarios";
-import { getScenarioAttribution, GLOBAL_FRAMEWORK_SOURCES, AUTHOR_REFERENCES, LEGAL_COMPLIANCE_STATEMENT } from "./lib/attack-sources-and-legal";
-import { AUTHOR_PROFILE } from "./lib/seo-metadata";
-
-const lines: string[] = [
-  "# Attack Explorer — Full Technical Corpus (llms-full.txt)",
-  "",
-  `> Total Validated Scenarios: ${ATTACK_SCENARIOS.length}`,
-  `> Author & Architect: ${AUTHOR_PROFILE.name} (${AUTHOR_PROFILE.jobTitle})`,
-  `> Website: https://attackexplorer.org`,
-  `> Repository: ${AUTHOR_REFERENCES.githubRepository}`,
-  `> License & Compliance: ${LEGAL_COMPLIANCE_STATEMENT.syntheticDataGuarantee}`,
-  "",
-  "## 1. Global Analytical Frameworks",
-  ...GLOBAL_FRAMEWORK_SOURCES.map(s => `- **${s.organization} — ${s.title}** (${s.referenceCode}): ${s.url} — ${s.usageSummary}`),
-  "",
-  `## 2. Complete Attack & DFIR Scenario Catalog (${ATTACK_SCENARIOS.length} Scenarios)`,
-  "",
-];
-
-for (const sc of ATTACK_SCENARIOS) {
-  const attr = getScenarioAttribution(sc);
-  const mitreList = attr.mitreTechniques.map(t => `${t.id} (${t.name} - ${t.tactic})`).join(", ");
-  const sourcesList = attr.primarySources.map(s => `${s.organization}: ${s.title} (${s.url})`).join(" | ");
-  lines.push(`### ${sc.code}: ${sc.name}`);
-  lines.push(`- **Scenario ID**: \`${sc.id}\``);
-  lines.push(`- **Canonical URL**: https://attackexplorer.org/scenarios/${sc.id}`);
-  lines.push(`- **Interactive Simulator URL**: https://attackexplorer.org/?scenario=${sc.id}`);
-  lines.push(`- **Category**: ${sc.category} | **Severity**: ${sc.severity}`);
-  lines.push(`- **Subtitle**: ${sc.shortSubtitle}`);
-  lines.push(`- **Overview**: ${sc.overview}`);
-  lines.push(`- **MITRE ATT&CK Techniques**: ${mitreList}`);
-  lines.push(`- **Primary Analytical Sources**: ${sourcesList}`);
-  lines.push(`- **Kill-Chain Stages**:`);
-  for (const st of sc.stages) {
-    const specs = st.keySpecs.map(k => `${k.term}=${k.value}`).join("; ");
-    lines.push(`  - Stage ${st.index} (${st.mitreTechniqueId} · ${st.mitreTechniqueName}): **${st.title}** — ${st.description} [Specs: ${specs}]`);
-  }
-  lines.push("");
-}
-
-fs.writeFileSync("public/llms-full.txt", lines.join("\n") + "\n", "utf8");
-console.log("Generated public/llms-full.txt with", ATTACK_SCENARIOS.length, "scenarios.");
-'
-```
-
-3. Update the scenario count and newly added highlights in `/public/llms.txt`.
+### Step 5: Update the Publication Timestamp
+Update `CANONICAL_CONTENT_LAST_MODIFIED` in `/lib/seo-metadata.ts` when publishing a new batch. `npm run scenarios:registry` adds every scenario that has no hand-written entry to `/public/llms.txt` and `/public/llms-full.txt`. To replace a hand-written entry after a rebuild, delete it and run the command again.
 
 ### Step 6: Run the Automated SEO & Scenario Verification Suite
 Run the full unit test suite (including the automated SEO guardrail in `lib/seo-metadata.test.ts`):

@@ -711,7 +711,9 @@ describe('Attack Explorer Simulation Engine, AttackLibrary, AttackVisualizer & L
 
       const intel = getCuratedThreatIntel(scenario);
       assert.equal(intel.scenarioId, scenario.id);
-      assert.ok(intel.cves.length >= 1, `Should provide CVEs/advisories for ${scenario.id}`);
+      // An attack without a software vulnerability has no CVE. It must then name an advisory instead of a made-up number.
+      assert.ok(intel.cves.length + (intel.realWorldAdvisories?.length ?? 0) >= 1, `Should provide CVEs or advisories for ${scenario.id}`);
+      for (const c of intel.cves) assert.match(c.id, /^CVE-\d{4}-\d{4,}( [&/] CVE-\d{4}-\d{4,})*$/, `${scenario.id}: ${c.id} is no CVE number`);
       assert.ok(intel.actorGroups.length >= 2, `Should provide actor groups for ${scenario.id}`);
       assert.ok(intel.groundedSources.length >= 2, `Should provide grounding citation links for ${scenario.id}`);
     }

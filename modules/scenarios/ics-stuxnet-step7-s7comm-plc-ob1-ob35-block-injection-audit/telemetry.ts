@@ -136,7 +136,7 @@ ProfibusDP_Target=Vacon/FararoPaya_VFD | FreqProfile=1064Hz -> 1410Hz (15m) -> 2
     info: 'DB890 replays 21 seconds of pre-recorded 1,064 Hz telemetry to hide physical rotor fracture until offline STEP 7 golden backup comparison exposes forged OB1/OB35 blocks and s7otbxdx.dll proxy',
     sizeOrCode: 'HASH MISMATCH',
     severity: 'INFO',
-    mitreId: 'T0856',
+    mitreId: 'T1692.002',
     explanation:
       'Because s7otbxdx.dll strips rogue blocks whenever an infected workstation reads from the PLC, only a clean offline engineering laptop comparing live PLC SRAM block checksums against the golden offline STEP 7 archive exposes the rootkit.',
     rawLog: `OT DFIR Audit | Host=CLEAN-AUDIT-PG01 -> Target=PLC-CASCADE-01 (10.42.12.20:102)

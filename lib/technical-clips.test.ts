@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
+import '@/modules/scenarios/all-media.generated';
 import { hasTechnicalClip } from './section-technical-clip-registry';
 import { ATTACK_SCENARIOS } from './attack-scenarios';
 import { listScenario3DSections } from './section-3d-registry';
@@ -307,7 +308,7 @@ test('Scenarios #003 (LockBit) and #004 (3CX) satisfy cross-layer MITRE, telemet
   // 2. LockBit (#003) canonical integrity checks
   const lockbit = ATTACK_SCENARIOS.find((s) => s.id === 'ransomware-shadow-wipe');
   assert.ok(lockbit, 'LockBit scenario must be registered');
-  assert.equal(lockbit.stages[3]?.mitreTechniqueId, 'T1070.001');
+  assert.equal(lockbit.stages[3]?.mitreTechniqueId, 'T1685.005');
   assert.equal(
     lockbit.processTree.some((p) => p.name === 'wevtutil.exe' && p.pid === 6618),
     true,
@@ -320,12 +321,12 @@ test('Scenarios #003 (LockBit) and #004 (3CX) satisfy cross-layer MITRE, telemet
   );
   assert.equal(
     lockbit.telemetry.find((t) => t.id === 'lb3-4')?.mitreId,
-    'T1070.001',
-    'LockBit Stage 4 telemetry must map to T1070.001'
+    'T1685.005',
+    'LockBit Stage 4 telemetry must map to T1685.005'
   );
   assert.equal(
     findSection3D('ransomware-shadow-wipe', 'step-4')?.mitreId,
-    'T1070.001'
+    'T1685.005'
   );
   assert.equal(
     findSection3D('ransomware-shadow-wipe', 'memory-forensics'),
@@ -367,7 +368,7 @@ test('Scenarios #003 (LockBit) and #004 (3CX) satisfy cross-layer MITRE, telemet
   assert.equal(
     findSection3D('3cx-desktopapp-supply-chain-lazarus', 'memory-forensics')
       ?.mitreId,
-    'T1574.002 / T1140'
+    'T1574.001 / T1140'
   );
   const cxMemClip = fs.readFileSync(
     path.join(
@@ -377,7 +378,7 @@ test('Scenarios #003 (LockBit) and #004 (3CX) satisfy cross-layer MITRE, telemet
     ),
     'utf8'
   );
-  assert.match(cxMemClip, /mitreId="T1574\.002 \/ T1140"/);
+  assert.match(cxMemClip, /mitreId="T1574\.001 \/ T1140"/);
 
   // 4. Orthogonal arrow geometry invariant for LockBit & 3CX Excalidraw boards
   for (const sid of [

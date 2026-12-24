@@ -89,7 +89,7 @@ export function AmsiStep3PatchPrologueClip() {
     <AnimeClipStage
       testId="technical-clip-amsi-step3"
       stageLabel="STEP 03 · 6-BYTE PROLOGUE PATCH & RX RE-LOCK"
-      mitreId="T1562.001"
+      mitreId="T1685"
       beats={BEATS}
       cameras={CAMERAS}
       build={build}
@@ -113,7 +113,7 @@ export function AmsiStep3PatchPrologueClip() {
             Marshal.Copy([0xB8, 0x57, 0x00, 0x07, 0x80, 0xC3], 0, 0x7FF9C2142840, 6)  -&gt;  VirtualProtect(0x20 RX)
           </text>
           <text x="1124" y="27" textAnchor="end" fill="#fda4af" fontFamily={FONT} fontSize="12.5" fontWeight="700">
-            MITRE T1562.001 · PROLOGUE SHORT-CIRCUIT
+            MITRE T1685 · PROLOGUE SHORT-CIRCUIT
           </text>
         </g>
 

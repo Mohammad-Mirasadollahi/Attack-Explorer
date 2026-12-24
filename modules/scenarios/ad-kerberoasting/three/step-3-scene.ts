@@ -1,227 +1,91 @@
 import * as THREE from 'three';
-import type { StandardCutawayMode } from '@/lib/section-3d-registry';
 import type { AnimeMaterialLibrary } from '@/components/three/anime-toon-materials';
+import { Choreography } from '@/components/three/kit/choreography';
+import { workshop } from '@/components/three/kit/sets/workshop';
+import { during } from '@/components/three/kit/stage';
+import { markSubject, movedBy } from '@/components/three/kit/tags';
 import type { BespokeSection3DScene } from '@/modules/scenarios/process-hollowing/three/step-scene-builders';
-import { disposeStepScene } from '@/components/three/step-stage-primitives';
-import {
-  KERB_STEP_DURATION_SEC,
-  evaluateKerbStep3State,
-} from '../choreography';
-import {
-  addContactShadow,
-  buildBrassTumblerWheel,
-  buildBronzeVoucher,
-  buildMasterKeycard,
-  createHotelBrassPlaqueTexture,
-  createHotelPbrPalette,
-  createHotelTelemetryScreenTexture,
-} from './pbr-hotel-assets';
+import { HOLE, Cast, KEY_LIES, LOCK_GRIP, RELEASED, TURN_GRIP, LOCK_AT, inSlot, keyHold, lying } from './cast';
+
+const TOP = 0.86;
+const BOX = new THREE.Vector3(-0.06, TOP, -0.46);
 
 /**
- * Standalone Photorealistic PBR 24s Step #3 Scene (`kerb-step3-crack`):
- * Soundproof Cutaway Concrete Basement Safecracker Workshop with 3 machined brass tumbler wheels,
- * GPU Hashrate Telemetry Dial (1.42 GH/s), zero-alarm DC status meter (EID 4625 = 0),
- * and fracturing bronze voucher releasing the Golden Master Keycard.
+ * Step 3. A private workshop. One key after another goes into the padlock, and the hands of the clock run on.
+ * The first two keys do not turn. The third one does, the box opens, and the visitor takes out the sealed packet. No desk, no guard and no alarm is near.
  */
-export function buildKerbStep3Scene(
-  _materials: AnimeMaterialLibrary,
-  isSoftwareGl = false
-): BespokeSection3DScene {
-  const root = new THREE.Group();
-  const textures: THREE.Texture[] = [];
-  const palette = createHotelPbrPalette(textures);
+export function buildKeyTrialScene(materials: AnimeMaterialLibrary): BespokeSection3DScene {
+  const h = new Cast(materials);
+  const { shop } = h;
+  workshop(h, { wall: 0xb3a28c });
+  const box = h.put(h.lockBox(), BOX.x, BOX.y, BOX.z);
+  const lock = h.put(h.lock(), BOX.x + LOCK_AT[0], BOX.y + LOCK_AT[1], BOX.z);
+  const hole = HOLE.clone().add(BOX);
 
-  // Soundproof concrete basement floor & acoustic walls
-  const floor = new THREE.Mesh(new THREE.BoxGeometry(16, 0.28, 11), palette.basementConcrete);
-  floor.position.set(0, -0.14, 0);
-  floor.receiveShadow = true;
-  root.add(floor);
-
-  const backWall = new THREE.Mesh(new THREE.BoxGeometry(16, 5.8, 0.35), palette.basementConcrete);
-  backWall.position.set(0, 2.9, -5.2);
-  backWall.receiveShadow = true;
-  root.add(backWall);
-
-  // Structural steel basement ceiling beams & muted acoustic foam baffles
-  for (let bx = -6.0; bx <= 6.0; bx += 3.0) {
-    const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.42, 5.6, 0.44), palette.charcoalIron);
-    pillar.position.set(bx, 2.8, -4.92);
-    root.add(pillar);
+  // Mats: keys that are still to be tried on one side, keys that did not fit on the other.
+  markSubject(shop.box(h.root, 'mat with new keys', [0.26, 0.006, 0.36], 0x2f4a5f, [0.31, TOP, -0.44], { bevel: 0.002, ink: 0.002 }), [2]);
+  markSubject(shop.box(h.root, 'mat with tried keys', [0.42, 0.006, 0.36], 0x5a3a3a, [0.68, TOP, -0.44], { bevel: 0.002, ink: 0.002 }), [2]);
+  const Y = TOP + 0.006 + KEY_LIES;
+  const patterns = [[3, 1, 2], [1, 2, 1], [2, 0, 3]];
+  const pick = (i: number): [number, number, number] => [0.24 + i * 0.06, Y, -0.44];
+  const keys = patterns.map((p, i) => {
+    const k = h.put(h.bigKey(p, i === 2 ? 0xe0a92c : 0xb9c0c8), ...pick(i));
+    k.rotation.copy(lying());
+    return k;
+  });
+  for (let i = 0; i < 12; i++) {
+    const k = h.put(h.bigKey([(i * 2) % 4, (i + 1) % 4, (i * 3) % 4], 0xaab2bb), 0.635 + (i % 6) * 0.042, Y, -0.48 + Math.floor(i / 6) * 0.115);
+    k.rotation.copy(lying(((i * 5) % 7) * 0.012 - 0.036));
   }
 
-  // ── CENTER HERO: SAFECRACKER WORKBENCH & 3 PRECISION BRASS TUMBLERS ──
-  const bench = new THREE.Group();
-  bench.position.set(0, 0, -0.1);
-  addContactShadow(bench, palette.contactShadowTex, 5.8, 2.6);
+  h.put(h.memberCard(), -0.5, TOP, -0.4, 0.3);
 
-  const baseCabinet = new THREE.Mesh(new THREE.BoxGeometry(5.2, 1.24, 2.0), palette.charcoalIron);
-  baseCabinet.position.y = 0.62;
-  baseCabinet.castShadow = !isSoftwareGl;
-  baseCabinet.receiveShadow = true;
-  bench.add(baseCabinet);
-
-  const worktop = new THREE.Mesh(new THREE.BoxGeometry(5.45, 0.14, 2.18), palette.brushedSteel);
-  worktop.position.y = 1.31;
-  bench.add(worktop);
-
-  const benchPlaqueTex = createHotelBrassPlaqueTexture('BASEMENT SAFECRACKER', 'OFFLINE RIG · 198.51.100.77', textures);
-  const benchPlaque = new THREE.Mesh(
-    new THREE.PlaneGeometry(2.6, 0.62),
-    new THREE.MeshStandardMaterial({ map: benchPlaqueTex, roughness: 0.4, metalness: 0.38 })
-  );
-  benchPlaque.position.set(0, 0.62, 1.02);
-  bench.add(benchPlaque);
-
-  // Tumbler machine housing
-  const rearHousing = new THREE.Mesh(new THREE.BoxGeometry(4.6, 2.1, 0.24), palette.darkBronze);
-  rearHousing.position.set(0, 2.42, -0.82);
-  bench.add(rearHousing);
-  for (const sx of [-2.25, 2.25]) {
-    const sidePlate = new THREE.Mesh(new THREE.BoxGeometry(0.18, 2.1, 1.75), palette.charcoalIron);
-    sidePlate.position.set(sx, 2.42, 0.02);
-    bench.add(sidePlate);
+  // Wall clock. Its hands show that this takes time.
+  const clock = h.put(shop.group('wall clock'), 1.62, 1.56, -2.2);
+  shop.bar(clock, 'clock case', [0, 0, 0], [0, 0, 0.05], 0.24, 0x3b4a5c, { ink: 0.004 });
+  shop.bar(clock, 'clock face', [0, 0, 0.05], [0, 0, 0.056], 0.21, 0xfffaf0, { ink: 0 });
+  for (let i = 0; i < 12; i++) {
+    const a = (i * Math.PI) / 6;
+    shop.box(clock, 'clock mark', [0.014, 0.03, 0.003], 0x334155, [Math.sin(a) * 0.18, Math.cos(a) * 0.18 - 0.015, 0.057], { ink: 0, bevel: 0 });
   }
-
-  // 3 Machined Brass Tumbler Wheels + Central Drive Shaft
-  const driveShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 4.4, 14), palette.brushedSteel);
-  driveShaft.rotation.z = Math.PI / 2;
-  driveShaft.position.set(0, 2.28, -0.08);
-  bench.add(driveShaft);
-
-  const tumblers: THREE.Group[] = [];
-  for (let i = 0; i < 3; i++) {
-    const wheel = buildBrassTumblerWheel(palette, 0.56);
-    wheel.position.set(-1.32 + i * 1.32, 2.28, -0.05);
-    bench.add(wheel);
-    tumblers.push(wheel);
-  }
-
-  // Hinged acoustic glass cutaway cover
-  const coverPivot = new THREE.Group();
-  coverPivot.position.set(0, 3.48, -0.82);
-  const coverFrame = new THREE.Mesh(new THREE.BoxGeometry(4.68, 0.1, 1.85), palette.brass);
-  coverFrame.position.set(0, 0, 0.9);
-  coverPivot.add(coverFrame);
-  const coverGlass = new THREE.Mesh(new THREE.BoxGeometry(4.36, 0.04, 1.62), palette.clearGlass);
-  coverGlass.position.set(0, 0, 0.9);
-  coverPivot.add(coverGlass);
-  bench.add(coverPivot);
-
-  // Bronze voucher clamped in front vice (fractures apart on crack)
-  const voucherLeft = buildBronzeVoucher(palette);
-  voucherLeft.position.set(-0.22, 1.48, 0.56);
-  bench.add(voucherLeft);
-  const voucherRight = buildBronzeVoucher(palette);
-  voucherRight.scale.set(0.52, 1, 1);
-  voucherRight.position.set(0.22, 1.48, 0.56);
-  bench.add(voucherRight);
-
-  // Golden Master Keycard rising triumphantly from cracked seal
-  const keycard = buildMasterKeycard(palette);
-  keycard.scale.setScalar(1.38);
-  keycard.position.set(0, 1.72, 0.58);
-  bench.add(keycard);
-
-  root.add(bench);
-
-  // ── LEFT TELEMETRY PANEL: HASHCAT 13100 SPEEDOMETER ──
-  const rigPanel = new THREE.Group();
-  rigPanel.position.set(-4.35, 0, 0.35);
-  addContactShadow(rigPanel, palette.contactShadowTex, 2.1, 1.4);
-  const rigStand = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.25, 0.8), palette.charcoalIron);
-  rigStand.position.y = 0.625;
-  rigPanel.add(rigStand);
-  const rigTex = createHotelTelemetryScreenTexture(
-    'HASHCAT -m 13100 · GPU',
-    [
-      { text: 'SPEED: 1.42 GH/s (RC4-HMAC)', color: '#fb7185' },
-      { text: 'RULE: best64.rule -> 6s', color: '#fde68a' },
-      { text: 'PASS: Winter2024!SQL', color: '#34d399' },
-    ],
-    'ROSE',
-    textures
-  );
-  const rigScreen = new THREE.Mesh(
-    new THREE.PlaneGeometry(2.1, 1.25),
-    new THREE.MeshStandardMaterial({ map: rigTex, roughness: 0.34 })
-  );
-  rigScreen.position.set(0, 2.08, 0.08);
-  rigScreen.rotation.y = 0.28;
-  rigPanel.add(rigScreen);
-  root.add(rigPanel);
-
-  // ── RIGHT TELEMETRY PANEL: SILENT LOBBY MONITOR (ZERO LOCKOUTS) ──
-  const silentPanel = new THREE.Group();
-  silentPanel.position.set(4.35, 0, 0.35);
-  addContactShadow(silentPanel, palette.contactShadowTex, 2.1, 1.4);
-  const silentStand = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.25, 0.8), palette.charcoalIron);
-  silentStand.position.y = 0.625;
-  silentPanel.add(silentStand);
-  const silentTex = createHotelTelemetryScreenTexture(
-    'CORP-DC01 LOCKOUT METER',
-    [
-      { text: 'SECURITY EID 4625: 0 EVENTS', color: '#38bdf8' },
-      { text: 'ACCOUNT LOCKOUTS: 0', color: '#a7f3d0' },
-      { text: 'TRAFFIC: 100% OFFLINE', color: '#fde68a' },
-    ],
-    'SKY',
-    textures
-  );
-  const silentScreen = new THREE.Mesh(
-    new THREE.PlaneGeometry(2.1, 1.25),
-    new THREE.MeshStandardMaterial({ map: silentTex, roughness: 0.34 })
-  );
-  silentScreen.position.set(0, 2.08, 0.08);
-  silentScreen.rotation.y = -0.28;
-  silentPanel.add(silentScreen);
-  root.add(silentPanel);
-
-  const primaryAnchor = new THREE.Object3D();
-  primaryAnchor.position.set(-1.35, 3.85, -0.1);
-  root.add(primaryAnchor);
-
-  const secondaryAnchor = new THREE.Object3D();
-  secondaryAnchor.position.set(1.55, 3.75, 0.2);
-  root.add(secondaryAnchor);
-
-  return {
-    root,
-    defaultCameraPos: new THREE.Vector3(0.0, 4.4, 13.2),
-    defaultCameraTarget: new THREE.Vector3(0.0, 2.35, 0.0),
-    primaryAnchor,
-    secondaryAnchor,
-    particleCenter: new THREE.Vector3(0, 2.1, 0),
-    update: (timeSec, _p, _d, cutawayMode: StandardCutawayMode = 'AUTO') => {
-      const tNorm =
-        (((timeSec % KERB_STEP_DURATION_SEC) + KERB_STEP_DURATION_SEC) %
-          KERB_STEP_DURATION_SEC) /
-        KERB_STEP_DURATION_SEC;
-      const frame = evaluateKerbStep3State(tNorm, cutawayMode);
-
-      coverPivot.rotation.x = -frame.cutawayOpen * 1.28;
-
-      // Smoothly load voucher into vice, spin tumblers rapidly, then fracture voucher
-      const loadY = 2.6 - frame.voucherLoad * 1.12;
-      voucherLeft.position.set(-0.18 - frame.sealFracture * 0.42, loadY, 0.58);
-      voucherLeft.rotation.z = frame.sealFracture * 0.36;
-      voucherRight.position.set(0.24 + frame.sealFracture * 0.46, loadY, 0.58);
-      voucherRight.rotation.z = -frame.sealFracture * 0.38;
-
-      tumblers.forEach((wheel, idx) => {
-        wheel.rotation.z = frame.tumblerRpm * Math.PI * (10 + idx * 4.5);
-      });
-
-      keycard.visible = frame.keycardRise > 0.04;
-      keycard.position.y = 1.62 + frame.keycardRise * 1.48;
-      keycard.rotation.y = frame.keycardRise * Math.PI * 1.5;
-
-      return {
-        glitchIntensity: frame.sealFracture * 0.45,
-        magicDustIntensity: frame.tumblerRpm * 0.55,
-        stasisIntensity: 0,
-        brakeReleaseBoost: frame.keycardRise * 0.45,
-      };
-    },
-    dispose: () => disposeStepScene(root, textures),
+  const pointer = (name: string, l: number, w: number, z: number) => {
+    const g = h.put(shop.group(name), 0, 0, z, 0, clock);
+    shop.box(g, `${name} bar`, [w, l, 0.004], 0x1e293b, [0, -0.02, 0], { bevel: 0.001, ink: 0 });
+    return movedBy(g, { kind: 'motor', by: clock });
   };
+  const [hours, minutes] = [pointer('hour hand', 0.12, 0.018, 0.06), pointer('minute hand', 0.18, 0.012, 0.066)];
+
+  const visitor = h.visitor({ x: 0.14, z: -0.88, heading: 0 });
+  const play = new Choreography().add(visitor);
+  // The clock stands still during a try. Between two tries, when the view changes, much time has passed at once.
+  play.drive((t) => {
+    const o = t < 4.3 ? 2.35 : t < 7.3 ? 4.1 : 5.85;
+    minutes.rotation.z = -o * Math.PI * 2;
+    hours.rotation.z = -(o * Math.PI) / 6;
+  });
+
+  // 1. and 2. Two wrong keys: they go in, turn a little and stop.
+  h.tryKey(play, keys[0], visitor, 'left', hole, { from: 0.4, turn: 0.22, back: [0.51, Y, -0.48], pause: 0.3 });
+  h.tryKey(play, keys[1], visitor, 'left', hole, { from: 4.6, turn: 0.22, back: [0.56, Y, -0.47], pause: 0.3 });
+  // 3. The third one turns.
+  const over = (dy: number): [number, number, number] => [hole.x, hole.y + dy, hole.z];
+  play.guide(keys[2], { by: visitor, hand: 'left', from: 8.8, grip: TURN_GRIP, close: 0.75, fixed: keyHold('left'), keys: [{ t: 9.6, at: over(0.05), turn: inSlot('left') }, { t: 9.95, at: over(-0.022) }, { t: 10.1, at: over(-0.022) }, { t: 10.8, at: over(-0.022), turn: inSlot('left', 1.25) }, { t: 11.3, at: over(-0.022) }, { t: 11.6, at: over(0.05) }, { t: 12.4, at: [0.4, Y, -0.42], turn: lying(0) }] });
+  play.drive((t) => lock.open(RELEASED * during(t, 10.7, 11.2) + (1 - RELEASED) * (during(t, 13.05, 13.4) - during(t, 13.9, 14.3))));
+  // The key is put down, the padlock is taken off, the lid goes up, and the packet comes out.
+  const lifted = (x: number, y: number, z: number): [number, number, number] => [x, y, z];
+  play.guide(lock, { by: visitor, hand: 'left', from: 13.0, grip: LOCK_GRIP, close: 0.45, keys: [{ t: 13.6, at: lifted(lock.position.x - 0.02, lock.position.y + 0.12, lock.position.z) }, { t: 14.3, at: lifted(0.22, TOP + 0.09, -0.5) }, { t: 14.6, at: lifted(0.22, TOP + 0.006, -0.5) }] });
+  play.guide(box.lid, { by: visitor, hand: 'right', from: 15.4, grip: box.edge.position, close: 0.5, grasp: 'pinch', keys: [{ t: 16.45, at: box.lid.position.toArray(), turn: new THREE.Euler(0, 0, 1.84) }] });
+  // Both hands go down along its sides and lift it level.
+  const [halfWidth, holdAt] = [0.085, 0.07];
+  const down = new THREE.Vector3(0, -0.94, 0.34);
+  play.guide(box.packet, { by: visitor, hand: 'left', from: 17.4, grip: new THREE.Vector3(halfWidth, holdAt, 0), grasp: 'open', close: 0.05, stay: true, fixed: { fingers: down, back: new THREE.Vector3(1, 0, 0) }, keys: [{ t: 18.5, at: [0, 0.18, -0.01] }] });
+  visitor.reach('right', h.put(new THREE.Group(), -halfWidth, holdAt, 0, 0, box.packet), { start: 16.75, hold: 17.37, release: 40, end: 41 }, { grip: 0.05, approach: down, back: new THREE.Vector3(-1, 0, 0) });
+  movedBy(box.packet, { kind: 'hand', by: visitor.hands.right });
+  visitor.lookAt(16.2, box.packet, 40);
+
+  for (const [i, k] of keys.slice(0, 3).entries()) markSubject(k, [i]);
+  markSubject(visitor.root, [0, 1]);
+  markSubject(lock);
+  markSubject(box);
+  return h.scene(play, [h.anchor(hole.x, 1.2, hole.z), h.anchor(0.7, 0.92, -0.44)]);
 }

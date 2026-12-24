@@ -7,7 +7,7 @@ export const BATCH_1_TO_4_ATTRIBUTIONS: Record<string, ScenarioAttributionProfil
     scenarioCode: 'CVE-2024-3094',
     mitreTechniques: [
       { id: 'T1195.002', name: 'Supply Chain Compromise: Compromise Software Supply Chain', tactic: 'Initial Access', url: 'https://attack.mitre.org/techniques/T1195/002/' },
-      { id: 'T1574.006', name: 'Hijack Execution Flow: Dynamic Linker Hijacking (IFUNC)', tactic: 'Persistence / Defense Evasion', url: 'https://attack.mitre.org/techniques/T1574/006/' },
+      { id: 'T1574.006', name: 'Hijack Execution Flow: Dynamic Linker Hijacking (IFUNC)', tactic: 'Stealth / Execution', url: 'https://attack.mitre.org/techniques/T1574/006/' },
       { id: 'T1556', name: 'Modify Authentication Process (sshd RSA_public_decrypt Hook)', tactic: 'Credential Access / Persistence', url: 'https://attack.mitre.org/techniques/T1556/' },
     ],
     multiSourceSynthesis:
@@ -48,7 +48,7 @@ export const BATCH_1_TO_4_ATTRIBUTIONS: Record<string, ScenarioAttributionProfil
     scenarioCode: 'T1003.001',
     mitreTechniques: [
       { id: 'T1134', name: 'Access Token Manipulation (SeDebugPrivilege)', tactic: 'Privilege Escalation', url: 'https://attack.mitre.org/techniques/T1134/' },
-      { id: 'T1218.011', name: 'System Binary Proxy Execution: Rundll32 (comsvcs.dll MiniDump / #24)', tactic: 'Defense Evasion', url: 'https://attack.mitre.org/techniques/T1218/011/' },
+      { id: 'T1218.011', name: 'System Binary Proxy Execution: Rundll32 (comsvcs.dll MiniDump / #24)', tactic: 'Stealth', url: 'https://attack.mitre.org/techniques/T1218/011/' },
       { id: 'T1003.001', name: 'OS Credential Dumping: LSASS Memory', tactic: 'Credential Access', url: 'https://attack.mitre.org/techniques/T1003/001/' },
     ],
     multiSourceSynthesis:
@@ -210,7 +210,7 @@ export const BATCH_1_TO_4_ATTRIBUTIONS: Record<string, ScenarioAttributionProfil
     scenarioCode: 'CVE-2023-29059',
     mitreTechniques: [
       { id: 'T1195.002', name: 'Supply Chain Compromise: Compromise Software Supply Chain', tactic: 'Initial Access', url: 'https://attack.mitre.org/techniques/T1195/002/' },
-      { id: 'T1574.002', name: 'Hijack Execution Flow: DLL Side-Loading (ffmpeg.dll)', tactic: 'Defense Evasion', url: 'https://attack.mitre.org/techniques/T1574/002/' },
+      { id: 'T1574.001', name: 'Hijack Execution Flow: DLL (ffmpeg.dll)', tactic: 'Stealth / Execution', url: 'https://attack.mitre.org/techniques/T1574/001/' },
       { id: 'T1102.001', name: 'Web Service: Dead Drop Resolver (GitHub IconStorages .ico)', tactic: 'Command and Control', url: 'https://attack.mitre.org/techniques/T1102/001/' },
       { id: 'T1555.003', name: 'Credentials from Password Stores: Credentials from Web Browsers (ICONICSTEALER)', tactic: 'Credential Access', url: 'https://attack.mitre.org/techniques/T1555/003/' },
     ],
@@ -335,7 +335,7 @@ export const BATCH_1_TO_4_ATTRIBUTIONS: Record<string, ScenarioAttributionProfil
     scenarioCode: 'T1003.006',
     mitreTechniques: [
       { id: 'T1003.006', name: 'OS Credential Dumping: DCSync (MS-DRSR DRSUAPI)', tactic: 'Credential Access', url: 'https://attack.mitre.org/techniques/T1003/006/' },
-      { id: 'T1484.001', name: 'Domain or Tenant Policy Modification (Replication ACL Abuse)', tactic: 'Defense Evasion / Privilege Escalation', url: 'https://attack.mitre.org/techniques/T1484/001/' },
+      { id: 'T1484.001', name: 'Domain or Tenant Policy Modification (Replication ACL Abuse)', tactic: 'Defense Impairment / Privilege Escalation', url: 'https://attack.mitre.org/techniques/T1484/001/' },
     ],
     multiSourceSynthesis:
       'Synthesizes 3 complementary sources: (1) Microsoft Learn Windows Security Auditing Event ID 4662 documentation defines how Control Access (AccessMask 0x100) on domainDNS with GUIDs 1131f6aa-9c07-11d1-f79f-00c04fc2dcd2 (DS-Replication-Get-Changes) and 1131f6ad-9c07-11d1-f79f-00c04fc2dcd2 (DS-Replication-Get-Changes-All) exposes rogue non-DC replication; (2) CISA & NSA Active Directory compromise guidance details MS-DRSR IDL_DRSGetNCChanges (Opnum 3) network detection and double krbtgt password rotation (>= 10 hours apart); and (3) MITRE ATT&CK T1003.006 documents real-world APT29, FIN6, and ransomware DCSync tradecraft.',
@@ -456,7 +456,7 @@ export const BATCH_1_TO_4_ATTRIBUTIONS: Record<string, ScenarioAttributionProfil
     scenarioCode: 'CVE-2023-29357',
     mitreTechniques: [
       { id: 'T1190', name: 'Exploit Public-Facing Application (SharePoint OAuth JWT alg:none CVE-2023-29357)', tactic: 'Initial Access', url: 'https://attack.mitre.org/techniques/T1190/' },
-      { id: 'T1550.001', name: 'Use Alternate Authentication Material: Application Access Token', tactic: 'Defense Evasion', url: 'https://attack.mitre.org/techniques/T1550/001/' },
+      { id: 'T1550.001', name: 'Use Alternate Authentication Material: Application Access Token', tactic: 'Lateral Movement', url: 'https://attack.mitre.org/techniques/T1550/001/' },
       { id: 'T1505', name: 'Server Software Component (BCS .bdcm DotNetAssembly RCE CVE-2023-24955)', tactic: 'Execution', url: 'https://attack.mitre.org/techniques/T1505/' },
     ],
     multiSourceSynthesis:
@@ -580,7 +580,7 @@ export const BATCH_1_TO_4_ATTRIBUTIONS: Record<string, ScenarioAttributionProfil
     mitreTechniques: [
       { id: 'T1190', name: 'Exploit Public-Facing Application (Cisco IOS XE Web UI CVE-2023-20198)', tactic: 'Initial Access', url: 'https://attack.mitre.org/techniques/T1190/' },
       { id: 'T1136.001', name: 'Create Account: Local Account (Privilege 15 WSMA User)', tactic: 'Persistence', url: 'https://attack.mitre.org/techniques/T1136/001/' },
-      { id: 'T1505.003', name: 'Server Software Component: Web Shell (BadCandy NGINX Lua Implant CVE-2023-20273)', tactic: 'Persistence / Defense Evasion', url: 'https://attack.mitre.org/techniques/T1505/003/' },
+      { id: 'T1505.003', name: 'Server Software Component: Web Shell (BadCandy NGINX Lua Implant CVE-2023-20273)', tactic: 'Persistence', url: 'https://attack.mitre.org/techniques/T1505/003/' },
     ],
     multiSourceSynthesis:
       'Synthesizes 3 complementary sources: (1) Cisco Talos discovered the active zero-day chain across 40,000+ IOS XE routers/switches—creating a privilege-15 local user via CVE-2023-20198, escalating to Linux root via CVE-2023-20273 (installAdd command injection), and loading the in-memory BadCandy Lua webshell inside /usr/binos/conf/nginx-conf/cisco_service.conf; (2) VulnCheck reverse-engineered the NGINX location regex bypass (/webui_wsma_http bypassed via double URL-encoding /%2577ebui_wsma_http); and (3) CISA KEV & Shadowserver documented how attackers modified BadCandy to require a custom Authorization header so unauthenticated Internet scanners could no longer see it.',
@@ -660,7 +660,7 @@ export const BATCH_1_TO_4_ATTRIBUTIONS: Record<string, ScenarioAttributionProfil
     scenarioCode: 'CVE-2023-36845',
     mitreTechniques: [
       { id: 'T1190', name: 'Exploit Public-Facing Application (Juniper J-Web PHPRC CVE-2023-36845)', tactic: 'Initial Access', url: 'https://attack.mitre.org/techniques/T1190/' },
-      { id: 'T1059.004', name: 'Command and Scripting Interpreter: Fileless PHP auto_prepend_file Execution', tactic: 'Execution / Defense Evasion', url: 'https://attack.mitre.org/techniques/T1059/004/' },
+      { id: 'T1059.004', name: 'Command and Scripting Interpreter: Fileless PHP auto_prepend_file Execution', tactic: 'Execution', url: 'https://attack.mitre.org/techniques/T1059/004/' },
     ],
     multiSourceSynthesis:
       'Synthesizes 3 complementary sources: (1) watchTowr Labs originally chained CVE-2023-36845 (Appweb CGI environment variable injection) with CVE-2023-36846 (do_upload uploaded file path); (2) VulnCheck then demonstrated how an attacker can achieve 100% fileless pre-auth RCE using CVE-2023-36845 alone by sending POST /webauth_operation.php?PHPRC=/dev/fd/0 with body auto_prepend_file="data://text/plain;base64,..." so php-cgi parses standard input as php.ini and executes in-memory PHP code without touching disk; and (3) Juniper SIRT & CISA KEV documented in-the-wild exploitation across SRX and EX devices.',
@@ -822,8 +822,8 @@ export const BATCH_1_TO_4_ATTRIBUTIONS: Record<string, ScenarioAttributionProfil
     scenarioId: 'macos-gatekeeper-achilles-cve-2022-42821',
     scenarioCode: 'CVE-2022-42821',
     mitreTechniques: [
-      { id: 'T1553.001', name: 'Subvert Trust Controls: Gatekeeper Bypass (CVE-2022-42821 Achilles)', tactic: 'Defense Evasion', url: 'https://attack.mitre.org/techniques/T1553/001/' },
-      { id: 'T1222.002', name: 'File and Directory Permissions Modification: Linux and Mac (AppleDouble ACL)', tactic: 'Defense Evasion', url: 'https://attack.mitre.org/techniques/T1222/002/' },
+      { id: 'T1553.001', name: 'Subvert Trust Controls: Gatekeeper Bypass (CVE-2022-42821 Achilles)', tactic: 'Defense Impairment', url: 'https://attack.mitre.org/techniques/T1553/001/' },
+      { id: 'T1222.002', name: 'File and Directory Permissions Modification: Linux and Mac (AppleDouble ACL)', tactic: 'Defense Impairment', url: 'https://attack.mitre.org/techniques/T1222/002/' },
       { id: 'T1204.002', name: 'User Execution: Malicious File (Unquarantined Mach-O)', tactic: 'Execution', url: 'https://attack.mitre.org/techniques/T1204/002/' },
     ],
     multiSourceSynthesis:
@@ -940,15 +940,7 @@ export const BATCH_1_TO_4_CURATED_INTEL: Record<
       'Documented across Microsoft Sysinternals, Microsoft Learn, Splunk SURGe, and LOLBAS, Living-off-the-Land LSASS credential dumping abuses signed rundll32.exe and comsvcs.dll (MiniDump / ordinal #24) to acquire a 0x1010 handle on unprotected lsass.exe and write a 48.2 MB MDMP file for offline NTLM/Kerberos extraction.',
     multiSourceSynthesis:
       'Cross-vendor synthesis: Microsoft Sysinternals Sysmon Event ID 10 captures GrantedAccess=0x1010 and CallTrace through comsvcs.dll and dbgcore.dll; Microsoft Learn specifies RunAsPPL and VBS Credential Guard enforcement; and Splunk SURGe / LOLBAS catalog ordinal #24 evasion and MDMP file detection.',
-    cves: [
-      {
-        id: 'MITRE-T1003.001 / RunAsPPL',
-        cvss: '8.8 HIGH (Credential Exposure)',
-        status: 'Microsoft LSA Protection & Sysmon EID 10 Advisory',
-        description:
-          'Abuse of Microsoft-signed rundll32.exe + comsvcs.dll (MiniDump / ordinal #24) to dump unprotected lsass.exe memory (RunAsPPL = 0) via OpenProcess(0x1010).',
-      },
-    ],
+    cves: [],
     actorGroups: [
       { name: 'Volt Typhoon (Vanguard Panda / Bronze Silhouette)', aliases: 'PRC Living-off-the-Land Espionage Operator', targetSectors: 'Critical Infrastructure, Enterprise Active Directory Admin Hosts & Government Networks', notableCampaign: 'Relies heavily on native Windows LOLBins (rundll32 + comsvcs.dll, ntdsutil) to harvest credentials with zero custom malware on disk.' },
       { name: 'LockBit & BlackCat (ALPHV) Ransomware Affiliates', aliases: 'Enterprise Human-Operated Ransomware Crews', targetSectors: 'Financial Services, Healthcare, Manufacturing & Tier-1 Windows Server Fleets', notableCampaign: 'Routine comsvcs.dll MiniDump / ordinal #24 LSASS dumping followed by offline pypykatz extraction to escalate to Domain Admin.' },

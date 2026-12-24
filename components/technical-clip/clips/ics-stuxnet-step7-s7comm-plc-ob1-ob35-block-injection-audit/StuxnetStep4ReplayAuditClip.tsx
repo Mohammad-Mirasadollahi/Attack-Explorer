@@ -14,7 +14,7 @@ const BEATS = [
     tag: '01',
     title: 'DB890 replays 21 seconds of pre-recorded healthy telemetry back to WinCC SCADA operator screens',
     story: 'Up on the gauge balcony, twin amber tape reels play back twenty-one seconds of calm green dial readings in an endless loop.',
-    technical: 'In-PLC rootkit intercepts process-image inputs so WinCC displays steady 1,064 Hz with zero alarms (MITRE ICS T0856).',
+    technical: 'In-PLC rootkit intercepts process-image inputs so WinCC displays steady 1,064 Hz with zero alarms (MITRE ICS T1692.002).',
   },
   {
     id: 1,
@@ -76,7 +76,7 @@ export function StuxnetStep4ReplayAuditClip() {
     <AnimeClipStage
       testId="technical-clip-stuxnet-step4"
       stageLabel="STEP 04 · 21s DB890 TELEMETRY REPLAY & CLEAN GOLDEN AUDIT"
-      mitreId="T0856"
+      mitreId="T1692.002"
       beats={BEATS}
       cameras={CAMERAS}
       build={build}
@@ -92,7 +92,7 @@ export function StuxnetStep4ReplayAuditClip() {
             SPLIT-REALITY DECEPTION: WINCC HMI (1,064 Hz) vs PHYSICAL CASCADE (1,410 Hz -&gt; 2 Hz)
           </text>
           <text x="1124" y="27" textAnchor="end" fill="#6ee7b7" fontFamily={FONT} fontSize="12.5" fontWeight="700">
-            MITRE ICS T0856 · OFFLINE DIFF
+            MITRE ICS T1692.002 · OFFLINE DIFF
           </text>
         </g>
 
@@ -234,7 +234,7 @@ export function StuxnetStep4ReplayAuditClip() {
         <g transform="translate(28, 540)">
           <rect width="1144" height="72" rx="10" fill="#0b1322" stroke="#1e293b" strokeWidth="1.5" />
           <text x="20" y="30" fill="#6ee7b7" fontFamily={FONT} fontSize="12.5" fontWeight="800">
-            GROUNDED FORENSIC TAKEAWAY · MITRE ICS T0856 &amp; CISA ICS-ALERT-10-196-01
+            GROUNDED FORENSIC TAKEAWAY · MITRE ICS T1692.002 &amp; CISA ICS-ALERT-10-196-01
           </text>
           <text x="20" y="54" fill="#cbd5e1" fontFamily={FONT} fontSize="11.5">
             When HMI telemetry is spoofed inside the PLC itself, only independent out-of-band physical sensors and clean-host block diffs reveal truth.

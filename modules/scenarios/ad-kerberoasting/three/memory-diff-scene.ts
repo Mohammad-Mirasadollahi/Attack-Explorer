@@ -1,232 +1,89 @@
 import * as THREE from 'three';
-import type { StandardCutawayMode } from '@/lib/section-3d-registry';
 import type { AnimeMaterialLibrary } from '@/components/three/anime-toon-materials';
+import { Choreography } from '@/components/three/kit/choreography';
+import { evidenceLab } from '@/components/three/kit/sets/evidence-lab';
+import { during } from '@/components/three/kit/stage';
+import { markSubject } from '@/components/three/kit/tags';
 import type { BespokeSection3DScene } from '@/modules/scenarios/process-hollowing/three/step-scene-builders';
-import { disposeStepScene } from '@/components/three/step-stage-primitives';
-import {
-  KERB_STEP_DURATION_SEC,
-  evaluateKerbMemoryDiffState,
-} from '../choreography';
-import {
-  addContactShadow,
-  buildBrassTumblerWheel,
-  buildBronzeVoucher,
-  buildHotelRoomArchitecture,
-  createHotelBrassPlaqueTexture,
-  createHotelPbrPalette,
-  createHotelTelemetryScreenTexture,
-} from './pbr-hotel-assets';
+import { GREEN, HOLE, Cast, KEY_LIES, RELEASED, TURN_GRIP, LOCK_AT, LOCK_GRIP, inSlot, keyHold, lying, ORANGE } from './cast';
+
+const TOP = 0.82;
+const Z = -0.28;
+/** Blade of the green key: a third longer than the golden one, so it fits into a deeper lock. */
+const LONG = 0.12;
+/** The shackle lies flat on the other side of its leg, so everybody sees that the padlock is open. */
+const ASIDE = 1.39;
 
 /**
- * Standalone Photorealistic PBR 24s Memory Forensics Scene (`kerb-memory-rc4diff`):
- * Side-by-side LSASS Kerberos Ticket Cache Comparison Hall:
- * Left: Exposed RC4-HMAC (0x17) Basement Tumbler Bench (cracked in 6s at 1.42 GH/s)
- * Right: Hardened AES-256 (0x12) + 120-Char Auto-Rotated gMSA Emerald Vault
- * Center (starting at x = 0 clear of top-left HUD!): Sweeping Overhead Brass Audit Gantry.
+ * Memory section. Two boxes from the same desk. The found key opens the orange padlock and does not turn in the green one.
+ * Only the green key opens the green one: many times more teeth, far too many to guess.
  */
-export function buildKerbMemoryDiffScene(
-  _materials: AnimeMaterialLibrary,
-  isSoftwareGl = false
-): BespokeSection3DScene {
-  const root = new THREE.Group();
-  const textures: THREE.Texture[] = [];
-  const palette = createHotelPbrPalette(textures);
-
-  buildHotelRoomArchitecture(root, palette, 18, 12, 6.2);
-
-  // Center brass floor divider inlay
-  const divider = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.04, 8.6), palette.brass);
-  divider.position.set(0, 0.02, 0.2);
-  root.add(divider);
-
-  // ── LEFT CHAMBER (x = -3.8): WEAK RC4-HMAC (0x17) BENCH ──
-  const leftGroup = new THREE.Group();
-  leftGroup.position.set(-3.8, 0, 0.0);
-  addContactShadow(leftGroup, palette.contactShadowTex, 4.6, 2.4);
-
-  const leftBase = new THREE.Mesh(new THREE.BoxGeometry(4.1, 1.22, 1.85), palette.basementConcrete);
-  leftBase.position.y = 0.61;
-  leftBase.castShadow = !isSoftwareGl;
-  leftGroup.add(leftBase);
-
-  const leftTop = new THREE.Mesh(new THREE.BoxGeometry(4.28, 0.12, 1.98), palette.brushedSteel);
-  leftTop.position.y = 1.28;
-  leftGroup.add(leftTop);
-
-  const leftPlaqueTex = createHotelBrassPlaqueTexture('WEAK SEAL · RC4 0x17', '0x7FF9B4100000 · CRACKED 6s', textures);
-  const leftPlaque = new THREE.Mesh(
-    new THREE.PlaneGeometry(2.65, 0.62),
-    new THREE.MeshStandardMaterial({ map: leftPlaqueTex, roughness: 0.4, metalness: 0.38 })
-  );
-  leftPlaque.position.set(0, 0.62, 0.95);
-  leftGroup.add(leftPlaque);
-
-  const leftTumblers: THREE.Group[] = [];
-  for (let i = 0; i < 3; i++) {
-    const wheel = buildBrassTumblerWheel(palette, 0.44);
-    wheel.position.set(-1.12 + i * 1.12, 2.1, -0.1);
-    leftGroup.add(wheel);
-    leftTumblers.push(wheel);
-  }
-
-  const weakVoucher = buildBronzeVoucher(palette);
-  weakVoucher.scale.setScalar(1.15);
-  weakVoucher.position.set(0, 1.44, 0.56);
-  leftGroup.add(weakVoucher);
-
-  const leftScreenTex = createHotelTelemetryScreenTexture(
-    'LSASS CACHE · RC4 (0x17)',
-    [
-      { text: 'ETYPE: 0x17 (UNSALTED MD4)', color: '#fb7185' },
-      { text: 'GPU SPEED: 1.42 GH/s', color: '#fde68a' },
-      { text: 'STATUS: COMPROMISED', color: '#f43f5e' },
-    ],
-    'ROSE',
-    textures
-  );
-  const leftScreen = new THREE.Mesh(
-    new THREE.PlaneGeometry(2.85, 1.42),
-    new THREE.MeshStandardMaterial({ map: leftScreenTex, roughness: 0.34 })
-  );
-  leftScreen.position.set(0, 3.65, -0.75);
-  leftGroup.add(leftScreen);
-
-  root.add(leftGroup);
-
-  // ── RIGHT CHAMBER (x = +3.8): HARDENED AES-256 (0x12) + 120-CHAR gMSA VAULT ──
-  const rightGroup = new THREE.Group();
-  rightGroup.position.set(3.8, 0, 0.0);
-  addContactShadow(rightGroup, palette.contactShadowTex, 4.6, 2.4);
-
-  const rightBase = new THREE.Mesh(new THREE.BoxGeometry(4.1, 1.22, 1.85), palette.mahogany);
-  rightBase.position.y = 0.61;
-  rightBase.castShadow = !isSoftwareGl;
-  rightGroup.add(rightBase);
-
-  const rightTop = new THREE.Mesh(new THREE.BoxGeometry(4.28, 0.14, 1.98), palette.greenMarble);
-  rightTop.position.y = 1.29;
-  rightGroup.add(rightTop);
-
-  const rightPlaqueTex = createHotelBrassPlaqueTexture('HARDENED · AES-256 0x12', '0x7FF9B4200000 · 120-CHAR gMSA', textures);
-  const rightPlaque = new THREE.Mesh(
-    new THREE.PlaneGeometry(2.65, 0.62),
-    new THREE.MeshStandardMaterial({ map: rightPlaqueTex, roughness: 0.38, metalness: 0.42 })
-  );
-  rightPlaque.position.set(0, 0.62, 0.95);
-  rightGroup.add(rightPlaque);
-
-  // Armored cylindrical emerald vault core with solid steel lock rings (impenetrable)
-  const vaultCylinder = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.92, 0.96, 1.45, 24),
-    palette.brushedSteel
-  );
-  vaultCylinder.position.set(0, 2.08, -0.04);
-  rightGroup.add(vaultCylinder);
-
-  const emeraldCoreMat = new THREE.MeshStandardMaterial({
-    color: 0x10b981,
-    emissive: 0x059669,
-    emissiveIntensity: 0.45,
-    roughness: 0.2,
-    metalness: 0.35,
+export function buildTwoLocksScene(materials: AnimeMaterialLibrary): BespokeSection3DScene {
+  const h = new Cast(materials);
+  const { shop } = h;
+  evidenceLab(h, { wall: 0xcfe0e4 });
+  shop.box(h.root, 'examination mat', [0.3, 0.004, 0.42], 0x27455c, [0, TOP, -0.17], { bevel: 0.001, ink: 0.002 });
+  const pair = ([[-0.36, ORANGE], [0.33, GREEN]] as const).map(([x, color]) => {
+    const box = h.put(h.lockBox(color), x, TOP, Z);
+    const lock = h.put(h.lock(color, color === ORANGE), x + LOCK_AT[0], TOP + LOCK_AT[1], Z);
+    return { box, lock, hole: HOLE.clone().add(box.position) };
   });
-  const emeraldCoreRing = new THREE.Mesh(new THREE.TorusGeometry(0.98, 0.09, 14, 28), emeraldCoreMat);
-  emeraldCoreRing.rotation.x = Math.PI / 2;
-  emeraldCoreRing.position.set(0, 2.1, -0.04);
-  rightGroup.add(emeraldCoreRing);
+  const Y = TOP + 0.004 + KEY_LIES;
+  const short = h.put(h.bigKey([2, 0, 3], 0xe0a92c), -0.06, Y, -0.27);
+  short.rotation.copy(lying());
+  const long = h.put(h.bigKey(Array.from({ length: 38 }, (_, i) => (i * 7 + Math.floor(i / 3)) % 4), 0x4fb487, LONG, true), 0.07, Y, -0.25);
+  long.rotation.copy(lying());
+  const examiner = h.person({ name: 'examiner', hair: 'short', hairColor: 0x1f2937, skin: 0xb9805a, top: 'coat', topColor: 0xf8fafc, trousers: 0x475569, shoes: 0x1f2937, gloves: 0x7cc4e8 }, { x: 0, z: -0.64, heading: 0 });
+  const play = new Choreography().add(examiner);
+  const [left, right] = pair;
+  const at = (p: THREE.Vector3, dy: number): [number, number, number] => [p.x, p.y + dy, p.z];
 
-  const shieldFront = new THREE.Mesh(new THREE.BoxGeometry(2.55, 1.68, 0.1), palette.emeraldShieldGlass);
-  shieldFront.position.set(0, 2.18, 0.78);
-  rightGroup.add(shieldFront);
-
-  const rightScreenTex = createHotelTelemetryScreenTexture(
-    'LSASS CACHE · AES-256 (0x12)',
-    [
-      { text: 'ETYPE: 0x12 (SALTED PBKDF2)', color: '#34d399' },
-      { text: 'SECRET: 120-CHAR AUTO gMSA', color: '#a7f3d0' },
-      { text: 'STATUS: CRACK-RESISTANT', color: '#38bdf8' },
+  // 1. The found key turns in the orange padlock.
+  play.guide(short, {
+    by: examiner, hand: 'right', from: 0.8, grip: TURN_GRIP, close: 0.75, fixed: keyHold('right'),
+    keys: [
+      { t: 1.6, at: at(left.hole, 0.05), turn: inSlot('right', 0.35) }, { t: 1.95, at: at(left.hole, -0.022) }, { t: 2.05, at: at(left.hole, -0.022) },
+      { t: 2.7, at: at(left.hole, -0.022), turn: inSlot('right', 1.5) }, { t: 3.6, at: at(left.hole, -0.022) }, { t: 4.0, at: at(left.hole, 0.06) },
+      { t: 4.6, at: [-0.03, Y + 0.05, -0.27], turn: lying() }, { t: 4.8, at: [-0.03, Y, -0.27] },
     ],
-    'EMERALD',
-    textures
-  );
-  const rightScreen = new THREE.Mesh(
-    new THREE.PlaneGeometry(2.85, 1.42),
-    new THREE.MeshStandardMaterial({ map: rightScreenTex, roughness: 0.34 })
-  );
-  rightScreen.position.set(0, 3.65, -0.75);
-  rightGroup.add(rightScreen);
-
-  root.add(rightGroup);
-
-  // ── OVERHEAD BRASS AUDIT GANTRY RAIL (Carriage starts centered at x = 0, clear of top-left HUD!) ──
-  const railBeam = new THREE.Mesh(new THREE.BoxGeometry(10.8, 0.16, 0.22), palette.brass);
-  railBeam.position.set(0, 4.95, 0.45);
-  root.add(railBeam);
-
-  const scannerCarriage = new THREE.Group();
-  scannerCarriage.position.set(0, 4.78, 0.45);
-  const carriageBody = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.32, 0.46), palette.darkBronze);
-  scannerCarriage.add(carriageBody);
-  const scannerBeamMat = new THREE.MeshStandardMaterial({
-    color: 0xfacc15,
-    emissive: 0xd97706,
-    emissiveIntensity: 0.48,
-    transparent: true,
-    opacity: 0.36,
-    depthWrite: false,
   });
-  const scannerBeam = new THREE.Mesh(new THREE.BoxGeometry(0.16, 4.2, 1.65), scannerBeamMat);
-  scannerBeam.position.y = -2.25;
-  scannerCarriage.add(scannerBeam);
-  root.add(scannerCarriage);
+  // The shackle springs out and swings aside, and it stays so.
+  play.drive((t) => left.lock.open(RELEASED * during(t, 2.5, 2.75) + (ASIDE - RELEASED) * during(t, 2.8, 3.3)));
+  // 2. The same key goes into the green padlock and stops.
+  play.guide(short, {
+    by: examiner, hand: 'left', from: 5.8, grip: TURN_GRIP, close: 0.75, fixed: keyHold('left'),
+    keys: [
+      { t: 6.7, at: at(right.hole, 0.05), turn: inSlot('left', 0.5) }, { t: 7.05, at: at(right.hole, -0.012) }, { t: 7.15, at: at(right.hole, -0.012) },
+      { t: 7.55, at: at(right.hole, -0.012), turn: inSlot('left', 0.67) }, { t: 7.9, at: at(right.hole, -0.012), turn: inSlot('left', 0.5) }, { t: 8.3, at: at(right.hole, -0.012), turn: inSlot('left', 0.67) },
+      { t: 8.7, at: at(right.hole, 0.06) }, { t: 9.5, at: [-0.03, Y + 0.04, -0.27], turn: lying() }, { t: 9.75, at: [-0.03, Y, -0.27] },
+    ],
+  });
+  // 3. The green key is lifted, shown beside the short one, and opens the green padlock.
+  const bow = new THREE.Vector3(TURN_GRIP.x * ((LONG + 0.038) / 0.128), 0, TURN_GRIP.z);
+  play.guide(long, {
+    by: examiner, hand: 'left', from: 10.8, grip: bow, close: 0.75, fixed: keyHold('left'),
+    keys: [
+      { t: 11.4, at: [0.09, TOP + 0.13, -0.25] }, { t: 12.2, at: [0.09, TOP + 0.13, -0.25] },
+      { t: 12.9, at: at(right.hole, 0.05), turn: inSlot('left', 0.5) }, { t: 13.3, at: at(right.hole, -0.022) }, { t: 13.4, at: at(right.hole, -0.022) }, { t: 14.1, at: at(right.hole, -0.022), turn: inSlot('left', 1.6) }, { t: 14.4, at: at(right.hole, -0.022) },
+      { t: 14.75, at: at(right.hole, 0.06) }, { t: 15.5, at: [0.07, Y + 0.04, -0.25], turn: lying() }, { t: 15.75, at: [0.07, Y, -0.25] },
+    ],
+  });
+  // The padlock is taken off its box, so nobody can miss that it is open.
+  play.drive((t) => right.lock.open(RELEASED * during(t, 14.0, 14.4) + (1 - RELEASED) * (during(t, 16.75, 17.1) - during(t, 17.35, 17.7))));
+  play.guide(right.lock, {
+    by: examiner, hand: 'left', from: 16.7, grip: LOCK_GRIP, close: 0.45,
+    keys: [
+      { t: 17.25, at: [right.lock.position.x - 0.02, right.lock.position.y + 0.1, Z] }, { t: 17.95, at: [0.03, TOP + 0.08, -0.17] }, { t: 18.25, at: [0.03, TOP + 0.005, -0.17] },
+    ],
+  });
+  examiner.lookAt(9.8, long, 16.2);
+  examiner.lookAt(16.2, right.lock, 40);
 
-  const primaryAnchor = new THREE.Object3D();
-  primaryAnchor.position.set(-3.8, 4.65, 0.1);
-  root.add(primaryAnchor);
-
-  const secondaryAnchor = new THREE.Object3D();
-  secondaryAnchor.position.set(3.8, 4.65, 0.1);
-  root.add(secondaryAnchor);
-
-  return {
-    root,
-    defaultCameraPos: new THREE.Vector3(0.0, 5.1, 15.6),
-    defaultCameraTarget: new THREE.Vector3(0.0, 2.35, 0.0),
-    primaryAnchor,
-    secondaryAnchor,
-    particleCenter: new THREE.Vector3(0, 2.2, 0),
-    update: (timeSec, _p, _d, cutawayMode: StandardCutawayMode = 'AUTO') => {
-      const tNorm =
-        (((timeSec % KERB_STEP_DURATION_SEC) + KERB_STEP_DURATION_SEC) %
-          KERB_STEP_DURATION_SEC) /
-        KERB_STEP_DURATION_SEC;
-      const frame = evaluateKerbMemoryDiffState(tNorm, cutawayMode);
-
-      // Left weak RC4 tumblers spin relentlessly; voucher trembles
-      leftTumblers.forEach((wheel, idx) => {
-        wheel.rotation.z = timeSec * (2.6 + idx * 1.1) * (0.4 + frame.rc4CrackIntensity * 0.9);
-      });
-      weakVoucher.rotation.y = Math.sin(timeSec * 5) * 0.06 * frame.rc4CrackIntensity;
-
-      // Overhead audit carriage starts centered (x = 0 at t=0), sweeps left to RC4, then across to AES-256
-      const sweepX =
-        frame.auditSweepProgress < 0.35
-          ? -3.8 * (frame.auditSweepProgress / 0.35)
-          : -3.8 + 7.6 * ((frame.auditSweepProgress - 0.35) / 0.65);
-      scannerCarriage.position.x = sweepX;
-
-      // Right AES-256 emerald core pulses smoothly; cutaway raises front glass slightly
-      emeraldCoreMat.emissiveIntensity = 0.38 + frame.aesVaultPulse * 0.65;
-      emeraldCoreRing.rotation.z = timeSec * 0.8;
-      shieldFront.position.y = 2.18 + frame.cutawayOpen * 0.45;
-
-      return {
-        glitchIntensity: frame.rc4CrackIntensity * 0.35,
-        magicDustIntensity: frame.auditSweepProgress * 0.4,
-        stasisIntensity: frame.aesVaultPulse * 0.45,
-        brakeReleaseBoost: 0,
-      };
-    },
-    dispose: () => disposeStepScene(root, textures),
-  };
+  markSubject(examiner.root, [0, 1]);
+  markSubject(short, [0, 1]);
+  markSubject(left.box, [0, 2]);
+  markSubject(right.box, [1, 2]);
+  markSubject(long, [2]);
+  markSubject(right.lock, [2]);
+  return h.scene(play, [h.anchor(-0.36, 1.12, Z), h.anchor(0.33, 1.12, Z)]);
 }
