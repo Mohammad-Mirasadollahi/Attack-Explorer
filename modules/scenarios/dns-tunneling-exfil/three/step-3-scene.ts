@@ -1,273 +1,102 @@
-import * as THREE from 'three';
-import {
-  addAnimeInkEdges,
-  type AnimeMaterialLibrary,
-} from '@/components/three/anime-toon-materials';
-import type { StandardCutawayMode } from '@/lib/section-3d-registry';
+import type { AnimeMaterialLibrary } from '@/components/three/anime-toon-materials';
+import { Choreography } from '@/components/three/kit/choreography';
+import { mailRoom } from '@/components/three/kit/sets/mail-room';
+import { during } from '@/components/three/kit/stage';
+import { markSubject } from '@/components/three/kit/tags';
 import type { BespokeSection3DScene } from '@/modules/scenarios/process-hollowing/three/step-scene-builders';
-import {
-  buildStepRoomShell,
-  createContactDisc,
-  createPlaqueTexture,
-  disposeStepScene,
-  easeOutCubic,
-} from '@/components/three/step-stage-primitives';
-import {
-  DNSTUN_STEP_DURATION_SEC,
-  evaluateDnstunStep3State,
-} from '../choreography';
+import * as THREE from 'three';
+import { ART, Cast, HOUSE } from './cast';
+
+const DECK = 0.8;
+const GAP = 0.78;
 
 /**
- * MOD-18 Standalone Scene — DNS Tunneling Step 3 (`dnstun-step3-txtbeacon`)
- * Exclusive Room: `Zeek` Passive DNS Entropy Watchtower & Telemetry Gallery
- * Exclusive Props:
- *   1. Left Calm Emerald Baseline Columns (`Entropy ~3.0 · High Cache Hit`, `x=-3.8`)
- *   2. Center `SIEM-ENTROPY-408` Coastguard Watchtower (`x=0`) with hinged glass cutaway exposing analog entropy needle, `4-Day NOD` badge & flaring crimson watchtower lamp
- *   3. Right Towering Crimson Gibberish Columns (`Entropy 4.41 · 412 Unique/Min · 78% TXT`, `x=+3.8`)
+ * Step 3. The stranger's sorting room. The belt of the messenger house brings question cards.
+ * The stranger lays an answer on the first card, and the belt takes it back. Then each card brings a piece of the drawing.
  */
-export function buildDnstunStep3Scene(
-  materials: AnimeMaterialLibrary
-): BespokeSection3DScene {
-  const root = new THREE.Group();
-  const textures: THREE.Texture[] = [];
+export function buildStep3Scene(materials: AnimeMaterialLibrary): BespokeSection3DScene {
+  const c = new Cast(materials);
+  const { shop } = c;
+  const { belt } = mailRoom(c, { wall: 0xb9a3a8, floor: 0x6f6a75, belt: 8.6 });
+  // Blue gates of the messenger house at both ends of the belt.
+  for (const x of [-1.75, 1.95]) {
+    const g = c.put(shop.group('gate of the messenger house'), x, 0, 0.1);
+    for (const z of [-1, 1]) shop.box(g, 'gate side', [0.16, 1.5, 0.07], HOUSE, [0, 0, z * 0.42]);
+    shop.box(g, 'gate roof', [0.2, 0.16, 0.95], HOUSE, [0, 1.5, 0]);
+    for (let i = 0; i < 5; i++) shop.box(g, 'gate strip', [0.008, 0.34, 0.13], 0x93c5fd, [0, 1.16, -0.29 + i * 0.145], { ink: 0, bevel: 0 });
+  }
 
-  const shell = buildStepRoomShell(materials, {
-    floorColor: 0x160f1c,
-    floorTrimHex: 0xe11d48,
-    wallColor: 0x24182e,
-    pillarColor: 0x3b284c,
-    gridColor: 0x432d57,
-    signTitle: 'STEP 3 · ZEEK PASSIVE DNS SHANNON ENTROPY WATCHTOWER',
-    signSubtitle: 'BASELINE ~3.0 (LEFT) VS. 4.41 ENTROPY · 412 UNIQUE/MIN · 4-DAY NOD (RIGHT)',
-    signBgHex: '#240A16',
-    signBorderHex: '#E11D48',
-    signTitleHex: '#FFE4E6',
-    signSubHex: '#FDA4AF',
-    width: 15.4,
-    depth: 10.4,
-    wallZ: -3.5,
+  // Frame with two halves, beside the stranger.
+  const table = c.put(shop.desk(0.62, 0.4, 0x5b3b4a, 0x334155, 0.86), 0.52, 0, -0.5);
+  table.name = 'frame table';
+  const frame = c.put(shop.group('picture frame'), 0.52, 0.86, -0.48);
+  shop.box(frame, 'frame bed', [0.4, 0.01, 0.3], 0x111827, [0, 0, 0], { ink: 0.003 });
+  for (const k of [-1, 1]) shop.box(frame, 'frame edge', [0.42, 0.03, 0.02], 0xd4a017, [0, 0, k * 0.145], { ink: 0.002 });
+  for (const k of [-1, 1]) shop.box(frame, 'frame edge', [0.02, 0.03, 0.3], 0xd4a017, [k * 0.2, 0, 0], { ink: 0.002 });
+
+  const half = ART.w / 2;
+  const at0 = 0.1;
+  const cards = [0, 1, 2, 3].map((i) => {
+    const card = c.put(c.card(half), at0 - 1.75 - i * GAP, DECK + 0.003, 0.1);
+    const piece = c.piece(i % 2 ? 0 : 6, 6);
+    c.put(piece, card.position.x + card.x0, card.position.y + card.top, 0.1);
+    return { card, piece };
   });
-  textures.push(...shell.textures);
-  root.add(shell.group);
+  // The first card carries only a short greeting.
+  const greeting = c.put(shop.group('greeting piece'), cards[0].piece.position.x, cards[0].piece.position.y, 0.1);
+  cards[0].piece.removeFromParent();
+  shop.box(greeting, 'greeting sheet', [half - 0.004, 0.008, ART.d], 0xf3ead2, [0, 0, 0], { bevel: 0.001, ink: 0.002 });
+  for (const [x, z] of [[-0.04, -0.07], [0.01, -0.07], [-0.015, -0.03]]) shop.box(greeting, 'code bar', [0.03, 0.0015, 0.024], 0x3b2f63, [x, 0.008, z], { ink: 0, bevel: 0 });
 
-  // --- PROP 1: Left Calm Emerald Baseline Columns (`x = -3.8`) ---
-  const calmGroup = new THREE.Group();
-  calmGroup.position.set(-3.8, 0, 0.35);
-  root.add(calmGroup);
-  calmGroup.add(createContactDisc(materials, 1.85, 0.018));
+  const side = c.put(shop.desk(0.56, 0.4, 0x5b3b4a, 0x334155, 0.86), -0.5, 0, -0.5);
+  side.name = 'answer table';
 
-  const calmPedestal = new THREE.Mesh(
-    new THREE.BoxGeometry(3.0, 0.55, 1.45),
-    materials.createToonMaterial(0x064e3b)
-  );
-  calmPedestal.position.y = 0.275;
-  addAnimeInkEdges(calmPedestal, materials.inkLineMaterial, 24);
-  calmGroup.add(calmPedestal);
+  // The answer waits on the left table, in front of the place for the greeting.
+  const answer = c.put(c.answer(), -0.36, 0.861, -0.44);
+  const stranger = c.stranger({ x: 0, z: -0.5, heading: 0 });
+  const play = new Choreography().add(stranger);
+  const run = (t: number) => 1.75 * during(t, 0.2, 3.2) + GAP * (during(t, 8.6, 10.6) + during(t, 13.0, 14.8) + 0.5 * during(t, 17.2, 18.2));
+  play.drive((t) => belt.run(run(t)));
+  const ride = (o: THREE.Object3D, from: number, to: number) => play.convey(o, { belt: belt.belt, from, to, run });
+  cards.forEach(({ card }) => ride(card, 0, 18.5));
 
-  const calmHeights = [1.05, 1.35, 0.92];
-  const calmBars: THREE.Mesh[] = [];
-  calmHeights.forEach((h, i) => {
-    const bar = new THREE.Mesh(
-      new THREE.BoxGeometry(0.62, h, 0.62),
-      materials.createToonMaterial(0x10b981, {
-        emissive: 0x10b981,
-        emissiveIntensity: 0.55,
-      })
-    );
-    bar.position.set(-0.9 + i * 0.9, 0.55 + h / 2, 0);
-    addAnimeInkEdges(bar, materials.inkLineMaterial, 24);
-    calmGroup.add(bar);
-    calmBars.push(bar);
+  // Phase 1: the greeting arrives and is taken off the card.
+  ride(greeting, 0, 3.5);
+  const hold = { grip: new THREE.Vector3(0, 0.012, -0.09), close: 0.5 };
+  const field = at0 + cards[0].card.x0;
+  play.guide(greeting, { by: stranger, hand: 'right', from: 4.2, ...hold, keys: [
+    { t: 4.7, at: [field - 0.04, 1.0, 0.02] }, { t: 5.4, at: [-0.52, 1.03, -0.33] }, { t: 5.9, at: [-0.62, 0.861, -0.42] },
+  ] });
+  stranger.turn(4.7, -0.55, 5.3);
+  stranger.turn(6.1, 0.1, 6.7);
+  // Phase 2: the answer goes onto the card, and the belt takes both away.
+  play.guide(answer, { by: stranger, hand: 'right', from: 6.9, grip: new THREE.Vector3(0, 0.014, -0.07), close: 0.5, keys: [
+    { t: 7.4, at: [-0.2, 1.03, -0.28] }, { t: 7.9, at: [field - 0.02, 1.0, 0.04] }, { t: 8.3, at: [field, DECK + 0.003 + cards[0].card.top, 0.1] },
+  ] });
+  ride(answer, 8.5, 18.5);
+  // Phase 3: two pieces of the drawing go into the frame.
+  [1, 2].forEach((i) => {
+    const { piece } = cards[i];
+    const t = i === 1 ? 11.2 : 15.4;
+    ride(piece, 0, t - 0.1);
+    play.guide(piece, { by: stranger, hand: 'left', from: t, ...hold, keys: [
+      { t: t + 0.5, at: [field + 0.06, 1.0, 0.02] }, { t: t + 1.1, at: [0.42, 1.04, -0.34] }, { t: t + 1.6, at: [0.52 + (i === 1 ? -1 : 1) * (half / 2), 0.871, -0.48] },
+    ] });
   });
+  for (const t of [11.2, 15.4]) {
+    stranger.turn(t + 0.45, 0.6, t + 1.05);
+    stranger.turn(t + 1.9, 0.1, t + 2.5);
+  }
+  ride(cards[3].piece, 0, 18.5);
+  stranger.lookAt(9.0, cards[1].card, 10.8);
 
-  const calmTex = createPlaqueTexture(
-    'NORMAL BASELINE',
-    'ENTROPY ~3.0 · CACHED',
-    '#052E16',
-    '#10B981',
-    '#D1FAE5'
-  );
-  textures.push(calmTex);
-
-  const calmSign = new THREE.Mesh(
-    new THREE.PlaneGeometry(2.65, 0.5),
-    new THREE.MeshBasicMaterial({ map: calmTex })
-  );
-  calmSign.position.set(0, 0.28, 0.74);
-  calmGroup.add(calmSign);
-
-  // --- PROP 2: Center Coastguard Watchtower & SIEM-ENTROPY-408 Gauge (`x = 0`) ---
-  const watchGroup = new THREE.Group();
-  watchGroup.position.set(0, 0, 0.25);
-  root.add(watchGroup);
-  watchGroup.add(createContactDisc(materials, 1.85, 0.018));
-
-  const watchTower = new THREE.Mesh(
-    new THREE.BoxGeometry(2.85, 3.35, 1.45),
-    materials.createToonMaterial(0x1e293b)
-  );
-  watchTower.position.y = 1.675;
-  addAnimeInkEdges(watchTower, materials.inkLineMaterial, 24);
-  watchGroup.add(watchTower);
-
-  const nodTex = createPlaqueTexture(
-    'SIEM-ENTROPY-408',
-    '4-DAY NOD · 184 KB EXFIL',
-    '#3B0A18',
-    '#F59E0B',
-    '#FEF08A'
-  );
-  textures.push(nodTex);
-
-  const watchHeader = new THREE.Mesh(
-    new THREE.PlaneGeometry(2.45, 0.9),
-    new THREE.MeshBasicMaterial({ map: nodTex })
-  );
-  watchHeader.position.set(0, 2.65, 0.74);
-  watchGroup.add(watchHeader);
-
-  // Analog Entropy Needle Pivot inside cutaway bay
-  const needlePivot = new THREE.Group();
-  needlePivot.position.set(0, 1.05, 0.65);
-  watchGroup.add(needlePivot);
-
-  const needleMesh = new THREE.Mesh(
-    new THREE.BoxGeometry(0.12, 0.92, 0.1),
-    materials.createToonMaterial(0xfacc15, {
-      emissive: 0xfacc15,
-      emissiveIntensity: 0.9,
-    })
-  );
-  needleMesh.position.y = 0.42;
-  needlePivot.add(needleMesh);
-
-  // Hinged Glass Cutaway Cover on Watchtower
-  const cutPivot = new THREE.Group();
-  cutPivot.position.set(0, 1.98, 0.78);
-  watchGroup.add(cutPivot);
-
-  const cutGlass = new THREE.Mesh(
-    new THREE.BoxGeometry(2.4, 1.35, 0.08),
-    new THREE.MeshBasicMaterial({
-      color: 0xf43f5e,
-      transparent: true,
-      opacity: 0.24,
-      depthWrite: false,
-    })
-  );
-  cutGlass.position.set(0, -0.68, 0.04);
-  cutPivot.add(cutGlass);
-
-  const beaconMat = materials.createToonMaterial(0xe11d48, {
-    emissive: 0xf43f5e,
-    emissiveIntensity: 0.3,
+  markSubject(stranger.root, [0, 1, 2]);
+  markSubject(cards[0].card, [0]);
+  markSubject(answer, [1]);
+  markSubject(frame, [2]);
+  return c.scene(play, [c.anchor(-1.75, 1.95, 0.1), c.anchor(0.52, 1.2, -0.48)], (t) => {
+    // The frame holds the key to the code, so a piece in it shows the drawing.
+    cards[1].piece.read(t > 12.85);
+    cards[2].piece.read(t > 17.05);
   });
-  const beacon = new THREE.Mesh(
-    new THREE.SphereGeometry(0.36, 16, 12),
-    beaconMat
-  );
-  beacon.position.y = 3.72;
-  addAnimeInkEdges(beacon, materials.inkLineMaterial, 24);
-  watchGroup.add(beacon);
-
-  // --- PROP 3: Right Towering Pulsing Crimson Gibberish Columns (`x = +3.8`) ---
-  const spikeGroup = new THREE.Group();
-  spikeGroup.position.set(3.8, 0, 0.35);
-  root.add(spikeGroup);
-  spikeGroup.add(createContactDisc(materials, 1.85, 0.018));
-
-  const spikePedestal = new THREE.Mesh(
-    new THREE.BoxGeometry(3.0, 0.55, 1.45),
-    materials.createToonMaterial(0x4c0519)
-  );
-  spikePedestal.position.y = 0.275;
-  addAnimeInkEdges(spikePedestal, materials.inkLineMaterial, 24);
-  spikeGroup.add(spikePedestal);
-
-  const spikeHeights = [2.6, 3.25, 2.85];
-  const spikeBars: { mesh: THREE.Mesh; maxH: number }[] = [];
-  spikeHeights.forEach((h, i) => {
-    const bar = new THREE.Mesh(
-      new THREE.BoxGeometry(0.62, 1.0, 0.62),
-      materials.createToonMaterial(0xe11d48, {
-        emissive: 0xf43f5e,
-        emissiveIntensity: 0.9,
-      })
-    );
-    bar.position.set(-0.9 + i * 0.9, 1.05, 0);
-    addAnimeInkEdges(bar, materials.inkLineMaterial, 24);
-    spikeGroup.add(bar);
-    spikeBars.push({ mesh: bar, maxH: h });
-  });
-
-  const spikeTex = createPlaqueTexture(
-    'TUNNEL ANOMALY',
-    '4.41 BITS · 78% TXT',
-    '#3B0A18',
-    '#E11D48',
-    '#FFE4E6'
-  );
-  textures.push(spikeTex);
-
-  const spikeSign = new THREE.Mesh(
-    new THREE.PlaneGeometry(2.65, 0.5),
-    new THREE.MeshBasicMaterial({ map: spikeTex })
-  );
-  spikeSign.position.set(0, 0.28, 0.74);
-  spikeGroup.add(spikeSign);
-
-  const primaryAnchor = new THREE.Object3D();
-  primaryAnchor.position.set(-3.8, 2.55, 0.35);
-  root.add(primaryAnchor);
-
-  const secondaryAnchor = new THREE.Object3D();
-  secondaryAnchor.position.set(3.8, 3.85, 0.35);
-  root.add(secondaryAnchor);
-
-  return {
-    root,
-    defaultCameraPos: new THREE.Vector3(0.0, 4.5, 13.6),
-    defaultCameraTarget: new THREE.Vector3(0.0, 2.5, 0.0),
-    primaryAnchor,
-    secondaryAnchor,
-    particleCenter: new THREE.Vector3(0, 2.3, 0.3),
-    update: (timeSec, _phaseIndex, _isDark, cutawayMode: StandardCutawayMode = 'AUTO') => {
-      const tNorm =
-        (((timeSec % DNSTUN_STEP_DURATION_SEC) + DNSTUN_STEP_DURATION_SEC) %
-          DNSTUN_STEP_DURATION_SEC) /
-        DNSTUN_STEP_DURATION_SEC;
-      const frame = evaluateDnstunStep3State(tNorm, cutawayMode);
-
-      cutPivot.rotation.x = -frame.cutawayOpen * 1.25;
-
-      // Calm baseline bars breathe softly
-      calmBars.forEach((b, i) => {
-        const s = 0.88 + 0.12 * Math.sin(timeSec * 1.8 + i);
-        b.scale.y = s;
-      });
-
-      // Crimson entropy spike columns surge high & pulse in Phase 2-3
-      const surge = easeOutCubic(frame.entropySpikeHeight);
-      spikeBars.forEach((sb, i) => {
-        const h = 0.45 + surge * (sb.maxH - 0.45) * (0.92 + 0.08 * Math.sin(timeSec * 5 + i));
-        sb.mesh.scale.y = h;
-        sb.mesh.position.y = 0.55 + h / 2;
-      });
-
-      // Analog entropy needle pegs hard right into crimson zone (4.41 bits/byte)
-      needlePivot.rotation.z = 0.85 - surge * 1.65;
-
-      // Watchtower crimson alarm flares in Phase 3
-      beaconMat.emissiveIntensity =
-        0.3 + frame.nodAlarmFlare * (1.25 + 0.4 * Math.sin(timeSec * 10));
-
-      return {
-        glitchIntensity: frame.entropySpikeHeight * 0.48,
-        magicDustIntensity: 0.25 + frame.nodAlarmFlare * 0.45,
-        stasisIntensity: frame.baselineCalmLevel * 0.25,
-        brakeReleaseBoost: frame.entropySpikeHeight * 0.32,
-      };
-    },
-    dispose: () => disposeStepScene(root, textures, materials),
-  };
 }

@@ -1,345 +1,128 @@
 import * as THREE from 'three';
-import {
-  addAnimeInkEdges,
-  type AnimeMaterialLibrary,
-} from '@/components/three/anime-toon-materials';
-import type { StandardCutawayMode } from '@/lib/section-3d-registry';
+import type { AnimeMaterialLibrary } from '@/components/three/anime-toon-materials';
+import { Choreography } from '@/components/three/kit/choreography';
+import { archive } from '@/components/three/kit/sets/archive';
+import { markSubject } from '@/components/three/kit/tags';
 import type { BespokeSection3DScene } from '@/modules/scenarios/process-hollowing/three/step-scene-builders';
-import {
-  buildStepRoomShell,
-  createContactDisc,
-  createPlaqueTexture,
-  disposeStepScene,
-  easeOutCubic,
-} from '@/components/three/step-stage-primitives';
-import {
-  KERB_STEP_DURATION_SEC,
-  evaluateKerbStep1State,
-} from '../choreography';
+import { GREEN, Cast, ORANGE } from './cast';
+
+const TABLE = 0.8;
+const TRAY = new THREE.Vector3(0, TABLE, -0.3);
+/** Middle of the booklet that the other member reads. */
+const SPINE = new THREE.Vector3(0.82, TABLE, -0.385);
+const QUARTER = Math.PI / 2;
 
 /**
- * MOD-18 Standalone Scene — Kerberoasting Step 1 (`kerb-step1-spn`)
- * Exclusive Room: Grand Hotel LDAP Bellboard Hall (Warm walnut & brass architectural room)
- * Exclusive Props:
- *   1. Guest Room Badge Pedestal (`CORP\j.miller` unprivileged token card advancing to board)
- *   2. Grand Mahogany VIP Suite Bellboard (`x=0`) with 6 brass plaques, hinged cutaway glass vitrine & `MSSQLSvc/FIN-SQL01` glow
- *   3. Articulated Brass LDAP TCP/389 Sieve Scanner gliding along overhead track
- *   4. Right-Side Directory Audit Console (`Event ID 1644` & Honey-SPN Canary Sentinel)
+ * Step 1. A public drawer with one card for each member. Most cards show a person, two also show the sign of a service room.
+ * The visitor takes the drawer to the table and lays out exactly these two. Another member reads beside him: this is open to everybody.
  */
-export function buildKerbStep1Scene(
-  materials: AnimeMaterialLibrary
-): BespokeSection3DScene {
-  const root = new THREE.Group();
-  const textures: THREE.Texture[] = [];
+export function buildDirectorySearchScene(materials: AnimeMaterialLibrary): BespokeSection3DScene {
+  const h = new Cast(materials);
+  const { shop } = h;
+  archive(h, { wall: 0xcfd6cb, table: 0xa87547 });
 
-  const shell = buildStepRoomShell(materials, {
-    floorColor: 0x1c1917,
-    floorTrimHex: 0xf59e0b,
-    wallColor: 0x292524,
-    pillarColor: 0x44403c,
-    gridColor: 0x57534e,
-    signTitle: 'STEP 1 · GRAND HOTEL VIP BELLBOARD (SPN LOOKUP)',
-    signSubtitle: 'CORP\\J.MILLER LDAP TCP/389 · SERVICEPRINCIPALNAME=* -> SVC_SQL_PROD',
-    signBgHex: '#1C1917',
-    signBorderHex: '#F59E0B',
-    signTitleHex: '#FEF3C7',
-    signSubHex: '#FCD34D',
-    width: 14.8,
-    depth: 10.2,
-    wallZ: -3.5,
-  });
-  textures.push(...shell.textures);
-  root.add(shell.group);
+  // Cabinet for the card drawers, open to everybody.
+  const cabinet = h.put(shop.group('card cabinet'), -1.98, 0, -0.88);
+  shop.box(cabinet, 'cabinet body', [0.6, 0.86, 1.1], 0x9a6a3c, [0, 0, 0]);
+  shop.box(cabinet, 'cabinet top', [0.66, 0.03, 1.16], 0x7d5430, [0, 0.86, 0]);
+  for (let r = 0; r < 4; r++) for (const z of [-0.36, 0, 0.36]) {
+    shop.box(cabinet, 'card drawer front', [0.014, 0.18, 0.32], 0xb98450, [0.302, 0.04 + r * 0.205, z], { ink: 0.003 });
+    shop.box(cabinet, 'drawer label', [0.004, 0.05, 0.12], 0xf8f3e6, [0.311, 0.13 + r * 0.205, z], { ink: 0, bevel: 0 });
+    shop.bar(cabinet, 'drawer knob', [0.31, 0.09 + r * 0.205, z], [0.33, 0.09 + r * 0.205, z], 0.013, 0xd9b45a, { ink: 0.001 });
+  }
 
-  // --- PROP 1: Standard Guest Room Badge Pedestal (Left x = -4.2) ---
-  const badgeStand = new THREE.Group();
-  badgeStand.position.set(-4.2, 0, 0.35);
-  root.add(badgeStand);
-  badgeStand.add(createContactDisc(materials, 1.15, 0.018));
-
-  const standBase = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.55, 0.72, 1.25, 16),
-    materials.createToonMaterial(0x44403c)
-  );
-  standBase.position.y = 0.625;
-  addAnimeInkEdges(standBase, materials.inkLineMaterial, 24);
-  badgeStand.add(standBase);
-
-  const standTrim = new THREE.Mesh(
-    new THREE.TorusGeometry(0.58, 0.055, 8, 24),
-    materials.createToonMaterial(0xd97706)
-  );
-  standTrim.rotation.x = Math.PI / 2;
-  standTrim.position.y = 1.25;
-  badgeStand.add(standTrim);
-
-  const badgeTex = createPlaqueTexture(
-    'STANDARD USER',
-    'CORP\\j.miller',
-    '#0F172A',
-    '#38BDF8',
-    '#E0F2FE'
-  );
-  textures.push(badgeTex);
-
-  const guestBadge = new THREE.Group();
-  guestBadge.position.set(0, 1.85, 0);
-  badgeStand.add(guestBadge);
-
-  const badgeCard = new THREE.Mesh(
-    new THREE.BoxGeometry(1.45, 0.85, 0.08),
-    [
-      materials.createToonMaterial(0x38bdf8),
-      materials.createToonMaterial(0x38bdf8),
-      materials.createToonMaterial(0x38bdf8),
-      materials.createToonMaterial(0x38bdf8),
-      new THREE.MeshBasicMaterial({ map: badgeTex }),
-      materials.createToonMaterial(0x0f172a),
-    ]
-  );
-  addAnimeInkEdges(badgeCard, materials.inkLineMaterial, 24);
-  guestBadge.add(badgeCard);
-
-  const ldapRayMat = new THREE.MeshBasicMaterial({
-    color: 0x38bdf8,
-    transparent: true,
-    opacity: 0.32,
-    depthWrite: false,
-  });
-  const ldapRay = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.06, 0.22, 3.6, 12),
-    ldapRayMat
-  );
-  ldapRay.rotation.z = -Math.PI / 2;
-  ldapRay.position.set(-2.1, 1.95, 0.35);
-  root.add(ldapRay);
-
-  // --- PROP 2: Grand Mahogany VIP Suite Bellboard (Center x = 0, z = 0.2) ---
-  const boardGroup = new THREE.Group();
-  boardGroup.position.set(0, 0, 0.2);
-  root.add(boardGroup);
-  boardGroup.add(createContactDisc(materials, 2.3, 0.018));
-
-  const mahoganyMat = materials.createToonMaterial(0x5c2b16);
-  const brassMat = materials.createToonMaterial(0xd97706);
-
-  const boardPedestal = new THREE.Mesh(
-    new THREE.BoxGeometry(4.0, 0.65, 1.1),
-    mahoganyMat
-  );
-  boardPedestal.position.y = 0.325;
-  addAnimeInkEdges(boardPedestal, materials.inkLineMaterial, 24);
-  boardGroup.add(boardPedestal);
-
-  const boardFrame = new THREE.Mesh(
-    new THREE.BoxGeometry(3.85, 3.15, 0.65),
-    mahoganyMat
-  );
-  boardFrame.position.y = 2.22;
-  addAnimeInkEdges(boardFrame, materials.inkLineMaterial, 24);
-  boardGroup.add(boardFrame);
-
-  const boardCrown = new THREE.Mesh(
-    new THREE.BoxGeometry(4.15, 0.28, 0.85),
-    brassMat
-  );
-  boardCrown.position.y = 3.88;
-  addAnimeInkEdges(boardCrown, materials.inkLineMaterial, 24);
-  boardGroup.add(boardCrown);
-
-  // 6 Suite Plaques inside the mahogany bellboard (row 1 = privileged target MSSQLSvc)
-  const spnEntries = [
-    { hdr: 'SPN #01 · HIGH VALUE', body: 'MSSQLSvc/FIN-SQL01', target: true },
-    { hdr: 'SPN #02 · SERVICE', body: 'HTTP/ERP-WEB02', target: false },
-    { hdr: 'SPN #03 · ADMIN=1', body: 'svc_sql_prod', target: true },
-    { hdr: 'SPN #04 · BACKUP', body: 'TERMSRV/BKP-04', target: false },
-    { hdr: 'SPN #05 · CANARY', body: 'MSSQLSvc/HONEY-01', target: false },
-    { hdr: 'SPN #06 · LEGACY', body: 'CIFSSvc/FILE-03', target: false },
-  ];
-
-  const plaqueMeshes: { mesh: THREE.Mesh; mat: THREE.MeshToonMaterial; isTarget: boolean }[] = [];
-  spnEntries.forEach((entry, idx) => {
-    const col = idx % 2;
-    const row = Math.floor(idx / 2);
-    const px = col === 0 ? -0.92 : 0.92;
-    const py = 3.05 - row * 0.86;
-
-    const tex = createPlaqueTexture(
-      entry.hdr,
-      entry.body,
-      entry.target ? '#3B0A18' : '#1E1B18',
-      entry.target ? '#F43F5E' : '#F59E0B',
-      entry.target ? '#FFE4E6' : '#FEF3C7',
-      512,
-      210
-    );
-    textures.push(tex);
-
-    const backingMat = materials.createToonMaterial(
-      entry.target ? 0x9f1239 : 0x78350f,
-      {
-        emissive: entry.target ? 0xf43f5e : 0xf59e0b,
-        emissiveIntensity: 0.15,
+  // The drawer that is carried. Its long side is z, the cards stand in it one behind the other.
+  const tray = h.put(shop.group('drawer with cards'), -1.8, 0.89, -0.88, -QUARTER);
+  shop.box(tray, 'drawer floor', [0.25, 0.012, 0.42], 0x8a5c33, [0, 0, 0], { bevel: 0.002 });
+  for (const k of [-1, 1]) {
+    shop.box(tray, 'drawer side', [0.012, 0.085, 0.42], 0xa9743f, [k * 0.125, 0, 0], { bevel: 0.002, ink: 0.003 });
+    shop.box(tray, 'drawer end', [0.25, 0.085, 0.012], 0xa9743f, [0, 0, k * 0.21], { bevel: 0.002, ink: 0.003 });
+  }
+  const card = (z: number, sign?: number) => {
+    const g = h.put(shop.group(sign === undefined ? 'member card' : 'card with a service sign'), 0, 0.013, z, 0, tray);
+    shop.box(g, 'card sheet', [0.21, 0.145, 0.004], sign === undefined ? 0xf3ead6 : 0xfffaf0, [0, 0, 0], { bevel: 0.0008, ink: 0.0018 });
+    for (const back of [0, Math.PI]) {
+      const s = back ? -0.002 : 0.002;
+      if (sign === undefined) h.put(h.face(0.055), back ? 0.055 : -0.055, 0.1, s, back, g);
+      else {
+        h.put(h.face(0.055), back ? 0.055 : -0.055, 0.095, s, back, g);
+        h.put(h.sign(0.09, sign), back ? -0.045 : 0.045, 0.085, s, back, g);
       }
-    );
-    const backing = new THREE.Mesh(
-      new THREE.BoxGeometry(1.62, 0.68, 0.12),
-      backingMat
-    );
-    backing.position.set(px, py, 0.34);
-    addAnimeInkEdges(backing, materials.inkLineMaterial, 24);
-    boardGroup.add(backing);
-
-    const face = new THREE.Mesh(
-      new THREE.PlaneGeometry(1.52, 0.58),
-      new THREE.MeshBasicMaterial({ map: tex })
-    );
-    face.position.set(px, py, 0.41);
-    boardGroup.add(face);
-
-    plaqueMeshes.push({ mesh: backing, mat: backingMat, isTarget: entry.target });
-  });
-
-  // Cutaway Hinged Glass Vitrine Door over the bellboard
-  const vitrinePivot = new THREE.Group();
-  vitrinePivot.position.set(0, 3.74, 0.46);
-  boardGroup.add(vitrinePivot);
-
-  const vitrineGlass = new THREE.Mesh(
-    new THREE.BoxGeometry(3.55, 2.9, 0.06),
-    new THREE.MeshBasicMaterial({
-      color: 0xfde68a,
-      transparent: true,
-      opacity: 0.24,
-      depthWrite: false,
-    })
-  );
-  vitrineGlass.position.set(0, -1.45, 0.04);
-  vitrinePivot.add(vitrineGlass);
-
-  const vitrineBrassRim = new THREE.Mesh(
-    new THREE.BoxGeometry(3.64, 0.12, 0.12),
-    brassMat
-  );
-  vitrineBrassRim.position.set(0, -2.86, 0.05);
-  addAnimeInkEdges(vitrineBrassRim, materials.inkLineMaterial, 24);
-  vitrinePivot.add(vitrineBrassRim);
-
-  // --- PROP 3: Articulated LDAP TCP/389 Sieve Scanner Carriage ---
-  const scanBarGroup = new THREE.Group();
-  scanBarGroup.position.set(0, 3.3, 0.62);
-  boardGroup.add(scanBarGroup);
-
-  const scanBeam = new THREE.Mesh(
-    new THREE.BoxGeometry(3.75, 0.11, 0.16),
-    materials.createToonMaterial(0x38bdf8, {
-      emissive: 0x38bdf8,
-      emissiveIntensity: 1.1,
-    })
-  );
-  scanBarGroup.add(scanBeam);
-
-  // --- PROP 4: Right-Side Directory Audit Console (EID 1644 & Honey-SPN) ---
-  const auditGroup = new THREE.Group();
-  auditGroup.position.set(4.35, 0, 0.25);
-  root.add(auditGroup);
-  auditGroup.add(createContactDisc(materials, 1.3, 0.018));
-
-  const auditDesk = new THREE.Mesh(
-    new THREE.BoxGeometry(2.1, 2.45, 1.05),
-    materials.createToonMaterial(0x1e293b)
-  );
-  auditDesk.position.y = 1.225;
-  addAnimeInkEdges(auditDesk, materials.inkLineMaterial, 24);
-  auditGroup.add(auditDesk);
-
-  const auditScreenTex = createPlaqueTexture(
-    'LDAP AUDIT · EID 1644',
-    'HONEY-SPN WATCH',
-    '#052E16',
-    '#10B981',
-    '#D1FAE5'
-  );
-  textures.push(auditScreenTex);
-
-  const auditScreen = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.75, 0.95),
-    new THREE.MeshBasicMaterial({ map: auditScreenTex })
-  );
-  auditScreen.position.set(0, 1.75, 0.54);
-  auditGroup.add(auditScreen);
-
-  const auditBeaconMat = materials.createToonMaterial(0x10b981, {
-    emissive: 0x10b981,
-    emissiveIntensity: 0.35,
-  });
-  const auditBeacon = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.26, 0.32, 0.42, 16),
-    auditBeaconMat
-  );
-  auditBeacon.position.set(0, 2.66, 0);
-  addAnimeInkEdges(auditBeacon, materials.inkLineMaterial, 24);
-  auditGroup.add(auditBeacon);
-
-  const primaryAnchor = new THREE.Object3D();
-  primaryAnchor.position.set(0, 4.15, 0.3);
-  root.add(primaryAnchor);
-
-  const secondaryAnchor = new THREE.Object3D();
-  secondaryAnchor.position.set(4.35, 3.1, 0.3);
-  root.add(secondaryAnchor);
-
-  return {
-    root,
-    defaultCameraPos: new THREE.Vector3(0.0, 4.3, 12.6),
-    defaultCameraTarget: new THREE.Vector3(0.0, 2.45, 0.0),
-    primaryAnchor,
-    secondaryAnchor,
-    particleCenter: new THREE.Vector3(0, 2.2, 0.25),
-    update: (timeSec, _phaseIndex, _isDark, cutawayMode: StandardCutawayMode = 'AUTO') => {
-      const tNorm =
-        (((timeSec % KERB_STEP_DURATION_SEC) + KERB_STEP_DURATION_SEC) %
-          KERB_STEP_DURATION_SEC) /
-        KERB_STEP_DURATION_SEC;
-      const frame = evaluateKerbStep1State(tNorm, cutawayMode);
-
-      // Guest badge floats and advances slightly toward bellboard
-      guestBadge.position.x = easeOutCubic(frame.badgeApproach) * 0.65;
-      guestBadge.position.y = 1.85 + Math.sin(timeSec * 2.4) * 0.08;
-      guestBadge.rotation.y = Math.sin(timeSec * 1.4) * 0.15;
-
-      // LDAP query ray activates during scan
-      ldapRayMat.opacity = 0.08 + frame.ldapScanSweep * 0.34;
-
-      // Hinged vitrine cutaway opens upward
-      vitrinePivot.rotation.x = -frame.cutawayOpen * 1.28;
-
-      // Sieve scanner glides vertically across the 3 rows
-      scanBarGroup.position.y = 3.35 - frame.ldapScanSweep * 2.15;
-
-      // Highlight target SPN plaques (`MSSQLSvc/FIN-SQL01` & `svc_sql_prod`)
-      plaqueMeshes.forEach((p, idx) => {
-        if (p.isTarget) {
-          p.mat.emissiveIntensity = 0.25 + frame.targetHighlight * 1.35;
-          p.mesh.position.z = 0.34 + frame.targetHighlight * 0.12;
-        } else {
-          const wave = Math.max(0, 1 - Math.abs(frame.ldapScanSweep * 3 - Math.floor(idx / 2)));
-          p.mat.emissiveIntensity = 0.12 + wave * 0.45;
-          p.mesh.position.z = 0.34;
-        }
-      });
-
-      // Right-side EID 1644 Honey-SPN audit beacon pulses in phase 3
-      auditBeaconMat.emissiveIntensity =
-        0.3 + frame.canaryAuditPulse * (0.9 + 0.35 * Math.sin(timeSec * 6));
-
-      return {
-        glitchIntensity: frame.targetHighlight * 0.35,
-        magicDustIntensity: 0.25 + frame.ldapScanSweep * 0.45,
-        stasisIntensity: frame.canaryAuditPulse * 0.3,
-        brakeReleaseBoost: frame.targetHighlight * 0.25,
-      };
-    },
-    dispose: () => disposeStepScene(root, textures, materials),
+    }
+    return g;
   };
+  for (const z of [-0.17, -0.135, -0.03, 0.005, 0.04, 0.075, 0.11, 0.145, 0.18]) card(z);
+  const orange = card(-0.1, ORANGE);
+  const green = card(-0.065, GREEN);
+
+  const visitor = h.visitor({ x: -1.46, z: -0.88, heading: -QUARTER });
+  const reader = h.person({ name: 'other member', hair: 'long', hairColor: 0x9a5b2b, skin: 0xd8a27c, top: 'shirt', topColor: 0x3f7f6b, trousers: 0x3b4252, shoes: 0x5b4636, height: 0.95 }, { x: 0.87, z: -0.71, heading: 0 });
+  // Her booklet lies open. Two of its pages are turned during the scene, from her right to her left.
+  const booklet = h.put(shop.group('open booklet'), SPINE.x, SPINE.y, SPINE.z);
+  shop.box(booklet, 'booklet cover', [0.37, 0.003, 0.26], 0x2f5d8a, [0, 0, 0], { bevel: 0.001, ink: 0.002 });
+  const lines = (g: THREE.Group, x: number, y: number, z0: number) => {
+    for (let i = 0; i < 6; i++) shop.box(g, 'text line', [i % 3 === 1 ? 0.07 : 0.11, 0.0006, 0.007], 0x64748b, [x, y, z0 + i * 0.03], { ink: 0, bevel: 0 });
+  };
+  for (const k of [-1, 1]) {
+    shop.box(booklet, 'booklet pages', [0.172, 0.004, 0.245], 0xf8fafc, [k * 0.088, 0.003, 0], { bevel: 0.001, ink: 0.001 });
+    lines(booklet, k * 0.088, 0.007, -0.08);
+  }
+  const pages = [0, 1].map((i) => {
+    const page = h.put(shop.group('page'), SPINE.x, SPINE.y + 0.0105 - i * 0.0012, SPINE.z);
+    shop.box(page, 'page sheet', [0.165, 0.0012, 0.235], 0xfdfcf7, [0.0855, -0.0006, 0], { bevel: 0, ink: 0.001 });
+    lines(page, 0.085, 0.0006, -0.08);
+    lines(page, 0.085, -0.0012, -0.08);
+    page.rotation.z = Math.PI;
+    return page;
+  });
+  const more = h.put(shop.document(0xfdf6e3), 0.6, TABLE, -0.02, 0.4);
+  more.name = 'second document';
+  const play = new Choreography().add(visitor, reader);
+  const rest = { grip: 0.1, approach: new THREE.Vector3(0.05, -0.22, 0.97), back: new THREE.Vector3(0, 1, 0.2), watch: false };
+  reader.reach('left', h.anchor(1.05, TABLE + 0.012, -0.54), { start: -2, hold: -1, release: 40, end: 41 }, rest);
+  const beside = h.anchor(0.64, TABLE + 0.012, -0.54);
+  const turns = [2.0, 11.6];
+  for (const [i, from] of turns.entries()) {
+    const y = pages[i].position.y - 0.0024 * (1 - i);
+    const at: [number, number, number] = [SPINE.x, y, SPINE.z];
+    play.guide(pages[i], { by: reader, hand: 'right', from, grip: new THREE.Vector3(0.155, 0, -0.07), close: 0.5, keys: [{ t: from + 0.6, at, turn: new THREE.Euler(0, 0, QUARTER) }, { t: from + 1.2, at, turn: new THREE.Euler(0, 0, 0) }] });
+  }
+  for (const [start, release] of [[-2, 1.4], [3.3, 11.0], [12.9, 40]]) reader.reach('right', beside, { start, hold: start + 0.6, release, end: release + 0.6 }, rest);
+  // She looks up when somebody comes to the table, and later at the first card that he lays down.
+  reader.lookAt(-1, booklet, 4.0);
+  reader.lookAt(4.0, visitor.bones.head, 5.5);
+  reader.lookAt(5.5, booklet, 9.0);
+  reader.lookAt(9.0, orange, 10.6);
+  reader.lookAt(10.6, booklet, 40);
+
+  // 1. The drawer goes to the table.
+  visitor.turn(1.5, QUARTER, 2.7);
+  visitor.walk(2.6, [{ x: 0, z: -0.71 }], 4.3);
+  visitor.turn(4.1, 0, 4.8);
+  play.carry(tray, { by: visitor, hands: 'both', from: 0.7, to: 5.5, hold: [0, 1.04, 0.325], place: { x: TRAY.x, y: TRAY.y, z: TRAY.z } });
+  // 2. and 3. Two cards are lifted out and laid down side by side.
+  const flat = new THREE.Euler(-QUARTER, 0, 0);
+  const layOut = (c: THREE.Group, hand: 'left' | 'right', x: number, from: number) => {
+    const { z } = c.position;
+    play.guide(c, {
+      by: visitor, hand, from, grip: new THREE.Vector3(hand === 'left' ? 0.05 : -0.05, 0.142, 0), close: 0.75,
+      keys: [
+        { t: from + 0.8, at: [0, 0.2, z] },
+        { t: from + 1.7, at: [x * 0.45, 0.24, z] },
+        { t: from + 2.4, at: [x, 0.06, z + 0.05], turn: flat },
+        { t: from + 2.7, at: [x, 0.0035, z + 0.05] },
+      ],
+    });
+  };
+  layOut(orange, 'left', 0.25, 7.0);
+  layOut(green, 'right', -0.25, 10.9);
+  visitor.lookAt(5.6, orange, 10.35);
+  visitor.lookAt(9.9, green, 14.1);
+  visitor.lookAt(13.7, orange, 40);
+
+  markSubject(visitor.root);
+  markSubject(tray, [0]);
+  markSubject(orange, [1, 2]);
+  markSubject(green, [2]);
+  return h.scene(play, [h.anchor(-1.98, 1.0, -0.88), h.anchor(0.3, 0.9, -0.25)]);
 }

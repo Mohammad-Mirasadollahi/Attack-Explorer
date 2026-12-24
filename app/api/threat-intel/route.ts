@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { GoogleGenAI } from '@google/genai';
-import type { AttackScenario } from '@/modules/scenarios/types';
+import type { PreparedScenarioFile } from '@/lib/load-prepared-scenario';
+import { fetchScenarioAsset } from '@/lib/scenario-asset';
+import { registerScenarioMedia } from '@/lib/scenario-media';
 import {
   DEFAULT_SCENARIO_ID,
   findScenarioCatalogEntry,
@@ -10,45 +12,6 @@ import {
   GroundedSourceLink,
   ThreatIntelContextData,
 } from '@/lib/threat-intel-service';
-
-async function loadPreparedScenarioForLiveIntel(
-  scenarioId: string,
-  requestUrl: string
-): Promise<AttackScenario | null> {
-  // Prefer Workers Static Assets (Free / unlimited). Never import the full
-  // ATTACK_SCENARIOS corpus into this Worker — that blows the Free 10ms CPU cap.
-  try {
-    const { getCloudflareContext } = await import('@opennextjs/cloudflare');
-    const { env } = await getCloudflareContext({ async: true });
-    const assetUrl = new URL(
-      `/scenario-data/${encodeURIComponent(scenarioId)}.json`,
-      requestUrl
-    );
-    const assetResponse = await env.ASSETS.fetch(assetUrl);
-    if (assetResponse.ok) {
-      const payload = (await assetResponse.json()) as {
-        scenario?: AttackScenario;
-      };
-      return payload.scenario ?? null;
-    }
-  } catch {
-    // Local `next dev` has no ASSETS binding — fall through to a same-origin fetch.
-  }
-
-  try {
-    const response = await fetch(
-      new URL(
-        `/scenario-data/${encodeURIComponent(scenarioId)}.json`,
-        requestUrl
-      )
-    );
-    if (!response.ok) return null;
-    const payload = (await response.json()) as { scenario?: AttackScenario };
-    return payload.scenario ?? null;
-  } catch {
-    return null;
-  }
-}
 
 export async function POST(req: NextRequest) {
   let scenarioId = DEFAULT_SCENARIO_ID;
@@ -64,6 +27,11 @@ export async function POST(req: NextRequest) {
   const catalogEntry =
     findScenarioCatalogEntry(scenarioId) ??
     findScenarioCatalogEntry(DEFAULT_SCENARIO_ID);
+  // Newer scenarios keep their references in their own prepared file.
+  const file = (await (
+    await fetchScenarioAsset(`${catalogEntry?.id ?? DEFAULT_SCENARIO_ID}.json`, req.url)
+  )?.json()) as PreparedScenarioFile | undefined;
+  if (file) registerScenarioMedia(file.scenario.id, file.media);
   const curated = getCuratedThreatIntelById(scenarioId, {
     code: catalogEntry?.code,
     name: catalogEntry?.name,
@@ -84,10 +52,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(curated, { headers: cacheHeaders });
   }
 
-  const scenario = await loadPreparedScenarioForLiveIntel(
-    scenarioId,
-    req.url
-  );
+  const scenario = file?.scenario;
   if (!scenario) {
     return NextResponse.json(curated, { headers: cacheHeaders });
   }

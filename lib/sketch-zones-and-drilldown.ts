@@ -419,7 +419,7 @@ export function buildBidirectionalTraceMeta(
   let returnLabel = `ACK · ${code}`;
   if (ev.sourceType === 'WIN32_API') {
     returnLabel = `RET ${code}`;
-  } else if (ev.sourceType === 'NETWORK') {
+  } else if (ev.sourceType === 'NETWORK' || ev.sourceType === 'SERVER_LOG') {
     returnLabel = `RESP ${code}`;
   } else if (
     ev.sourceType === 'SYSMON' ||
@@ -559,244 +559,6 @@ interface ScenarioTopologyBlueprint {
 
 function getScenarioTopologyBlueprint(scenario: AttackScenario): ScenarioTopologyBlueprint {
   switch (scenario.id) {
-    case 'log4shell-dfir':
-      return {
-        zones: [
-          {
-            id: 'EXTERNAL_ATTACKER',
-            code: 'WAN · EXPLOIT-NET',
-            title: 'WAN SCANNER & ROGUE LDAP',
-            subtitle: 'JNDI Exploit Injector & stage2.class HTTP Host',
-            xStart: 18,
-            xEnd: 315,
-            yStart: 20,
-            yEnd: 430,
-            subnetBadge: 'WAN · 45.155.205.0/24',
-            accentHex: '#E11D48',
-            bgTintClass: 'bg-rose-500/5' },
-          {
-            id: 'PERIMETER_DELIVERY',
-            code: 'DMZ · WAF & PROXY',
-            title: 'DMZ INGRESS WAF / REVERSE PROXY',
-            subtitle: 'TLS Termination & HTTP Header Forwarding (:443)',
-            xStart: 338,
-            xEnd: 660,
-            yStart: 30,
-            yEnd: 410,
-            subnetBadge: 'DMZ-WEB · 172.16.20.0/24',
-            accentHex: '#D97706',
-            bgTintClass: 'bg-amber-500/5' },
-          {
-            id: 'ENDPOINT_LAPTOP_MALWARE',
-            code: 'VLAN 30 · APP TIER',
-            title: 'APP SERVER & JVM LOG4J RUNTIME',
-            subtitle: 'Spring Boot Container & Deserialized Shell Process',
-            xStart: 682,
-            xEnd: 1072,
-            yStart: 95,
-            yEnd: 628,
-            subnetBadge: 'VLAN 30 · 10.20.30.0/24',
-            accentHex: '#0284C7',
-            bgTintClass: 'bg-sky-500/5' },
-          {
-            id: 'CORP_LATERAL_MOVEMENT',
-            code: 'VLAN 99 · CORE & IDS',
-            title: 'EGRESS ROUTER, SURICATA IDS & SIEM',
-            subtitle: 'SPAN Tap Inspecting Outbound TCP/1389 & Reverse Shell',
-            xStart: 1095,
-            xEnd: 1462,
-            yStart: 20,
-            yEnd: 610,
-            subnetBadge: 'VLAN 99 · 10.20.99.0/24',
-            accentHex: '#7C3AED',
-            bgTintClass: 'bg-violet-500/5' },
-        ],
-        nodeCoords: [
-          { wx: 165, wy: 225 },
-          {
-            wx: 495,
-            wy: 210,
-            netIcon: 'WAF_REVERSE_PROXY',
-            netLabel: 'DMZ WAF & Reverse Proxy',
-            netSublabel: '172.16.20.10 · HTTPS :443',
-            netBadge: 'NET-DEV ② · WAF / Reverse Proxy' },
-          { wx: 830, wy: 195 },
-          { wx: 915, wy: 480 },
-          { wx: 1235, wy: 185 },
-          { wx: 1295, wy: 475 },
-        ],
-        routeChain: [
-          { fromIdx: 0, toIdx: 1, packetKind: 'EMAIL', curveOffset: -48, returnOffset: 48 },
-          { fromIdx: 1, toIdx: 2, packetKind: 'MALWARE_DROP', curveOffset: -48, returnOffset: 48 },
-          { fromIdx: 2, toIdx: 0, packetKind: 'C2_EXFIL', curveOffset: 82, returnOffset: -52 },
-          { fromIdx: 2, toIdx: 3, packetKind: 'SYSCALL', curveOffset: -52, returnOffset: 52 },
-          { fromIdx: 3, toIdx: 5, packetKind: 'LATERAL_HOP', curveOffset: -48, returnOffset: 48 },
-        ],
-        backboneLinks: [
-          { id: 'bb-1', x1: 165, y1: 225, x2: 495, y2: 210, label: 'WAN HTTPS :443', linkType: 'WAN_TRUNK' },
-          { id: 'bb-2', x1: 495, y1: 210, x2: 830, y2: 195, label: 'DMZ -> VLAN 30', linkType: 'VLAN_TRUNK' },
-          { id: 'bb-3', x1: 830, y1: 195, x2: 1235, y2: 185, label: 'Core Trunk', linkType: 'VLAN_TRUNK' },
-          { id: 'bb-4', x1: 1055, y1: 535, x2: 1295, y2: 475, label: 'SPAN Mirror', linkType: 'SPAN_MIRROR' },
-        ] };
-
-    case 'ad-kerberoasting':
-      return {
-        zones: [
-          {
-            id: 'EXTERNAL_ATTACKER',
-            code: 'VLAN 24 · FOOTHOLD',
-            title: 'COMPROMISED USER SUBNET (FOOTHOLD)',
-            subtitle: 'Initial Domain User Session (corp\\jdoe)',
-            xStart: 18,
-            xEnd: 315,
-            yStart: 155,
-            yEnd: 625,
-            subnetBadge: 'VLAN 24 · 10.10.24.0/24',
-            accentHex: '#E11D48',
-            bgTintClass: 'bg-rose-500/5' },
-          {
-            id: 'PERIMETER_DELIVERY',
-            code: 'CORE L3 · INTER-VLAN',
-            title: 'CORE L3 SWITCH & VLAN ROUTER',
-            subtitle: '802.1Q Inter-VLAN Routing (TCP :389 / :88 / :445)',
-            xStart: 338,
-            xEnd: 655,
-            yStart: 20,
-            yEnd: 430,
-            subnetBadge: 'CORE-SW · 10.10.0.1/16',
-            accentHex: '#D97706',
-            bgTintClass: 'bg-amber-500/5' },
-          {
-            id: 'ENDPOINT_LAPTOP_MALWARE',
-            code: 'HOST · RUBEUS & HASHCAT',
-            title: 'POWERSHELL RUBEUS & TICKET EXTRACTOR',
-            subtitle: 'In-Memory TGS RC4 Extraction & Offline Cracking',
-            xStart: 678,
-            xEnd: 1070,
-            yStart: 105,
-            yEnd: 628,
-            subnetBadge: 'HOST-MEM · PID 6104',
-            accentHex: '#0284C7',
-            bgTintClass: 'bg-sky-500/5' },
-          {
-            id: 'CORP_LATERAL_MOVEMENT',
-            code: 'VLAN 10 · AD TIER-0',
-            title: 'TIER-0 DOMAIN CONTROLLER & SQL SERVER',
-            subtitle: 'DC01 KDC (:88) · MSSQLSvc (:1433) · EventID 4769',
-            xStart: 1092,
-            xEnd: 1462,
-            yStart: 20,
-            yEnd: 615,
-            subnetBadge: 'VLAN 10 · 10.10.0.0/24',
-            accentHex: '#7C3AED',
-            bgTintClass: 'bg-violet-500/5' },
-        ],
-        nodeCoords: [
-          { wx: 165, wy: 410 },
-          {
-            wx: 495,
-            wy: 215,
-            netIcon: 'CORE_SWITCH',
-            netLabel: 'Core L3 VLAN Switch',
-            netSublabel: '10.10.0.1 · 802.1Q Trunk',
-            netBadge: 'NET-DEV ② · Core L3 Switch' },
-          { wx: 830, wy: 210 },
-          { wx: 915, wy: 480 },
-          { wx: 1235, wy: 185 },
-          { wx: 1295, wy: 470 },
-        ],
-        routeChain: [
-          { fromIdx: 0, toIdx: 1, packetKind: 'LATERAL_HOP', curveOffset: -48, returnOffset: 48 },
-          { fromIdx: 1, toIdx: 4, packetKind: 'LATERAL_HOP', curveOffset: -48, returnOffset: 48 },
-          { fromIdx: 4, toIdx: 2, packetKind: 'MALWARE_DROP', curveOffset: 52, returnOffset: -52 },
-          { fromIdx: 2, toIdx: 3, packetKind: 'SYSCALL', curveOffset: -52, returnOffset: 52 },
-          { fromIdx: 3, toIdx: 4, packetKind: 'C2_EXFIL', curveOffset: 50, returnOffset: -50 },
-        ],
-        backboneLinks: [
-          { id: 'bb-1', x1: 165, y1: 410, x2: 495, y2: 215, label: 'VLAN 24 Uplink', linkType: 'VLAN_TRUNK' },
-          { id: 'bb-2', x1: 495, y1: 215, x2: 1235, y2: 185, label: '802.1Q -> Tier-0 DC01', linkType: 'VLAN_TRUNK' },
-          { id: 'bb-3', x1: 495, y1: 215, x2: 830, y2: 210, label: 'Host Bus', linkType: 'INTERNAL_BUS' },
-          { id: 'bb-4', x1: 1055, y1: 535, x2: 1295, y2: 470, label: 'Event 4769 Tap', linkType: 'SPAN_MIRROR' },
-        ] };
-
-    case 'dns-tunneling-exfil':
-      return {
-        zones: [
-          {
-            id: 'EXTERNAL_ATTACKER',
-            code: 'WAN · AUTH DNS C2',
-            title: 'AUTHORITATIVE C2 NAMESERVER (WAN)',
-            subtitle: '*.c2-auth.net · Reassembling Base32 Exfil Chunks',
-            xStart: 18,
-            xEnd: 315,
-            yStart: 20,
-            yEnd: 415,
-            subnetBadge: 'WAN-DNS · 198.51.100.53/32',
-            accentHex: '#E11D48',
-            bgTintClass: 'bg-rose-500/5' },
-          {
-            id: 'PERIMETER_DELIVERY',
-            code: 'DMZ · DNS RESOLVER',
-            title: 'CORP RECURSIVE DNS & EGRESS FIREWALL',
-            subtitle: 'Blocks Direct HTTP/S · Relays Recursive UDP/53 Queries',
-            xStart: 338,
-            xEnd: 660,
-            yStart: 165,
-            yEnd: 628,
-            subnetBadge: 'DMZ-DNS · 10.10.0.53/32',
-            accentHex: '#D97706',
-            bgTintClass: 'bg-amber-500/5' },
-          {
-            id: 'ENDPOINT_LAPTOP_MALWARE',
-            code: 'VLAN 40 · R&D HOST',
-            title: 'RESTRICTED R&D WORKSTATION & BEACON',
-            subtitle: 'Reads Sensitive File & Encodes 63-Byte Subdomain Labels',
-            xStart: 682,
-            xEnd: 1072,
-            yStart: 20,
-            yEnd: 575,
-            subnetBadge: 'VLAN 40 · 10.10.40.0/24',
-            accentHex: '#0284C7',
-            bgTintClass: 'bg-sky-500/5' },
-          {
-            id: 'CORP_LATERAL_MOVEMENT',
-            code: 'SOC · ZEEK & NDR',
-            title: 'ZEEK DNS TELEMETRY & NDR ANALYTICS',
-            subtitle: 'Shannon Entropy (>4.3 bits) & TXT Volume Detector',
-            xStart: 1095,
-            xEnd: 1462,
-            yStart: 95,
-            yEnd: 628,
-            subnetBadge: 'SOC-NDR · 10.10.99.20/24',
-            accentHex: '#7C3AED',
-            bgTintClass: 'bg-violet-500/5' },
-        ],
-        nodeCoords: [
-          { wx: 165, wy: 210 },
-          {
-            wx: 498,
-            wy: 415,
-            netIcon: 'DNS_RESOLVER',
-            netLabel: 'Corp DNS Resolver & FW',
-            netSublabel: '10.10.0.53 · UDP/53 Relay',
-            netBadge: 'NET-DEV ② · DNS Resolver & FW' },
-          { wx: 830, wy: 185 },
-          { wx: 915, wy: 445 },
-          { wx: 1235, wy: 210 },
-          { wx: 1295, wy: 475 },
-        ],
-        routeChain: [
-          { fromIdx: 2, toIdx: 3, packetKind: 'SYSCALL', curveOffset: -52, returnOffset: 52 },
-          { fromIdx: 3, toIdx: 1, packetKind: 'C2_EXFIL', curveOffset: 48, returnOffset: -48 },
-          { fromIdx: 1, toIdx: 0, packetKind: 'C2_EXFIL', curveOffset: -48, returnOffset: 48 },
-          { fromIdx: 1, toIdx: 5, packetKind: 'LATERAL_HOP', curveOffset: 48, returnOffset: -48 },
-        ],
-        backboneLinks: [
-          { id: 'bb-1', x1: 830, y1: 185, x2: 498, y2: 415, label: 'UDP/53 Only ACL', linkType: 'VLAN_TRUNK' },
-          { id: 'bb-2', x1: 498, y1: 415, x2: 165, y2: 210, label: 'Recursive Lookup', linkType: 'WAN_TRUNK' },
-          { id: 'bb-3', x1: 1055, y1: 535, x2: 1295, y2: 475, label: 'Zeek DNS Tap', linkType: 'SPAN_MIRROR' },
-        ] };
-
     case 'amsi-reflective-dll':
       return {
         zones: [
@@ -1074,7 +836,9 @@ function getScenarioTopologyBlueprint(scenario: AttackScenario): ScenarioTopolog
         ? scenario.nodes[2]
         : scenario.nodes[1] || scenario.nodes[0];
       const netIcon: SketchIconType =
-        scenario.category === 'NETWORK_WEB'
+        scenario.id === 'dns-tunneling-exfil'
+          ? 'DNS_RESOLVER'
+          : scenario.category === 'NETWORK_WEB'
           ? 'WAF_REVERSE_PROXY'
           : scenario.category === 'ACTIVE_DIRECTORY'
             ? 'CORE_SWITCH'
@@ -1138,7 +902,7 @@ function getScenarioTopologyBlueprint(scenario: AttackScenario): ScenarioTopolog
             xEnd: 1462,
             yStart: 68,
             yEnd: 632,
-            subnetBadge: 'SOC-CORE · 10.10.99.0/24',
+            subnetBadge: `EVIDENCE · ${scenario.nodes.find((n) => n.role === 'firewall_siem')?.sublabel || scenario.code}`,
             accentHex: '#7C3AED',
             bgTintClass: 'bg-violet-500/5' },
         ],
@@ -1202,111 +966,6 @@ function getScenarioNodeMetas(
     activitySummary: 'Activities: Packet Ingress, NAT/VLAN Routing & Deep Packet Inspection' };
 
   switch (scenario.id) {
-    case 'log4shell-dfir':
-      return [
-        {
-          label: 'Attacker Exploit & Scanner',
-          sublabel: '91.214.124.88 · JNDI Injector',
-          actionBadge: 'HOST ① · External Attacker (WAN)',
-          hostContext: '🌐 External Host: Attacker Scanner (91.214.124.88 · Internet)',
-          activitySummary: 'Activities: Sends crafted User-Agent with ${jndi:ldap://...} payload' },
-        gatewayMeta,
-        {
-          label: 'Java App Server (app-prod-01)',
-          sublabel: '10.20.1.15 · Ubuntu 22.04 LTS',
-          actionBadge: 'HOST ③ · Java App Server (app-prod-01)',
-          hostContext: '💻 Host System: Linux Server app-prod-01 (10.20.1.15) · Runs Node ④',
-          activitySummary: 'Host Activities: Runs Spring Boot (PID 1420), JNDI lookup & /bin/bash shell' },
-        {
-          label: 'Java Log4j2 → /bin/bash Shell',
-          sublabel: 'PID 1420 → 1894 (On app-prod-01)',
-          actionBadge: 'PROCESS ④ · Exploit ON Server app-prod-01',
-          hostContext: '📍 Running ON: Java Server app-prod-01 (Node ③) · Inside JVM PID 1420',
-          activitySummary: 'Process Activity: Evaluates JNDI lookup, loads Exploit.class & spawns /bin/bash' },
-        {
-          label: 'Rogue LDAP & HTTP Class Server',
-          sublabel: '91.214.124.88:1389 & :8888',
-          actionBadge: 'SERVER ⑤ · Rogue LDAP & Stage2 Host',
-          hostContext: '🗄️ Staging Server: Marshalsec LDAP (:1389) & HTTP (:8888)',
-          activitySummary: 'Activities: Redirects JVM lookup to http://91.214.124.88:8888/Exploit.class' },
-        {
-          label: 'Linux Auditd & Elastic SIEM',
-          sublabel: 'SYSCALL execve · Suricata IDS',
-          actionBadge: 'APPLIANCE ⑥ · Auditd & SOC SIEM',
-          hostContext: '📡 SOC Platform: Collects Nginx, Suricata & Auditd from app-prod-01',
-          activitySummary: 'Activities: Correlates JNDI access.log entry with SYSCALL execve(/bin/bash)' },
-      ];
-
-    case 'ad-kerberoasting':
-      return [
-        {
-          label: 'Foothold Session (CORP\\m.davis)',
-          sublabel: '10.10.20.45 · Standard Domain User',
-          actionBadge: 'SESSION ① · Domain User Foothold',
-          hostContext: '🔑 User Context: Standard Domain Session CORP\\m.davis on VLAN 24',
-          activitySummary: 'Activities: Queries Active Directory LDAP for Service Principal Names (SPNs)' },
-        gatewayMeta,
-        {
-          label: 'Finance Workstation (WS-FINANCE-04)',
-          sublabel: '10.10.20.45 · Windows 11 Enterprise',
-          actionBadge: 'HOST ③ · Workstation (WS-FINANCE-04)',
-          hostContext: '💻 Host System: Workstation WS-FINANCE-04 (10.10.20.45) · Runs Node ④',
-          activitySummary: 'Host Activities: Runs PowerShell, executes Rubeus.exe & initiates SMB PtH' },
-        {
-          label: 'Rubeus.exe & Hashcat / PtH',
-          sublabel: 'PID 3920 (On Host WS-FINANCE-04)',
-          actionBadge: 'PROCESS ④ · Tooling ON WS-FINANCE-04',
-          hostContext: '📍 Running ON: Workstation WS-FINANCE-04 (Node ③) · PID 3920 Memory',
-          activitySummary: 'Process Activity: Requests RC4 TGS ticket (0x17), cracks hash & runs psexec' },
-        {
-          label: 'DC01 (KDC) & SQL01.corp.local',
-          sublabel: '10.10.1.5 (:88) · 10.10.5.20 (:445)',
-          actionBadge: 'SERVER ⑤ · Domain Controller & SQL01',
-          hostContext: '🗄️ Tier-0 Servers: DC01.corp.local (KDC) & SQL01.corp.local (Target)',
-          activitySummary: 'Activities: DC01 issues RC4 TGS (EID 4769); SQL01 accepts PtH admin logon (EID 4624/7045)' },
-        {
-          label: 'SIEM Log Collector (Splunk)',
-          sublabel: 'Winlogbeat · EID 4769 / 4624 / 7045',
-          actionBadge: 'APPLIANCE ⑥ · Windows SIEM Collector',
-          hostContext: '📡 SOC Platform: Correlates Windows Security Events from DC01 & SQL01',
-          activitySummary: 'Activities: Alerts on 0x17 RC4 encryption downgrade + lateral SMB service install' },
-      ];
-
-    case 'dns-tunneling-exfil':
-      return [
-        {
-          label: 'Attacker Authoritative DNS C2',
-          sublabel: 'ns1.badactor-dns.net (45.133.1.99:53)',
-          actionBadge: 'HOST ① · Authoritative DNS C2 (WAN)',
-          hostContext: '🌐 External System: Rogue Authoritative NameServer (45.133.1.99 · UDP/53)',
-          activitySummary: 'Activities: Reassembles hex subdomains into customers_pii.csv & replies via TXT' },
-        gatewayMeta,
-        {
-          label: 'Isolated Backup Host (DB-BACKUP-02)',
-          sublabel: '10.50.1.12 · Restricted Database Server',
-          actionBadge: 'HOST ③ · Backup Server (DB-BACKUP-02)',
-          hostContext: '💻 Host System: Isolated Server DB-BACKUP-02 (10.50.1.12) · Runs Node ④',
-          activitySummary: 'Host Activities: Blocked from direct web; runs sync_agent.exe querying internal DNS' },
-        {
-          label: 'sync_agent.exe (DNS Exfil Agent)',
-          sublabel: 'PID 4412 (On Host DB-BACKUP-02)',
-          actionBadge: 'PROCESS ④ · Malware ON DB-BACKUP-02',
-          hostContext: '📍 Running ON: Backup Host DB-BACKUP-02 (Node ③) · PID 4412 Process',
-          activitySummary: 'Process Activity: Reads customers_pii.csv & encodes chunks as <hex>.c2.badactor-dns.net' },
-        {
-          label: 'Egress Firewall (Direct Web Blocked)',
-          sublabel: '10.50.1.1 · Drops TCP 80/443',
-          actionBadge: 'APPLIANCE ⑤ · Strict Egress Firewall',
-          hostContext: '🗄️ Perimeter Policy: Blocks DB-BACKUP-02 direct internet, allows DNS Resolver UDP/53',
-          activitySummary: 'Activities: Drops direct TCP egress from Node ③ while permitting recursive DNS from Node ②' },
-        {
-          label: 'Zeek DNS NDR & Sysmon EID 22',
-          sublabel: '10.10.99.20 · Shannon Entropy Detector',
-          actionBadge: 'APPLIANCE ⑥ · Zeek NDR & SOC SIEM',
-          hostContext: '📡 SOC Platform: Inspects Sysmon EID 22 on DB-BACKUP-02 & Zeek dns.log',
-          activitySummary: 'Activities: Flags high subdomain entropy (>4.2 bits) & 100% cache-miss TXT flood' },
-      ];
-
     case 'amsi-reflective-dll':
       return [
         {
@@ -1527,6 +1186,45 @@ function getScenarioNodeMetas(
   }
 }
 
+/** Scenarios whose diagram was drawn by hand before the nodes of a scenario described themselves. */
+const HAND_DRAWN = new Set(['process-hollowing', 'amsi-reflective-dll', 'ransomware-shadow-wipe', '3cx-desktopapp-supply-chain-lazarus']);
+
+/** What each kind of node is called and how it looks. The place in the list says nothing about the kind. */
+const ROLE_LOOK: Record<AttackScenario['nodes'][number]['role'], { badge: string; phrase: string; icon: SketchIconType }> = {
+  attacker: { badge: 'ATTACKER', phrase: 'Controlled by the attacker', icon: 'ATTACKER' },
+  victim_host: { badge: 'HOST', phrase: 'Computer', icon: 'VICTIM_LAPTOP' },
+  server: { badge: 'SERVER', phrase: 'Server or service', icon: 'LATERAL_SERVER' },
+  domain_controller: { badge: 'DOMAIN CONTROLLER', phrase: 'Domain controller', icon: 'CREDENTIAL_VAULT' },
+  dns_resolver: { badge: 'RESOLVER', phrase: 'DNS resolver', icon: 'DNS_RESOLVER' },
+  process: { badge: 'PROCESS', phrase: 'Process', icon: 'PROCESS_THREAD' },
+  memory: { badge: 'DATA', phrase: 'Memory or stored data', icon: 'KERNEL_MEMORY' },
+  firewall_siem: { badge: 'MONITORING', phrase: 'Logs and monitoring', icon: 'SIEM_SENSOR' },
+};
+const CIRCLED = ['①', '②', '③', '④', '⑤', '⑥'];
+
+/** Names, icons and zones taken from the six nodes of the scenario itself. */
+function describeOwnNodes(scenario: AttackScenario) {
+  const nodes = scenario.nodes.slice(0, 6);
+  const metas = nodes.map((n, i) => {
+    const look = ROLE_LOOK[n.role];
+    return {
+      label: n.label,
+      sublabel: n.sublabel,
+      actionBadge: `${look.badge} ${CIRCLED[i]} · ${n.label}`,
+      hostContext: `${look.phrase}: ${n.label} (${n.sublabel} · ${n.details.osOrType})`,
+      activitySummary: n.details.description,
+      iconType: look.icon,
+    };
+  });
+  const zoneText = (...members: number[]) => ({
+    code: members.map((i) => `NODE ${CIRCLED[i]}`).join(' · '),
+    title: members.map((i) => ROLE_LOOK[nodes[i].role].badge).filter((t, i, all) => all.indexOf(t) === i).join(' & '),
+    subtitle: members.map((i) => nodes[i].label).join(' · '),
+    subnetBadge: nodes[members[0]].sublabel,
+  });
+  return { metas, zones: [zoneText(0), zoneText(1), zoneText(2, 3), zoneText(4, 5)] };
+}
+
 export function buildWhiteboardSchematic(
   scenario: AttackScenario,
   activeStageIndex: number,
@@ -1539,7 +1237,7 @@ export function buildWhiteboardSchematic(
 } {
   const srcNodes = scenario.nodes;
   const blueprint = getScenarioTopologyBlueprint(scenario);
-  const envProfile = getActiveEnvironmentProfile(activeEnvironment);
+  const envProfile = getActiveEnvironmentProfile(activeEnvironment, scenario);
 
   const explicitAttacker =
     srcNodes.find(
@@ -1577,35 +1275,40 @@ export function buildWhiteboardSchematic(
     srcNodes[0];
 
   const [c0, c1, c2, c3, c4, c5] = blueprint.nodeCoords;
-  const [m0, m1, m2, m3, m4, m5] = getScenarioNodeMetas(scenario, c1);
+  const own = scenario.nodes.length >= 6 && !HAND_DRAWN.has(scenario.id) ? describeOwnNodes(scenario) : null;
+  const [m0, m1, m2, m3, m4, m5] = own ? own.metas : getScenarioNodeMetas(scenario, c1);
 
   // Environment-driven architectural adaptation for Zones, Node coordinates/icons/labels, and Backbone links
   let adaptedZones: NetworkZoneColumn[] = blueprint.zones;
   let adaptedBackboneLinks: NetworkBackboneLink[] = blueprint.backboneLinks;
 
-  let node1Meta = { ...m1, iconType: c1.netIcon, wx: c1.wx, wy: c1.wy };
+  let node1Meta = { ...m1, iconType: own ? own.metas[1].iconType : c1.netIcon, wx: c1.wx, wy: c1.wy };
   let node2Meta = {
     ...m2,
-    iconType: 'VICTIM_LAPTOP' as SketchIconType,
+    iconType: own ? own.metas[2].iconType : ('VICTIM_LAPTOP' as SketchIconType),
     wx: c2.wx,
     wy: c2.wy };
   let node3Meta = {
     ...m3,
-    iconType: 'MALWARE_PAYLOAD' as SketchIconType,
+    iconType: own ? own.metas[3].iconType : ('MALWARE_PAYLOAD' as SketchIconType),
     wx: c3.wx,
     wy: c3.wy };
   let node4Meta = {
     ...m4,
-    iconType: 'LATERAL_SERVER' as SketchIconType,
+    iconType: own ? own.metas[4].iconType : ('LATERAL_SERVER' as SketchIconType),
     wx: c4.wx,
     wy: c4.wy };
   let node5Meta = {
     ...m5,
-    iconType: 'SIEM_SENSOR' as SketchIconType,
+    iconType: own ? own.metas[5].iconType : ('SIEM_SENSOR' as SketchIconType),
     wx: c5.wx,
     wy: c5.wy };
 
-  if (activeEnvironment === 'SERVER') {
+  if (own) {
+    // The invented hosts and cables below belong to the hand-drawn diagrams only.
+    adaptedZones = blueprint.zones.map((z, i) => ({ ...z, ...own.zones[i] }));
+    adaptedBackboneLinks = [];
+  } else if (activeEnvironment === 'SERVER') {
     adaptedZones = [
       {
         ...blueprint.zones[0],
@@ -1815,7 +1518,7 @@ export function buildWhiteboardSchematic(
       zoneId: 'EXTERNAL_ATTACKER',
       archetype: 'PACKET_AND_GATEWAY',
       chainOrder: 1,
-      iconType: 'ATTACKER',
+      iconType: own ? own.metas[0].iconType : 'ATTACKER',
       label: m0.label,
       sublabel: m0.sublabel,
       actionBadge: m0.actionBadge,
@@ -1922,28 +1625,80 @@ export function buildWhiteboardSchematic(
       isActive: true },
   ];
 
+  if (own) {
+    const compromised = new Set(scenario.stages.filter((st) => activeStageIndex === 0 || st.index === activeStageIndex).flatMap((st) => st.compromisedNodeIds));
+    sketchNodes.forEach((n, i) => {
+      n.originalNode = scenario.nodes[i];
+      n.isCompromised = compromised.has(scenario.nodes[i].id);
+      if (i === 1) n.isNetworkDevice = scenario.nodes[i].role === 'dns_resolver';
+    });
+  }
+
   const routeChain = blueprint.routeChain;
 
+  // An arrow joins the two nodes that its event names. The route chain only serves events whose nodes are not on the board.
+  const onBoard = (nodeId: string) => {
+    const label = srcNodes.find((n) => n.id === nodeId)?.label;
+    return label === undefined ? undefined : sketchNodes.find((n) => n.label === label);
+  };
+  const usedPairs = new Set<string>();
+  const pairOf = (a: WhiteboardSketchNode, b: WhiteboardSketchNode) => [a.id, b.id].sort().join('|');
+  // Every pair of nodes has one line at most, so each step shows its first event whose pair is still free.
+  const routes = scenario.stages.map((stage, idx) => {
+    const own = scenario.telemetry.filter((t) => t.stageIndex === stage.index);
+    for (const ev of own) {
+      const fromNode = onBoard(ev.sourceNodeId);
+      const toNode = onBoard(ev.targetNodeId);
+      if (!fromNode || !toNode || fromNode === toNode || usedPairs.has(pairOf(fromNode, toNode))) continue;
+      usedPairs.add(pairOf(fromNode, toNode));
+      return { ev, fromNode, toNode };
+    }
+    return { ev: own[0] || scenario.telemetry[idx] || scenario.telemetry[0] };
+  });
+  /** The flattest curve that passes no other node. A node covers its name plate, its picture and the space around them. */
+  const clearCurve = (a: WhiteboardSketchNode, b: WhiteboardSketchNode, start: number) => {
+    const sign = start < 0 ? -1 : 1;
+    const len = Math.hypot(b.wx - a.wx, b.wy - a.wy) || 1;
+    const covered = (offset: number) => {
+      const cx = (a.wx + b.wx) / 2 - ((b.wy - a.wy) / len) * offset * 0.45;
+      const cy = (a.wy + b.wy) / 2 + ((b.wx - a.wx) / len) * offset * 0.45;
+      let hits = 0;
+      for (let k = 1; k < 40; k++) {
+        const t = k / 40;
+        const x = (1 - t) ** 2 * a.wx + 2 * t * (1 - t) * cx + t * t * b.wx;
+        const y = (1 - t) ** 2 * a.wy + 2 * t * (1 - t) * cy + t * t * b.wy;
+        // The badge with the step number sits in the middle of the curve and needs more room.
+        const room = Math.abs(t - 0.5) < 0.06 ? 16 : 6;
+        if (y < 20 || y > 640) hits++;
+        for (const n of sketchNodes) if (n !== a && n !== b && Math.abs(n.wx - x) < 78 + room && y > n.wy - 62 - room && y < n.wy + 58 + room) hits++;
+      }
+      return hits;
+    };
+    const tries = [start, ...[48, 110, 180, 260, 340, 430, 520, 640, 760, 900].flatMap((o) => [o * sign, -o * sign])];
+    return tries.find((o) => covered(o) === 0) ?? tries.reduce((best, o) => (covered(o) < covered(best) ? o : best));
+  };
+
   const flows: WhiteboardSketchFlow[] = scenario.stages.map((stage, idx) => {
-    const rawEv =
-      scenario.telemetry.find((t) => t.stageIndex === stage.index) ||
-      scenario.telemetry[idx] ||
-      scenario.telemetry[0];
-    const ev = tagTelemetryEventWithEnvironment(rawEv, activeEnvironment);
-    const nextStage = scenario.stages[idx + 1];
-    const nextRaw = nextStage
-      ? scenario.telemetry.find((t) => t.stageIndex === nextStage.index) ||
-        scenario.telemetry[idx + 1]
-      : undefined;
+    const route = routes[idx];
+    const rawEv = route.ev;
+    const ev = tagTelemetryEventWithEnvironment(rawEv, activeEnvironment, scenario);
+    const nextRaw = routes[idx + 1]?.ev;
     const nextEv = nextRaw
-      ? tagTelemetryEventWithEnvironment(nextRaw, activeEnvironment)
+      ? tagTelemetryEventWithEnvironment(nextRaw, activeEnvironment, scenario)
       : undefined;
-    const template = routeChain[idx % routeChain.length];
+    const free = routeChain.find((r) => !usedPairs.has(pairOf(sketchNodes[r.fromIdx], sketchNodes[r.toIdx])));
+    const planned = routeChain[idx % routeChain.length];
+    const taken = usedPairs.has(pairOf(sketchNodes[planned.fromIdx], sketchNodes[planned.toIdx]));
+    const template = !route.fromNode && taken && free ? free : planned;
     const pairCycle = Math.floor(idx / routeChain.length);
     const stagger = pairCycle * 14;
 
-    const fromNode = sketchNodes[template.fromIdx];
-    const toNode = sketchNodes[template.toIdx];
+    const fromNode = route.fromNode ?? sketchNodes[template.fromIdx];
+    const toNode = route.toNode ?? sketchNodes[template.toIdx];
+    if (!route.fromNode) usedPairs.add(pairOf(fromNode, toNode));
+    const asPlanned = fromNode === sketchNodes[template.fromIdx] && toNode === sketchNodes[template.toIdx];
+    const curveOffset = clearCurve(fromNode, toNode, template.curveOffset);
+    const returnOffset = asPlanned && curveOffset === template.curveOffset ? template.returnOffset : -curveOffset;
 
     const isCurrentStep =
       activeStageIndex > 0 ? stage.index === activeStageIndex : idx === 0;
@@ -1956,11 +1711,8 @@ export function buildWhiteboardSchematic(
       stageIndex: stage.index,
       fromNode,
       toNode,
-      curveOffset:
-        template.curveOffset + (template.curveOffset >= 0 ? stagger : -stagger),
-      returnOffset:
-        template.returnOffset +
-        (template.returnOffset >= 0 ? stagger : -stagger),
+      curveOffset: curveOffset + (curveOffset >= 0 ? stagger : -stagger),
+      returnOffset: returnOffset + (returnOffset >= 0 ? stagger : -stagger),
       packetKind: template.packetKind,
       telemetryEvent: ev,
       nextEvent: nextEv,
@@ -1991,7 +1743,7 @@ export function getStageLocationContext(
   activeStageIndex: number,
   activeEnvironment: ActiveEnvironmentId = DEFAULT_ACTIVE_ENVIRONMENT
 ): StageLocationContext {
-  const envProfile = getActiveEnvironmentProfile(activeEnvironment);
+  const envProfile = getActiveEnvironmentProfile(activeEnvironment, scenario);
   const hostNode =
     nodes.find((n) => n.id === 'victim_laptop_node') || nodes[2] || nodes[0];
   const processNode =

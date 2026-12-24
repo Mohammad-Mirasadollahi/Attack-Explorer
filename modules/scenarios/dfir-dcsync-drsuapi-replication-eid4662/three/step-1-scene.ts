@@ -1,267 +1,88 @@
 import * as THREE from 'three';
-import {
-  addAnimeInkEdges,
-  type AnimeMaterialLibrary,
-} from '@/components/three/anime-toon-materials';
-import type { StandardCutawayMode } from '@/lib/section-3d-registry';
+import type { AnimeMaterialLibrary } from '@/components/three/anime-toon-materials';
+import { Choreography } from '@/components/three/kit/choreography';
+import { office } from '@/components/three/kit/sets/office';
+import { markSubject } from '@/components/three/kit/tags';
 import type { BespokeSection3DScene } from '@/modules/scenarios/process-hollowing/three/step-scene-builders';
-import {
-  buildStepRoomShell,
-  createContactDisc,
-  createPlaqueTexture,
-  disposeStepScene,
-} from '@/components/three/step-stage-primitives';
-import {
-  DCSYNC_STEP_DURATION_SEC,
-  evaluateDcsyncStep1State,
-} from '../choreography';
+import { Cast } from './cast';
+
+const DESK = 0.74;
+const AT = { x: 0.47, z: -0.42 };
+const ROWS = [-0.17, -0.055, 0.06];
+const PLATE = 0.024;
 
 /**
- * MOD-18 Standalone Scene — DCSync Step 1 (`dcsync-step1-acl`)
- * Exclusive Room: Sovereign Mint Domain Root ACL Ledger Hall
- * Exclusive Props:
- *   1. Left Enterprise-DC-Only Tier-0 Baseline Stone Tablet (`x=-4.2`)
- *   2. Central Sovereign Mint Gatehouse & Brass `DC=corp,DC=local` ACL Ledger Vault (`x=0`) with rotating golden `CN=krbtgt` Crown Core, hinged cutaway brass grill & flaring crimson `1131f6aa / 1131f6ad -> svc_dir_sync` Ribbon
- *   3. Right Continuous `Security Event ID 5136` DACL Audit Sentinel (`x=4.2`)
+ * Step 1. An office with the board of permissions on the desk.
+ * The helper gets two marks for one job. The job ends and the helper leaves, the marks stay.
+ * Later a stranger lays down the helper's pass, and the lamp of this row still turns green.
  */
-export function buildDcsyncStep1Scene(
-  materials: AnimeMaterialLibrary
-): BespokeSection3DScene {
-  const root = new THREE.Group();
-  const textures: THREE.Texture[] = [];
+export function buildStep1Scene(materials: AnimeMaterialLibrary): BespokeSection3DScene {
+  const s = new Cast(materials);
+  const { shop } = s;
+  office(s, { wall: 0xd8dfcf });
 
-  const shell = buildStepRoomShell(materials, {
-    floorColor: 0x1c1917,
-    floorTrimHex: 0xf59e0b,
-    wallColor: 0x292524,
-    pillarColor: 0x44403c,
-    gridColor: 0x57534e,
-    signTitle: 'STEP 1 · OVER-PRIVILEGED GATEHOUSE ACL RIBBON',
-    signSubtitle: 'DC=CORP,DC=LOCAL GRANTS 1131F6AA & 1131F6AD TO NON-DC SVC_DIR_SYNC · EID 5136',
-    signBgHex: '#1E160A',
-    signBorderHex: '#F59E0B',
-    signTitleHex: '#FEF3C7',
-    signSubHex: '#FCD34D',
-    width: 15.0,
-    depth: 10.4,
-    wallZ: -3.5,
+  const board = s.put(shop.group('permission board'), AT.x, DESK, AT.z);
+  shop.box(board, 'board plate', [0.66, PLATE, 0.5], 0x22384d, [0, 0, 0], { bevel: 0.008 });
+  // Two branch houses on the viewer's side, the helper's row next to the office worker.
+  ROWS.forEach((z, i) => {
+    shop.box(board, 'board row', [0.6, 0.004, 0.1], i ? 0xe6edf4 : 0xffe9c7, [0, PLATE, z], { ink: 0, bevel: 0 });
+    if (i) s.house(board, -0.22, PLATE + 0.004, z, 1.15);
+    else s.figure(board, -0.22, PLATE + 0.004, z, 1.15, 0x7c4a1e);
+    for (const x of [-0.07, 0.05]) {
+      shop.bar(board, 'mark socket', [x, PLATE + 0.003, z], [x, PLATE + 0.0055, z], 0.036, 0x64748b, { ink: 0 });
+      if (i) s.mark(board, x, PLATE + 0.004, z, 0.03);
+    }
   });
-  textures.push(...shell.textures);
-  root.add(shell.group);
+  const lamps = ROWS.map((z) => s.lamp(0.23, PLATE + 0.004, z, 0.03, 0.022, board));
+  // Slot for a pass at the visitor's side of the board.
+  shop.box(board, 'pass slot', [0.4, 0.006, 0.12], 0x3f6b7a, [0.08, PLATE, 0.18], { ink: 0.002, bevel: 0 });
+  const dish = s.put(shop.group('dish for marks'), 0.86, DESK, -0.6);
+  shop.bar(dish, 'dish', [0, 0, 0], [0, 0.012, 0], 0.045, 0x7a4e2c, { ink: 0.003 });
+  const marks = [s.mark(s.root, 0.86, DESK + 0.012, -0.6, 0.03), s.mark(s.root, 0.86, DESK + 0.026, -0.6, 0.03)];
+  marks.forEach((m, i) => (m.name = `helper's mark ${i + 1}`));
 
-  // --- PROP 1: Left Tier-0 Baseline Tablet (x = -4.2) ---
-  const policyGroup = new THREE.Group();
-  policyGroup.position.set(-4.2, 0, 0.25);
-  root.add(policyGroup);
-  policyGroup.add(createContactDisc(materials, 1.2, 0.018));
+  // The helper's machine for the one job.
+  const kit = s.put(shop.crate([0.44, 0.26, 0.3], 0xb98852), 2.75, DESK, -1.95, Math.PI);
+  kit.name = "helper's box";
+  shop.box(kit, 'box sign', [0.16, 0.12, 0.004], 0xffe9c7, [0, 0.07, -0.16], { ink: 0.002, bevel: 0 });
+  const sign = s.put(shop.group('box figure'), 0, 0.13, -0.162, 0, kit);
+  sign.rotation.x = -Math.PI / 2;
+  s.figure(sign, 0, 0, 0, 1.1, 0x7c4a1e);
 
-  const tablet = new THREE.Mesh(
-    new THREE.BoxGeometry(2.0, 2.5, 0.72),
-    materials.createToonMaterial(0x1e293b)
-  );
-  tablet.position.y = 1.25;
-  addAnimeInkEdges(tablet, materials.inkLineMaterial, 24);
-  policyGroup.add(tablet);
+  const worker = s.clerk({ x: 0.5, z: -0.97 });
+  const helper = s.person({ name: 'helper', top: 'coat', topColor: 0xc98b45, trousers: 0x4b5563, hair: 'short', hairColor: 0x2b2118, headwear: 'cap', headwearColor: 0x7c4a1e }, { x: 1.75, z: -0.75, heading: Math.PI * 2 - 1.7 });
+  const stranger = s.stranger({ x: -2.5, z: 1.15, heading: Math.PI / 2 });
+  const pass = s.put(s.pass(), -2.1, 1.0, 1.15, -Math.PI / 2);
 
-  const policyTex = createPlaqueTexture(
-    'TIER-0 BASELINE',
-    'ENTERPRISE DCs ONLY',
-    '#052E16',
-    '#10B981',
-    '#D1FAE5'
-  );
-  textures.push(policyTex);
+  const play = new Choreography().add(worker, helper, stranger);
+  const y = DESK + PLATE + 0.004;
+  // The upper mark goes first.
+  const lay = (m: THREE.Group, x: number, from: number) =>
+    play.guide(m, { by: worker, hand: 'left', from, grip: new THREE.Vector3(0, 0.012, 0), close: 0.55, keys: [{ t: from + 0.4, at: [0.84, DESK + 0.14, -0.6] }, { t: from + 1.0, at: [AT.x + x, DESK + 0.14, AT.z + ROWS[0]] }, { t: from + 1.35, at: [AT.x + x, y, AT.z + ROWS[0]] }] });
+  lay(marks[1], -0.07, 0.8);
+  lay(marks[0], 0.05, 3.0);
+  helper.lookAt(0, board, 4.6);
+  worker.lookAt(4.9, helper.bones.head, 9.4);
 
-  const policyFace = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.72, 1.0),
-    new THREE.MeshBasicMaterial({ map: policyTex })
-  );
-  policyFace.position.set(0, 1.62, 0.37);
-  policyGroup.add(policyFace);
+  helper.turn(4.6, Math.PI / 2 + 0.6, 5.6);
+  helper.walk(5.5, [{ x: 2.72, z: -1.4 }], 6.4);
+  helper.turn(6.3, Math.PI, 6.9);
+  play.carry(kit, { by: helper, hands: 'both', from: 7.3, to: 40 });
+  helper.turn(8.1, 0.75, 9.2);
+  helper.walk(9.1, [{ x: 4.3, z: 0.6 }], 11.0);
 
-  // --- PROP 2: Central Sovereign Mint Gatehouse & Brass DACL Ledger Vault (x = 0) ---
-  const mintGroup = new THREE.Group();
-  mintGroup.position.set(0, 0, 0.25);
-  root.add(mintGroup);
-  mintGroup.add(createContactDisc(materials, 2.35, 0.018));
+  stranger.walk(9.4, [{ x: 0.7, z: 1.05 }, { x: 1.5, z: 0.5 }, { x: 1.16, z: -0.22 }], 12.4);
+  stranger.turn(12.2, -Math.PI / 2, 12.9);
+  play.carry(pass, { by: stranger, hands: 'right', from: -1, to: 14.2, place: { x: AT.x + 0.13, y: DESK + PLATE + 0.007, z: AT.z + 0.18 } });
+  worker.lookAt(11.4, stranger.bones.head, 13.2);
+  worker.lookAt(13.6, lamps[0].g, 17);
+  stranger.lookAt(14.4, lamps[0].g, 17);
 
-  const mintBase = new THREE.Mesh(
-    new THREE.BoxGeometry(3.85, 1.15, 1.85),
-    materials.createToonMaterial(0x44403c)
-  );
-  mintBase.position.y = 0.575;
-  addAnimeInkEdges(mintBase, materials.inkLineMaterial, 24);
-  mintGroup.add(mintBase);
-
-  const mintTower = new THREE.Mesh(
-    new THREE.BoxGeometry(3.45, 2.35, 1.55),
-    materials.createToonMaterial(0x292524)
-  );
-  mintTower.position.y = 2.32;
-  addAnimeInkEdges(mintTower, materials.inkLineMaterial, 24);
-  mintGroup.add(mintTower);
-
-  // Spinning Golden CN=krbtgt Sovereign Crown Core atop pedestal
-  const crownGroup = new THREE.Group();
-  crownGroup.position.set(0, 2.55, 0.65);
-  mintGroup.add(crownGroup);
-
-  const crownRing = new THREE.Mesh(
-    new THREE.TorusGeometry(0.55, 0.14, 10, 24),
-    materials.createToonMaterial(0xfacc15, {
-      emissive: 0xf59e0b,
-      emissiveIntensity: 0.75,
-    })
-  );
-  crownRing.rotation.x = Math.PI / 2;
-  addAnimeInkEdges(crownRing, materials.inkLineMaterial, 24);
-  crownGroup.add(crownRing);
-
-  for (let i = 0; i < 6; i++) {
-    const a = (i * Math.PI * 2) / 6;
-    const spire = new THREE.Mesh(
-      new THREE.ConeGeometry(0.14, 0.42, 6),
-      materials.createToonMaterial(0xfacc15, {
-        emissive: 0xf59e0b,
-        emissiveIntensity: 0.75,
-      })
-    );
-    spire.position.set(Math.cos(a) * 0.52, 0.25, Math.sin(a) * 0.52);
-    crownGroup.add(spire);
-  }
-
-  // Hinged Brass Cutaway Grill covering Crown Core & ACL Ledger
-  const grillPivot = new THREE.Group();
-  grillPivot.position.set(0, 3.35, 0.92);
-  mintGroup.add(grillPivot);
-
-  const grillFrame = new THREE.Mesh(
-    new THREE.BoxGeometry(2.95, 1.65, 0.08),
-    new THREE.MeshBasicMaterial({
-      color: 0xfacc15,
-      transparent: true,
-      opacity: 0.22,
-      depthWrite: false,
-    })
-  );
-  grillFrame.position.set(0, -0.82, 0.04);
-  grillPivot.add(grillFrame);
-
-  // Exposed Crimson Gatehouse ACL Ribbon (1131f6aa & 1131f6ad -> svc_dir_sync)
-  const ribbonTex = createPlaqueTexture(
-    'EXPOSED ACE · 1131F6AD',
-    'CORP\\svc_dir_sync',
-    '#3B0A18',
-    '#E11D48',
-    '#FFE4E6'
-  );
-  textures.push(ribbonTex);
-
-  const ribbonMat = materials.createToonMaterial(0xe11d48, {
-    emissive: 0xf43f5e,
-    emissiveIntensity: 0.4,
+  markSubject(worker.root, [0]);
+  markSubject(board, [0, 2]);
+  markSubject(helper.root, [1]);
+  markSubject(stranger.root, [2]);
+  return s.scene(play, [s.anchor(AT.x - 0.02, 0.98, AT.z - 0.17), s.anchor(2.75, 1.25, -1.95)], (t) => {
+    lamps[0].green.visible = t > 14.7;
   });
-  const aclRibbon = new THREE.Mesh(
-    new THREE.BoxGeometry(2.75, 0.85, 0.18),
-    [
-      ribbonMat,
-      ribbonMat,
-      ribbonMat,
-      ribbonMat,
-      new THREE.MeshBasicMaterial({ map: ribbonTex }),
-      ribbonMat,
-    ]
-  );
-  aclRibbon.position.set(0, 1.15, 0.98);
-  addAnimeInkEdges(aclRibbon, materials.inkLineMaterial, 24);
-  mintGroup.add(aclRibbon);
-
-  // --- PROP 3: Right Security EID 5136 DACL Audit Sentinel (x = +4.2) ---
-  const auditGroup = new THREE.Group();
-  auditGroup.position.set(4.2, 0, 0.25);
-  root.add(auditGroup);
-  auditGroup.add(createContactDisc(materials, 1.25, 0.018));
-
-  const auditBody = new THREE.Mesh(
-    new THREE.BoxGeometry(2.05, 2.55, 0.95),
-    materials.createToonMaterial(0x1e293b)
-  );
-  auditBody.position.y = 1.275;
-  addAnimeInkEdges(auditBody, materials.inkLineMaterial, 24);
-  auditGroup.add(auditBody);
-
-  const eid5136Tex = createPlaqueTexture(
-    'SECURITY EID 5136',
-    'nTSecurityDescriptor',
-    '#0B192C',
-    '#38BDF8',
-    '#BAE6FD'
-  );
-  textures.push(eid5136Tex);
-
-  const auditScreen = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.78, 0.96),
-    new THREE.MeshBasicMaterial({ map: eid5136Tex })
-  );
-  auditScreen.position.set(0, 1.72, 0.49);
-  auditGroup.add(auditScreen);
-
-  const scanBeamMat = new THREE.MeshBasicMaterial({
-    color: 0x38bdf8,
-    transparent: true,
-    opacity: 0.18,
-    depthWrite: false,
-  });
-  const scanBeam = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.06, 0.35, 3.2, 12),
-    scanBeamMat
-  );
-  scanBeam.rotation.z = Math.PI / 2;
-  scanBeam.position.set(2.35, 1.45, 0.6);
-  root.add(scanBeam);
-
-  const primaryAnchor = new THREE.Object3D();
-  primaryAnchor.position.set(-1.3, 3.75, 0.35);
-  root.add(primaryAnchor);
-
-  const secondaryAnchor = new THREE.Object3D();
-  secondaryAnchor.position.set(1.5, 2.15, 0.65);
-  root.add(secondaryAnchor);
-
-  return {
-    root,
-    defaultCameraPos: new THREE.Vector3(0.0, 4.4, 12.8),
-    defaultCameraTarget: new THREE.Vector3(0.0, 2.45, 0.0),
-    primaryAnchor,
-    secondaryAnchor,
-    particleCenter: new THREE.Vector3(0, 2.2, 0.3),
-    update: (timeSec, _phaseIndex, _isDark, cutawayMode: StandardCutawayMode = 'AUTO') => {
-      const tNorm =
-        (((timeSec % DCSYNC_STEP_DURATION_SEC) + DCSYNC_STEP_DURATION_SEC) %
-          DCSYNC_STEP_DURATION_SEC) /
-        DCSYNC_STEP_DURATION_SEC;
-      const frame = evaluateDcsyncStep1State(tNorm, cutawayMode);
-
-      crownGroup.rotation.y = timeSec * (1.2 + frame.crownSpinBoost * 1.4);
-      crownGroup.position.y = 2.55 + Math.sin(timeSec * 2.4) * 0.09;
-
-      // Cutaway grill lifts upward
-      grillPivot.rotation.x = -frame.cutawayOpen * 1.28;
-
-      // Exposed crimson ribbon flares and pushes forward slightly
-      ribbonMat.emissiveIntensity = 0.35 + frame.badRibbonFlare * 1.25;
-      aclRibbon.position.z = 0.98 + frame.badRibbonFlare * 0.16;
-
-      // Right-side EID 5136 scanner beam sweeps toward the exposed ACE ribbon
-      scanBeamMat.opacity = 0.08 + frame.eid5136AuditScan * 0.35;
-
-      return {
-        glitchIntensity: frame.badRibbonFlare * 0.42,
-        magicDustIntensity: 0.25 + frame.crownSpinBoost * 0.35,
-        stasisIntensity: frame.eid5136AuditScan * 0.32,
-        brakeReleaseBoost: frame.badRibbonFlare * 0.25,
-      };
-    },
-    dispose: () => disposeStepScene(root, textures, materials),
-  };
 }

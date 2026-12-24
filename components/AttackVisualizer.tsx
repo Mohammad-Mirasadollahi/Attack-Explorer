@@ -169,7 +169,7 @@ export function AttackVisualizer({
 }: AttackVisualizerProps) {
   const { currentStage } = stageView;
   const activeStageIndex = currentStage ? currentStage.index : 0;
-  const envProfile = getActiveEnvironmentProfile(activeEnvironment);
+  const envProfile = getActiveEnvironmentProfile(activeEnvironment, scenario);
 
   // Zoom, Pan, Marquee Selection & Object Dragging State (Default 'PAN' so clicking & dragging empty space moves the diagram immediately)
   const [manualZoom, setManualZoom] = useState<number>(1);
@@ -1951,6 +1951,7 @@ export function AttackVisualizer({
               >
                 <TacticalGridOverlay
                   activeEnvironment={activeEnvironment}
+                  scenario={scenario}
                   scenarioCode={scenario.code}
                 />
               </motion.div>
@@ -2283,6 +2284,7 @@ export function AttackVisualizer({
                   className="relative overflow-visible"
               >
                 <SketchWhiteboardSvg
+                  scenario={scenario}
                   zones={activeZones}
                   sketchFlows={activeFlows}
                   selectedTelemetryId={selectedTelemetryId}

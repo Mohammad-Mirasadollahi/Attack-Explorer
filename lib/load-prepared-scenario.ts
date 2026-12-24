@@ -1,11 +1,13 @@
 import type { RawScenarioStepGuideData } from '@/modules/scenarios/contracts';
 import type { AttackScenario } from '@/modules/scenarios/types';
 import { SCENARIO_DATA_REVISION } from './scenario-catalog';
+import { registerScenarioMedia, type ScenarioMedia } from './scenario-media';
 import { cacheScenarioGuide } from './scenario-step-guides';
 
-interface PreparedScenarioFile {
+export interface PreparedScenarioFile {
   scenario: AttackScenario;
   guide: RawScenarioStepGuideData | null;
+  media: ScenarioMedia;
 }
 
 const preparedCache = new Map<string, PreparedScenarioFile>();
@@ -31,6 +33,7 @@ async function fetchPreparedScenario(scenarioId: string): Promise<AttackScenario
   }
   const payload = (await response.json()) as PreparedScenarioFile;
   preparedCache.set(scenarioId, payload);
+  registerScenarioMedia(scenarioId, payload.media);
   cacheScenarioGuide(scenarioId, payload.guide);
   return payload.scenario;
 }

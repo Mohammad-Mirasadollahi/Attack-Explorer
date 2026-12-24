@@ -5,142 +5,109 @@ import gsap from 'gsap';
 import { AnimeClipStage, type ClipTimelineApi } from '../../AnimeClipStage';
 import { FilmBackdrop } from '../../FilmBackdrop';
 import { clipPace } from '../../clipPace';
+import { INK, Panel, T } from './parts';
 
-const FONT = 'ui-monospace, monospace';
+/** The domain controller builds a ticket out of two parts and locks one of them with the key of the service account. */
 
 const BEATS = [
-  {
-    id: 0,
-    tag: '01',
-    title: 'Client sends Kerberos TGS-REQ advertising RC4-HMAC (etype 23 / 0x17)',
-    story: 'A golden pneumatic request capsule shoots into the brass concierge desk asking for a soft-bronze suite voucher.',
-    technical: 'Rubeus submits j.miller’s valid TGT to CORP-DC01 TCP/88 requesting MSSQLSvc/FIN-SQL01.corp.local with RC4-HMAC.',
-  },
-  {
-    id: 1,
-    tag: '02',
-    title: 'KDC seals EncTicketPart directly with svc_sql_prod NTLM hash',
-    story: 'Without checking whether the guest owns the suite, the concierge stamps a thin bronze seal straight onto the voucher.',
-    technical: 'Because RC4 is permitted on svc_sql_prod, CORP-DC01 encrypts the TGS ticket using the service account’s unsalted RC4 NTLM hash.',
-  },
-  {
-    id: 2,
-    tag: '03',
-    title: 'TGS-REP returns $krb5tgs$23$ blob into local LSA memory cache',
-    story: 'The glowing bronze voucher slides back down the chute straight into the guest’s coat pocket.',
-    technical: 'KerbRetrieveEncodedTicketMessage extracts the RC4 ticket ciphertext cleanly into hashes.txt for offline cracking.',
-  },
-  {
-    id: 3,
-    tag: '04',
-    title: 'Windows Security Event ID 4769 logs TicketEncryptionType 0x17',
-    story: 'Behind the desk, the concierge ledger permanently records an unusual soft-bronze voucher stamped for a guest.',
-    technical: 'SIEM rules alert on Security EID 4769 where TicketEncryptionType=0x17, TicketOptions=0x40810000, and ServiceName !endswith "$".',
-  },
+  { id: 0, tag: '01', title: 'The user asks for a service', story: 'The visitor shows a valid card and names a room.', technical: 'The request names MSSQLSvc/FIN-SQL01.corp.local:1433 and contains the sign-in ticket of j.miller.' },
+  { id: 1, tag: '02', title: 'One question is asked, another is not', story: 'The desk checks the card. It does not check whether the visitor may enter the room.', technical: 'CORP-DC01 checks the user. The right to use the database is checked by the service itself.' },
+  { id: 2, tag: '03', title: 'The service key locks the ticket', story: 'The padlock of the room closes the box.', technical: 'No own setting at svc_sql_prod: 0x27 applies. The ticket uses RC4 (0x17), the session key AES (0x12).' },
+  { id: 3, tag: '04', title: 'The ticket leaves, one log line stays', story: 'The box goes away with the visitor. The desk only writes one line in its book.', technical: 'Event 4769: ServiceName svc_sql_prod, TicketEncryptionType 0x17, IpAddress 10.20.14.44.' },
 ];
 
 const CAMERAS = [
-  { id: 'WIDE', transform: 'scale(1)' },
-  { id: 'TGS-REQ', transform: 'scale(1.24) translate(110px, -20px)' },
-  { id: 'RC4 0x17', transform: 'scale(1.28) translate(-10px, -24px)' },
-  { id: 'EID 4769', transform: 'scale(1.24) translate(-40px, -110px)' },
+  { id: 'WHOLE WAY', transform: 'scale(1)' },
+  { id: 'CHECKS', transform: 'scale(1.35) translate(-12%, 9%)' },
+  { id: 'TICKET', transform: 'scale(1.35) translate(-10%, -9%)' },
 ];
 
 export function KerbStep2Rc4TgsClip() {
-  const build = useCallback(({ root, setBeat }: ClipTimelineApi) => {
-    const q = (sel: string) => root.querySelectorAll(sel);
-    const tl = gsap.timeline();
-    tl.set(q('.k2-w1, .k2-w2'), { strokeDasharray: 280, strokeDashoffset: 280 });
-    tl.set(q('.k2-kdc, .k2-blob, .k2-eid'), { autoAlpha: 0, y: 12 });
+  const build = useCallback(({ q, setBeat }: ClipTimelineApi) => {
+    const tl = gsap.timeline({ defaults: { ease: 'power2.inOut' } });
+    gsap.set(q('.request'), { x: 0, autoAlpha: 1 });
+    gsap.set(q('.yes, .no, .cover, .shut, .event, .saved, .decoy'), { autoAlpha: 0 });
+    gsap.set(q('.ticket'), { x: 0, autoAlpha: 0 });
+    gsap.set(q('.plain'), { autoAlpha: 1 });
+    gsap.set(q('.service-key'), { x: 0, y: 0, autoAlpha: 1 });
 
-    tl.addLabel('b0').call(() => setBeat(0), [], 'b0');
-    tl.to(q('.k2-w1'), { strokeDashoffset: 0, duration: clipPace.travel, ease: 'none' }, 'b0');
-    tl.to({}, { duration: clipPace.hold });
+    tl.addLabel('beat0', 0).call(() => setBeat(0), [], 'beat0');
+    tl.to(q('.request'), { x: 496, duration: clipPace.travel }, 'beat0+=0.8');
+    tl.to({}, { duration: clipPace.hold + 0.8 });
 
-    tl.addLabel('b1').call(() => setBeat(1), [], 'b1');
-    tl.to(q('.k2-kdc'), { autoAlpha: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'b1');
-    tl.to({}, { duration: clipPace.hold });
+    tl.addLabel('beat1').call(() => setBeat(1), [], 'beat1');
+    tl.to(q('.yes'), { autoAlpha: 1, duration: 0.5 }, 'beat1+=0.5');
+    tl.to(q('.no'), { autoAlpha: 1, duration: 0.5 }, 'beat1+=1.8');
+    tl.to({}, { duration: clipPace.teach });
 
-    tl.addLabel('b2').call(() => setBeat(2), [], 'b2');
-    tl.to(q('.k2-w2'), { strokeDashoffset: 0, duration: 0.7, ease: 'none' }, 'b2');
-    tl.to(q('.k2-blob'), { autoAlpha: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'b2+=0.35');
-    tl.to({}, { duration: clipPace.hold });
+    tl.addLabel('beat2').call(() => setBeat(2), [], 'beat2');
+    tl.to(q('.ticket'), { autoAlpha: 1, duration: 0.5 }, 'beat2');
+    tl.to(q('.service-key'), { x: -92, y: 118, duration: clipPace.travel }, 'beat2+=0.9');
+    tl.to(q('.cover'), { autoAlpha: 1, duration: 0.5 }, 'beat2+=2.1');
+    tl.to(q('.plain'), { autoAlpha: 0, duration: 0.3 }, 'beat2+=2.2');
+    tl.set(q('.service-key'), { autoAlpha: 0 }, 'beat2+=2.6');
+    tl.to(q('.shut'), { autoAlpha: 1, duration: 0.4 }, 'beat2+=2.6');
+    tl.to({}, { duration: clipPace.teach });
 
-    tl.addLabel('b3').call(() => setBeat(3), [], 'b3');
-    tl.to(q('.k2-eid'), { autoAlpha: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'b3');
+    tl.addLabel('beat3').call(() => setBeat(3), [], 'beat3');
+    tl.to(q('.ticket'), { x: -500, duration: clipPace.travel + 0.4 }, 'beat3');
+    tl.to(q('.event'), { autoAlpha: 1, duration: 0.5 }, 'beat3+=1.8');
+    tl.to(q('.saved'), { autoAlpha: 1, duration: 0.5 }, 'beat3+=2.6');
+    tl.to(q('.decoy'), { autoAlpha: 1, duration: 0.5 }, 'beat3+=3.4');
     tl.to({}, { duration: clipPace.end });
     return tl;
   }, []);
 
   return (
-    <AnimeClipStage
-      testId="technical-clip-kerb-step2"
-      stageLabel="STEP #2"
-      mitreId="T1558.003"
-      beats={BEATS}
-      cameras={CAMERAS}
-      build={build}
-    >
-      <svg viewBox="0 0 1200 640" className="block h-full w-full" role="img" aria-label="Kerberos TGS-REQ RC4 0x17 downgrade and Security Event ID 4769">
-        <FilmBackdrop prefix="k2" />
-        <text x="28" y="30" fill="#94a3b8" fontSize="12" fontFamily={FONT} letterSpacing="0.12em">
-          KERBEROS TGS-REQ / TGS-REP · RC4-HMAC DOWNGRADE (0x17) · SECURITY EVENT ID 4769
-        </text>
-        <text x="1172" y="30" textAnchor="end" fill="#64748b" fontSize="12" fontFamily={FONT}>
-          TCP/88 · CORP-DC01 KDC
-        </text>
-
-        <rect x="40" y="138" width="295" height="314" rx="14" fill="#1e293b" stroke="#38bdf8" strokeWidth="2.4" />
-        <text x="187" y="172" textAnchor="middle" fill="#7dd3fc" fontSize="13" fontWeight="700" fontFamily={FONT}>KERBEROS TGS-REQ</text>
-        <text x="187" y="196" textAnchor="middle" fill="#f8fafc" fontSize="12" fontWeight="700" fontFamily={FONT}>WKS-OPS-12 -&gt; TCP/88</text>
-        <rect x="62" y="218" width="251" height="104" rx="10" fill="#082f49" stroke="#38bdf8" strokeWidth="1.8" />
-        <text x="187" y="246" textAnchor="middle" fill="#bae6fd" fontSize="11.5" fontWeight="700" fontFamily={FONT}>SPN: MSSQLSvc/FIN-SQL01</text>
-        <text x="187" y="274" textAnchor="middle" fill="#fca5a5" fontSize="12" fontWeight="700" fontFamily={FONT}>etype: 23 (0x17 RC4-HMAC)</text>
-        <text x="187" y="300" textAnchor="middle" fill="#94a3b8" fontSize="10.5" fontFamily={FONT}>Options: 0x40810000</text>
-        <rect x="62" y="338" width="251" height="90" rx="10" fill="#0f172a" stroke="#64748b" strokeWidth="1.6" />
-        <text x="187" y="366" textAnchor="middle" fill="#fde68a" fontSize="11.5" fontWeight="700" fontFamily={FONT}>Valid User TGT Attached</text>
-        <text x="187" y="392" textAnchor="middle" fill="#cbd5e1" fontSize="10.5" fontFamily={FONT}>KDC verifies TGT only, NOT</text>
-        <text x="187" y="412" textAnchor="middle" fill="#cbd5e1" fontSize="10.5" fontFamily={FONT}>SQL Server authorization</text>
-
-        <line className="k2-w1" x1="339" y1="295" x2="412" y2="295" stroke="#38bdf8" strokeWidth="4" />
-
-        <g className="k2-kdc">
-          <rect x="416" y="138" width="346" height="314" rx="16" fill="#0f172a" stroke="#f43f5e" strokeWidth="2.4" />
-          <text x="589" y="172" textAnchor="middle" fill="#fda4af" fontSize="13" fontWeight="700" fontFamily={FONT}>KDC TICKET ENCRYPTION</text>
-          <text x="589" y="196" textAnchor="middle" fill="#e2e8f0" fontSize="11.5" fontFamily={FONT}>CORP-DC01 · Key Distribution Center</text>
-          <rect x="438" y="220" width="302" height="104" rx="10" fill="#450a0a" stroke="#ef4444" strokeWidth="2" />
-          <text x="589" y="248" textAnchor="middle" fill="#fecaca" fontSize="12" fontWeight="700" fontFamily={FONT}>EncTicketPart Sealed With:</text>
-          <text x="589" y="276" textAnchor="middle" fill="#fde68a" fontSize="13" fontWeight="700" fontFamily={FONT}>NTLM Hash(svc_sql_prod)</text>
-          <text x="589" y="302" textAnchor="middle" fill="#fca5a5" fontSize="10.5" fontFamily={FONT}>No PBKDF2 salt · Fast offline attack</text>
-          <rect x="438" y="340" width="302" height="88" rx="10" fill="#1e293b" stroke="#f59e0b" strokeWidth="1.8" />
-          <text x="589" y="368" textAnchor="middle" fill="#fde68a" fontSize="11.5" fontWeight="700" fontFamily={FONT}>WHY RC4-HMAC IS FATAL</text>
-          <text x="589" y="394" textAnchor="middle" fill="#cbd5e1" fontSize="10.5" fontFamily={FONT}>100x faster on GPUs than AES-256</text>
+    <AnimeClipStage testId="technical-clip-kerb-step2" stageLabel="STEP #2" mitreId="T1558.003" beats={BEATS} cameras={CAMERAS} build={build}>
+      <svg viewBox="0 0 1200 640" className="block h-full w-full" role="img" aria-label="CORP-DC01 issues a service ticket whose protected part is encrypted with the RC4 key of svc_sql_prod">
+        <FilmBackdrop prefix="kb2" />
+        <Panel at={[40, 60, 400, 470]} colour={INK.orange}>
+          <T x={20} y={36} fill={INK.orange} fontWeight={700}>WKS-OPS-12</T>
+          <T x={20} y={62} fill={INK.dim}>user j.miller</T>
+          <T className="saved" x={20} y={444} fill={INK.red}>roast.txt: $krb5tgs$23$*…</T>
+        </Panel>
+        <Panel at={[540, 60, 620, 470]} colour={INK.sky}>
+          <T x={20} y={36} fill={INK.sky} fontWeight={700}>CORP-DC01</T>
+          <T x={20} y={62} fill={INK.dim}>knows the keys of all accounts</T>
+          <T x={310} y={112}>Is the user valid?</T>
+          <T className="yes" x={510} y={112} fill={INK.green} fontWeight={700}>yes</T>
+          <T x={310} y={146}>May he use it?</T>
+          <T className="no" x={510} y={146} fill={INK.red} fontWeight={700}>not asked</T>
+        </Panel>
+        <g className="request">
+          <rect x={60} y={150} width={280} height={80} rx={10} fill="#0c2a3d" stroke={INK.sky} strokeWidth={2.4} />
+          <T x={74} y={182}>ticket for MSSQLSvc/</T>
+          <T x={74} y={210}>FIN-SQL01…:1433</T>
         </g>
-
-        <line className="k2-w2" x1="766" y1="295" x2="836" y2="295" stroke="#f43f5e" strokeWidth="4" />
-
-        <g className="k2-blob">
-          <rect x="840" y="138" width="320" height="314" rx="16" fill="#1e293b" stroke="#f59e0b" strokeWidth="2.4" />
-          <text x="1000" y="172" textAnchor="middle" fill="#fde68a" fontSize="13" fontWeight="700" fontFamily={FONT}>TGS-REP EXPORTED</text>
-          <text x="1000" y="196" textAnchor="middle" fill="#f8fafc" fontSize="12" fontWeight="700" fontFamily={FONT}>Hashcat -m 13100 Ready</text>
-          <rect x="862" y="220" width="276" height="108" rx="10" fill="#0f172a" stroke="#f59e0b" strokeWidth="2" />
-          <text x="1000" y="248" textAnchor="middle" fill="#fde68a" fontSize="11.5" fontWeight="700" fontFamily={FONT}>$krb5tgs$23$*svc_sql_prod</text>
-          <text x="1000" y="274" textAnchor="middle" fill="#fca5a5" fontSize="10.5" fontFamily={FONT}>84F9C2B1...E820A1 (Checksum)</text>
-          <text x="1000" y="298" textAnchor="middle" fill="#94a3b8" fontSize="10.5" fontFamily={FONT}>Saved to hashes.txt</text>
-          <rect x="862" y="344" width="276" height="84" rx="10" fill="#1e1b4b" stroke="#a855f7" strokeWidth="1.8" />
-          <text x="1000" y="372" textAnchor="middle" fill="#e9d5ff" fontSize="11.5" fontWeight="700" fontFamily={FONT}>SECURITY EID 4769 FIRED</text>
-          <text x="1000" y="398" textAnchor="middle" fill="#cbd5e1" fontSize="10.5" fontFamily={FONT}>EncryptionType=0x17 · Non-$ Acct</text>
+        <g className="ticket">
+          <rect x={562} y={300} width={374} height={176} rx={12} fill="#16203a" stroke={INK.text} strokeWidth={2.4} />
+          <T x={580} y={328} fontWeight={700}>service ticket</T>
+          <T x={920} y={328} textAnchor="end" size={15.5} fill={INK.dim}>svc_sql_prod</T>
+          <rect x={578} y={344} width={342} height={114} rx={8} fill="#1e293b" stroke={INK.line} strokeWidth={1.8} />
+          <g className="plain">
+          <T x={594} y={374} size={15.5}>name j.miller</T>
+          <T x={594} y={400} size={15.5}>groups</T>
+          <T x={594} y={426} size={15.5}>session key</T>
+          </g>
+          <rect className="cover" x={578} y={344} width={342} height={114} rx={8} fill="#7c2d12" stroke={INK.orange} strokeWidth={3} />
+          <g className="shut">
+            <T x={749} y={392} textAnchor="middle" fontWeight={700}>encrypted, type 0x17</T>
+            <T x={749} y={424} textAnchor="middle" size={15.5}>key of svc_sql_prod (RC4)</T>
+          </g>
         </g>
-
-        <g className="k2-eid">
-          <rect x="110" y="504" width="980" height="88" rx="12" fill="#3b0764" stroke="#c084fc" strokeWidth="2.4" />
-          <text x="600" y="538" textAnchor="middle" fill="#f3e8ff" fontSize="14" fontWeight="700" fontFamily={FONT}>
-            SIEM RULE: EventID=4769 AND TicketEncryptionType=0x17 AND ServiceName != &quot;*$&quot; AND ServiceName != &quot;krbtgt&quot;
-          </text>
-          <text x="600" y="566" textAnchor="middle" fill="#fde68a" fontSize="12" fontFamily={FONT}>
-            Disable RC4-HMAC via GPO Kerberos encryption policy so KDC refuses 0x17 downgrades
-          </text>
+        <g className="service-key">
+          <rect x={860} y={236} width={282} height={44} rx={8} fill="#7c2d12" stroke={INK.orange} strokeWidth={2.4} />
+          <T x={1001} y={264} textAnchor="middle" fontWeight={700}>key of svc_sql_prod</T>
         </g>
+        <g className="event">
+          <rect x={952} y={300} width={196} height={176} rx={10} fill="#07231a" stroke={INK.green} strokeWidth={2.2} />
+          <T x={966} y={330} fill={INK.green} fontWeight={700}>Event 4769</T>
+          <T x={966} y={364} size={15.5}>svc_sql_prod</T>
+          <T x={966} y={392} size={15.5}>type 0x17</T>
+          <T x={966} y={420} size={15.5}>10.20.14.44</T>
+        </g>
+        <T className="decoy" x={600} y={572} textAnchor="middle" fill={INK.dim}>The same request with the decoy svc_backup_adm raises an alarm at once.</T>
       </svg>
     </AnimeClipStage>
   );

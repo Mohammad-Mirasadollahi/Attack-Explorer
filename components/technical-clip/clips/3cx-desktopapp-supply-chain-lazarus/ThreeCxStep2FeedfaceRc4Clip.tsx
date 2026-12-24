@@ -90,7 +90,7 @@ export function ThreeCxStep2FeedfaceRc4Clip() {
     <AnimeClipStage
       testId="technical-clip-threecx-step2"
       stageLabel="STEP #2"
-      mitreId="T1574.002"
+      mitreId="T1574.001"
       beats={BEATS}
       cameras={CAMERAS}
       build={build}

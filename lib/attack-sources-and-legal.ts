@@ -1,3 +1,4 @@
+import { scenarioMedia } from './scenario-media';
 import type { AttackScenario } from '@/modules/scenarios/types';
 import { BATCH_1_TO_4_ATTRIBUTIONS } from './batch1-to-4-attributions-and-intel';
 import { VULNCHECK_CWP_AND_DFIR_ATTRIBUTIONS } from './dfir-records';
@@ -46,7 +47,7 @@ export const GLOBAL_FRAMEWORK_SOURCES: SourceCitation[] = [
     licenseOrTerms: 'MITRE ATT&CK® Terms of Use / Apache 2.0',
     url: 'https://attack.mitre.org/matrices/enterprise/',
     usageSummary:
-      'Used for adversary tactic categorization, technique IDs (T1055.012, T1562.001, T1486, T1190, T1558.003, T1071.004), and defensive mitigation mapping.',
+      'Used for adversary tactic categorization, technique IDs (T1055.012, T1685, T1486, T1190, T1558.003, T1071.004), and defensive mitigation mapping.',
   },
   {
     id: 'microsoft-sysmon-docs',
@@ -111,7 +112,7 @@ export const SCENARIO_ATTRIBUTION_MAP: Record<
       {
         id: 'T1055.012',
         name: 'Process Injection: Process Hollowing',
-        tactic: 'Defense Evasion / Privilege Escalation',
+        tactic: 'Stealth / Privilege Escalation',
         url: 'https://attack.mitre.org/techniques/T1055/012/',
       },
       {
@@ -166,13 +167,13 @@ export const SCENARIO_ATTRIBUTION_MAP: Record<
   },
   'amsi-reflective-dll': {
     scenarioId: 'amsi-reflective-dll',
-    scenarioCode: 'T1562.001',
+    scenarioCode: 'T1685',
     mitreTechniques: [
       {
-        id: 'T1562.001',
-        name: 'Impair Defenses: Disable or Modify Tools (AMSI Bypass)',
-        tactic: 'Defense Evasion',
-        url: 'https://attack.mitre.org/techniques/T1562/001/',
+        id: 'T1685',
+        name: 'Disable or Modify Tools (AMSI Bypass)',
+        tactic: 'Defense Impairment',
+        url: 'https://attack.mitre.org/techniques/T1685/',
       },
       {
         id: 'T1059.001',
@@ -183,12 +184,12 @@ export const SCENARIO_ATTRIBUTION_MAP: Record<
       {
         id: 'T1620',
         name: 'Reflective Code Loading',
-        tactic: 'Defense Evasion',
+        tactic: 'Stealth',
         url: 'https://attack.mitre.org/techniques/T1620/',
       },
     ],
     multiSourceSynthesis:
-      'Synthesizes 3 complementary sources: (1) Microsoft AMSI Architecture documentation defines how powershell.exe invokes amsi.dll!AmsiScanBuffer before script evaluation; (2) MDSec & MITRE T1562.001/T1620 research details the 6-byte VirtualProtect prologue patch (mov eax, 0x80070057; ret) and in-memory CLR [System.Reflection.Assembly]::Load($bytes) execution; and (3) Microsoft PowerShell Team & Defender TI document how EventID 4104 captures the initial bypass script block and how EtwTiLogProtectVM detects amsi.dll code-page modification.',
+      'Synthesizes 3 complementary sources: (1) Microsoft AMSI Architecture documentation defines how powershell.exe invokes amsi.dll!AmsiScanBuffer before script evaluation; (2) MDSec & MITRE T1685/T1620 research details the 6-byte VirtualProtect prologue patch (mov eax, 0x80070057; ret) and in-memory CLR [System.Reflection.Assembly]::Load($bytes) execution; and (3) Microsoft PowerShell Team & Defender TI document how EventID 4104 captures the initial bypass script block and how EtwTiLogProtectVM detects amsi.dll code-page modification.',
     primarySources: [
       {
         id: 'ms-amsi-architecture',
@@ -213,8 +214,8 @@ export const SCENARIO_ATTRIBUTION_MAP: Record<
       {
         id: 'mitre-t1620-clr-reflection',
         organization: 'The MITRE Corporation & Defender Threat Intelligence',
-        title: 'MITRE ATT&CK T1620 & T1562.001: Reflective Code Loading & AMSI Memory Patching',
-        referenceCode: 'ATT&CK-T1620-T1562',
+        title: 'MITRE ATT&CK T1620 & T1685: Reflective Code Loading & AMSI Memory Patching',
+        referenceCode: 'ATT&CK-T1620-T1685',
         licenseOrTerms: 'MITRE ATT&CK Terms of Use',
         url: 'https://attack.mitre.org/techniques/T1620/',
         usageSummary:
@@ -247,10 +248,10 @@ export const SCENARIO_ATTRIBUTION_MAP: Record<
         url: 'https://attack.mitre.org/techniques/T1486/',
       },
       {
-        id: 'T1070.001',
-        name: 'Indicator Removal: Clear Windows Event Logs (wevtutil cl Security -> EID 1102)',
-        tactic: 'Defense Evasion',
-        url: 'https://attack.mitre.org/techniques/T1070/001/',
+        id: 'T1685.005',
+        name: 'Disable or Modify Tools: Clear Windows Event Logs (wevtutil cl Security -> EID 1102)',
+        tactic: 'Defense Impairment',
+        url: 'https://attack.mitre.org/techniques/T1685/005/',
       },
     ],
     multiSourceSynthesis:
@@ -289,60 +290,6 @@ export const SCENARIO_ATTRIBUTION_MAP: Record<
     ],
     syntheticDataNotice:
       'Simulated ransomware file events occur strictly within a virtualized scenario model with fictional filenames.',
-  },
-  'log4shell-dfir': {
-    scenarioId: 'log4shell-dfir',
-    scenarioCode: 'CVE-2021-44228',
-    mitreTechniques: [
-      {
-        id: 'T1190',
-        name: 'Exploit Public-Facing Application (Log4Shell JNDI Lookup)',
-        tactic: 'Initial Access',
-        url: 'https://attack.mitre.org/techniques/T1190/',
-      },
-      {
-        id: 'T1059.004',
-        name: 'Command and Scripting Interpreter: Unix Shell',
-        tactic: 'Execution',
-        url: 'https://attack.mitre.org/techniques/T1059/004/',
-      },
-    ],
-    multiSourceSynthesis:
-      'Synthesizes 3 complementary sources: (1) Apache Foundation & NIST NVD (CVE-2021-44228) specify how Log4j2 MessagePatternConverter recursively evaluates ${jndi:ldap://...} strings inside logged HTTP headers; (2) Swiss NCSC / GOVCERT.ch & LunaSec technical analyses detail the LDAP JavaNamingReference response (javaCodeBase + javaFactory) and URLClassLoader remote bytecode execution; and (3) CISA Emergency Directive 22-02 provides the multi-layer SIEM correlation across Nginx access logs, Zeek LDAP traffic, and Linux auditd execve child processes.',
-    primarySources: [
-      {
-        id: 'nvd-cve-2021-44228',
-        organization: 'NIST NVD & Apache Software Foundation',
-        title: 'CVE-2021-44228 Apache Log4j2 JNDI Lookup Advisory',
-        referenceCode: 'CVE-2021-44228',
-        licenseOrTerms: 'Public Domain / Apache License 2.0',
-        url: 'https://nvd.nist.gov/vuln/detail/CVE-2021-44228',
-        usageSummary:
-          'Official vulnerability specification for JNDI LDAP lookup injection in Apache Log4j2.',
-      },
-      {
-        id: 'cisa-log4j-guidance',
-        organization: 'CISA Emergency Directive',
-        title: 'Apache Log4j Vulnerability Guidance & Detection Signatures',
-        referenceCode: 'CISA-ED-22-02',
-        licenseOrTerms: 'U.S. Government Public Domain',
-        url: 'https://www.cisa.gov/news-events/news/apache-log4j-vulnerability-guidance',
-        usageSummary:
-          'Provides the Nginx access log, Zeek LDAP, and Linux auditd execve correlation patterns.',
-      },
-      {
-        id: 'govcert-ch-log4shell-mechanics',
-        organization: 'Swiss NCSC / GOVCERT.ch Technical Analysis',
-        title: 'Zero-Day Exploit Targeting Popular Java Library Log4j (JNDI Class-Loading Anatomy)',
-        referenceCode: 'GOVCERT-LOG4SHELL-2021',
-        licenseOrTerms: 'Public Government Cybersecurity Advisory',
-        url: 'https://www.ncsc.admin.ch/ncsc/en/home/aktuell/im-fokus/log4j.html',
-        usageSummary:
-          'Explains nested ${lower:...} WAF de-obfuscation, LDAP javaFactory class resolution, and JVM Runtime.getRuntime().exec() spawning.',
-      },
-    ],
-    syntheticDataNotice:
-      'Nginx HTTP headers and LDAP callback URIs use de-identified RFC test addresses.',
   },
   'ad-kerberoasting': {
     scenarioId: 'ad-kerberoasting',
@@ -513,13 +460,13 @@ export const SCENARIO_ATTRIBUTION_MAP: Record<
       {
         id: 'T1218.014',
         name: 'System Binary Proxy Execution: MMC (GrimResource)',
-        tactic: 'Defense Evasion',
+        tactic: 'Stealth',
         url: 'https://attack.mitre.org/techniques/T1218/014/',
       },
       {
         id: 'T1055',
         name: 'Process Injection (RwSection Injection into dllhost.exe)',
-        tactic: 'Defense Evasion / Privilege Escalation',
+        tactic: 'Stealth / Privilege Escalation',
         url: 'https://attack.mitre.org/techniques/T1055/',
       },
     ],
@@ -562,23 +509,23 @@ export const SCENARIO_ATTRIBUTION_MAP: Record<
   },
   'elastic-lotus-blossom-chrysalis': {
     scenarioId: 'elastic-lotus-blossom-chrysalis',
-    scenarioCode: 'T1574.002',
+    scenarioCode: 'T1574.001',
     mitreTechniques: [
       {
-        id: 'T1574.002',
-        name: 'Hijack Execution Flow: DLL Side-Loading (WinGUp GUP.exe + libcurl.dll)',
-        tactic: 'Persistence / Defense Evasion',
-        url: 'https://attack.mitre.org/techniques/T1574/002/',
+        id: 'T1574.001',
+        name: 'Hijack Execution Flow: DLL (WinGUp GUP.exe + libcurl.dll)',
+        tactic: 'Stealth / Execution',
+        url: 'https://attack.mitre.org/techniques/T1574/001/',
       },
       {
         id: 'T1055',
         name: 'In-Memory Shellcode Decryptor (CHRYSALIS Backdoor)',
-        tactic: 'Defense Evasion',
+        tactic: 'Stealth / Privilege Escalation',
         url: 'https://attack.mitre.org/techniques/T1055/',
       },
     ],
     multiSourceSynthesis:
-      'Synthesizes 3 complementary sources: (1) Elastic Security Labs dissected the 3-piece Lotus Blossom loader triad—a legitimately signed Notepad++ WinGUp updater (GUP.exe), a malicious side-loaded libcurl.dll, and an RC4/XOR-encrypted conf.bin payload containing the CHRYSALIS implant; (2) Cisco Talos research on Lotus Blossom (Spring Dragon / Billbug) documents their Sagerunex backdoor lineage, API-hashing resolution, and cloud/HTTPS beacon profiles; and (3) MITRE ATT&CK G0030 & T1574.002 provide the Sysmon EventID 7 (unsigned libcurl.dll loaded outside Program Files) detection engineering.',
+      'Synthesizes 3 complementary sources: (1) Elastic Security Labs dissected the 3-piece Lotus Blossom loader triad—a legitimately signed Notepad++ WinGUp updater (GUP.exe), a malicious side-loaded libcurl.dll, and an RC4/XOR-encrypted conf.bin payload containing the CHRYSALIS implant; (2) Cisco Talos research on Lotus Blossom (Spring Dragon / Billbug) documents their Sagerunex backdoor lineage, API-hashing resolution, and cloud/HTTPS beacon profiles; and (3) MITRE ATT&CK G0030 & T1574.001 provide the Sysmon EventID 7 (unsigned libcurl.dll loaded outside Program Files) detection engineering.',
     primarySources: [
       {
         id: 'elastic-lotus-blossom-advisory',
@@ -679,15 +626,15 @@ export const SCENARIO_ATTRIBUTION_MAP: Record<
     scenarioCode: 'T1620',
     mitreTechniques: [
       {
-        id: 'T1574.002',
-        name: 'Hijack Execution Flow: DLL Side-Loading (DodgeBox / taskhost.exe)',
-        tactic: 'Defense Evasion',
-        url: 'https://attack.mitre.org/techniques/T1574/002/',
+        id: 'T1574.001',
+        name: 'Hijack Execution Flow: DLL (DodgeBox / taskhost.exe)',
+        tactic: 'Stealth / Execution',
+        url: 'https://attack.mitre.org/techniques/T1574/001/',
       },
       {
         id: 'T1620',
         name: 'Reflective Code Loading (Call-Stack Spoofing & DUSTPAN / STEALTHVECTOR)',
-        tactic: 'Defense Evasion',
+        tactic: 'Stealth',
         url: 'https://attack.mitre.org/techniques/T1620/',
       },
     ],
@@ -843,7 +790,7 @@ export const SCENARIO_ATTRIBUTION_MAP: Record<
       {
         id: 'T1014',
         name: 'Rootkit (Demodex Kernel Driver & GhostSpider)',
-        tactic: 'Defense Evasion / Persistence',
+        tactic: 'Stealth',
         url: 'https://attack.mitre.org/techniques/T1014/',
       },
       {
@@ -957,7 +904,7 @@ export const SCENARIO_ATTRIBUTION_MAP: Record<
       {
         id: 'T1550.004',
         name: 'Use Alternate Authentication Material: Web Session Cookie',
-        tactic: 'Defense Evasion / Lateral Movement',
+        tactic: 'Lateral Movement',
         url: 'https://attack.mitre.org/techniques/T1550/004/',
       },
     ],
@@ -1015,10 +962,10 @@ export const SCENARIO_ATTRIBUTION_MAP: Record<
         url: 'https://attack.mitre.org/techniques/T1542/004/',
       },
       {
-        id: 'T1562.003',
-        name: 'Impair Defenses: Disable Syslog & Crashdump Forensics (Line Dancer)',
-        tactic: 'Defense Evasion',
-        url: 'https://attack.mitre.org/techniques/T1562/003/',
+        id: 'T1685',
+        name: 'Disable or Modify Tools (syslog and crashdump forensics, Line Dancer)',
+        tactic: 'Defense Impairment',
+        url: 'https://attack.mitre.org/techniques/T1685/',
       },
     ],
     multiSourceSynthesis:
@@ -1071,7 +1018,7 @@ export const SCENARIO_ATTRIBUTION_MAP: Record<
       {
         id: 'T1574.006',
         name: 'Hijack Execution Flow: Dynamic Linker Hijacking (COATHANGER preload.so & smartctl)',
-        tactic: 'Persistence / Defense Evasion',
+        tactic: 'Stealth / Execution',
         url: 'https://attack.mitre.org/techniques/T1574/006/',
       },
     ],
@@ -1179,7 +1126,7 @@ export const SCENARIO_ATTRIBUTION_MAP: Record<
       {
         id: 'T1574.006',
         name: 'Hijack Execution Flow: Dynamic Linker Hijacking (ZIPLINE LD_PRELOAD)',
-        tactic: 'Persistence / Defense Evasion',
+        tactic: 'Stealth / Execution',
         url: 'https://attack.mitre.org/techniques/T1574/006/',
       },
     ],
@@ -1233,7 +1180,7 @@ export const SCENARIO_ATTRIBUTION_MAP: Record<
       {
         id: 'T1550.004',
         name: 'Use Alternate Authentication Material: Web Session Cookie (NSC_AAAC)',
-        tactic: 'Defense Evasion / Lateral Movement',
+        tactic: 'Lateral Movement',
         url: 'https://attack.mitre.org/techniques/T1550/004/',
       },
     ],
@@ -1330,23 +1277,23 @@ export const SCENARIO_ATTRIBUTION_MAP: Record<
   },
   'kaspersky-toddycat-eset-dll': {
     scenarioId: 'kaspersky-toddycat-eset-dll',
-    scenarioCode: 'T1574.002',
+    scenarioCode: 'T1574.001',
     mitreTechniques: [
       {
-        id: 'T1574.002',
-        name: 'Hijack Execution Flow: DLL Side-Loading (ESET ecls.exe + version.dll / CVE-2024-11859)',
-        tactic: 'Persistence / Defense Evasion',
-        url: 'https://attack.mitre.org/techniques/T1574/002/',
+        id: 'T1574.001',
+        name: 'Hijack Execution Flow: DLL (ESET ecls.exe + version.dll / CVE-2024-11859)',
+        tactic: 'Stealth / Execution',
+        url: 'https://attack.mitre.org/techniques/T1574/001/',
       },
       {
         id: 'T1055',
         name: 'Process Injection (TCESB, Samurai Backdoor & TomBerBil)',
-        tactic: 'Defense Evasion',
+        tactic: 'Stealth / Privilege Escalation',
         url: 'https://attack.mitre.org/techniques/T1055/',
       },
     ],
     multiSourceSynthesis:
-      'Synthesizes 3 complementary sources: (1) Kaspersky GReAT uncovered ToddyCat’s espionage toolset—showing how they side-load a malicious proxy DLL via ESET’s signed scanner to decrypt the TCESB / Samurai passive backdoor and TomBerBil credential stealer in memory; (2) ESET PSIRT & NVD (CVE-2024-11859) documented the underlying DLL search-order vulnerability in ESET Command Line Scanner (ecls.exe) and its official patch; and (3) MITRE ATT&CK T1574.002 defines the Sysmon EventID 7 detection rule catching a signed security binary loading an unsigned version.dll/http_dll.dll from a non-standard directory.',
+      'Synthesizes 3 complementary sources: (1) Kaspersky GReAT uncovered ToddyCat’s espionage toolset—showing how they side-load a malicious proxy DLL via ESET’s signed scanner to decrypt the TCESB / Samurai passive backdoor and TomBerBil credential stealer in memory; (2) ESET PSIRT & NVD (CVE-2024-11859) documented the underlying DLL search-order vulnerability in ESET Command Line Scanner (ecls.exe) and its official patch; and (3) MITRE ATT&CK T1574.001 defines the Sysmon EventID 7 detection rule catching a signed security binary loading an unsigned version.dll/http_dll.dll from a non-standard directory.',
     primarySources: [
       {
         id: 'kaspersky-toddycat-report',
@@ -1371,10 +1318,10 @@ export const SCENARIO_ATTRIBUTION_MAP: Record<
       {
         id: 'mitre-s1091-samurai',
         organization: 'The MITRE Corporation',
-        title: 'MITRE ATT&CK T1574.002: Hijack Execution Flow — DLL Side-Loading & Export Forwarding',
-        referenceCode: 'ATT&CK-T1574.002',
+        title: 'MITRE ATT&CK T1574.001: Hijack Execution Flow — DLL & Export Forwarding',
+        referenceCode: 'ATT&CK-T1574.001',
         licenseOrTerms: 'MITRE ATT&CK Terms of Use',
-        url: 'https://attack.mitre.org/techniques/T1574/002/',
+        url: 'https://attack.mitre.org/techniques/T1574/001/',
         usageSummary:
           'Defines side-loading of proxy DLLs (`version.dll` / `http_dll.dll`) inside trusted security executables and Sysmon EID 7 hunting.',
       },
@@ -1389,14 +1336,14 @@ export const SCENARIO_ATTRIBUTION_MAP: Record<
       {
         id: 'T1068',
         name: 'Exploitation for Privilege Escalation (appid.sys AppLocker Zero-Day CVE-2024-21338)',
-        tactic: 'Privilege Escalation / Defense Evasion',
+        tactic: 'Privilege Escalation',
         url: 'https://attack.mitre.org/techniques/T1068/',
       },
       {
-        id: 'T1562.001',
-        name: 'Impair Defenses: Disable or Modify Tools (FudModule DKOM Kernel Blind)',
-        tactic: 'Defense Evasion',
-        url: 'https://attack.mitre.org/techniques/T1562/001/',
+        id: 'T1685',
+        name: 'Disable or Modify Tools (FudModule DKOM Kernel Blind)',
+        tactic: 'Defense Impairment',
+        url: 'https://attack.mitre.org/techniques/T1685/',
       },
     ],
     multiSourceSynthesis:
@@ -1551,7 +1498,9 @@ export const SCENARIO_ATTRIBUTION_MAP: Record<
 export function getScenarioAttribution(
   scenario: AttackScenario
 ): ScenarioAttributionProfile {
-  const found = SCENARIO_ATTRIBUTION_MAP[scenario.id];
+  const found =
+    scenarioMedia(scenario.id)?.attribution ??
+    SCENARIO_ATTRIBUTION_MAP[scenario.id];
   if (found) return found;
   const fallback = SCENARIO_ATTRIBUTION_MAP['process-hollowing'];
   return {

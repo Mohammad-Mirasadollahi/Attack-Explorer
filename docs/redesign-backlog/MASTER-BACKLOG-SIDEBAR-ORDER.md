@@ -23,6 +23,8 @@
 
 ### Mandatory Execution Rules
 
+> Order and approval (rules 1 to 3) are superseded by [`ROADMAP-500`](../roadmap/ROADMAP-500.md) under `MOD-17` Amendment A1. This file remains the record of scenario numbers, tiers and preserved sources.
+
 1. **Default Order = Exact Sidebar Order**: Rebuild scenarios sequentially from `#002` (`amsi-reflective-dll`) through `#188`, moving top-to-bottom through Sidebar Categories 1..13, unless the user explicitly selects a Tier 1 episode out of sequence.
 2. **One Episode Per Turn**: Never batch multiple scenarios in one pass (`MOD-17 §3 Principle 1`).
 3. **Blueprint Approval Before Code**: Every `PENDING_REBUILD` scenario must pass the **Mute Test**, **Swap Test**, and **Director's Blueprint User Approval Gate** before any TypeScript/Three.js code is written.

@@ -23,6 +23,7 @@ export type TelemetrySourceType =
   | 'NETWORK'
   | 'IDS_ALERT'
   | 'LINUX_AUDIT'
+  | 'SERVER_LOG'
   | 'MEMORY_SCAN';
 
 export type NodeRole =
@@ -57,7 +58,7 @@ export interface ProcessMemoryBlock {
   section: string;
   permissions: 'R--' | 'RW-' | 'R-X' | 'RWX';
   size: string;
-  status: 'clean' | 'unmapped' | 'injected' | 'patched' | 'shellcode';
+  status: 'clean' | 'vulnerable' | 'unmapped' | 'injected' | 'patched' | 'shellcode';
   description: string;
   hexPreview: string;
 }
@@ -117,8 +118,21 @@ export interface AttackStage {
   }>;
 }
 
+/** The system on which the evidence of a scenario is found. */
+export interface AffectedHost {
+  /** Host name as it stands in the telemetry, such as `APP-JVM-01`. */
+  name: string;
+  address: string;
+  os: string;
+  kind: 'Target Workstation' | 'Target Server' | 'Domain Controller' | 'Cloud Environment';
+}
+
 export interface AttackScenario {
   id: string;
+  /** Shown as the active system of the scenario. Without it the page would name the host of `process-hollowing`. */
+  affectedHost?: AffectedHost;
+  /** Every event shows its own `explanation`. Without it, all events of a step show the text of that step. */
+  ownEventTexts?: boolean;
   code: string;
   name: string;
   shortSubtitle: string;

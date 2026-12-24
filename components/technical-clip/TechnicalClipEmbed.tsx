@@ -1,7 +1,6 @@
 'use client';
 
-import React from 'react';
-import dynamic from 'next/dynamic';
+import React, { useEffect, useState } from 'react';
 import { Play } from 'lucide-react';
 import {
   ANIME_3D_STAGE_STANDARD,
@@ -21,404 +20,24 @@ function ClipLoading() {
   );
 }
 
-const PROCESS_HOLLOWING_CLIP_BY_SECTION: Partial<Record<Section3DKey, React.ComponentType>> = {
-  'step-1': dynamic(() => import('./clips/Step1SuspendClip'), { ssr: false, loading: () => <ClipLoading /> }),
-  'step-2': dynamic(() => import('./clips/Step2UnmapClip'), { ssr: false, loading: () => <ClipLoading /> }),
-  'step-3': dynamic(() => import('./clips/Step3AllocInjectClip'), { ssr: false, loading: () => <ClipLoading /> }),
-  'step-4': dynamic(() => import('./clips/Step4ContextClip'), { ssr: false, loading: () => <ClipLoading /> }),
-  'step-5': dynamic(() => import('./clips/Step5BeaconClip'), { ssr: false, loading: () => <ClipLoading /> }),
-  'memory-forensics': dynamic(() => import('./clips/MemoryDiffClip'), { ssr: false, loading: () => <ClipLoading /> }),
-};
-
-const AMSI_CLIP_BY_SECTION: Partial<Record<Section3DKey, React.ComponentType>> = {
-  'step-1': dynamic(
-    () =>
-      import('./clips/amsi-reflective-dll/AmsiStep1LookupClip').then(
-        (m) => m.AmsiStep1LookupClip
-      ),
-    { ssr: false, loading: () => <ClipLoading /> }
-  ),
-  'step-2': dynamic(
-    () =>
-      import('./clips/amsi-reflective-dll/AmsiStep2VirtualProtectClip').then(
-        (m) => m.AmsiStep2VirtualProtectClip
-      ),
-    { ssr: false, loading: () => <ClipLoading /> }
-  ),
-  'step-3': dynamic(
-    () =>
-      import('./clips/amsi-reflective-dll/AmsiStep3PatchPrologueClip').then(
-        (m) => m.AmsiStep3PatchPrologueClip
-      ),
-    { ssr: false, loading: () => <ClipLoading /> }
-  ),
-  'step-4': dynamic(
-    () =>
-      import('./clips/amsi-reflective-dll/AmsiStep4ReflectiveLoadClip').then(
-        (m) => m.AmsiStep4ReflectiveLoadClip
-      ),
-    { ssr: false, loading: () => <ClipLoading /> }
-  ),
-  'memory-forensics': dynamic(
-    () =>
-      import('./clips/amsi-reflective-dll/AmsiMemoryDiffClip').then(
-        (m) => m.AmsiMemoryDiffClip
-      ),
-    { ssr: false, loading: () => <ClipLoading /> }
-  ),
-};
-
-const LOCKBIT_CLIP_BY_SECTION: Partial<Record<Section3DKey, React.ComponentType>> = {
-  'step-1': dynamic(
-    () =>
-      import('./clips/ransomware-shadow-wipe/LockbitStep1PsexecClip').then(
-        (m) => m.LockbitStep1PsexecClip
-      ),
-    { ssr: false, loading: () => <ClipLoading /> }
-  ),
-  'step-2': dynamic(
-    () =>
-      import('./clips/ransomware-shadow-wipe/LockbitStep2VssWipeClip').then(
-        (m) => m.LockbitStep2VssWipeClip
-      ),
-    { ssr: false, loading: () => <ClipLoading /> }
-  ),
-  'step-3': dynamic(
-    () =>
-      import('./clips/ransomware-shadow-wipe/LockbitStep3IocpEncryptClip').then(
-        (m) => m.LockbitStep3IocpEncryptClip
-      ),
-    { ssr: false, loading: () => <ClipLoading /> }
-  ),
-  'step-4': dynamic(
-    () =>
-      import('./clips/ransomware-shadow-wipe/LockbitStep4RansomNoteClip').then(
-        (m) => m.LockbitStep4RansomNoteClip
-      ),
-    { ssr: false, loading: () => <ClipLoading /> }
-  ),
-};
-
-const THREECX_CLIP_BY_SECTION: Partial<Record<Section3DKey, React.ComponentType>> = {
-  'step-1': dynamic(
-    () =>
-      import('./clips/3cx-desktopapp-supply-chain-lazarus/ThreeCxStep1BuildSignClip').then(
-        (m) => m.ThreeCxStep1BuildSignClip
-      ),
-    { ssr: false, loading: () => <ClipLoading /> }
-  ),
-  'step-2': dynamic(
-    () =>
-      import('./clips/3cx-desktopapp-supply-chain-lazarus/ThreeCxStep2FeedfaceRc4Clip').then(
-        (m) => m.ThreeCxStep2FeedfaceRc4Clip
-      ),
-    { ssr: false, loading: () => <ClipLoading /> }
-  ),
-  'step-3': dynamic(
-    () =>
-      import('./clips/3cx-desktopapp-supply-chain-lazarus/ThreeCxStep3IconDeadDropClip').then(
-        (m) => m.ThreeCxStep3IconDeadDropClip
-      ),
-    { ssr: false, loading: () => <ClipLoading /> }
-  ),
-  'step-4': dynamic(
-    () =>
-      import('./clips/3cx-desktopapp-supply-chain-lazarus/ThreeCxStep4StealerGopuramClip').then(
-        (m) => m.ThreeCxStep4StealerGopuramClip
-      ),
-    { ssr: false, loading: () => <ClipLoading /> }
-  ),
-  'memory-forensics': dynamic(
-    () =>
-      import('./clips/3cx-desktopapp-supply-chain-lazarus/ThreeCxMemoryDiffClip').then(
-        (m) => m.ThreeCxMemoryDiffClip
-      ),
-    { ssr: false, loading: () => <ClipLoading /> }
-  ),
-};
-
-const XZ_CLIP_BY_SECTION: Partial<Record<Section3DKey, React.ComponentType>> = {
-  'step-1': dynamic(
-    () =>
-      import('./clips/xz-utils-cve-2024-3094-backdoor/XzStep1TestFixtureInjectClip').then(
-        (m) => m.XzStep1TestFixtureInjectClip
-      ),
-    { ssr: false, loading: () => <ClipLoading /> }
-  ),
-  'step-2': dynamic(
-    () =>
-      import('./clips/xz-utils-cve-2024-3094-backdoor/XzStep2IfuncGotHijackClip').then(
-        (m) => m.XzStep2IfuncGotHijackClip
-      ),
-    { ssr: false, loading: () => <ClipLoading /> }
-  ),
-  'step-3': dynamic(
-    () =>
-      import('./clips/xz-utils-cve-2024-3094-backdoor/XzStep3Ed448AuthBypassClip').then(
-        (m) => m.XzStep3Ed448AuthBypassClip
-      ),
-    { ssr: false, loading: () => <ClipLoading /> }
-  ),
-  'step-4': dynamic(
-    () =>
-      import('./clips/xz-utils-cve-2024-3094-backdoor/XzStep4LatencyForensicsClip').then(
-        (m) => m.XzStep4LatencyForensicsClip
-      ),
-    { ssr: false, loading: () => <ClipLoading /> }
-  ),
-  'memory-forensics': dynamic(
-    () =>
-      import('./clips/xz-utils-cve-2024-3094-backdoor/XzMemoryGotPltDiffClip').then(
-        (m) => m.XzMemoryGotPltDiffClip
-      ),
-    { ssr: false, loading: () => <ClipLoading /> }
-  ),
-};
-
-const LSASS_CLIP_BY_SECTION: Partial<Record<Section3DKey, React.ComponentType>> = {
-  'step-1': dynamic(
-    () =>
-      import('./clips/dfir-lsass-minidump-comsvcs-sysmon-eid10/LsassStep1SeDebugClip').then(
-        (m) => m.LsassStep1SeDebugClip
-      ),
-    { ssr: false, loading: () => <ClipLoading /> }
-  ),
-  'step-2': dynamic(
-    () =>
-      import('./clips/dfir-lsass-minidump-comsvcs-sysmon-eid10/LsassStep2ComsvcsOpenProcessClip').then(
-        (m) => m.LsassStep2ComsvcsOpenProcessClip
-      ),
-    { ssr: false, loading: () => <ClipLoading /> }
-  ),
-  'step-3': dynamic(
-    () =>
-      import('./clips/dfir-lsass-minidump-comsvcs-sysmon-eid10/LsassStep3MiniDumpFileClip').then(
-        (m) => m.LsassStep3MiniDumpFileClip
-      ),
-    { ssr: false, loading: () => <ClipLoading /> }
-  ),
-  'step-4': dynamic(
-    () =>
-      import('./clips/dfir-lsass-minidump-comsvcs-sysmon-eid10/LsassStep4SysmonCallTraceClip').then(
-        (m) => m.LsassStep4SysmonCallTraceClip
-      ),
-    { ssr: false, loading: () => <ClipLoading /> }
-  ),
-  'memory-forensics': dynamic(
-    () =>
-      import('./clips/dfir-lsass-minidump-comsvcs-sysmon-eid10/LsassMemoryPplDiffClip').then(
-        (m) => m.LsassMemoryPplDiffClip
-      ),
-    { ssr: false, loading: () => <ClipLoading /> }
-  ),
-};
-
-const KERB_CLIP_BY_SECTION: Partial<Record<Section3DKey, React.ComponentType>> = {
-  'step-1': dynamic(
-    () =>
-      import('./clips/ad-kerberoasting/KerbStep1SpnEnumClip').then(
-        (m) => m.KerbStep1SpnEnumClip
-      ),
-    { ssr: false, loading: () => <ClipLoading /> }
-  ),
-  'step-2': dynamic(
-    () =>
-      import('./clips/ad-kerberoasting/KerbStep2Rc4TgsClip').then(
-        (m) => m.KerbStep2Rc4TgsClip
-      ),
-    { ssr: false, loading: () => <ClipLoading /> }
-  ),
-  'step-3': dynamic(
-    () =>
-      import('./clips/ad-kerberoasting/KerbStep3HashcatCrackClip').then(
-        (m) => m.KerbStep3HashcatCrackClip
-      ),
-    { ssr: false, loading: () => <ClipLoading /> }
-  ),
-  'step-4': dynamic(
-    () =>
-      import('./clips/ad-kerberoasting/KerbStep4PthLateralClip').then(
-        (m) => m.KerbStep4PthLateralClip
-      ),
-    { ssr: false, loading: () => <ClipLoading /> }
-  ),
-  'memory-forensics': dynamic(
-    () =>
-      import('./clips/ad-kerberoasting/KerbMemoryRc4AesDiffClip').then(
-        (m) => m.KerbMemoryRc4AesDiffClip
-      ),
-    { ssr: false, loading: () => <ClipLoading /> }
-  ),
-};
-
-const ZLOG_CLIP_BY_SECTION: Partial<Record<Section3DKey, React.ComponentType>> = {
-  'step-1': dynamic(
-    () =>
-      import('./clips/zerologon-netlogon-cve-2020-1472/ZlogStep1ZeroIvClip').then(
-        (m) => m.ZlogStep1ZeroIvClip
-      ),
-    { ssr: false, loading: () => <ClipLoading /> }
-  ),
-  'step-2': dynamic(
-    () =>
-      import('./clips/zerologon-netlogon-cve-2020-1472/ZlogStep2Eid5805Clip').then(
-        (m) => m.ZlogStep2Eid5805Clip
-      ),
-    { ssr: false, loading: () => <ClipLoading /> }
-  ),
-  'step-3': dynamic(
-    () =>
-      import('./clips/zerologon-netlogon-cve-2020-1472/ZlogStep3Eid4742Clip').then(
-        (m) => m.ZlogStep3Eid4742Clip
-      ),
-    { ssr: false, loading: () => <ClipLoading /> }
-  ),
-  'step-4': dynamic(
-    () =>
-      import('./clips/zerologon-netlogon-cve-2020-1472/ZlogStep4SecureRpcClip').then(
-        (m) => m.ZlogStep4SecureRpcClip
-      ),
-    { ssr: false, loading: () => <ClipLoading /> }
-  ),
-  'memory-forensics': dynamic(
-    () =>
-      import('./clips/zerologon-netlogon-cve-2020-1472/ZlogMemoryIvDiffClip').then(
-        (m) => m.ZlogMemoryIvDiffClip
-      ),
-    { ssr: false, loading: () => <ClipLoading /> }
-  ),
-};
-
-const DCSYNC_CLIP_BY_SECTION: Partial<Record<Section3DKey, React.ComponentType>> = {
-  'step-1': dynamic(
-    () =>
-      import('./clips/dfir-dcsync-drsuapi-replication-eid4662/DcsyncStep1AclClip').then(
-        (m) => m.DcsyncStep1AclClip
-      ),
-    { ssr: false, loading: () => <ClipLoading /> }
-  ),
-  'step-2': dynamic(
-    () =>
-      import('./clips/dfir-dcsync-drsuapi-replication-eid4662/DcsyncStep2DrsrClip').then(
-        (m) => m.DcsyncStep2DrsrClip
-      ),
-    { ssr: false, loading: () => <ClipLoading /> }
-  ),
-  'step-3': dynamic(
-    () =>
-      import('./clips/dfir-dcsync-drsuapi-replication-eid4662/DcsyncStep3Eid4662Clip').then(
-        (m) => m.DcsyncStep3Eid4662Clip
-      ),
-    { ssr: false, loading: () => <ClipLoading /> }
-  ),
-  'step-4': dynamic(
-    () =>
-      import('./clips/dfir-dcsync-drsuapi-replication-eid4662/DcsyncStep4KrbtgtClip').then(
-        (m) => m.DcsyncStep4KrbtgtClip
-      ),
-    { ssr: false, loading: () => <ClipLoading /> }
-  ),
-  'memory-forensics': dynamic(
-    () =>
-      import('./clips/dfir-dcsync-drsuapi-replication-eid4662/DcsyncMemoryAclDiffClip').then(
-        (m) => m.DcsyncMemoryAclDiffClip
-      ),
-    { ssr: false, loading: () => <ClipLoading /> }
-  ),
-};
-
-const LOG4J_CLIP_BY_SECTION: Partial<Record<Section3DKey, React.ComponentType>> = {
-  'step-1': dynamic(
-    () =>
-      import('./clips/log4shell-dfir/Log4jStep1IngressClip').then(
-        (m) => m.Log4jStep1IngressClip
-      ),
-    { ssr: false, loading: () => <ClipLoading /> }
-  ),
-  'step-2': dynamic(
-    () =>
-      import('./clips/log4shell-dfir/Log4jStep2LookupClip').then(
-        (m) => m.Log4jStep2LookupClip
-      ),
-    { ssr: false, loading: () => <ClipLoading /> }
-  ),
-  'step-3': dynamic(
-    () =>
-      import('./clips/log4shell-dfir/Log4jStep3EgressClip').then(
-        (m) => m.Log4jStep3EgressClip
-      ),
-    { ssr: false, loading: () => <ClipLoading /> }
-  ),
-  'step-4': dynamic(
-    () =>
-      import('./clips/log4shell-dfir/Log4jStep4AirlockClip').then(
-        (m) => m.Log4jStep4AirlockClip
-      ),
-    { ssr: false, loading: () => <ClipLoading /> }
-  ),
-  'memory-forensics': dynamic(
-    () =>
-      import('./clips/log4shell-dfir/Log4jMemoryClassDiffClip').then(
-        (m) => m.Log4jMemoryClassDiffClip
-      ),
-    { ssr: false, loading: () => <ClipLoading /> }
-  ),
-};
-
-const DNSTUN_CLIP_BY_SECTION: Partial<Record<Section3DKey, React.ComponentType>> = {
-  'step-1': dynamic(
-    () =>
-      import('./clips/dns-tunneling-exfil/DnstunStep1ChunkClip').then(
-        (m) => m.DnstunStep1ChunkClip
-      ),
-    { ssr: false, loading: () => <ClipLoading /> }
-  ),
-  'step-2': dynamic(
-    () =>
-      import('./clips/dns-tunneling-exfil/DnstunStep2Sysmon22Clip').then(
-        (m) => m.DnstunStep2Sysmon22Clip
-      ),
-    { ssr: false, loading: () => <ClipLoading /> }
-  ),
-  'step-3': dynamic(
-    () =>
-      import('./clips/dns-tunneling-exfil/DnstunStep3TxtBeaconClip').then(
-        (m) => m.DnstunStep3TxtBeaconClip
-      ),
-    { ssr: false, loading: () => <ClipLoading /> }
-  ),
-  'step-4': dynamic(
-    () =>
-      import('./clips/dns-tunneling-exfil/DnstunStep4RpzClip').then(
-        (m) => m.DnstunStep4RpzClip
-      ),
-    { ssr: false, loading: () => <ClipLoading /> }
-  ),
-  'memory-forensics': dynamic(
-    () =>
-      import('./clips/dns-tunneling-exfil/DnstunMemoryEntropyDiffClip').then(
-        (m) => m.DnstunMemoryEntropyDiffClip
-      ),
-    { ssr: false, loading: () => <ClipLoading /> }
-  ),
-};
-
-const SCENARIO_TECHNICAL_CLIPS_BY_ID: Record<
-  string,
-  Partial<Record<Section3DKey, React.ComponentType>>
-> = {
-  'process-hollowing': PROCESS_HOLLOWING_CLIP_BY_SECTION,
-  'amsi-reflective-dll': AMSI_CLIP_BY_SECTION,
-  'ransomware-shadow-wipe': LOCKBIT_CLIP_BY_SECTION,
-  '3cx-desktopapp-supply-chain-lazarus': THREECX_CLIP_BY_SECTION,
-  'xz-utils-cve-2024-3094-backdoor': XZ_CLIP_BY_SECTION,
-  'dfir-lsass-minidump-comsvcs-sysmon-eid10': LSASS_CLIP_BY_SECTION,
-  'ad-kerberoasting': KERB_CLIP_BY_SECTION,
-  'zerologon-netlogon-cve-2020-1472': ZLOG_CLIP_BY_SECTION,
-  'dfir-dcsync-drsuapi-replication-eid4662': DCSYNC_CLIP_BY_SECTION,
-  'log4shell-dfir': LOG4J_CLIP_BY_SECTION,
-  'dns-tunneling-exfil': DNSTUN_CLIP_BY_SECTION,
-};
+/** Loads the list of scenarios, then the clips of this scenario, then this one clip. */
+function ClipLoader({ scenarioId, sectionKey }: { scenarioId: string; sectionKey: Section3DKey }) {
+  const [Clip, setClip] = useState<React.ComponentType | null>(null);
+  useEffect(() => {
+    let live = true;
+    // The condition is fixed at build time and keeps every clip out of the Worker's code.
+    void (typeof window === 'undefined' ? Promise.reject(new Error('browser only')) : import('./clip-loaders.generated'))
+      .then(({ CLIP_LOADERS }) => CLIP_LOADERS[scenarioId]?.())
+      .then((clips) => clips?.[sectionKey]?.())
+      .then((component) => {
+        if (live && component) setClip(() => component);
+      });
+    return () => {
+      live = false;
+    };
+  }, [scenarioId, sectionKey]);
+  return Clip ? <Clip /> : <ClipLoading />;
+}
 
 export interface TechnicalClipEmbedProps {
   scenarioId: string;
@@ -438,9 +57,6 @@ export function TechnicalClipEmbed({
   const { ref, active, activate } = useHeavyMediaSlot('clip');
   if (!hasTechnicalClip(scenarioId, sectionKey)) return null;
 
-  const ClipComponent = SCENARIO_TECHNICAL_CLIPS_BY_ID[scenarioId]?.[sectionKey];
-  if (!ClipComponent) return null;
-
   return (
     <div
       ref={ref}
@@ -449,7 +65,7 @@ export function TechnicalClipEmbed({
       data-clip-active={active ? 'true' : 'false'}
     >
       {active ? (
-        <ClipComponent />
+        <ClipLoader key={`${scenarioId}:${sectionKey}`} scenarioId={scenarioId} sectionKey={sectionKey} />
       ) : (
         <button
           type="button"

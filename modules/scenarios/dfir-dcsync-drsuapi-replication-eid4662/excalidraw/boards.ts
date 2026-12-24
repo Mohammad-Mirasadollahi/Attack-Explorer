@@ -1,233 +1,118 @@
 import type { Section3DKey } from '@/lib/section-3d-registry';
-import type {
-  TechnicalBoardDescriptor,
-  TechnicalBoardSkeleton,
-} from '@/lib/section-excalidraw-registry';
-import {
-  ARROW_GAP,
-  box,
-  hArrow,
-  hArrowLeft,
-  note,
-  sticky,
-  title,
-  vArrow,
-} from '@/modules/scenarios/dfir-lsass-minidump-comsvcs-sysmon-eid10/excalidraw/helpers';
+import type { TechnicalBoardDescriptor } from '@/lib/section-excalidraw-registry';
+import { Board } from '@/components/excalidraw/board-kit';
 
-const PAL = {
-  gold: '#d97706',
-  goldFill: '#fef3c7',
-  crimson: '#e11d48',
-  crimsonFill: '#ffe4e6',
-  sky: '#0284c7',
-  skyFill: '#e0f2fe',
-  emerald: '#059669',
-  emeraldFill: '#d1fae5',
-  muted: '#64748b',
-} as const;
+const ID = 'dfir-dcsync-drsuapi-replication-eid4662';
 
-function makeOrthogonalBoard(cfg: {
-  sectionKey: Section3DKey;
-  boardBadge: string;
-  title: string;
-  subtitle: string;
-  chalkHint: string;
-  header: string;
-  footer: string;
-  p: string;
-  r1: [
-    { id: string; label: string; stroke: string; fill: string; tip: TechnicalBoardDescriptor['tooltips'][string] },
-    { id: string; label: string; stroke: string; fill: string; tip: TechnicalBoardDescriptor['tooltips'][string] },
-    { id: string; label: string; stroke: string; fill: string; tip: TechnicalBoardDescriptor['tooltips'][string] },
-  ];
-  a12: { cap: string; stroke: string };
-  a23: { cap: string; stroke: string };
-  a34: { cap: string; stroke: string };
-  a45: { cap: string; stroke: string };
-  r2Right: { id: string; label: string; stroke: string; fill: string; tip: TechnicalBoardDescriptor['tooltips'][string] };
-  r2Mid: { id: string; label: string; stroke: string; fill: string; tip: TechnicalBoardDescriptor['tooltips'][string] };
-  stickyBox: { id: string; label: string; tip: TechnicalBoardDescriptor['tooltips'][string] };
-}): TechnicalBoardDescriptor {
-  const y1 = 92;
-  const h1 = 122;
-  const y2 = 308;
-  const h2 = 128;
-  const b1 = { x: 40, w: 242 };
-  const b2 = { x: b1.x + b1.w + ARROW_GAP, w: 256 };
-  const b3 = { x: b2.x + b2.w + ARROW_GAP, w: 252 };
+/** A triangle of callers around one server: the honest partner on the right, the attacker on the left, the evidence below. */
+const briefing = () =>
+  new Board('dcb', 'DCSync: two callers, one question')
+    .box('ws', 'attacker', [40, 100, 330, 120], 'WKS-ADMIN-07\n10.20.14.88\naccount svc_dirsync', ['network', 'WKS-ADMIN-07', 'Workstation of the attacker', { program: 'mimikatz.exe, PID 7312', account: 'CORP\\svc_dirsync' }, 'An ordinary computer. The stolen account holds two replication rights, and that is enough.'])
+    .box('dc1', 'victim', [560, 100, 260, 120], 'CORP-DC01\n10.20.10.10', ['network', 'CORP-DC01', 'Domain controller', { interface: 'drsuapi', port: '49668' }, 'Holds the password data of the domain. It checks the rights of the account and not the kind of computer.'])
+    .box('dc2', 'evidence', [1010, 100, 300, 120], 'CORP-DC02\n10.20.10.11\nexpected partner', ['network', 'CORP-DC02', 'Domain controller', { account: 'CORP-DC02$' }, 'Asks the same question every day. This is normal replication.'])
+    .link('ws', 'dc1', '1  asks', { at: 0.3, tone: 'attacker' })
+    .link('dc1', 'ws', '2  krbtgt key', { at: 0.8, tone: 'attacker' })
+    .link('dc2', 'dc1', 'asks too', { at: 0.5, tone: 'evidence' })
+    .box('acl', 'gate', [560, 310, 260, 90], 'permission list:\nboth rights? yes', ['detect', 'Permission list of the domain', 'DC=corp,DC=example', { first: 'Replicating Directory Changes', second: 'Replicating Directory Changes All' }, 'The only question that the server asks. The entry for svc_dirsync is left over from a retired tool.'])
+    .link('dc1', 'acl', 'checks', { tone: 'gate' })
+    .box('gold', 'attacker', [40, 310, 330, 90], 'forged tickets for\nany account', ['network', 'Golden Ticket', 'Made on the attacker’s computer', { needs: 'the krbtgt key' }, 'The key of krbtgt protects all ticket-granting tickets. Whoever has it can make such tickets.'])
+    .link('ws', 'gold', '3  later', { tone: 'attacker' })
+    .box('ev', 'evidence', [410, 480, 560, 90], '4662: who  +  4624: from where\nZeek: DRSGetNCChanges', ['detect', 'Evidence', 'Security log and network sensor', { join: 'Logon ID 0x5d2a91', address: '10.20.14.88' }, 'Each record has one part. Joined, they show that the caller is no domain controller.'])
+    .link('acl', 'ev', 'leaves a trace', { tone: 'evidence' })
+    .note([40, 480, 330, 90], 'no exploit, no patch:\nonly a right too many', 'The function is needed for normal operation. The repair is to control who holds the two rights.')
+    .done(ID, 'briefing', 'BOARD · OVERVIEW', 'Two callers, one question', 'The server gives the same answer to a partner and to a stranger with the same rights.', 'Compare the left caller with the right one.');
 
-  const tooltips: TechnicalBoardDescriptor['tooltips'] = {
-    [cfg.r1[0].id]: cfg.r1[0].tip,
-    [cfg.r1[1].id]: cfg.r1[1].tip,
-    [cfg.r1[2].id]: cfg.r1[2].tip,
-    [cfg.r2Right.id]: cfg.r2Right.tip,
-    [cfg.r2Mid.id]: cfg.r2Mid.tip,
-    [cfg.stickyBox.id]: cfg.stickyBox.tip,
+/** A table like the permission list itself: one row per holder. */
+const step1 = () => {
+  const b = new Board('dc1', 'Step #1: who may replicate this domain?')
+    .text('h1', 40, 72, 'holder', 20).text('h2', 420, 72, 'both rights?', 20).text('h3', 690, 72, 'reason today', 20);
+  const row = (id: string, y: number, tone: 'evidence' | 'gate' | 'attacker', who: string, why: string, tip: string) =>
+    b
+      .box(id, tone, [40, y, 350, 66], who, ['detect', who.replace('\n', ' '), 'Entry in the permission list', { rights: '1131f6aa-… and 1131f6ad-…' }, tip])
+      .box(`${id}y`, 'plain', [420, y, 200, 66], 'yes', ['detect', 'Both replication rights', who.replace('\n', ' '), { first: 'Get-Changes', second: 'Get-Changes-All' }, 'The first right allows replication. The second one adds secret data such as password hashes.'])
+      .box(`${id}w`, tone, [690, y, 620, 66], why, ['note', 'Reason', who.replace('\n', ' '), { checked: why }, tip]);
+  row('dcs', 104, 'evidence', 'domain controllers\n(through two groups)', 'they copy changes from each other', 'ENTERPRISE DOMAIN CONTROLLERS has the first right, Domain Controllers has the second. A domain controller is a member of both groups. This is the purpose of the rights.');
+  row('adm', 186, 'evidence', 'Administrators', 'set by default', 'Members of the admin groups have the rights by default. The groups must stay small.');
+  row('svc', 268, 'attacker', 'CORP\\svc_dirsync', 'none: the tool was retired', 'The attacker has the password of this account. It is in no admin group, so a check of groups does not find it.');
+  return b
+    .box('cmd', 'code', [40, 400, 350, 80], 'dsacls "DC=corp,DC=example"\nprints this list', ['api', 'dsacls', 'Windows command line tool', { reads: 'permission list of the domain object' }, 'Look for entries with Replicating Directory Changes and ask for a reason for each.'])
+    .note([690, 400, 480, 80], 'Entra Connect also needs both\nrights for password hash sync', 'Such an account is legitimate. Name its owner, protect it like a domain controller, and expect its requests only from its own server.')
+    .link('svc', 'cmd', 'found only by reading the list', { at: 0.1, tone: 'code' })
+    .done(ID, 'step-1', 'BOARD · STEP #1', 'The permission list as a table', 'Three holders of the same two rights. One of them has no reason any more.', 'Read the last column.');
+};
+
+/** A sequence between two lifelines, read from top to bottom. */
+const step2 = () =>
+  new Board('dc2', 'Step #2: the talk between the two computers')
+    .box('w0', 'attacker', [40, 80, 270, 74], 'mimikatz.exe\n10.20.14.88', ['process', 'mimikatz.exe, PID 7312', 'WKS-ADMIN-07', { order: 'lsadump::dcsync /user:krbtgt' }, 'It speaks the replication protocol like a domain controller would.'])
+    .box('s0', 'victim', [1010, 80, 300, 74], 'CORP-DC01\nlsass.exe', ['process', 'lsass.exe, PID 712', 'CORP-DC01', { interface: 'drsuapi 4.0' }, 'The normal service of a domain controller. No new program is started here.'])
+    .box('w1', 'attacker', [40, 200, 270, 64], 'connect', ['network', 'DRSBind', 'RPC over TCP', { source: 'port 50412', target: 'port 49668' }, 'Opens a session with the interface drsuapi. The protocol demands encryption.'])
+    .box('s1', 'victim', [1010, 200, 300, 64], 'session is open', ['network', 'Answer to DRSBind', 'CORP-DC01', { account: 'CORP\\svc_dirsync' }, 'The logon behind this session is event 4624 with Logon ID 0x5d2a91.'])
+    .link('w1', 's1', 'DRSBind', { tone: 'attacker' })
+    .box('w2', 'attacker', [40, 300, 270, 64], 'ask for krbtgt', ['network', 'DRSGetNCChanges', 'drsuapi, operation 3', { object: 'krbtgt' }, 'Asks for the replication data of one account, including the secret attributes.'])
+    .box('s2', 'gate', [1010, 300, 300, 64], 'both rights? yes', ['api', 'Access check', 'CORP-DC01', { rights: 'Get-Changes and Get-Changes-All' }, 'If a right is missing, the server answers with an access error. The kind of computer is not checked.'])
+    .link('w2', 's2', 'DRSGetNCChanges for krbtgt', { tone: 'attacker' })
+    .box('w3', 'attacker', [40, 400, 270, 64], 'krbtgt key', ['memory', 'Received key', 'mimikatz.exe and console window', { account: 'krbtgt, RID 502' }, 'The program decrypts the secret attributes with the session key and prints the result.'])
+    .box('s3', 'victim', [1010, 400, 300, 64], 'read and reply', ['process', 'Reply', 'CORP-DC01', { 'ntds.dit': 'not copied as a file' }, 'The directory reads the values itself. The attacker never touches the database file.'])
+    .link('s3', 'w3', 'password data, encrypted for the session', { tone: 'victim' })
+    .note([40, 500, 620, 72], 'Zeek sees the operation, not the account:\nthe content is encrypted', 'The log dce_rpc.log shows DRSGetNCChanges and the source address. That is enough to see that the caller is no domain controller.')
+    .done(ID, 'step-2', 'BOARD · STEP #2', 'The talk as a sequence', 'Connect, ask, check, reply. Every line is a regular part of the protocol.', 'Read from top to bottom.');
+
+/** Two records left and right, the shared number in the middle, the statement below. */
+const step3 = () =>
+  new Board('dc3', 'Step #3: one number joins two events')
+    .box('e1', 'gate', [40, 80, 400, 200], '4662 on CORP-DC01\n\nsvc_dirsync\nmask 0x100, both GUIDs\naddress: no such field', ['detect', 'Event 4662', 'Security log, Directory Service Access', { SubjectUserName: 'svc_dirsync', AccessMask: '0x100', SubjectLogonId: '0x5d2a91' }, 'Shows which account used which right. It exists only with the right audit setting and a SACL on the domain object.'])
+    .box('id', 'code', [590, 100, 230, 160], 'Logon ID\n0x5d2a91', ['detect', 'Logon ID', 'Valid on one computer', { computer: 'CORP-DC01' }, 'The number of the session. Always join it together with the name of the computer.'])
+    .box('e2', 'victim', [970, 80, 340, 200], '4624 on CORP-DC01\n\nlogon type 3\n10.20.14.88\nport 50412', ['detect', 'Event 4624', 'Security log, Logon', { TargetLogonId: '0x5d2a91', IpAddress: '10.20.14.88', IpPort: '50412' }, 'Written a moment earlier, at the network logon. It has the address.'])
+    .link('e1', 'id', 'has', { tone: 'gate' })
+    .link('e2', 'id', 'has too', { tone: 'victim' })
+    .box('say', 'attacker', [470, 330, 470, 80], 'svc_dirsync used both rights\nfrom 10.20.14.88', ['detect', 'Joined statement', 'SIEM', { result: 'no domain controller' }, 'Neither event says this alone.'])
+    .link('id', 'say', 'join', { tone: 'code' })
+    .box('zeek', 'evidence', [1010, 330, 300, 80], 'Zeek: same address\nand port', ['network', 'dce_rpc.log', 'Network sensor', { 'id.orig_h': '10.20.14.88', 'id.orig_p': '50412' }, 'A second, independent source. It works even if the audit settings are missing.'])
+    .box('ok', 'evidence', [40, 330, 340, 80], 'expected callers:\nCORP-DC01, CORP-DC02', ['detect', 'Baseline', 'List of names and addresses', { also: 'approved sync servers' }, 'Everything outside this list is an alarm.'])
+    .note([40, 470, 900, 90], 'an empty search for 4662 proves nothing if the SACL is missing:\ncheck the audit setting first', 'The event needs the subcategory Directory Service Access and an audit entry for both rights on the domain object.')
+    .done(ID, 'step-3', 'BOARD · STEP #3', 'Who plus where', 'Two events of the same server, joined by the number of the session.', 'Find the number that both sides share.');
+
+/** Three states of the same two places, from left to right. */
+const step4 = () => {
+  const b = new Board('dc4', 'Step #4: the two passwords that krbtgt remembers');
+  const col = (id: string, x: number, head: string, now: string, before: string, stolenAt: 'now' | 'before' | null, result: string) => {
+    b.text(`${id}h`, x, 74, head, 22, '#4338ca')
+      .box(`${id}n`, stolenAt === 'now' ? 'attacker' : 'evidence', [x, 112, 330, 74], `current: ${now}`, ['memory', 'Current password', 'krbtgt', { key: now }, 'New tickets are made with this key.'])
+      .box(`${id}b`, stolenAt === 'before' ? 'attacker' : 'plain', [x, 204, 330, 74], `before: ${before}`, ['memory', 'Password before', 'krbtgt', { key: before }, 'Tickets with this key are still accepted.'])
+      .box(`${id}r`, stolenAt ? 'attacker' : 'evidence', [x, 350, 330, 74], result, ['detect', 'Forged ticket', 'CORP-DC01', { result }, stolenAt ? 'One of the two keys fits, so the ticket is accepted.' : 'No key fits. Event 4769 shows failure code 0x1F.'])
+      .link(`${id}b`, `${id}r`, 'forged ticket?', { at: 0.2, tone: stolenAt ? 'attacker' : 'evidence' });
   };
+  col('a', 40, 'after the theft', 'stolen key', 'older key', 'now', 'accepted');
+  col('b', 510, 'after reset 1', 'new key 1', 'stolen key', 'before', 'still accepted');
+  col('c', 980, 'after reset 2', 'new key 2', 'new key 1', null, 'refused, 0x1F');
+  return b
+    .link('an', 'bn', '06:55:20', { tone: 'evidence' })
+    .link('bn', 'cn', '17:29:58', { tone: 'evidence' })
+    .box('first', 'gate', [40, 470, 420, 90], 'before all this: remove the\nrights of svc_dirsync', ['api', 'Remove the cause', 'Permission list of the domain', { command: 'dsacls "DC=corp,DC=example" /R CORP\\svc_dirsync' }, 'Otherwise the attacker can ask for the new key as well.'])
+    .note([510, 470, 640, 90], 'wait at least 10 hours between the resets,\nso that regular tickets can run out', 'Ten hours are the default maximum lifetime of a ticket. The first change must also have reached all domain controllers.')
+    .done(ID, 'step-4', 'BOARD · STEP #4', 'Three states of one account', 'The stolen key moves from the first place to the second, and only then out.', 'Follow the red box from left to right.');
+};
 
-  const skeletons: TechnicalBoardSkeleton[] = [
-    title(40, 12, cfg.header),
-    box({ id: cfg.r1[0].id, x: b1.x, y: y1, w: b1.w, h: h1, label: cfg.r1[0].label, stroke: cfg.r1[0].stroke, fill: cfg.r1[0].fill }),
-    ...hArrow({ id: `${cfg.p}-a1`, fromId: cfg.r1[0].id, toId: cfg.r1[1].id, fromRight: b1.x + b1.w, toLeft: b2.x, midY: y1 + h1 / 2, caption: cfg.a12.cap, stroke: cfg.a12.stroke }),
-    box({ id: cfg.r1[1].id, x: b2.x, y: y1, w: b2.w, h: h1, label: cfg.r1[1].label, stroke: cfg.r1[1].stroke, fill: cfg.r1[1].fill }),
-    ...hArrow({ id: `${cfg.p}-a2`, fromId: cfg.r1[1].id, toId: cfg.r1[2].id, fromRight: b2.x + b2.w, toLeft: b3.x, midY: y1 + h1 / 2, caption: cfg.a23.cap, stroke: cfg.a23.stroke }),
-    box({ id: cfg.r1[2].id, x: b3.x, y: y1, w: b3.w, h: h1, label: cfg.r1[2].label, stroke: cfg.r1[2].stroke, fill: cfg.r1[2].fill }),
-    ...vArrow({ id: `${cfg.p}-a3`, fromId: cfg.r1[2].id, toId: cfg.r2Right.id, midX: b3.x + b3.w / 2, fromBottom: y1 + h1, toTop: y2, caption: cfg.a34.cap, stroke: cfg.a34.stroke, captionOffsetX: 16 }),
-    sticky({ id: cfg.stickyBox.id, x: 40, y: y2, w: 350, h: h2, label: cfg.stickyBox.label }),
-    box({ id: cfg.r2Mid.id, x: b2.x, y: y2, w: b2.w, h: h2, label: cfg.r2Mid.label, stroke: cfg.r2Mid.stroke, fill: cfg.r2Mid.fill }),
-    ...hArrowLeft({ id: `${cfg.p}-a4`, fromId: cfg.r2Right.id, toId: cfg.r2Mid.id, fromLeft: b3.x, toRight: b2.x + b2.w, midY: y2 + h2 / 2, caption: cfg.a45.cap, stroke: cfg.a45.stroke }),
-    box({ id: cfg.r2Right.id, x: b3.x, y: y2, w: b3.w, h: h2, label: cfg.r2Right.label, stroke: cfg.r2Right.stroke, fill: cfg.r2Right.fill }),
-    note(40, 464, cfg.footer, PAL.muted),
-  ];
-
-  return {
-    scenarioId: 'dfir-dcsync-drsuapi-replication-eid4662',
-    sectionKey: cfg.sectionKey,
-    boardBadge: cfg.boardBadge,
-    title: cfg.title,
-    subtitle: cfg.subtitle,
-    chalkHint: cfg.chalkHint,
-    tooltips,
-    skeletons,
-  };
-}
+/** A search in three memories: a column of places, one hit pattern, one real finding. */
+const memory = () =>
+  new Board('dcm', 'Memory: the same bytes, but not the same meaning')
+    .box('uuid', 'code', [40, 90, 500, 90], '35 42 51 E3 06 4B D1 11\nAB 04 00 C0 4F C2 DC D2', ['memory', 'UUID of drsuapi', '16 bytes as Windows stores them', { text: 'e3514235-4b06-11d1-ab04-00c04fc2dcd2' }, 'The first three parts are stored with the lowest byte first, so the text and the bytes look different.'], 24)
+    .box('ls', 'evidence', [780, 70, 530, 74], 'lsass.exe, CORP-DC01: expected', ['memory', 'lsass.exe, PID 712', 'ntdsai.dll', { address: '0x00007FFB3C2A6E40' }, 'A domain controller offers this interface, so the bytes belong here.'])
+    .box('mk', 'attacker', [780, 205, 530, 74], 'mimikatz.exe, WKS-ADMIN-07: a clue', ['memory', 'mimikatz.exe, PID 7312', 'Program image', { address: '0x00007FF6A1D84C10' }, 'The program contains the same description in order to call the interface. Normal tools can contain it as well.'])
+    .link('uuid', 'ls', 'found in', { at: 0.4, tone: 'evidence' })
+    .link('ls', 'mk', 'and also in', { at: 0.2, tone: 'attacker' })
+    .box('con', 'attacker', [40, 330, 500, 100], 'conhost.exe, PID 6920\n48 00 61 00 73 00 68 00 = "Hash"', ['memory', 'Screen text of the console', 'conhost.exe', { address: '0x000001E4B7C31A80' }, 'The text of the console window, two bytes per letter. It shows the account and the received key.'])
+    .box('res', 'attacker', [780, 330, 530, 100], 'names the copied account:\nkrbtgt', ['detect', 'What the text proves', 'WKS-ADMIN-07', { account: 'krbtgt' }, 'The network traffic is encrypted, so it does not name the account. This text shows the account together with the received key. The command line in Sysmon event 1 names the account too, but not the key.'])
+    .link('con', 'res', 'readable', { tone: 'attacker' })
+    .note([40, 480, 760, 80], 'the text is there only while the window is open:\nsave the memory before you turn the computer off', 'conhost.exe ends together with the window, and its memory is released.')
+    .done(ID, 'memory-forensics', 'BOARD · MEMORY', 'Where the bytes are found', 'One pattern in two programs, and one text that only the workstation has.', 'Ask at every hit: does it belong here?');
 
 export const DCSYNC_TECHNICAL_BOARDS: Partial<Record<Section3DKey, TechnicalBoardDescriptor>> = {
-  briefing: makeOrthogonalBoard({
-    sectionKey: 'briefing',
-    boardBadge: 'WHITEBOARD #0 · END-TO-END DCSYNC FORENSICS',
-    title: 'Active Directory DCSync: Rogue MS-DRSR Replication & Security EID 4662 Correlation',
-    subtitle: 'Complete Tier-0 visibility from exposed domain root DACL to double krbtgt rotation',
-    chalkHint: 'Hover any chalk box for GUIDs, RPC opnums, Event IDs, and plain explanations.',
-    header: 'DCSYNC (T1003.006) · MS-DRSR REPLICATION & SECURITY EID 4662 PIPELINE',
-    footer: 'Primary Sources: Microsoft Learn [MS-DRSR] & EID 4662, CISA/NSA AD Guidance, MITRE ATT&CK T1003.006',
-    p: 'dcb',
-    r1: [
-      { id: 'dcb-acl', label: 'Domain Root ACL\n1131f6aa + 1131f6ad\nsvc_dir_sync Exposed', stroke: PAL.gold, fill: PAL.goldFill, tip: { kind: 'memory', title: 'Over-Privileged Replication ACL', module: 'DC=corp,DC=local', fields: [{ key: 'GUID', value: '1131f6ad-9c07-11d1-...' }], explain: 'Non-DC service account holds DS-Replication-Get-Changes-All.' } },
-      { id: 'dcb-rpc', label: 'MS-DRSR Opnum 3\nIDL_DRSGetNCChanges\n10.20.14.88 -> DC01', stroke: PAL.crimson, fill: PAL.crimsonFill, tip: { kind: 'api', title: 'Rogue Replication RPC', module: 'DRSUAPI (ntdsai.dll)', fields: [{ key: 'UUID', value: 'e3514235-4b06-11d1-...' }, { key: 'Target', value: 'CN=krbtgt' }], explain: 'Pulls password hashes from DC RAM without touching NTDS.dit on disk.' } },
-      { id: 'dcb-4662', label: 'Security EID 4662\nAccessMask 0x100\nNon-$ SubjectUser', stroke: PAL.sky, fill: PAL.skyFill, tip: { kind: 'memory', title: 'Directory Service Access Log', module: 'Security Log', fields: [{ key: 'Subject', value: 'svc_dir_sync' }, { key: 'LogonId', value: '0x39e4c2a' }], explain: 'Primary host log exposing non-machine accounts performing AD replication.' } },
-    ],
-    a12: { cap: 'Binds DRSUAPI', stroke: PAL.crimson },
-    a23: { cap: 'Writes EID 4662', stroke: PAL.sky },
-    a34: { cap: 'Join LogonId', stroke: PAL.sky },
-    a45: { cap: 'Tier-0 Recovery', stroke: PAL.emerald },
-    r2Right: { id: 'dcb-4624', label: 'Join EID 4624 + Zeek\nSource 10.20.14.88\nSuricata SID 2043901', stroke: PAL.sky, fill: PAL.skyFill, tip: { kind: 'detect', title: 'Host + Network Attribution', module: 'SIEM / NSM', fields: [{ key: 'Origin', value: '10.20.14.88 (WKS-ADMIN-07)' }], explain: 'Pinpoints exact non-DC workstation invoking AD replication.' } },
-    r2Mid: { id: 'dcb-fix', label: 'Strip Rogue ACL +\nDouble krbtgt Reset\n+ Protected Users', stroke: PAL.emerald, fill: PAL.emeraldFill, tip: { kind: 'detect', title: 'Tier-0 Containment', module: 'CISA Playbook', fields: [{ key: 'Reset', value: '2x krbtgt (>= 10h gap)' }], explain: 'Removes replication backdoor and invalidates Golden Ticket exposure.' } },
-    stickyBox: { id: 'dcb-note', label: 'ZERO DC DISK IOCs:\nDCSync never drops a\nfile on DC01 — catch it\nvia EID 4662 + Zeek!', tip: { kind: 'note', title: 'Why EDR Alone Misses DCSync', module: 'DFIR Lesson', fields: [{ key: 'Signals', value: 'EID 4662 + 4624 + DRSUAPI' }], explain: 'Correlating Directory Service Access logs with network RPC catches every non-DC sync.' } },
-  }),
-
-  'step-1': makeOrthogonalBoard({
-    sectionKey: 'step-1',
-    boardBadge: 'WHITEBOARD #1 · DOMAIN ROOT REPLICATION ACLS',
-    title: 'Auditing Extended Rights GUIDs 1131f6aa & 1131f6ad on DC=corp,DC=local',
-    subtitle: 'Preventing non-Domain Controller accounts from holding secret replication privileges',
-    chalkHint: 'Hover boxes to inspect exact GUIDs and Security Event ID 5136 monitoring.',
-    header: 'STEP 1 · OVER-PRIVILEGED DOMAIN ROOT ACL (DS-REPLICATION-GET-CHANGES-ALL)',
-    footer: 'Reference: CISA/NSA Active Directory Compromises & Security Event ID 5136',
-    p: 'dc1',
-    r1: [
-      { id: 'dc1-obj', label: 'DC=corp,DC=local\nnTSecurityDescriptor\nTier-0 Boundary', stroke: PAL.gold, fill: PAL.goldFill, tip: { kind: 'memory', title: 'Domain Root Object', module: 'Active Directory', fields: [{ key: 'Attribute', value: 'nTSecurityDescriptor' }], explain: 'Controls who can invoke MS-DRSR secret replication.' } },
-      { id: 'dc1-guid', label: 'Extended Rights\n1131f6aa (Changes)\n1131f6ad (All)', stroke: PAL.crimson, fill: PAL.crimsonFill, tip: { kind: 'memory', title: 'DCSync GUID Pair', module: 'AD Schema', fields: [{ key: 'Secrets GUID', value: '1131f6ad-9c07-11d1-f79f-00c04fc2dcd2' }], explain: 'Together these two rights permit pulling every domain password hash.' } },
-      { id: 'dc1-acct', label: 'CORP\\svc_dir_sync\nNon-DC Service Acct\nLegacy Migration ACE', stroke: PAL.crimson, fill: PAL.crimsonFill, tip: { kind: 'network', title: 'Exposed Non-DC Principal', module: 'IAM Drift', fields: [{ key: 'Account', value: 'svc_dir_sync' }], explain: 'Over-privileged leftover account becomes a silent DCSync vector.' } },
-    ],
-    a12: { cap: 'Defines Rights', stroke: PAL.gold },
-    a23: { cap: 'Granted To', stroke: PAL.crimson },
-    a34: { cap: 'Audit Drift', stroke: PAL.sky },
-    a45: { cap: 'Remediate', stroke: PAL.emerald },
-    r2Right: { id: 'dc1-5136', label: 'Security EID 5136\nAlert on DACL Write\nFor 1131f6ad-...', stroke: PAL.sky, fill: PAL.skyFill, tip: { kind: 'detect', title: 'Real-Time ACL Alerting', module: 'SIEM', fields: [{ key: 'EventID', value: '5136' }], explain: 'Catches attackers or admins adding replication rights immediately.' } },
-    r2Mid: { id: 'dc1-clean', label: 'Least Privilege\nEnterprise DCs Only\nWeekly ACL Scan', stroke: PAL.emerald, fill: PAL.emeraldFill, tip: { kind: 'detect', title: 'Tier-0 Hygiene', module: 'AD Security', fields: [{ key: 'Allowed', value: 'Enterprise Domain Controllers' }], explain: 'Ensures only authentic DCs can replicate credentials.' } },
-    stickyBox: { id: 'dc1-note', label: 'ACL CHECKLIST:\nNever leave 1131f6ad\non non-DC service or\nadmin test accounts!', tip: { kind: 'note', title: 'Preventive Rule', module: 'Tier-0 Governance', fields: [{ key: 'Scope', value: 'DC=corp,DC=local' }], explain: 'Removing unnecessary replication ACEs prevents DCSync before it starts.' } },
-  }),
-
-  'step-2': makeOrthogonalBoard({
-    sectionKey: 'step-2',
-    boardBadge: 'WHITEBOARD #2 · MS-DRSR IDL_DRSGETNCCHANGES WIRE TRACE',
-    title: 'Catching Rogue DRSUAPI Opnum 3 Replication Outside Domain Controller Subnets',
-    subtitle: 'Network sensor visibility into memory-only credential replication',
-    chalkHint: 'Hover boxes to inspect DCE-RPC interface UUIDs and Suricata rules.',
-    header: 'STEP 2 · ROGUE MS-DRSR IDL_DRSGETNCCHANGES FROM NON-DC HOST',
-    footer: 'Reference: Microsoft [MS-DRSR] Specification & Zeek/Suricata DCE-RPC Analysis',
-    p: 'dc2',
-    r1: [
-      { id: 'dc2-wks', label: 'WKS-ADMIN-07\n10.20.14.88\nWorkstation VLAN', stroke: PAL.crimson, fill: PAL.crimsonFill, tip: { kind: 'network', title: 'Rogue Non-DC Origin', module: '10.20.14.88', fields: [{ key: 'VLAN', value: 'Admin Workstation (Non-DC)' }], explain: 'Workstations have zero legitimate reason to invoke AD replication.' } },
-      { id: 'dc2-rpc', label: 'DRSUAPI RPC Call\nUUID e3514235-...\nOpnum 3 GetNCChanges', stroke: PAL.gold, fill: PAL.goldFill, tip: { kind: 'api', title: 'IDL_DRSGetNCChanges', module: 'MS-DRSR', fields: [{ key: 'Opnum', value: '3' }, { key: 'Port', value: 'TCP/49668' }], explain: 'Standard AD peer replication procedure abused remotely.' } },
-      { id: 'dc2-ram', label: 'CORP-DC01 lsass.exe\nntdsai.dll In-Memory\nCN=krbtgt Hashes', stroke: PAL.crimson, fill: PAL.crimsonFill, tip: { kind: 'memory', title: 'In-Memory Secret Read', module: 'ntdsai.dll', fields: [{ key: 'Disk I/O', value: 'Zero NTDS.dit reads' }], explain: 'Domain Controller serves hashes from RAM without touching disk files.' } },
-    ],
-    a12: { cap: 'Binds MS-DRSR', stroke: PAL.crimson },
-    a23: { cap: 'Requests krbtgt', stroke: PAL.gold },
-    a34: { cap: 'Wire Sensor', stroke: PAL.sky },
-    a45: { cap: 'Block Non-DC', stroke: PAL.emerald },
-    r2Right: { id: 'dc2-sur', label: 'Suricata SID 2043901\n!$DOMAIN_CONTROLLERS\ndce_opnum:3', stroke: PAL.sky, fill: PAL.skyFill, tip: { kind: 'detect', title: 'NSM Detection', module: 'Suricata / Zeek', fields: [{ key: 'SID', value: '2043901' }], explain: 'Fires instantaneously when any non-DC IP calls DRSGetNCChanges.' } },
-    r2Mid: { id: 'dc2-fw', label: 'DC Host Firewall\nAllow DRSUAPI Only\nFrom Peer DC IPs', stroke: PAL.emerald, fill: PAL.emeraldFill, tip: { kind: 'detect', title: 'Network Segmentation', module: 'IPSec / Firewall', fields: [{ key: 'Policy', value: 'Peer DC allowlist' }], explain: 'Stops workstation-originated replication at the network layer.' } },
-    stickyBox: { id: 'dc2-note', label: 'WIRE INVARIANT:\nPeer AD replication\nMUST ONLY originate\nfrom known DC IPs!', tip: { kind: 'note', title: 'High-Signal Network Rule', module: 'NSM', fields: [{ key: 'Exception', value: 'Approved Entra Connect server' }], explain: 'Allowlist only peer DCs and any explicitly documented sync host.' } },
-  }),
-
-  'step-3': makeOrthogonalBoard({
-    sectionKey: 'step-3',
-    boardBadge: 'WHITEBOARD #3 · SECURITY EID 4662 + EID 4624 CORRELATION',
-    title: 'Joining Security Event ID 4662 With Event ID 4624 via SubjectLogonId',
-    subtitle: 'Achieving 100% host and account attribution on Domain Controller Security logs',
-    chalkHint: 'Hover boxes to inspect exact Windows Security log correlation fields.',
-    header: 'STEP 3 · SECURITY EID 4662 + EID 4624 SUBJECTLOGONID CORRELATION',
-    footer: 'Reference: Microsoft Learn Security Event ID 4662 & 4624 Correlation Playbook',
-    p: 'dc3',
-    r1: [
-      { id: 'dc3-4662', label: 'Security EID 4662\nAccessMask 0x100\nGUID 1131f6ad-...', stroke: PAL.sky, fill: PAL.skyFill, tip: { kind: 'memory', title: 'Replication Audit Event', module: 'Security Log', fields: [{ key: 'User', value: 'svc_dir_sync' }, { key: 'LogonId', value: '0x39e4c2a' }], explain: 'Recorded on CORP-DC01 whenever replication rights are exercised.' } },
-      { id: 'dc3-flt', label: 'Filter Machine Accts\nSubjectUserName\n!endswith "$"', stroke: PAL.gold, fill: PAL.goldFill, tip: { kind: 'detect', title: 'Noise Reduction Filter', module: 'Sigma / KQL', fields: [{ key: 'Keep', value: 'Non-$ user accounts' }], explain: 'Separates routine peer DC replication from anomalous user sync.' } },
-      { id: 'dc3-4624', label: 'Join Security EID 4624\nTargetLogonId 0x39e4c2a\nIpAddress 10.20.14.88', stroke: PAL.crimson, fill: PAL.crimsonFill, tip: { kind: 'memory', title: 'Source Host Resolution', module: 'Security Log', fields: [{ key: 'IP', value: '10.20.14.88' }, { key: 'Host', value: 'WKS-ADMIN-07' }], explain: 'EID 4662 lacks source IP; joining EID 4624 supplies it cleanly.' } },
-    ],
-    a12: { cap: 'Drop Peer DCs', stroke: PAL.gold },
-    a23: { cap: 'Join LogonId', stroke: PAL.sky },
-    a34: { cap: 'Trigger P1', stroke: PAL.crimson },
-    a45: { cap: 'Contain Host', stroke: PAL.emerald },
-    r2Right: { id: 'dc3-p1', label: 'SIEM P1 Incident\nConfirmed DCSync\nAssume krbtgt Leak', stroke: PAL.crimson, fill: PAL.crimsonFill, tip: { kind: 'detect', title: 'Escalation Trigger', module: 'SOC Playbook', fields: [{ key: 'Severity', value: 'P1 Critical' }], explain: 'Initiates immediate Tier-0 containment and credential rotation.' } },
-    r2Mid: { id: 'dc3-edr', label: 'EDR Quarantine\nIsolate 10.20.14.88\nCapture RAM/Triage', stroke: PAL.emerald, fill: PAL.emeraldFill, tip: { kind: 'detect', title: 'Host Containment', module: 'IR Team', fields: [{ key: 'Target', value: 'WKS-ADMIN-07' }], explain: 'Halts further credential extraction and preserves forensic evidence.' } },
-    stickyBox: { id: 'dc3-note', label: 'AUDIT PREREQUISITE:\nEnable "Audit Directory\nService Access" on DCs\nso EID 4662 is logged!', tip: { kind: 'note', title: 'Logging Requirement', module: 'GPO Audit Policy', fields: [{ key: 'Subcategory', value: 'Directory Service Access (Success)' }], explain: 'Without this audit subcategory enabled, Event ID 4662 will not fire.' } },
-  }),
-
-  'step-4': makeOrthogonalBoard({
-    sectionKey: 'step-4',
-    boardBadge: 'WHITEBOARD #4 · TIER-0 RECOVERY & DOUBLE KRBTGT RESET',
-    title: 'Post-DCSync Recovery: ACL Revocation, Double krbtgt Reset & Protected Users',
-    subtitle: 'Evicting Golden Ticket persistence cleanly without breaking domain authentication',
-    chalkHint: 'Hover boxes to inspect the 10-hour krbtgt cadence and Tier-0 hardening controls.',
-    header: 'STEP 4 · TIER-0 ACL CLEANUP, DOUBLE KRBTGT ROTATION & PROTECTED USERS',
-    footer: 'Reference: Microsoft AD Forest Recovery & CISA Tier-0 Hardening Guide',
-    p: 'dc4',
-    r1: [
-      { id: 'dc4-acl', label: 'Revoke Rogue ACE\nClean Domain Root\n& AdminSDHolder', stroke: PAL.sky, fill: PAL.skyFill, tip: { kind: 'detect', title: 'DACL Remediation', module: 'ADUC / PowerShell', fields: [{ key: 'Action', value: 'Strip 1131f6aa & 1131f6ad' }], explain: 'Prevents immediate re-exploitation after password reset.' } },
-      { id: 'dc4-k1', label: 'krbtgt Reset #1\nWait >= 10 Hours\n(1 TGT Lifetime)', stroke: PAL.gold, fill: PAL.goldFill, tip: { kind: 'detect', title: 'First Kerberos Key Roll', module: 'Active Directory', fields: [{ key: 'Wait', value: '>= 10 hours' }], explain: 'Allows legitimate active TGTs to renew without outage.' } },
-      { id: 'dc4-k2', label: 'krbtgt Reset #2\nFlushes N-1 Key\nVoids Golden Tix', stroke: PAL.emerald, fill: PAL.emeraldFill, tip: { kind: 'detect', title: 'Second Kerberos Key Roll', module: 'Active Directory', fields: [{ key: 'Result', value: 'Old hash fully evicted' }], explain: 'Removes compromised krbtgt key from previous-password history.' } },
-    ],
-    a12: { cap: 'Reset #1 (EID 4738)', stroke: PAL.gold },
-    a23: { cap: '+10h -> Reset #2', stroke: PAL.emerald },
-    a34: { cap: 'Harden Tier-0', stroke: PAL.emerald },
-    a45: { cap: 'Verify Clean', stroke: PAL.emerald },
-    r2Right: { id: 'dc4-pu', label: 'Protected Users\nBlocks NTLM/RC4 &\nLimits TGT to 4h', stroke: PAL.emerald, fill: PAL.emeraldFill, tip: { kind: 'detect', title: 'Privileged Account Shield', module: 'AD Security Group', fields: [{ key: 'Group', value: 'Protected Users' }], explain: 'Hardens Tier-0 credentials against delegation and weak ciphers.' } },
-    r2Mid: { id: 'dc4-mon', label: 'Permanent Guard\nEID 4662 + 5136 +\nZeek DRSUAPI Rule', stroke: PAL.emerald, fill: PAL.emeraldFill, tip: { kind: 'detect', title: 'Continuous Assurance', module: 'SIEM + NSM', fields: [{ key: 'Status', value: 'Armed 24/7' }], explain: 'Guarantees immediate alerting if replication rights ever drift again.' } },
-    stickyBox: { id: 'dc4-note', label: 'WHY TWICE?\nAD keeps current + 1\nprevious krbtgt hash;\n2 resets evict both!', tip: { kind: 'note', title: 'Kerberos Key History', module: 'AD Internals', fields: [{ key: 'Interval', value: '>= 10 hours between resets' }], explain: 'Resetting twice too rapidly causes mass TGT invalidation; spacing >= 10h keeps users running.' } },
-  }),
-
-  'memory-forensics': makeOrthogonalBoard({
-    sectionKey: 'memory-forensics',
-    boardBadge: 'WHITEBOARD #5 · LSASS NTDSAI.DLL MEMORY COMPARISON',
-    title: 'Memory & DACL Diff: Exposed Non-DC ACE vs. Peer-DC-Only Hardened Policy',
-    subtitle: 'Contrasting lsass.exe in-memory replication cache before and after Tier-0 cleanup',
-    chalkHint: 'Hover boxes to inspect exact ntdsai.dll memory offsets and ACL states.',
-    header: 'MEMORY FORENSICS · EXPOSED DOMAIN ROOT ACE VS. ENTERPRISE-DC-ONLY DACL',
-    footer: 'Reference: lsass.exe (PID 628) ntdsai.dll Domain Root Descriptor Audit on CORP-DC01',
-    p: 'dcm',
-    r1: [
-      { id: 'dcm-ace', label: '0x7FF9D1100000\nsvc_dir_sync ACE\n1131f6ad Exposed', stroke: PAL.crimson, fill: PAL.crimsonFill, tip: { kind: 'memory', title: 'Vulnerable DACL Cache', module: 'ntdsai.dll', fields: [{ key: 'GUID', value: '1131f6ad-9c07-11d1-...' }], explain: 'Permits remote non-DC workstation to request secret replication.' } },
-      { id: 'dcm-buf', label: '0x7FF9D11C0000\nDRSUAPI Opnum 3\nIn-Memory krbtgt', stroke: PAL.gold, fill: PAL.goldFill, tip: { kind: 'memory', title: 'Active RPC Secret Buffer', module: 'lsass.exe', fields: [{ key: 'Disk Touch', value: 'None' }], explain: 'Serves password hashes from memory with zero file-system artifacts.' } },
-      { id: 'dcm-aud', label: 'Tier-0 DFIR Audit\nEID 4662 + 4624 +\nDACL Enumeration', stroke: PAL.sky, fill: PAL.skyFill, tip: { kind: 'detect', title: 'Forensic Verification', module: 'DFIR', fields: [{ key: 'Tools', value: 'SIEM + AD ACL Audit' }], explain: 'Identifies rogue replication principals and validates cleanup.' } },
-    ],
-    a12: { cap: 'Enables Opnum 3', stroke: PAL.crimson },
-    a23: { cap: 'Blue-Team Audit', stroke: PAL.sky },
-    a34: { cap: 'Enforce Clean', stroke: PAL.emerald },
-    a45: { cap: 'Verify Tier-0', stroke: PAL.emerald },
-    r2Right: { id: 'dcm-ok', label: '0x7FF9D1280000\nEDC_ONLY_DACL_OK\nNon-DC Denied', stroke: PAL.emerald, fill: PAL.emeraldFill, tip: { kind: 'memory', title: 'Hardened DACL Cache', module: 'ntdsai.dll', fields: [{ key: 'Policy', value: 'Enterprise DCs Only' }], explain: 'Rejects any workstation DRSUAPI call with ACCESS_DENIED.' } },
-    r2Mid: { id: 'dcm-res', label: 'Resilient Forest\n2x krbtgt Rotated\nProtected Users ON', stroke: PAL.emerald, fill: PAL.emeraldFill, tip: { kind: 'detect', title: 'Verified Clean State', module: 'AD Recovery', fields: [{ key: 'Status', value: 'Golden Ticket evicted' }], explain: 'Completes full eradication and preventive Tier-0 hardening.' } },
-    stickyBox: { id: 'dcm-note', label: 'MEMORY TAKEAWAY:\nBecause DCSync stays in\nlsass.exe RAM, DACL +\nEID 4662 are vital!', tip: { kind: 'note', title: 'Core Defensive Insight', module: 'Active Directory DFIR', fields: [{ key: 'Priority', value: 'Preventive ACL + EID 4662' }], explain: 'Pair least-privilege domain root DACLs with real-time Event ID 4662 + Zeek correlation.' } },
-  }),
+  briefing: briefing(),
+  'step-1': step1(),
+  'step-2': step2(),
+  'step-3': step3(),
+  'step-4': step4(),
+  'memory-forensics': memory(),
 };

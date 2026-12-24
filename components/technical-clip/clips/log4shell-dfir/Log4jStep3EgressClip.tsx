@@ -5,141 +5,152 @@ import gsap from 'gsap';
 import { AnimeClipStage, type ClipTimelineApi } from '../../AnimeClipStage';
 import { FilmBackdrop } from '../../FilmBackdrop';
 import { clipPace } from '../../clipPace';
+import { INK, T } from './parts';
 
-const FONT = 'ui-monospace, monospace';
+/** Three arrows cross the border between inside and outside: question, answer, download. */
 
 const BEATS = [
   {
     id: 0,
     tag: '01',
-    title: 'APP-JVM-01 initiates unexpected outbound TCP/1389 connection to external IP',
-    story: 'A crimson canister streaks out through the mailroom’s overhead street vacuum tube.',
-    technical: 'Zeek network telemetry logs 10.20.40.22 -> 198.51.100.42:1389 (LDAP javaNamingReference).',
+    title: 'The question leaves the company',
+    story: 'The server inside asks a stranger outside for an object. Nobody outside had to break in.',
+    technical: 'PID 4418 opens the LDAP connection itself and searches for the object a on port 1389.',
   },
   {
     id: 1,
     tag: '02',
-    title: 'Linux auditd syscall=59 (execve) flags parent java spawning /bin/sh',
-    story: 'The mailroom clerk unexpectedly picks up a heavy workshop wrench—tripping the internal siren.',
-    technical: 'auditd logs ppid=4418 (java) spawning pid=5102 comm="sh" under uid=1001 (appuser).',
+    title: 'The answer names a file and the place where it lies',
+    story: 'The answer is not the object. It is a note that says what to fetch and where.',
+    technical: 'LDAP answer: class name Job, javaCodeBase http://198.51.100.42:8888/',
   },
   {
     id: 2,
     tag: '03',
-    title: 'Behavioral detection is 100% immune to HTTP header string obfuscation',
-    story: 'No matter how an envelope label was worded, the street tube shot and wrench alarm cannot hide.',
-    technical: 'Outbound LDAP/RMI + java child shell prove active compromise rather than passive scanning.',
+    title: 'Java fetches the file and loads it into its own process',
+    story: 'The server fetches the foreign part and builds it into itself.',
+    technical: 'GET /Job.class with User-Agent Java/1.8.0_181. From 8u191 on, Java refuses this by default.',
   },
   {
     id: 3,
     tag: '04',
-    title: 'Trigger immediate P1 isolation, re-imaging, and credential rotation',
-    story: 'Security locks down the affected station and rotates every workshop key on sight.',
-    technical: 'Deploy Sigma auditd rule (parent_comm=java -> sh/bash/curl/wget) + Zeek egress alerting.',
+    title: 'The loaded code starts a shell',
+    story: 'The foreign part opens a command line with the rights of the service. The host log writes it down.',
+    technical: 'execve("/bin/sh", "-c", "id"): PID 5102, parent 4418, UID 1001. No password was needed.',
   },
 ];
 
 const CAMERAS = [
-  { id: 'WIDE', transform: 'scale(1)' },
-  { id: 'ZEEK', transform: 'scale(1.24) translate(105px, -20px)' },
-  { id: 'AUDITD', transform: 'scale(1.26) translate(-10px, -20px)' },
-  { id: 'SIGMA', transform: 'scale(1.24) translate(-40px, -110px)' },
+  { id: 'BOTH SIDES', transform: 'scale(1)' },
+  { id: 'BORDER', transform: 'scale(1.35) translate(-3%, 12%)' },
+  { id: 'INSIDE', transform: 'scale(1.35) translate(13%, -10%)' },
 ];
 
+const ROWS = { ask: 112, answer: 196, get: 300, file: 356 } as const;
+
+function Crossing({ name, y, left, colour, marker, children }: { name: string; y: number; left: boolean; colour: string; marker: string; children: string }) {
+  return (
+    <g>
+      <line className={`path ${name}`} x1={left ? 846 : 384} y1={y} x2={left ? 384 : 846} y2={y} stroke={colour} strokeWidth={4} markerEnd={`url(#l4s3-arrow-${marker})`} />
+      <T className={`word ${name}-word`} x={left ? 830 : 400} y={y - 12} textAnchor={left ? 'end' : 'start'}>{children}</T>
+    </g>
+  );
+}
+
 export function Log4jStep3EgressClip() {
-  const build = useCallback(({ root, setBeat }: ClipTimelineApi) => {
-    const q = (sel: string) => root.querySelectorAll(sel);
-    const tl = gsap.timeline();
-    tl.set(q('.l3-w1, .l3-w2'), { strokeDasharray: 280, strokeDashoffset: 280 });
-    tl.set(q('.l3-aud, .l3-ver, .l3-def'), { autoAlpha: 0, y: 12 });
+  const build = useCallback(({ q, setBeat }: ClipTimelineApi) => {
+    const tl = gsap.timeline({ defaults: { ease: 'power2.inOut' } });
+    gsap.set(q('.path'), { autoAlpha: 0 });
+    gsap.set(q('.ask, .get'), { attr: { x2: 392 } });
+    gsap.set(q('.answer, .file'), { attr: { x2: 838 } });
+    gsap.set(q('.word, .answer-card, .shell, .audit, .slot-note'), { autoAlpha: 0 });
+    gsap.set(q('.job'), { x: 0, y: 0, autoAlpha: 1 });
+    gsap.set(q('.shell'), { y: -60 });
+    gsap.set(q('.port-lit'), { autoAlpha: 0 });
 
-    tl.addLabel('b0').call(() => setBeat(0), [], 'b0');
-    tl.to(q('.l3-w1'), { strokeDashoffset: 0, duration: clipPace.travel, ease: 'none' }, 'b0');
+    const cross = (name: string, at: string, dur: number = clipPace.travel) => {
+      const end = name === 'ask' || name === 'get' ? 846 : 384;
+      tl.set(q(`.${name}`), { autoAlpha: 1 }, at);
+      tl.to(q(`.${name}-word`), { autoAlpha: 1, duration: 0.4 }, at);
+      tl.to(q(`.${name}`), { attr: { x2: end }, duration: dur }, at);
+    };
+
+    tl.addLabel('beat0', 0).call(() => setBeat(0), [], 'beat0');
+    cross('ask', 'beat0+=0.5', clipPace.teach);
+    tl.to(q('.port-1389'), { autoAlpha: 1, duration: 0.4 }, 'beat0+=2.2');
     tl.to({}, { duration: clipPace.hold });
 
-    tl.addLabel('b1').call(() => setBeat(1), [], 'b1');
-    tl.to(q('.l3-aud'), { autoAlpha: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'b1');
+    tl.addLabel('beat1').call(() => setBeat(1), [], 'beat1');
+    cross('answer', 'beat1+=0.1', clipPace.teach);
+    tl.to(q('.answer-card'), { autoAlpha: 1, duration: 0.6 }, 'beat1+=1.8');
+    tl.to({}, { duration: clipPace.hold + 0.6 });
+
+    tl.addLabel('beat2').call(() => setBeat(2), [], 'beat2');
+    cross('get', 'beat2+=0.1');
+    tl.to(q('.port-8888'), { autoAlpha: 1, duration: 0.4 }, 'beat2+=1.2');
+    cross('file', 'beat2+=1.7', clipPace.teach);
+    tl.to(q('.job'), { x: -792, duration: clipPace.teach }, 'beat2+=1.8');
+    tl.to(q('.job'), { y: 34, duration: 0.7 }, 'beat2+=3.6');
+    tl.to(q('.slot-note'), { autoAlpha: 1, duration: 0.4 }, 'beat2+=4.2');
     tl.to({}, { duration: clipPace.hold });
 
-    tl.addLabel('b2').call(() => setBeat(2), [], 'b2');
-    tl.to(q('.l3-w2'), { strokeDashoffset: 0, duration: 0.7, ease: 'none' }, 'b2');
-    tl.to(q('.l3-ver'), { autoAlpha: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'b2+=0.35');
-    tl.to({}, { duration: clipPace.hold });
-
-    tl.addLabel('b3').call(() => setBeat(3), [], 'b3');
-    tl.to(q('.l3-def'), { autoAlpha: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'b3');
+    tl.addLabel('beat3').call(() => setBeat(3), [], 'beat3');
+    tl.to(q('.shell'), { autoAlpha: 1, y: 0, duration: clipPace.teach }, 'beat3');
+    tl.to(q('.audit'), { autoAlpha: 1, duration: 0.6 }, 'beat3+=2.1');
     tl.to({}, { duration: clipPace.end });
     return tl;
   }, []);
 
   return (
-    <AnimeClipStage
-      testId="technical-clip-log4j-step3"
-      stageLabel="STEP #3"
-      mitreId="T1059.004"
-      beats={BEATS}
-      cameras={CAMERAS}
-      build={build}
-    >
-      <svg viewBox="0 0 1200 640" className="block h-full w-full" role="img" aria-label="Zeek outbound LDAP egress and Linux auditd java child process detection">
-        <FilmBackdrop prefix="l3" />
-        <text x="28" y="30" fill="#94a3b8" fontSize="12" fontFamily={FONT} letterSpacing="0.12em">
-          EVASION-RESISTANT DFIR · ZEEK OUTBOUND DIRECTORY EGRESS + LINUX AUDITD EXECVE
-        </text>
-        <text x="1172" y="30" textAnchor="end" fill="#64748b" fontSize="12" fontFamily={FONT}>
-          APP-JVM-01 · 10.20.40.22
-        </text>
+    <AnimeClipStage testId="technical-clip-log4j-step3" stageLabel="STEP #3" mitreId="T1059.004" beats={BEATS} cameras={CAMERAS} build={build}>
+      <svg viewBox="0 0 1200 640" className="block h-full w-full" role="img" aria-label="LDAP question, answer and class download cross the company border, then java starts a shell">
+        <FilmBackdrop prefix="l4s3" />
+        <line x1={616} y1={30} x2={616} y2={440} stroke={INK.dim} strokeWidth={3} strokeDasharray="8 8" />
+        <T x={602} y={48} textAnchor="end" fill={INK.sky} fontWeight={700}>COMPANY</T>
+        <T x={630} y={48} fill={INK.red} fontWeight={700}>INTERNET</T>
 
-        <rect x="40" y="138" width="300" height="314" rx="14" fill="#1e293b" stroke="#38bdf8" strokeWidth="2.4" />
-        <text x="190" y="172" textAnchor="middle" fill="#7dd3fc" fontSize="13" fontWeight="700" fontFamily={FONT}>ZEEK EGRESS TELEMETRY</text>
-        <text x="190" y="198" textAnchor="middle" fill="#f8fafc" fontSize="12" fontWeight="700" fontFamily={FONT}>App Tier -&gt; TCP/1389</text>
-        <rect x="62" y="222" width="256" height="98" rx="10" fill="#450a0a" stroke="#f43f5e" strokeWidth="1.8" />
-        <text x="190" y="250" textAnchor="middle" fill="#fecaca" fontSize="11.5" fontWeight="700" fontFamily={FONT}>10.20.40.22 -&gt; External</text>
-        <text x="190" y="278" textAnchor="middle" fill="#fde68a" fontSize="10.5" fontFamily={FONT}>Proto: LDAP / RMI (1389)</text>
-        <text x="190" y="300" textAnchor="middle" fill="#fca5a5" fontSize="10.5" fontFamily={FONT}>javaNamingReference Seen</text>
-        <rect x="62" y="336" width="256" height="92" rx="10" fill="#0f172a" stroke="#38bdf8" strokeWidth="1.6" />
-        <text x="190" y="366" textAnchor="middle" fill="#7dd3fc" fontSize="11.5" fontWeight="700" fontFamily={FONT}>Zero Legit Reason</text>
-        <text x="190" y="394" textAnchor="middle" fill="#cbd5e1" fontSize="10.5" fontFamily={FONT}>Web APIs never call external</text>
-        <text x="190" y="414" textAnchor="middle" fill="#cbd5e1" fontSize="10.5" fontFamily={FONT}>LDAP or RMI servers</text>
+        <rect x={40} y={70} width={336} height={376} rx={16} fill={INK.panel} stroke={INK.sky} strokeWidth={2.6} />
+        <T x={60} y={102} fill={INK.sky} fontWeight={700}>java PID 4418</T>
+        <T x={60} y={128} fill={INK.dim}>10.20.40.22, Java 8u181</T>
+        <rect x={60} y={364} width={296} height={66} rx={10} fill="none" stroke={INK.line} strokeWidth={2} strokeDasharray="7 6" />
+        <T className="slot-note" x={214} y={404} size={16} fill={INK.red} fontWeight={700}>now runs here</T>
 
-        <line className="l3-w1" x1="344" y1="295" x2="416" y2="295" stroke="#38bdf8" strokeWidth="4" />
+        <rect x={856} y={70} width={304} height={162} rx={16} fill="#2b0d16" stroke={INK.line} strokeWidth={2} />
+        <rect className="port-lit port-1389" x={856} y={70} width={304} height={162} rx={16} fill="none" stroke={INK.red} strokeWidth={3} />
+        <T x={876} y={104} fill={INK.red} fontWeight={700}>198.51.100.42</T>
+        <T x={876} y={132}>LDAP server</T>
+        <T x={876} y={158} fill={INK.dim}>port 1389</T>
+        <rect x={856} y={262} width={304} height={184} rx={16} fill="#2b0d16" stroke={INK.line} strokeWidth={2} />
+        <rect className="port-lit port-8888" x={856} y={262} width={304} height={184} rx={16} fill="none" stroke={INK.red} strokeWidth={3} />
+        <T x={1010} y={294}>HTTP server</T>
+        <T x={1010} y={320} fill={INK.dim}>port 8888</T>
 
-        <g className="l3-aud">
-          <rect x="420" y="138" width="340" height="314" rx="16" fill="#0f172a" stroke="#ef4444" strokeWidth="2.4" />
-          <text x="590" y="172" textAnchor="middle" fill="#fca5a5" fontSize="13" fontWeight="700" fontFamily={FONT}>LINUX AUDITD EXECVE</text>
-          <text x="590" y="196" textAnchor="middle" fill="#e2e8f0" fontSize="11.5" fontFamily={FONT}>syscall=59 Process Lineage</text>
-          <rect x="442" y="218" width="296" height="106" rx="10" fill="#450a0a" stroke="#f43f5e" strokeWidth="2" />
-          <text x="590" y="246" textAnchor="middle" fill="#fecaca" fontSize="12" fontWeight="700" fontFamily={FONT}>ppid=4418 (java) -&gt; sh</text>
-          <text x="590" y="274" textAnchor="middle" fill="#fde68a" fontSize="10.5" fontFamily={FONT}>pid=5102 comm=&quot;sh&quot; uid=1001</text>
-          <text x="590" y="298" textAnchor="middle" fill="#fca5a5" fontSize="10.5" fontFamily={FONT}>Anomalous Child Shell Spawn</text>
-          <rect x="442" y="340" width="296" height="88" rx="10" fill="#1e293b" stroke="#f59e0b" strokeWidth="1.6" />
-          <text x="590" y="368" textAnchor="middle" fill="#fde68a" fontSize="11.5" fontWeight="700" fontFamily={FONT}>Obfuscation-Proof</text>
-          <text x="590" y="394" textAnchor="middle" fill="#cbd5e1" fontSize="10.5" fontFamily={FONT}>Catches every WAF bypass</text>
+        <Crossing name="ask" y={ROWS.ask} left={false} colour={INK.sky} marker="cyan">object a?</Crossing>
+        <Crossing name="answer" y={ROWS.answer} left colour={INK.red} marker="rose">class Job</Crossing>
+        <Crossing name="get" y={ROWS.get} left={false} colour={INK.sky} marker="cyan">GET /Job.class</Crossing>
+        <Crossing name="file" y={ROWS.file} left colour={INK.red} marker="rose">200, 1274 bytes</Crossing>
+
+        <g className="answer-card">
+          <rect x={60} y={150} width={296} height={104} rx={10} fill="#2b0d16" stroke={INK.red} strokeWidth={2} />
+          <T x={74} y={178} size={16} fill={INK.dim}>javaCodeBase</T>
+          <T x={74} y={202} size={16}>http://198.51.100.42:8888/</T>
+          <T x={74} y={234} size={16}>{'class name  '}<tspan fill={INK.red} fontWeight={700}>Job</tspan></T>
+        </g>
+        <g className="job">
+          <rect x={870} y={342} width={118} height={42} rx={8} fill="#7f1d2d" stroke={INK.red} strokeWidth={2.4} />
+          <T x={929} y={369} textAnchor="middle" size={16} fontWeight={700}>Job.class</T>
         </g>
 
-        <line className="l3-w2" x1="764" y1="295" x2="836" y2="295" stroke="#ef4444" strokeWidth="4" />
-
-        <g className="l3-ver">
-          <rect x="840" y="138" width="320" height="314" rx="16" fill="#1e293b" stroke="#f59e0b" strokeWidth="2.4" />
-          <text x="1000" y="172" textAnchor="middle" fill="#fde68a" fontSize="13" fontWeight="700" fontFamily={FONT}>CONFIRMED BREACH</text>
-          <text x="1000" y="198" textAnchor="middle" fill="#f8fafc" fontSize="12" fontWeight="700" fontFamily={FONT}>Not Just Scanning</text>
-          <rect x="862" y="224" width="276" height="106" rx="10" fill="#451a03" stroke="#f59e0b" strokeWidth="2" />
-          <text x="1000" y="254" textAnchor="middle" fill="#fef08a" fontSize="11.5" fontWeight="700" fontFamily={FONT}>Dual Behavioral Proof</text>
-          <text x="1000" y="282" textAnchor="middle" fill="#fcd34d" fontSize="10.5" fontFamily={FONT}>1. Outbound TCP/1389 Hit</text>
-          <text x="1000" y="306" textAnchor="middle" fill="#fcd34d" fontSize="10.5" fontFamily={FONT}>2. Java Spawned /bin/sh</text>
-          <rect x="862" y="346" width="276" height="82" rx="10" fill="#052e16" stroke="#22c55e" strokeWidth="1.8" />
-          <text x="1000" y="376" textAnchor="middle" fill="#86efac" fontSize="11.5" fontWeight="700" fontFamily={FONT}>P1 RESPONSE</text>
-          <text x="1000" y="402" textAnchor="middle" fill="#cbd5e1" fontSize="10.5" fontFamily={FONT}>Isolate + Rebuild + Rotate Keys</text>
+        <g className="shell">
+          <line x1={208} y1={448} x2={208} y2={484} stroke={INK.red} strokeWidth={4} markerEnd="url(#l4s3-arrow-rose)" />
+          <rect x={40} y={490} width={336} height={92} rx={12} fill="#2b0d16" stroke={INK.red} strokeWidth={3} />
+          <T x={60} y={526} fontWeight={700}>/bin/sh -c id</T>
+          <T x={60} y={556} fill={INK.dim}>PID 5102, UID 1001</T>
         </g>
-
-        <g className="l3-def">
-          <rect x="110" y="504" width="980" height="88" rx="12" fill="#1e1b4b" stroke="#818cf8" strokeWidth="2.4" />
-          <text x="600" y="538" textAnchor="middle" fill="#e0e7ff" fontSize="14" fontWeight="700" fontFamily={FONT}>
-            SIGMA RULE: auditd syscall=execve WHERE parent_comm == &quot;java&quot; AND comm IN (sh, bash, dash, curl, wget)
-          </text>
-          <text x="600" y="566" textAnchor="middle" fill="#fde68a" fontSize="12" fontFamily={FONT}>
-            Pair with Zeek outbound TCP/389/636/1389/1099 alerting to catch exploitation regardless of HTTP syntax
-          </text>
+        <g className="audit">
+          <rect x={430} y={490} width={730} height={92} rx={12} fill="#07231a" stroke={INK.green} strokeWidth={2} />
+          <T x={450} y={522} size={16} fill={INK.green} fontWeight={700}>auditd on APP-JVM-01</T>
+          <T x={450} y={554} size={16}>{'type=SYSCALL syscall=59 '}<tspan fill={INK.amber} fontWeight={700}>ppid=4418</tspan>{' pid=5102 uid=1001 comm="sh"'}</T>
         </g>
       </svg>
     </AnimeClipStage>

@@ -74,7 +74,7 @@ level: critical`,
     info: 'VirtualProtect(0x7FF9C2142840, 6, PAGE_EXECUTE_READWRITE [0x40], &old=0x20)',
     sizeOrCode: '0x20 -> 0x40',
     severity: 'CRITICAL',
-    mitreId: 'T1562.001',
+    mitreId: 'T1685',
     explanation:
       'Kernel ETW Threat Intelligence (EtwTiLogProtectVM) records powershell.exe changing the page protection of signed amsi.dll!.text at 0x7FF9C2142840 from PAGE_EXECUTE_READ (0x20) to PAGE_EXECUTE_READWRITE (0x40), forcing a private Copy-on-Write page inside the process.',
     rawLog: `// Kernel ETW Threat-Intelligence Event: EtwTiLogProtectVM
@@ -121,7 +121,7 @@ level: critical`,
     info: 'AmsiScanBuffer prologue overwritten: 4C 8B DC 49 89 5B -> B8 57 00 07 80 C3 (E_INVALIDARG), re-locked 0x20',
     sizeOrCode: '6 Bytes',
     severity: 'CRITICAL',
-    mitreId: 'T1562.001',
+    mitreId: 'T1685',
     explanation:
       'Marshal.Copy overwrites the first 6 bytes of AmsiScanBuffer with mov eax, 0x80070057; ret (E_INVALIDARG) and restores PAGE_EXECUTE_READ (0x20). Every subsequent scan call returns immediately without contacting Windows Defender (MpOav.dll), leaving a dirty private page mismatch against disk.',
     rawLog: `// Defender / EDR In-Memory Integrity Audit (WKS-FIN-09 · PID 5412)
@@ -138,7 +138,7 @@ Impact:         MpOav.dll Antimalware Provider bypassed for PID 5412`,
       ruleCode: `rule Memory_AMSI_AmsiScanBuffer_Patch_E_INVALIDARG {
   meta:
     author = "SOC Memory Forensics"
-    mitre = "T1562.001"
+    mitre = "T1685"
   strings:
     $patch_ret = { B8 57 00 07 80 C3 }
     $patch_alt = { 31 C0 C3 }

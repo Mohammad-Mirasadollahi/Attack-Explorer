@@ -1,348 +1,87 @@
 import * as THREE from 'three';
-import {
-  addAnimeInkEdges,
-  type AnimeMaterialLibrary,
-} from '@/components/three/anime-toon-materials';
-import type { StandardCutawayMode } from '@/lib/section-3d-registry';
+import type { AnimeMaterialLibrary } from '@/components/three/anime-toon-materials';
+import { Choreography } from '@/components/three/kit/choreography';
+import { counterHall } from '@/components/three/kit/sets/counter-hall';
+import { during } from '@/components/three/kit/stage';
+import { markSubject, movedBy } from '@/components/three/kit/tags';
 import type { BespokeSection3DScene } from '@/modules/scenarios/process-hollowing/three/step-scene-builders';
-import {
-  buildStepRoomShell,
-  createContactDisc,
-  createPlaqueTexture,
-  disposeStepScene,
-  easeOutCubic,
-} from '@/components/three/step-stage-primitives';
-import {
-  KERB_STEP_DURATION_SEC,
-  evaluateKerbStep2State,
-} from '../choreography';
+import { BOX_H, GREEN, Cast, LOCK_AT, LOCK_GRIP, LOOP, ORANGE, PACKET_AT, RELEASED, riding } from './cast';
+
+const TOP = 0.99;
+const EAST = Math.PI / 2;
+/** Where the box stands when it has been pushed over to the visitor. */
+const NEAR_X = -0.13;
+/** The reader stands clear of the box, so both hands on the box stay in sight. */
+const READER_Z = 0.34;
+const ON_LID: [number, number, number] = [-0.088, BOX_H, 0];
 
 /**
- * MOD-18 Standalone Scene — Kerberoasting Step 2 (`kerb-step2-tgs`)
- * Exclusive Room: Concierge KDC Ticket Window (`CORP-DC01 · TCP/88`)
- * Exclusive Props:
- *   1. Brass Pneumatic Tube Dispatch Arch (`x=-2.7`) firing glowing `TGS-REQ 0x17` capsule
- *   2. Art-Deco Concierge KDC Stamp Press (`x=0.25`) with hinged cutaway brass shroud exposing NTLM-hash rollers & dropping crimson wax stamp
- *   3. Brittle Soft-Bronze `$krb5tgs$23$` Voucher gliding onto front-right velvet tray (`x=1.5`)
- *   4. Right-Side `Security EID 4769` Flash Ledger Pedestal (`x=4.35`)
+ * Step 2. The visitor lays an ordinary membership card on the reader. The lamp turns green, and that is the only check.
+ * The clerk puts a sealed packet into the box, closes it, hangs on the padlock of the orange room and lets the visitor carry it away.
  */
-export function buildKerbStep2Scene(
-  materials: AnimeMaterialLibrary
-): BespokeSection3DScene {
-  const root = new THREE.Group();
-  const textures: THREE.Texture[] = [];
+export function buildServiceDeskScene(materials: AnimeMaterialLibrary): BespokeSection3DScene {
+  const h = new Cast(materials);
+  const { shop } = h;
+  counterHall(h, { wall: 0xe6dcc8 });
+  const box = h.put(h.lockBox(), 0.0, TOP, -0.2);
+  const lock = h.put(h.lock(), 0.17, TOP, -0.52);
+  box.packet.position.set(0.2, 0, 0.29);
+  box.swing(0.55);
+  const reader = h.put(h.reader(), -0.2, TOP, READER_Z);
 
-  const shell = buildStepRoomShell(materials, {
-    floorColor: 0x1e1b2e,
-    floorTrimHex: 0xe11d48,
-    wallColor: 0x262137,
-    pillarColor: 0x3b3355,
-    gridColor: 0x4c436b,
-    signTitle: 'STEP 2 · CONCIERGE KDC TICKET PRESS (TGS-REQ 0x17)',
-    signSubtitle: 'CORP-DC01 TCP/88 · SOFT-BRONZE RC4-HMAC VOUCHER · SECURITY EID 4769',
-    signBgHex: '#1F1124',
-    signBorderHex: '#E11D48',
-    signTitleHex: '#FFE4E6',
-    signSubHex: '#FDA4AF',
-    width: 15.0,
-    depth: 10.4,
-    wallZ: -3.5,
+  // Behind the clerk hang the keys of all rooms, each under its sign.
+  const board = h.put(shop.group('key board'), 0.55, 1.3, -2.31);
+  shop.box(board, 'key board plate', [0.86, 0.56, 0.02], 0x7a5230, [0, 0, 0]);
+  for (const [i, c] of [0x3b82c4, ORANGE, GREEN].entries()) {
+    h.put(h.sign(0.13, c), -0.27 + i * 0.27, 0.44, 0.02, 0, board);
+    shop.bar(board, 'key hook', [-0.27 + i * 0.27, 0.31, 0.02], [-0.27 + i * 0.27, 0.31, 0.05], 0.006, 0xd5dde6, { ink: 0 });
+    const k = h.put(h.bigKey([1, 3, 2]), -0.27 + i * 0.27, 0.224, 0.036, 0, board);
+    k.rotation.z = -EAST;
+  }
+
+  const visitor = h.visitor({ x: -2.3, z: -0.2, heading: EAST });
+  const clerk = h.clerk({ x: 0.57, z: -0.2, heading: -EAST });
+  const card = h.put(h.memberCard(), -1.95, 1.1, -0.05);
+  const play = new Choreography().add(visitor, clerk);
+
+  // 1. Only the card is checked.
+  visitor.walk(0.1, [{ x: -0.53, z: -0.17 }], 1.9);
+  play.carry(card, { by: visitor, hands: 'right', from: -1, to: 3.0, hold: [-0.14, 1.1, 0.36], place: { x: -0.2, y: TOP + reader.top, z: READER_Z, heading: 0 } });
+  clerk.lookAt(0.2, visitor.bones.head, 2.2);
+  clerk.lookAt(2.2, card, 3.0);
+  // The packet goes into the open box. `packet` moves in the space of the box, which stands still here.
+  play.guide(box.packet, { by: clerk, hand: 'left', from: 3.3, grip: LOOP, close: 0.75, approach: new THREE.Vector3(-0.45, -0.85, 0).normalize(), keys: [{ t: 3.75, at: [0.12, 0.25, 0.12] }, { t: 4.1, at: [PACKET_AT[0], 0.19, 0] }, { t: 4.5, at: PACKET_AT }] });
+  // 2. The lid is closed, and the padlock of the orange room is put on.
+  play.guide(box.lid, { by: clerk, hand: 'left', from: 5.2, grip: box.edge.position, close: 0.5, grasp: 'pinch', keys: [{ t: 6.0, at: box.lid.position.toArray(), turn: new THREE.Euler(0, 0, 0) }] });
+  play.drive((t) => lock.open(Math.max(0, RELEASED + (1 - RELEASED) * during(t, 6.9, 7.3) - during(t, 8.0, 8.4))));
+  const goal = new THREE.Vector3(...LOCK_AT).add(box.position);
+  play.guide(lock, { by: clerk, hand: 'right', from: 6.6, grip: LOCK_GRIP, close: 0.45, keys: [{ t: 7.2, at: [goal.x + 0.05, goal.y + 0.13, goal.z - 0.1] }, { t: 7.8, at: [goal.x, goal.y, goal.z] }, { t: 8.45, at: [goal.x, goal.y, goal.z] }] });
+  visitor.lookAt(4.6, lock, 8.6);
+  // She pushes it over the counter to him.
+  play.guide(box, { by: clerk, hand: 'left', from: 8.8, grip: new THREE.Vector3(0.155, 0.1, 0.07), grasp: 'open', close: 0.12, approach: new THREE.Vector3(-0.75, -0.45, -0.1).normalize(), keys: [{ t: 9.35, at: [NEAR_X, TOP, -0.2] }] });
+  // 3. The visitor takes the box and leaves. Nobody asked what it is for.
+  play.guide(card, { by: visitor, hand: 'right', from: 9.5, grip: new THREE.Vector3(-0.045, 0.003, 0), close: 0.6, keys: [{ t: 10.0, at: [-0.18, TOP + 0.27, 0.12], turn: new THREE.Euler(0, 0, 0) }, { t: 10.5, at: [NEAR_X + ON_LID[0], TOP + ON_LID[1], box.position.z], turn: new THREE.Euler(0, EAST, 0) }] });
+  // The hands are placed by the size of the box, so it is measured the way it is carried: closed, with the packet inside.
+  const apart = box.packet.position.clone();
+  box.packet.position.set(...PACKET_AT);
+  box.swing(0);
+  play.carry(box, { by: visitor, hands: 'both', from: 11.3, to: 40 });
+  box.packet.position.copy(apart);
+  box.swing(0.55);
+  visitor.turn(12.1, -EAST, 13.0);
+  visitor.walk(12.9, [{ x: -1.6, z: -0.12 }], 14.5);
+  clerk.lookAt(8.8, box, 11.6);
+  const withCard = riding(card, box, 10.6, ON_LID, EAST);
+  const withLock = riding(lock, box, 8.5, LOCK_AT);
+
+  markSubject(visitor.root, [0, 2]);
+  markSubject(card, [0]);
+  markSubject(clerk.root, [1]);
+  markSubject(box);
+  markSubject(lock, [1]);
+  return h.scene(play, [h.anchor(-0.22, 1.12, READER_Z), h.anchor(0.12, 1.25, -0.2)], (t) => {
+    reader.lamp.visible = t > 3.0;
+    withCard(t);
+    withLock(t);
   });
-  textures.push(...shell.textures);
-  root.add(shell.group);
-
-  const brassMat = materials.createToonMaterial(0xd97706);
-  const darkWalnutMat = materials.createToonMaterial(0x451a03);
-
-  // --- PROP 1: Brass Pneumatic Tube Dispatch Arch (Left x = -3.6 -> -0.7) ---
-  const tubeGroup = new THREE.Group();
-  root.add(tubeGroup);
-  const dispatchBase = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.62, 0.78, 1.55, 16),
-    brassMat
-  );
-  dispatchBase.position.set(-3.75, 0.775, 0.2);
-  addAnimeInkEdges(dispatchBase, materials.inkLineMaterial, 24);
-  tubeGroup.add(dispatchBase);
-  const disc1 = createContactDisc(materials, 1.1, 0.018);
-  disc1.position.set(-3.75, 0.018, 0.2);
-  root.add(disc1);
-
-  const tubePipe = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.24, 0.24, 3.1, 16),
-    new THREE.MeshBasicMaterial({
-      color: 0x38bdf8,
-      transparent: true,
-      opacity: 0.26,
-      depthWrite: false,
-    })
-  );
-  tubePipe.rotation.z = Math.PI / 2;
-  tubePipe.position.set(-2.2, 2.25, 0.2);
-  tubeGroup.add(tubePipe);
-
-  // Brass collar rings along tube
-  for (const rx of [-3.4, -2.2, -1.0]) {
-    const ring = new THREE.Mesh(
-      new THREE.TorusGeometry(0.27, 0.055, 8, 20),
-      brassMat
-    );
-    ring.rotation.y = Math.PI / 2;
-    ring.position.set(rx, 2.25, 0.2);
-    tubeGroup.add(ring);
-  }
-
-  const reqCapsule = new THREE.Mesh(
-    new THREE.CapsuleGeometry(0.16, 0.36, 8, 14),
-    materials.createToonMaterial(0x38bdf8, {
-      emissive: 0x38bdf8,
-      emissiveIntensity: 0.9,
-    })
-  );
-  reqCapsule.rotation.z = Math.PI / 2;
-  reqCapsule.position.set(-3.45, 2.25, 0.2);
-  addAnimeInkEdges(reqCapsule, materials.inkLineMaterial, 24);
-  tubeGroup.add(reqCapsule);
-
-  // --- PROP 2: Art-Deco Concierge KDC Stamp Press (Center x = 0.25) ---
-  const pressGroup = new THREE.Group();
-  pressGroup.position.set(0.25, 0, 0.25);
-  root.add(pressGroup);
-  pressGroup.add(createContactDisc(materials, 2.15, 0.018));
-
-  const counterBody = new THREE.Mesh(
-    new THREE.BoxGeometry(3.2, 1.45, 1.65),
-    darkWalnutMat
-  );
-  counterBody.position.y = 0.725;
-  addAnimeInkEdges(counterBody, materials.inkLineMaterial, 24);
-  pressGroup.add(counterBody);
-
-  const marbleTop = new THREE.Mesh(
-    new THREE.BoxGeometry(3.45, 0.16, 1.85),
-    materials.createToonMaterial(0xe2e8f0)
-  );
-  marbleTop.position.y = 1.52;
-  addAnimeInkEdges(marbleTop, materials.inkLineMaterial, 24);
-  pressGroup.add(marbleTop);
-
-  // Twin brass gantry columns holding stamp arm
-  for (const cx of [-1.15, 1.15]) {
-    const col = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.14, 0.16, 2.1, 14),
-      brassMat
-    );
-    col.position.set(cx, 2.6, -0.15);
-    addAnimeInkEdges(col, materials.inkLineMaterial, 24);
-    pressGroup.add(col);
-  }
-  const bridgeBeam = new THREE.Mesh(
-    new THREE.BoxGeometry(2.65, 0.28, 0.52),
-    brassMat
-  );
-  bridgeBeam.position.set(0, 3.62, -0.15);
-  addAnimeInkEdges(bridgeBeam, materials.inkLineMaterial, 24);
-  pressGroup.add(bridgeBeam);
-
-  // Internal NTLM-Hash Encryption Rollers (exposed when cutaway opens)
-  const rollers: THREE.Mesh[] = [];
-  for (let i = 0; i < 2; i++) {
-    const r = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.22, 0.22, 1.3, 14),
-      materials.createToonMaterial(0xf59e0b, {
-        emissive: 0xd97706,
-        emissiveIntensity: 0.45,
-      })
-    );
-    r.rotation.z = Math.PI / 2;
-    r.position.set(0, 1.05 - i * 0.45, 0.1);
-    addAnimeInkEdges(r, materials.inkLineMaterial, 24);
-    pressGroup.add(r);
-    rollers.push(r);
-  }
-
-  // Hinged Cutaway Brass Front Shroud
-  const shroudPivot = new THREE.Group();
-  shroudPivot.position.set(0, 1.44, 0.84);
-  pressGroup.add(shroudPivot);
-
-  const deskPlaqueTex = createPlaqueTexture(
-    'KDC · CORP-DC01',
-    'ETYPE 0x17 · RC4',
-    '#2A1215',
-    '#F59E0B',
-    '#FDE68A'
-  );
-  textures.push(deskPlaqueTex);
-
-  const shroudDoor = new THREE.Mesh(
-    new THREE.BoxGeometry(2.55, 1.12, 0.08),
-    [
-      brassMat,
-      brassMat,
-      brassMat,
-      brassMat,
-      new THREE.MeshBasicMaterial({ map: deskPlaqueTex }),
-      brassMat,
-    ]
-  );
-  shroudDoor.position.set(0, -0.58, 0.02);
-  addAnimeInkEdges(shroudDoor, materials.inkLineMaterial, 24);
-  shroudPivot.add(shroudDoor);
-
-  // Articulated Crimson Wax Stamp Arm
-  const stampArm = new THREE.Group();
-  stampArm.position.set(0, 2.95, 0.05);
-  pressGroup.add(stampArm);
-
-  const pistonRod = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.11, 0.11, 0.95, 12),
-    materials.createToonMaterial(0x94a3b8)
-  );
-  pistonRod.position.y = 0.25;
-  stampArm.add(pistonRod);
-
-  const crimsonDie = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.42, 0.48, 0.34, 18),
-    materials.createToonMaterial(0xe11d48, {
-      emissive: 0xf43f5e,
-      emissiveIntensity: 0.75,
-    })
-  );
-  crimsonDie.position.y = -0.32;
-  addAnimeInkEdges(crimsonDie, materials.inkLineMaterial, 24);
-  stampArm.add(crimsonDie);
-
-  // --- PROP 3: Soft-Bronze Sealed Voucher ($krb5tgs$23$) ---
-  const voucherTex = createPlaqueTexture(
-    '$krb5tgs$23$',
-    'RC4-HMAC · 0x17',
-    '#451A03',
-    '#F43F5E',
-    '#FDE68A'
-  );
-  textures.push(voucherTex);
-
-  const voucherGroup = new THREE.Group();
-  voucherGroup.position.set(0.25, 1.66, 0.42);
-  root.add(voucherGroup);
-
-  const voucherCard = new THREE.Mesh(
-    new THREE.BoxGeometry(1.32, 0.14, 0.78),
-    [
-      materials.createToonMaterial(0xb45309),
-      materials.createToonMaterial(0xb45309),
-      new THREE.MeshBasicMaterial({ map: voucherTex }),
-      materials.createToonMaterial(0x78350f),
-      materials.createToonMaterial(0xb45309),
-      materials.createToonMaterial(0xb45309),
-    ]
-  );
-  addAnimeInkEdges(voucherCard, materials.inkLineMaterial, 24);
-  voucherGroup.add(voucherCard);
-
-  const waxSeal = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.18, 0.2, 0.08, 16),
-    materials.createToonMaterial(0xe11d48, {
-      emissive: 0xf43f5e,
-      emissiveIntensity: 0.65,
-    })
-  );
-  waxSeal.position.set(0.36, 0.1, 0.15);
-  voucherGroup.add(waxSeal);
-
-  // --- PROP 4: Right-Side Security EID 4769 Flash Ledger Pedestal ---
-  const ledgerGroup = new THREE.Group();
-  ledgerGroup.position.set(4.35, 0, 0.2);
-  root.add(ledgerGroup);
-  ledgerGroup.add(createContactDisc(materials, 1.3, 0.018));
-
-  const ledgerPillar = new THREE.Mesh(
-    new THREE.BoxGeometry(2.15, 2.55, 1.1),
-    materials.createToonMaterial(0x1e293b)
-  );
-  ledgerPillar.position.y = 1.275;
-  addAnimeInkEdges(ledgerPillar, materials.inkLineMaterial, 24);
-  ledgerGroup.add(ledgerPillar);
-
-  const eidTex = createPlaqueTexture(
-    'SECURITY EID 4769',
-    'NON-$ · ETYPE 0x17',
-    '#2E1018',
-    '#F59E0B',
-    '#FEF08A'
-  );
-  textures.push(eidTex);
-
-  const eidScreen = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.85, 1.05),
-    new THREE.MeshBasicMaterial({ map: eidTex })
-  );
-  eidScreen.position.set(0, 1.75, 0.56);
-  ledgerGroup.add(eidScreen);
-
-  const flashLampMat = materials.createToonMaterial(0xf59e0b, {
-    emissive: 0xf59e0b,
-    emissiveIntensity: 0.25,
-  });
-  const flashLamp = new THREE.Mesh(
-    new THREE.SphereGeometry(0.28, 16, 12),
-    flashLampMat
-  );
-  flashLamp.position.set(0, 2.8, 0);
-  addAnimeInkEdges(flashLamp, materials.inkLineMaterial, 24);
-  ledgerGroup.add(flashLamp);
-
-  const primaryAnchor = new THREE.Object3D();
-  primaryAnchor.position.set(-2.1, 3.25, 0.25);
-  root.add(primaryAnchor);
-
-  const secondaryAnchor = new THREE.Object3D();
-  secondaryAnchor.position.set(1.65, 2.95, 0.35);
-  root.add(secondaryAnchor);
-
-  return {
-    root,
-    defaultCameraPos: new THREE.Vector3(0.2, 4.4, 13.4),
-    defaultCameraTarget: new THREE.Vector3(0.25, 2.55, 0.0),
-    primaryAnchor,
-    secondaryAnchor,
-    particleCenter: new THREE.Vector3(0.3, 2.1, 0.25),
-    update: (timeSec, _phaseIndex, _isDark, cutawayMode: StandardCutawayMode = 'AUTO') => {
-      const tNorm =
-        (((timeSec % KERB_STEP_DURATION_SEC) + KERB_STEP_DURATION_SEC) %
-          KERB_STEP_DURATION_SEC) /
-        KERB_STEP_DURATION_SEC;
-      const frame = evaluateKerbStep2State(tNorm, cutawayMode);
-
-      // Capsule zips through brass pneumatic tube
-      reqCapsule.position.x = -3.45 + easeOutCubic(frame.capsuleTravel) * 2.75;
-
-      // Hinged brass shroud opens to expose internal NTLM encryption rollers
-      shroudPivot.rotation.x = frame.cutawayOpen * 1.32;
-      rollers.forEach((r, i) => {
-        r.rotation.x = timeSec * (i === 0 ? 3.2 : -3.2);
-      });
-
-      // Crimson stamp slams onto voucher
-      stampArm.position.y = 2.95 - frame.stampStrike * 0.88;
-
-      // Soft-bronze voucher slides out toward velvet tray
-      voucherGroup.position.x = 0.25 + easeOutCubic(frame.voucherSlide) * 1.75;
-      voucherGroup.position.y = 1.66 + Math.sin(frame.voucherSlide * Math.PI) * 0.12;
-      waxSeal.visible = frame.stampStrike > 0.3 || frame.voucherSlide > 0.1;
-
-      // Security EID 4769 flash lamp lights up in Phase 3
-      flashLampMat.emissiveIntensity =
-        0.25 + frame.eid4769Flash * (1.2 + 0.4 * Math.sin(timeSec * 8));
-
-      return {
-        glitchIntensity: frame.stampStrike * 0.48,
-        magicDustIntensity: 0.25 + frame.capsuleTravel * 0.35 + frame.voucherSlide * 0.3,
-        stasisIntensity: frame.eid4769Flash * 0.3,
-        brakeReleaseBoost: frame.stampStrike * 0.45,
-      };
-    },
-    dispose: () => disposeStepScene(root, textures, materials),
-  };
 }

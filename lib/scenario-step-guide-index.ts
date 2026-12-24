@@ -2,6 +2,7 @@
  * Full step-guide registry. Import this from server and test code only.
  * The workbench loads one scenario's guide at a time and must not import this file.
  */
+import '@/modules/scenarios/all-media.generated';
 import { STATIC_SCENARIO_STEP_GUIDES } from '@/modules/scenarios/all-step-guides';
 import { ALL_CATEGORY_STANDARD_PATCHES } from '@/modules/scenarios/all-standard-patches';
 import type {
@@ -84,16 +85,7 @@ function mergeStepGuidesFirstWins(
               sPatch?.detectionAndEvidence ?? step.detectionAndEvidence
             ),
           };
-          if (/\([^)]{25,}\)/.test(cleanedStep.simpleExplanation)) {
-            return cleanedStep;
-          }
-          const cleanPractice = cleanedStep.howItWorksInPractice
-            .replace(/[().]/g, '')
-            .trim();
-          return {
-            ...cleanedStep,
-            simpleExplanation: `${cleanedStep.simpleExplanation.replace(/\.+\s*$/, '')} (${cleanPractice}).`,
-          };
+          return cleanedStep;
         }),
       };
     }

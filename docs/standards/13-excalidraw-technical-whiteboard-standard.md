@@ -63,7 +63,7 @@ modules/scenarios/<scenario-id>/excalidraw/
 
 **Forbidden:** a single monolithic `scenes.ts` that holds every board + helpers.
 
-Wire the scenario map in `/lib/section-excalidraw-registry.ts`. Render only through `TechnicalWhiteboardEmbed` → `ExcalidrawBoard` (no one-off Excalidraw mounts).
+Export the map as `boards` from `excalidraw/index.ts` and run `npm run scenarios:registry`. Render only through `TechnicalWhiteboardEmbed` → `ExcalidrawBoard` (no one-off Excalidraw mounts).
 
 ---
 
@@ -80,7 +80,9 @@ Wire the scenario map in `/lib/section-excalidraw-registry.ts`. Render only thro
 | **R7 · Readable chalk + zoom** | Board text uses large helper defaults (title ~40, box ~26, caption/note/sticky ~22–24). Hover tooltip card typography stays compact. Wheel + on-board zoom controls (`+` / `−` / Fit) are required; drawing stays `viewMode` (no free edit). |
 | **R8 · Stroke visibility** | Arrow `strokeWidth` ≥ board stroke + 0.5. Never rely on text sitting on the line for “labels”. |
 
-Use helpers from `helpers.ts` (`hArrow`, `vArrow`, `sticky`, `caption`). Do not hand-roll labeled arrows that regress R2/R3.
+New boards use `/components/excalidraw/board-kit.ts`. Its `Board` class places arrows and captions itself, adds the footer hint (R6), and stops with an error when a caption has no room or a box would lie under the zoom control. Its sizes are 38 for the title, 22 for boxes and 20 for captions. A board is about 1,280 units wide, so Fit shows it at 90 to 100% and the text keeps its size. The six boards of one scenario use six different layouts.
+
+Older boards use helpers from `helpers.ts` (`hArrow`, `vArrow`, `sticky`, `caption`). Do not hand-roll labeled arrows that regress R2/R3.
 
 ---
 
@@ -218,7 +220,7 @@ Embed chrome (`TechnicalWhiteboardEmbed`) must show: badge, title, subtitle, and
 | Types (`BoardTooltip`, descriptor) | `excalidraw/types.ts` |
 | Per-section boards | `excalidraw/scenes/<section>.ts` |
 | Scenario export map | `excalidraw/scenes/index.ts` |
-| App registry | `lib/section-excalidraw-registry.ts` |
+| App registry | `lib/section-excalidraw-registry.ts` (reads the generated data) |
 | Render + hover card | `components/excalidraw/ExcalidrawBoard.tsx`, `BoardTooltipCard.tsx`, `TechnicalWhiteboardEmbed.tsx` |
 
 New scenarios **copy the Process Hollowing package shape**, then replace content. Do not invent a second tooltip UI.

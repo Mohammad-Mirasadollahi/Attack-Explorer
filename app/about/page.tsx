@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ATTACK_SCENARIOS } from '@/lib/attack-scenarios';
+import { SCENARIO_CATALOG } from '@/lib/scenario-catalog';
 import { LEGAL_COMPLIANCE_STATEMENT } from '@/lib/attack-sources-and-legal';
 import {
   AUTHOR_PROFILE,
@@ -90,7 +90,7 @@ export default function AboutPage() {
             Designed for security engineers, SOC analysts, DFIR investigators,
             and red/blue teams, the platform bridges the gap between high-level
             network architecture diagrams and low-level SIEM/Sysmon log and
-            process memory forensics across {ATTACK_SCENARIOS.length} documented
+            process memory forensics across {SCENARIO_CATALOG.length} documented
             adversary scenarios.
           </p>
         </header>

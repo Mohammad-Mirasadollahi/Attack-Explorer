@@ -157,7 +157,8 @@ describe('SEO Audit Compliance Suite (Modules 01–09)', () => {
     const scenarioMd = buildAgentMarkdownResponse(
       '/scenarios/process-hollowing',
       undefined,
-      'https://attackexplorer.org'
+      'https://attackexplorer.org',
+      ATTACK_SCENARIOS.find((s) => s.id === 'process-hollowing')
     );
     assert.ok(scenarioMd.includes('Process Hollowing'));
     assert.ok(scenarioMd.includes('## Answer-First Forensic Fact Sheet'));
@@ -242,7 +243,8 @@ describe('SEO Audit Compliance Suite (Modules 01–09)', () => {
       const md = buildAgentMarkdownResponse(
         `/scenarios/${scenario.id}`,
         undefined,
-        'https://attackexplorer.org'
+        'https://attackexplorer.org',
+        scenario
       );
       assert.ok(md.includes(scenario.name));
       assert.ok(llmsFullTxt.includes(`/scenarios/${scenario.id}`));

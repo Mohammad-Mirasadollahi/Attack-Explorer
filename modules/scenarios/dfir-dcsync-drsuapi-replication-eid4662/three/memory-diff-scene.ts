@@ -1,248 +1,98 @@
 import * as THREE from 'three';
-import {
-  addAnimeInkEdges,
-  type AnimeMaterialLibrary,
-} from '@/components/three/anime-toon-materials';
-import type { StandardCutawayMode } from '@/lib/section-3d-registry';
+import type { AnimeMaterialLibrary } from '@/components/three/anime-toon-materials';
+import { Choreography } from '@/components/three/kit/choreography';
+import { evidenceLab } from '@/components/three/kit/sets/evidence-lab';
+import { markSubject } from '@/components/three/kit/tags';
 import type { BespokeSection3DScene } from '@/modules/scenarios/process-hollowing/three/step-scene-builders';
-import {
-  buildStepRoomShell,
-  createContactDisc,
-  createPlaqueTexture,
-  disposeStepScene,
-} from '@/components/three/step-stage-primitives';
-import {
-  DCSYNC_STEP_DURATION_SEC,
-  evaluateDcsyncMemoryDiffState,
-} from '../choreography';
+import { BLUE, GOLD, Cast, RED } from './cast';
+
+const TOP = 0.82;
+const X = 0.56;
+const Z = -0.16;
+/** The same row of pins is in both cases and in the holes of the template. */
+const PINS = [0, 1, 1, 0, 1, 0, 1, 1];
+
+/** Opened case with a row of pins and a small compartment with a lid. */
+function openedCase(s: Cast, own: boolean) {
+  const { shop } = s;
+  const g = shop.group(own ? 'case of the key office' : 'case from the desk');
+  const color = own ? BLUE : 0x64748b;
+  // The pins lie on the inner side of both cases, so the examiner reaches them from the middle.
+  const k = own ? 1 : -1;
+  shop.box(g, 'case bottom', [0.72, 0.02, 0.46], color, [0, 0, 0], { bevel: 0.004 });
+  for (const x of [-1, 1]) shop.box(g, 'case side', [0.02, 0.1, 0.46], color, [x * 0.35, 0, 0], { bevel: 0.004 });
+  for (const z of [-1, 1]) shop.box(g, 'case wall', [0.72, z > 0 ? 0.085 : 0.1, 0.02], color, [0, 0, z * 0.22], { bevel: 0.004 });
+  shop.box(g, 'case lining', [0.68, 0.006, 0.42], 0xe8edf2, [0, 0.02, 0], { ink: 0, bevel: 0 });
+  // Front sign: the house of the office or the desk of a worker.
+  const front = s.put(shop.group('case sign'), -0.24, 0.042, 0.231, 0, g);
+  front.rotation.x = Math.PI / 2;
+  if (own) s.house(front, 0, 0, 0, 0.85, 0xffffff);
+  else {
+    shop.box(front, 'desk sign top', [0.08, 0.003, 0.012], 0xffffff, [0, 0, 0], { ink: 0, bevel: 0 });
+    for (const x of [-0.03, 0.03]) shop.box(front, 'desk sign leg', [0.01, 0.003, 0.03], 0xffffff, [x, 0, 0.018], { ink: 0, bevel: 0 });
+  }
+  shop.box(g, 'pin strip', [0.36, 0.012, 0.1], 0x334155, [k * 0.14, 0.026, -0.1], { ink: 0.002, bevel: 0 });
+  PINS.forEach((p, i) => p && shop.bar(g, 'pin', [k * 0.14 - 0.14 + i * 0.04, 0.038, -0.1], [k * 0.14 - 0.14 + i * 0.04, 0.062, -0.1], 0.013, GOLD, { ink: 0.002 }));
+  // Compartment for what was received.
+  for (const [x, z, w, d] of [[0, -0.01, 0.25, 0.012], [0, -0.19, 0.25, 0.012], [-0.12, -0.1, 0.012, 0.19], [0.12, -0.1, 0.012, 0.19]]) shop.box(g, 'compartment wall', [w, 0.05, d], 0x475569, [x - k * 0.2, 0.026, z], { ink: 0.002, bevel: 0 });
+  return g;
+}
 
 /**
- * MOD-18 Standalone Scene — DCSync Memory Forensics (`dcsync-memory-acldiff`)
- * Exclusive Room: Dual `lsass.exe / ntdsai.dll DomainRootDACL` Comparator Hall
- * Exclusive Props:
- *   1. Left Exposed `DomainRootDACL` Tower (`0x7FF9D1100000`, `x=-3.1`) with glowing non-DC `1131f6ad -> svc_dir_sync` crimson ACE & cutaway glass
- *   2. Right Hardened `DomainRootDACL` Tower (`0x7FF9D1280000`, `x=+3.1`) with Enterprise-DC-Only `$` emerald seal & rotating double-recast crown
- *   3. Sweeping Golden Tier-0 ACL Audit Scanner Beam contrasting both cached descriptors
+ * Memory section. Two opened cases on the laboratory table: one of the key office, one from an ordinary desk.
+ * The same template fits both, so the pattern alone proves nothing. Only the case from the desk holds a copied key.
  */
-export function buildDcsyncMemoryDiffScene(
-  materials: AnimeMaterialLibrary
-): BespokeSection3DScene {
-  const root = new THREE.Group();
-  const textures: THREE.Texture[] = [];
+export function buildMemoryScene(materials: AnimeMaterialLibrary): BespokeSection3DScene {
+  const s = new Cast(materials);
+  const { shop } = s;
+  evidenceLab(s, { wall: 0xd9e2dc });
+  s.put(openedCase(s, true), -X, TOP, Z);
+  s.put(openedCase(s, false), X, TOP, Z);
+  const lampA = s.lamp(-X + 0.14, TOP + 0.026, Z + 0.1, 0.09, 0.03);
+  const lampB = s.lamp(X - 0.14, TOP + 0.026, Z + 0.1, 0.09, 0.03);
 
-  const shell = buildStepRoomShell(materials, {
-    floorColor: 0x0f172a,
-    floorTrimHex: 0x38bdf8,
-    wallColor: 0x1e293b,
-    pillarColor: 0x334155,
-    gridColor: 0x334155,
-    signTitle: 'MEMORY FORENSICS · EXPOSED DACL VS. PEER-ONLY SEAL',
-    signSubtitle: '0x7FF9D1100000 NON-DC ACE (LEFT) VS. 0x7FF9D1280000 ENTERPRISE-DC ONLY (RIGHT)',
-    signBgHex: '#0B1628',
-    signBorderHex: '#38BDF8',
-    signTitleHex: '#E0F2FE',
-    signSubHex: '#7DD3FC',
-    width: 15.6,
-    depth: 10.6,
-    wallZ: -3.5,
-  });
-  textures.push(...shell.textures);
-  root.add(shell.group);
+  // Template with the holes in the same places, held by a bow.
+  const template = s.put(shop.group('template'), 0, TOP, -0.3);
+  shop.box(template, 'template plate', [0.36, 0.012, 0.1], 0x0f766e, [0, 0, 0], { bevel: 0.002, ink: 0.003 });
+  PINS.forEach((p, i) => p && shop.bar(template, 'template hole', [-0.14 + i * 0.04, 0.012, 0], [-0.14 + i * 0.04, 0.0135, 0], 0.014, 0x0b1f1d, { ink: 0 }));
+  for (const x of [-0.05, 0.05]) shop.bar(template, 'bow leg', [x, 0.01, -0.035], [x, 0.09, -0.035], 0.006, 0xcbd5e1, { ink: 0.002 });
+  shop.bar(template, 'bow', [-0.055, 0.09, -0.035], [0.055, 0.09, -0.035], 0.01, 0xcbd5e1, { ink: 0.002 });
 
-  // --- PROP 1: Left Exposed DomainRootDACL Tower (`x = -3.1`) ---
-  const leftTower = new THREE.Group();
-  leftTower.position.set(-3.1, 0, 0.2);
-  root.add(leftTower);
-  leftTower.add(createContactDisc(materials, 2.05, 0.018));
-
-  const leftBody = new THREE.Mesh(
-    new THREE.BoxGeometry(3.55, 3.45, 1.65),
-    materials.createToonMaterial(0x3b0a18)
-  );
-  leftBody.position.y = 1.725;
-  addAnimeInkEdges(leftBody, materials.inkLineMaterial, 24);
-  leftTower.add(leftBody);
-
-  const leftTex = createPlaqueTexture(
-    '0x7FF9D1100000 · EXPOSED',
-    '1131f6ad -> svc_dir_sync',
-    '#3B0A18',
-    '#E11D48',
-    '#FFE4E6'
-  );
-  textures.push(leftTex);
-
-  const leftSign = new THREE.Mesh(
-    new THREE.PlaneGeometry(3.0, 0.88),
-    new THREE.MeshBasicMaterial({ map: leftTex })
-  );
-  leftSign.position.set(0, 2.8, 0.84);
-  leftTower.add(leftSign);
-
-  const badAceMat = materials.createToonMaterial(0xe11d48, {
-    emissive: 0xf43f5e,
-    emissiveIntensity: 0.75,
-  });
-  const badAceBar = new THREE.Mesh(
-    new THREE.BoxGeometry(2.65, 0.65, 0.26),
-    badAceMat
-  );
-  badAceBar.position.set(0, 1.45, 0.85);
-  addAnimeInkEdges(badAceBar, materials.inkLineMaterial, 24);
-  leftTower.add(badAceBar);
-
-  // Left Cutaway Glass Panel
-  const leftCutPivot = new THREE.Group();
-  leftCutPivot.position.set(0, 2.25, 1.02);
-  leftTower.add(leftCutPivot);
-
-  const leftCutGlass = new THREE.Mesh(
-    new THREE.BoxGeometry(3.15, 1.55, 0.08),
-    new THREE.MeshBasicMaterial({
-      color: 0xf43f5e,
-      transparent: true,
-      opacity: 0.24,
-      depthWrite: false,
-    })
-  );
-  leftCutGlass.position.set(0, -0.78, 0.04);
-  leftCutPivot.add(leftCutGlass);
-
-  // --- PROP 2: Right Hardened Enterprise-DC-Only DACL Tower (`x = +3.1`) ---
-  const rightTower = new THREE.Group();
-  rightTower.position.set(3.1, 0, 0.2);
-  root.add(rightTower);
-  rightTower.add(createContactDisc(materials, 2.05, 0.018));
-
-  const rightBody = new THREE.Mesh(
-    new THREE.BoxGeometry(3.55, 3.45, 1.65),
-    materials.createToonMaterial(0x064e3b)
-  );
-  rightBody.position.y = 1.725;
-  addAnimeInkEdges(rightBody, materials.inkLineMaterial, 24);
-  rightTower.add(rightBody);
-
-  const rightTex = createPlaqueTexture(
-    '0x7FF9D1280000 · CLEAN',
-    'ENTERPRISE DCs ONLY ($)',
-    '#052E16',
-    '#10B981',
-    '#D1FAE5'
-  );
-  textures.push(rightTex);
-
-  const rightSign = new THREE.Mesh(
-    new THREE.PlaneGeometry(3.0, 0.88),
-    new THREE.MeshBasicMaterial({ map: rightTex })
-  );
-  rightSign.position.set(0, 2.8, 0.84);
-  rightTower.add(rightSign);
-
-  const safeShieldMat = materials.createToonMaterial(0x10b981, {
-    emissive: 0x10b981,
-    emissiveIntensity: 0.65,
-  });
-  const safeShield = new THREE.Mesh(
-    new THREE.BoxGeometry(2.75, 1.45, 0.22),
-    safeShieldMat
-  );
-  safeShield.position.set(0, 1.35, 0.85);
-  addAnimeInkEdges(safeShield, materials.inkLineMaterial, 24);
-  rightTower.add(safeShield);
-
-  const crownHalo = new THREE.Mesh(
-    new THREE.TorusGeometry(0.58, 0.1, 10, 24),
-    materials.createToonMaterial(0xfacc15, {
-      emissive: 0xf59e0b,
-      emissiveIntensity: 0.8,
-    })
-  );
-  crownHalo.position.set(0, 1.35, 1.04);
-  rightTower.add(crownHalo);
-
-  // Right Cutaway Glass Panel
-  const rightCutPivot = new THREE.Group();
-  rightCutPivot.position.set(0, 2.25, 1.12);
-  rightTower.add(rightCutPivot);
-
-  const rightCutGlass = new THREE.Mesh(
-    new THREE.BoxGeometry(3.15, 1.55, 0.08),
-    new THREE.MeshBasicMaterial({
-      color: 0x10b981,
-      transparent: true,
-      opacity: 0.24,
-      depthWrite: false,
-    })
-  );
-  rightCutGlass.position.set(0, -0.78, 0.04);
-  rightCutPivot.add(rightCutGlass);
-
-  // --- PROP 3: Sweeping Golden Tier-0 ACL Audit Scanner Beam ---
-  const sweepGroup = new THREE.Group();
-  sweepGroup.position.set(0, 2.2, 0.2);
-  root.add(sweepGroup);
-
-  const sweepCurtain = new THREE.Mesh(
-    new THREE.BoxGeometry(0.14, 4.4, 2.7),
-    new THREE.MeshBasicMaterial({
-      color: 0xfacc15,
-      transparent: true,
-      opacity: 0.34,
-      depthWrite: false,
-    })
-  );
-  sweepGroup.add(sweepCurtain);
-
-  const sweepCap = new THREE.Mesh(
-    new THREE.BoxGeometry(0.55, 0.26, 2.85),
-    materials.createToonMaterial(0xfacc15, {
-      emissive: 0xf59e0b,
-      emissiveIntensity: 0.9,
-    })
-  );
-  sweepCap.position.y = 2.25;
-  addAnimeInkEdges(sweepCap, materials.inkLineMaterial, 24);
-  sweepGroup.add(sweepCap);
-
-  const primaryAnchor = new THREE.Object3D();
-  primaryAnchor.position.set(-3.1, 3.85, 0.25);
-  root.add(primaryAnchor);
-
-  const secondaryAnchor = new THREE.Object3D();
-  secondaryAnchor.position.set(3.1, 3.85, 0.25);
-  root.add(secondaryAnchor);
-
-  return {
-    root,
-    defaultCameraPos: new THREE.Vector3(0.0, 5.2, 15.2),
-    defaultCameraTarget: new THREE.Vector3(0.0, 2.55, 0.0),
-    primaryAnchor,
-    secondaryAnchor,
-    particleCenter: new THREE.Vector3(0, 2.2, 0.2),
-    update: (timeSec, _phaseIndex, _isDark, cutawayMode: StandardCutawayMode = 'AUTO') => {
-      const tNorm =
-        (((timeSec % DCSYNC_STEP_DURATION_SEC) + DCSYNC_STEP_DURATION_SEC) %
-          DCSYNC_STEP_DURATION_SEC) /
-        DCSYNC_STEP_DURATION_SEC;
-      const frame = evaluateDcsyncMemoryDiffState(tNorm, cutawayMode);
-
-      leftCutPivot.rotation.x = -frame.cutawayOpen * 1.25;
-      rightCutPivot.rotation.x = -frame.cutawayOpen * 1.25;
-
-      badAceMat.emissiveIntensity =
-        0.55 + frame.exposedRibbonPulse * (0.75 + 0.3 * Math.sin(timeSec * 8));
-      crownHalo.rotation.z = timeSec * 1.3;
-      safeShieldMat.emissiveIntensity = 0.55 + frame.hardenedDaclGlow * 0.85;
-
-      sweepGroup.position.x = -4.2 + frame.auditSweepProgress * 8.4;
-
-      return {
-        glitchIntensity: frame.exposedRibbonPulse * 0.35,
-        magicDustIntensity: 0.28 + frame.auditSweepProgress * 0.38,
-        stasisIntensity: frame.hardenedDaclGlow * 0.45,
-        brakeReleaseBoost: 0.16,
-      };
-    },
-    dispose: () => disposeStepScene(root, textures, materials),
+  // Lids of the two compartments. The left one already stands open and shows that it is empty.
+  const lid = (x: number, open: number) => {
+    const g = s.put(shop.group('compartment lid'), x + 0.32, TOP + 0.078, Z - 0.1);
+    shop.box(g, 'lid plate', [0.25, 0.01, 0.19], 0x94a3b8, [-0.125, 0, 0], { bevel: 0.002, ink: 0.003 });
+    shop.bar(g, 'lid hinge', [0, 0, -0.09], [0, 0, 0.09], 0.009, 0x475569, { ink: 0.002 });
+    g.rotation.z = open;
+    return g;
   };
+  lid(-X - 0.4, -1.75);
+  const right = lid(X, 0);
+  const found = s.put(s.bigKey(RED, 'copied key'), X + 0.2, TOP + 0.028, Z - 0.1);
+  found.scale.setScalar(0.85);
+
+  const examiner = s.person({ name: 'examiner', top: 'coat', topColor: 0xf8fafc, trousers: 0x334155, hair: 'bun', hairColor: 0x8a4b2a, gloves: 0x5eb3c9 }, { x: 0, z: -0.8 });
+  const play = new Choreography().add(examiner);
+  const grip = new THREE.Vector3(0, 0.1, -0.035);
+  const [a, b] = [-X + 0.14, X - 0.14];
+  const seat = TOP + 0.052;
+  // The right hand serves the case on its side, the left hand the other one.
+  play.guide(template, { by: examiner, hand: 'right', from: 1.0, grip, close: 0.8, keys: [{ t: 1.5, at: [0, TOP + 0.24, -0.3] }, { t: 2.4, at: [a, TOP + 0.24, Z - 0.1] }, { t: 3.1, at: [a, seat, Z - 0.1] }, { t: 4.2, at: [a, seat, Z - 0.1] }, { t: 4.7, at: [a, TOP + 0.24, Z - 0.1] }, { t: 5.5, at: [0, TOP + 0.2, -0.3] }, { t: 5.9, at: [0, TOP, -0.3] }] });
+  play.guide(template, { by: examiner, hand: 'left', from: 6.6, grip, close: 0.8, keys: [{ t: 7.0, at: [0, TOP + 0.24, -0.3] }, { t: 7.8, at: [b, TOP + 0.24, Z - 0.1] }, { t: 8.4, at: [b, seat, Z - 0.1] }] });
+  examiner.walk(9.1, [{ x: 0.68, z: -0.8 }], 10.0);
+  examiner.turn(9.9, 0, 10.4);
+  // The left hand is on the side of the hinge, so the lid opens away from the body.
+  play.guide(right, { by: examiner, hand: 'left', from: 11.0, grip: new THREE.Vector3(-0.24, 0.008, 0), close: 0.5, fixed: { fingers: new THREE.Vector3(0, -0.35, 1), back: new THREE.Vector3(0, 1, 0) }, keys: [{ t: 12.1, at: right.position.toArray(), turn: new THREE.Euler(0, 0, -1.75) }] });
+  // The key is lifted and turned with its flat side to the front, held at the ring.
+  const show = new THREE.Euler(Math.PI / 2, 0, 0);
+  play.guide(found, { by: examiner, hand: 'right', from: 13.1, grip: new THREE.Vector3(-0.115, 0.012, 0), close: 0.8, keys: [{ t: 13.6, at: [X + 0.18, TOP + 0.2, Z - 0.1] }, { t: 14.4, at: [X + 0.12, 1.24, -0.4], turn: show }, { t: 40, at: [X + 0.12, 1.24, -0.4], turn: show }] });
+
+  markSubject(examiner.root);
+  markSubject(template, [0, 1]);
+  markSubject(found, [2]);
+  return s.scene(play, [s.anchor(-X + 0.14, 1.02, Z - 0.1), s.anchor(X + 0.2, 1.05, Z - 0.1)], (t) => {
+    lampA.green.visible = t > 3.3;
+    lampB.green.visible = t > 8.6 && t <= 13.7;
+    lampB.red.visible = t > 13.7;
+  });
 }

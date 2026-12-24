@@ -1,251 +1,158 @@
 import * as THREE from 'three';
-import {
-  addAnimeInkEdges,
-  type AnimeMaterialLibrary,
-} from '@/components/three/anime-toon-materials';
-import type { StandardCutawayMode } from '@/lib/section-3d-registry';
+import type { AnimeMaterialLibrary } from '@/components/three/anime-toon-materials';
+import { Choreography } from '@/components/three/kit/choreography';
+import { markEffect, markSubject, movedBy } from '@/components/three/kit/tags';
 import type { BespokeSection3DScene } from '@/modules/scenarios/process-hollowing/three/step-scene-builders';
-import {
-  buildStepRoomShell,
-  createContactDisc,
-  createPlaqueTexture,
-  disposeStepScene,
-  easeOutCubic,
-} from '@/components/three/step-stage-primitives';
-import {
-  LOG4SHELL_STEP_DURATION_SEC,
-  evaluateLog4shellStep4State,
-} from '../choreography';
+import { Cast, GREEN, RED, during } from './cast';
+
+const TOP = 0.92;
+/** Where the engineer stands while changing the books. */
+const POST = { x: -0.08, z: -0.83 };
+
+/** Thick rule book. The cover shows what to do with a note: dial, or write. */
+function ruleBook(c: Cast, kind: 'dial' | 'write'): THREE.Group {
+  const color = kind === 'dial' ? RED : GREEN;
+  const g = c.shop.group(kind === 'dial' ? 'red rule book' : 'green rule book');
+  c.shop.box(g, 'rule book pages', [0.27, 0.05, 0.35], 0xfffbeb, [0.006, 0.008, 0], { bevel: 0.003, ink: 0 });
+  for (const y of [0, 0.057]) c.shop.box(g, 'rule book cover', [0.3, 0.01, 0.38], color, [0, y, 0], { bevel: 0.003 });
+  c.shop.box(g, 'rule book spine', [0.012, 0.066, 0.38], color, [-0.148, 0, 0], { bevel: 0.003, ink: 0.003 });
+  c.shop.box(g, 'cover label', [0.21, 0.002, 0.2], 0xfffdf5, [0.005, 0.067, 0], { bevel: 0, ink: 0 });
+  if (kind === 'dial') c.handsetSign(g, 0.17, 0.069);
+  else {
+    for (const [z, w] of [[-0.05, 0.15], [-0.015, 0.15], [0.02, 0.09]]) c.shop.box(g, 'label line', [w, 0.002, 0.012], 0x1e3a8a, [-0.07 + w / 2, 0.069, z], { ink: 0, bevel: 0 });
+    c.shop.box(g, 'label pen', [0.1, 0.004, 0.016], 0x111827, [0.055, 0.069, 0.055], { ink: 0, bevel: 0 }).rotation.y = 0.8;
+  }
+  return g;
+}
 
 /**
- * MOD-18 Standalone Scene — Log4Shell Step 4 (`log4j-step4-airlock`)
- * Exclusive Room: CISA ED 22-02 Hardening Airlock & Secret Rotation Bay
- * Exclusive Props:
- *   1. Left Upgraded `log4j-core 2.17.1+` Literal-Ink Press (`x=-2.5`) with cutaway inspection cover & descending Emerald Literal-Only Shield
- *   2. Center-Right Steel Egress Airlock Valve (`x=1.45`) slamming solid barriers across `TCP 389 / 636 / 1389 / 1099`
- *   3. Far-Right Clean Re-Image & Secret Rotation Wheel (`API / DB / Cloud Keys`, `x=4.5`)
+ * Step 4. The engineer pulls the plug of the outside line and closes the cabinet,
+ * then replaces the red rule book by a green one. The same red note arrives again:
+ * now it is only copied, the telephone stays silent, and the stranger outside gives up.
  */
-export function buildLog4shellStep4Scene(
-  materials: AnimeMaterialLibrary
-): BespokeSection3DScene {
-  const root = new THREE.Group();
-  const textures: THREE.Texture[] = [];
+export function buildStep4Scene(materials: AnimeMaterialLibrary): BespokeSection3DScene {
+  const c = new Cast(materials);
+  const { shop } = c;
+  c.put(shop.floor(13, 4.6, 0xa7b39a, 0.8), 0.1, 0, 0.3);
+  c.put(shop.floor(20, 3.2, 0x7d8794, 1.6), 0.1, 0, -3.6);
+  c.put(shop.wall(13, 2.7, 0xd9e3d4, [{ at: 1.95, width: 1.6, height: 2.1, sill: 0.95 }]), 0.1, 0, -1.7);
+  c.put(shop.wall(20, 4.6, 0xa8674f), 0.1, 0, -5.1);
+  c.street(0.1, -5.1);
+  c.nearWall(13, 2.7, 0.1, 2.5, 0xd9e3d4);
 
-  const shell = buildStepRoomShell(materials, {
-    floorColor: 0x071a16,
-    floorTrimHex: 0x10b981,
-    wallColor: 0x0f2d26,
-    pillarColor: 0x17443a,
-    gridColor: 0x1a4d41,
-    signTitle: 'STEP 4 · EGRESS AIRLOCK & LITERAL LOG4J 2.17.1+',
-    signSubtitle: 'DENY TCP 389/636/1389/1099 · LOG4J 2.17.1+ LITERAL INK · ROTATE SECRETS',
-    signBgHex: '#05221B',
-    signBorderHex: '#10B981',
-    signTitleHex: '#D1FAE5',
-    signSubHex: '#6EE7B7',
-    width: 15.4,
-    depth: 10.4,
-    wallZ: -3.5,
+  // Line cabinet on the wall: socket, plug, hook, door.
+  const cab = c.put(shop.group('line cabinet'), -1.75, 1.0, -1.52);
+  shop.box(cab, 'cabinet back', [0.62, 0.74, 0.02], 0x94a3b8, [0, 0, -0.1]);
+  for (const x of [-1, 1]) shop.box(cab, 'cabinet side', [0.02, 0.74, 0.2], 0xcbd5e1, [x * 0.3, 0, 0]);
+  for (const y of [0, 0.72]) shop.box(cab, 'cabinet board', [0.62, 0.02, 0.2], 0xcbd5e1, [0, y, 0]);
+  shop.box(cab, 'socket', [0.13, 0.13, 0.05], 0x1f2937, [-0.07, 0.44, -0.07], { bevel: 0.01 });
+  for (const i of [0, 1, 2]) shop.bar(cab, 'inner cable', [0.12 + i * 0.05, 0.02, -0.06], [0.12 + i * 0.05, 0.7, -0.06], 0.012, [0x2563eb, 0xf59e0b, 0x64748b][i], { ink: 0 });
+  shop.box(cab, 'plug rest', [0.16, 0.02, 0.17], 0x64748b, [-0.13, 0.12, -0.005], { bevel: 0.004, ink: 0.003 });
+  const door = shop.group('cabinet door');
+  door.position.set(-0.3, 0, 0.11);
+  cab.add(door);
+  shop.box(door, 'door plate', [0.6, 0.74, 0.02], 0xe2e8f0, [0.3, 0, 0]);
+  shop.box(door, 'door stripe', [0.44, 0.1, 0.006], GREEN, [0.3, 0.32, 0.012], { ink: 0, bevel: 0.002 });
+  shop.bar(door, 'cabinet knob', [0.53, 0.37, 0.01], [0.53, 0.37, 0.05], 0.018, 0x475569, { ink: 0.002 });
+  const knob = new THREE.Object3D();
+  // The engineer stands beside the swing of the door and pulls it by its free edge.
+  knob.position.set(0.598, 0.37, 0.01);
+  door.add(knob);
+  // The open door stands along the light. Its shadow would be a thin spike.
+  c.open(door);
+  const lampOff = shop.put(c.root, 'line lamp', new THREE.SphereGeometry(0.04, 18, 12), 0x64748b, [-1.75, 1.88, -1.575], { ink: 0.003 });
+  // Lamp holder on the wall, joined to the cabinet.
+  shop.box(c.root, 'lamp holder', [0.12, 0.12, 0.04], 0x475569, [-1.75, 1.82, -1.61], { bevel: 0.008, ink: 0.003 });
+  shop.bar(c.root, 'lamp cable', [-1.75, 1.73, -1.61], [-1.75, 1.83, -1.61], 0.012, 0x475569, { ink: 0 });
+  const red = markEffect(shop.put(c.root, 'line lamp red', new THREE.SphereGeometry(0.046, 18, 12), 0xff0a1e, [-1.75, 1.88, -1.575], { ink: 0, glow: 0.9 }), 'The lamp while the outside line is open.');
+  void lampOff;
+
+  const plug = shop.group('red plug');
+  shop.box(plug, 'plug body', [0.095, 0.085, 0.11], RED, [0, -0.0425, 0.03], { bevel: 0.012 });
+  shop.bar(plug, 'plug pin', [0, 0, -0.05], [0, 0, 0], 0.012, 0xcbd5e1, { ink: 0 });
+  shop.bar(plug, 'cable end', [0, 0, 0.08], [0, -0.02, 0.13], 0.011, RED, { ink: 0 });
+  const socket = new THREE.Vector3(-1.82, 1.505, -1.52);
+  c.put(plug, socket.x, socket.y, socket.z);
+
+  // Lectern with the rule book, and a table with the new one.
+  const lectern = c.put(shop.group('lectern'), 0.42, 0, POST.z);
+  shop.box(lectern, 'lectern foot', [0.42, 0.04, 0.42], 0x5b4330, [0, 0, 0]);
+  shop.box(lectern, 'lectern post', [0.12, TOP - 0.08, 0.12], 0x7a5a3d, [0, 0.04, 0]);
+  shop.box(lectern, 'lectern top', [0.4, 0.04, 0.46], 0x7a5a3d, [0, TOP - 0.04, 0]);
+  const table = c.put(shop.desk(1.2, 0.56, 0xb98a5a, 0x475569, TOP), -0.2, 0, -1.34);
+  table.name = 'side table';
+  const crate = c.put(shop.group('crate for old books'), 0.13, TOP, -1.38);
+  shop.box(crate, 'crate floor', [0.5, 0.015, 0.42], 0x8d6a45, [0, 0, 0], { bevel: 0.003 });
+  for (const x of [-1, 1]) shop.box(crate, 'crate end', [0.015, 0.07, 0.42], 0x8d6a45, [x * 0.25, 0, 0], { bevel: 0.003, ink: 0.003 });
+  for (const z of [-1, 1]) shop.box(crate, 'crate side', [0.5, 0.07, 0.015], 0x8d6a45, [0, 0, z * 0.205], { bevel: 0.003, ink: 0.003 });
+  const H = Math.PI / 2;
+  const old = c.put(ruleBook(c, 'dial'), 0.42, TOP, POST.z, 0);
+  const TAKE = Math.PI + 0.42;
+  const fresh = c.put(ruleBook(c, 'write'), -0.4, TOP, -1.32, TAKE - H);
+
+  // The clerk's desk under the window.
+  const desk = c.put(shop.group('writing desk'), 1.85, 0, 0.12);
+  shop.box(desk, 'desk top', [1.7, 0.045, 0.72], 0x8a5a34, [0, TOP - 0.045, 0]);
+  for (const x of [-1, 1]) shop.box(desk, 'desk side', [0.06, TOP - 0.05, 0.62], 0x7a4e2c, [x * 0.78, 0, 0]);
+  shop.box(desk, 'desk front', [1.5, 0.4, 0.03], 0xa06f43, [0, TOP - 0.47, 0.25]);
+  const log = c.logbook(9, 5);
+  const bookAt = { x: 1.62, z: 0.05 };
+  const line = c.layBook(log, bookAt.x, TOP, bookAt.z, Math.PI);
+  c.put(c.note('order'), 1.17, TOP, 0.08);
+  const phone = c.telephone(0xb01f38);
+  c.put(phone.base, 2.34, TOP, 0.0, Math.PI);
+  c.put(phone.handset, 2.34, TOP + 0.1, 0.055, Math.PI);
+  const { pen, grip, flat, up } = c.pen();
+  c.put(pen, 1.71, TOP + 0.0425, 0.09).rotation.copy(flat);
+
+  const engineer = c.engineer({ x: -1.3, z: -1.06, heading: Math.PI + 0.85 });
+  const clerk = c.clerk({ x: 1.8, z: -0.42 });
+  const stranger = c.stranger({ x: 1.72, z: -2.55, heading: 0.1 });
+  const mobile = c.put(c.mobile(), 1.67, 1.1, -2.3);
+  mobile.rotation.set(-0.6, 0.1 + Math.PI, 0, 'YXZ');
+  const play = new Choreography().add(engineer, clerk, stranger);
+
+  // Phase 1: unplug, close the cabinet.
+  const shelf: [number, number, number] = [-1.88, 1.184, -1.565];
+  play.guide(plug, { by: engineer, hand: 'left', from: 0.5, grip: new THREE.Vector3(0, -0.03, 0.1), close: 0.55, approach: 'direct', keys: [{ t: 1.7, at: [socket.x, socket.y, socket.z + 0.17] }, { t: 2.5, at: [shelf[0], shelf[1] + 0.06, shelf[2] + 0.08] }, { t: 2.9, at: shelf }] });
+  // A short step to the open door. From the first place its edge is out of reach.
+  engineer.walk(2.75, [{ x: -1.43, z: -1.02 }], 3.35);
+  engineer.reach('left', knob, { start: 3.2, hold: 3.85, release: 4.9, end: 5.4 }, { grip: 0.7, elbow: new THREE.Vector3(1, -0.25, -0.1) });
+  movedBy(door, { kind: 'hand', by: engineer.hands.left });
+  // He turns with the door, so the arm stays in view.
+  engineer.turn(3.9, Math.PI + 0.2, 4.7);
+  play.drive((t) => void (door.rotation.y = -1.75 * (1 - during(t, 3.9, 4.8))));
+
+  // Phase 2: the red book goes into the crate, the green one onto the lectern.
+  engineer.walk(5.1, [{ x: -0.9, z: -0.8 }, { x: POST.x, z: POST.z }], 6.5);
+  engineer.turn(6.4, H, 6.7);
+  play.carry(old, { by: engineer, hands: 'both', from: 7.0, to: 8.4, place: { x: 0.13, y: TOP + 0.016, z: -1.35, heading: H } });
+  engineer.turn(7.4, Math.PI - 0.42, 8.0);
+  engineer.turn(8.6, TAKE, 9.0);
+  play.carry(fresh, { by: engineer, hands: 'both', from: 9.35, to: 10.9, place: { x: 0.42, y: TOP, z: POST.z } });
+  engineer.turn(9.75, H, 10.5);
+
+  // Phase 3: the red note is copied like any other. The telephone stays where it is.
+  clerk.lookAt(8.6, fresh, 11.0);
+  clerk.lookAt(11.0, phone.base, 12.0);
+  play.guide(pen, { by: clerk, hand: 'right', from: 11.8, grip, close: 0.8, stay: true, keys: [{ t: 12.05, at: [1.62, TOP + 0.13, 0.08], turn: up }, { t: 12.45, at: line(5, 0) }, { t: 13.5, at: line(5, 0.8) }, { t: 13.9, at: line(6, 0) }, { t: 15.1, at: line(6, 0.7) }] });
+  // The free hand rests beside the book.
+  clerk.reach('left', c.anchor(1.99, TOP + 0.042, -0.06), { start: 10.9, hold: 11.7, release: 30 }, { grip: 0.1, approach: new THREE.Vector3(0.05, -0.22, 0.97), back: new THREE.Vector3(0, 1, 0.2), watch: false, bend: false });
+  engineer.turn(11.4, 0.9, 12.2);
+  engineer.lookAt(11.8, clerk.bones.head, 16.5);
+  play.carry(mobile, { by: stranger, hands: 'right', from: -1, to: 40, hold: [-0.12, 1.14, 0.3], palm: true, grips: { right: new THREE.Vector3(0, -0.03, -0.006) } });
+  stranger.turn(12.5, -Math.PI / 2, 13.3);
+  stranger.walk(13.2, [{ x: -0.8, z: -2.7 }], 15.6);
+
+  markSubject(engineer.root, [0, 1]);
+  markSubject(plug, [0]);
+  markSubject(fresh, [1]);
+  markSubject(clerk.root, [2]);
+  markSubject(log.book, [2]);
+  return c.scene(play, [c.anchor(-1.75, 2.05, -1.5), c.anchor(0.42, 1.2, POST.z)], (t) => {
+    log.write(5, 0.8 * during(t, 12.45, 13.5));
+    log.write(6, 0.7 * during(t, 13.9, 15.1));
+    red.visible = t < 1.5;
+    phone.cord();
   });
-  textures.push(...shell.textures);
-  root.add(shell.group);
-
-  // --- PROP 1: Left Patched Log4j 2.17.1+ Literal-Ink Press (`x = -2.55`) ---
-  const pressGroup = new THREE.Group();
-  pressGroup.position.set(-2.55, 0, 0.25);
-  root.add(pressGroup);
-  pressGroup.add(createContactDisc(materials, 2.0, 0.018));
-
-  const pressBody = new THREE.Mesh(
-    new THREE.BoxGeometry(3.25, 2.85, 1.55),
-    materials.createToonMaterial(0x1e293b)
-  );
-  pressBody.position.y = 1.425;
-  addAnimeInkEdges(pressBody, materials.inkLineMaterial, 24);
-  pressGroup.add(pressBody);
-
-  // Hinged Cutaway Louver on Press
-  const louverPivot = new THREE.Group();
-  louverPivot.position.set(0, 2.75, 0.8);
-  pressGroup.add(louverPivot);
-
-  const louverPlate = new THREE.Mesh(
-    new THREE.BoxGeometry(2.65, 1.1, 0.1),
-    materials.createToonMaterial(0x475569)
-  );
-  louverPlate.position.set(0, -0.55, 0);
-  addAnimeInkEdges(louverPlate, materials.inkLineMaterial, 24);
-  louverPivot.add(louverPlate);
-
-  // Descending Emerald Literal-Ink Shield (`log4j-core 2.17.1+`)
-  const shieldTex = createPlaqueTexture(
-    'LOG4J 2.17.1+ LTS',
-    'LITERAL INK · NO LOOKUP',
-    '#052E16',
-    '#10B981',
-    '#D1FAE5'
-  );
-  textures.push(shieldTex);
-
-  const literalShield = new THREE.Group();
-  literalShield.position.set(0, 4.9, 0.96);
-  pressGroup.add(literalShield);
-
-  const shieldMat = materials.createToonMaterial(0x10b981, {
-    emissive: 0x10b981,
-    emissiveIntensity: 0.72,
-    transparent: true,
-    opacity: 0.92,
-  });
-  const shieldPlate = new THREE.Mesh(
-    new THREE.BoxGeometry(2.95, 2.25, 0.16),
-    [
-      shieldMat,
-      shieldMat,
-      shieldMat,
-      shieldMat,
-      new THREE.MeshBasicMaterial({ map: shieldTex }),
-      shieldMat,
-    ]
-  );
-  addAnimeInkEdges(shieldPlate, materials.inkLineMaterial, 24);
-  literalShield.add(shieldPlate);
-
-  // --- PROP 2: Center-Right Egress Firewall Airlock Valve (`x = +1.45`) ---
-  const airlockGroup = new THREE.Group();
-  airlockGroup.position.set(1.45, 0, 0.2);
-  root.add(airlockGroup);
-  airlockGroup.add(createContactDisc(materials, 1.8, 0.018));
-
-  const pipe = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.32, 0.32, 3.2, 16),
-    materials.createToonMaterial(0x334155)
-  );
-  pipe.rotation.z = Math.PI / 2;
-  pipe.position.set(0, 2.05, 0);
-  addAnimeInkEdges(pipe, materials.inkLineMaterial, 24);
-  airlockGroup.add(pipe);
-
-  const frame = new THREE.Mesh(
-    new THREE.BoxGeometry(1.15, 3.3, 1.35),
-    materials.createToonMaterial(0x0c4a6e)
-  );
-  frame.position.set(0, 1.65, 0);
-  addAnimeInkEdges(frame, materials.inkLineMaterial, 24);
-  airlockGroup.add(frame);
-
-  const valveTex = createPlaqueTexture(
-    'EGRESS AIRLOCK',
-    'DENY 389/636/1389/1099',
-    '#0B192C',
-    '#38BDF8',
-    '#BAE6FD'
-  );
-  textures.push(valveTex);
-
-  const airlockGate = new THREE.Mesh(
-    new THREE.BoxGeometry(0.34, 2.25, 1.42),
-    materials.createToonMaterial(0x10b981, {
-      emissive: 0x10b981,
-      emissiveIntensity: 0.85,
-    })
-  );
-  airlockGate.position.set(0, 3.9, 0);
-  addAnimeInkEdges(airlockGate, materials.inkLineMaterial, 24);
-  airlockGroup.add(airlockGate);
-
-  const valveSign = new THREE.Mesh(
-    new THREE.PlaneGeometry(2.15, 0.78),
-    new THREE.MeshBasicMaterial({ map: valveTex })
-  );
-  valveSign.position.set(0, 0.72, 0.72);
-  airlockGroup.add(valveSign);
-
-  // --- PROP 3: Far-Right Re-Image & Secret Rotation Wheel (`x = +4.65`) ---
-  const rotGroup = new THREE.Group();
-  rotGroup.position.set(4.65, 0, 0.25);
-  root.add(rotGroup);
-  rotGroup.add(createContactDisc(materials, 1.25, 0.018));
-
-  const rotBase = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.6, 0.78, 1.35, 16),
-    materials.createToonMaterial(0x1e293b)
-  );
-  rotBase.position.y = 0.675;
-  addAnimeInkEdges(rotBase, materials.inkLineMaterial, 24);
-  rotGroup.add(rotBase);
-
-  const rotWheel = new THREE.Mesh(
-    new THREE.TorusGeometry(0.56, 0.12, 10, 24),
-    materials.createToonMaterial(0xfacc15, {
-      emissive: 0xf59e0b,
-      emissiveIntensity: 0.75,
-    })
-  );
-  rotWheel.position.y = 2.15;
-  rotGroup.add(rotWheel);
-
-  const rotTex = createPlaqueTexture(
-    'CLEAN REBUILD',
-    'ROTATE API / DB KEYS',
-    '#2E1905',
-    '#F59E0B',
-    '#FEF08A'
-  );
-  textures.push(rotTex);
-
-  const rotSign = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.85, 0.72),
-    new THREE.MeshBasicMaterial({ map: rotTex })
-  );
-  rotSign.position.set(0, 0.72, 0.78);
-  rotGroup.add(rotSign);
-
-  const primaryAnchor = new THREE.Object3D();
-  primaryAnchor.position.set(-2.55, 3.65, 0.3);
-  root.add(primaryAnchor);
-
-  const secondaryAnchor = new THREE.Object3D();
-  secondaryAnchor.position.set(1.45, 3.75, 0.25);
-  root.add(secondaryAnchor);
-
-  return {
-    root,
-    defaultCameraPos: new THREE.Vector3(0.1, 4.6, 13.6),
-    defaultCameraTarget: new THREE.Vector3(0.2, 2.5, 0.0),
-    primaryAnchor,
-    secondaryAnchor,
-    particleCenter: new THREE.Vector3(0.2, 2.1, 0.25),
-    update: (timeSec, _phaseIndex, _isDark, cutawayMode: StandardCutawayMode = 'AUTO') => {
-      const tNorm =
-        (((timeSec % LOG4SHELL_STEP_DURATION_SEC) + LOG4SHELL_STEP_DURATION_SEC) %
-          LOG4SHELL_STEP_DURATION_SEC) /
-        LOG4SHELL_STEP_DURATION_SEC;
-      const frame = evaluateLog4shellStep4State(tNorm, cutawayMode);
-
-      louverPivot.rotation.x = -frame.cutawayOpen * 1.25;
-
-      // Phase 1: Egress Airlock slams shut across LDAP/RMI ports
-      const valveDrop = easeOutCubic(frame.airlockDropProgress);
-      airlockGate.position.y = 3.9 - valveDrop * 1.85;
-
-      // Phase 2: Emerald Literal-Ink 2.17.1+ Shield locks onto Press
-      const patchDrop = easeOutCubic(frame.literalPatchProgress);
-      literalShield.visible = patchDrop > 0.02;
-      literalShield.position.y = 4.9 - patchDrop * 3.35;
-      shieldMat.emissiveIntensity = 0.65 + 0.35 * Math.sin(timeSec * 3.0);
-
-      // Phase 3: Clean Rebuild & Secret Rotation Wheel spins
-      rotWheel.rotation.z = timeSec * (1.2 + frame.secretRotateProgress * 3.5);
-      rotWheel.rotation.y = Math.sin(timeSec * 1.2) * 0.35;
-
-      return {
-        glitchIntensity: 0.08,
-        magicDustIntensity: 0.25 + frame.secretRotateProgress * 0.3,
-        stasisIntensity: frame.airlockDropProgress * 0.35 + frame.literalPatchProgress * 0.35,
-        brakeReleaseBoost: 0.12,
-      };
-    },
-    dispose: () => disposeStepScene(root, textures, materials),
-  };
 }

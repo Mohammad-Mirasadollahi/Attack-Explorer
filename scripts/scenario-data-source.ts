@@ -1,5 +1,8 @@
 import '@/lib/scenario-step-guide-index';
-import { mapScenarioToLibraryItem } from '@/lib/attack-library-service';
+import { getScenarioAttribution } from '@/lib/attack-sources-and-legal';
+import { getCuratedThreatIntel } from '@/lib/threat-intel-service';
+import { scenarioMedia } from '@/lib/scenario-media';
+import { mapScenarioToLibraryItem, queryAttackLibraryItems } from '@/lib/attack-library-service';
 import { ATTACK_SCENARIOS } from '@/lib/attack-scenarios';
 import { getRawScenarioStepGuide } from '@/lib/scenario-step-guides';
 import {
@@ -35,10 +38,30 @@ export function collectDfirRecords() {
   };
 }
 
+/** Files every visitor may need once, but that must not be part of the first page load. */
+export function collectIndexFiles() {
+  return {
+    // Exactly the answer of GET /api/attacks without filters, so that route can pass the file through.
+    '_library.json': queryAttackLibraryItems({}, ATTACK_SCENARIOS.map(mapScenarioToLibraryItem)),
+    '_search.json': Object.fromEntries(ATTACK_SCENARIOS.map((s) => [s.id, buildSearchText(s)])),
+  };
+}
+
+function collectSources(scenario: AttackScenario) {
+  const attribution = getScenarioAttribution(scenario);
+  return {
+    techniques: attribution.mitreTechniques.map((t) => `${t.id} (${t.name})`),
+    cves: getCuratedThreatIntel(scenario).cves.map((c) => `${c.id} (CVSS ${c.cvss})`),
+    primary: attribution.primarySources.map((x) => `${x.organization} — *${x.title}*: ${x.url}`),
+  };
+}
+
 export function collectScenarioData() {
   return ATTACK_SCENARIOS.map((scenario) => ({
     scenario,
+    sources: collectSources(scenario),
     guide: getRawScenarioStepGuide(scenario.id),
+    media: scenarioMedia(scenario.id),
     catalog: {
       id: scenario.id,
       code: scenario.code,
@@ -51,8 +74,6 @@ export function collectScenarioData() {
       mitreIds: Array.from(
         new Set(scenario.stages.map((stage) => stage.mitreTechniqueId))
       ),
-      searchText: buildSearchText(scenario),
-      library: mapScenarioToLibraryItem(scenario),
     },
   }));
 }

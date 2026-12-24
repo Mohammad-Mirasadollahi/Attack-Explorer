@@ -6,6 +6,7 @@ import {
   ActiveEnvironmentId,
   DEFAULT_ACTIVE_ENVIRONMENT,
   getActiveEnvironmentProfile,
+  type HostSource,
 } from '@/lib/simulation-engine';
 import {
   NETWORK_ZONE_COLUMNS,
@@ -25,6 +26,7 @@ interface SketchWhiteboardSvgProps {
     e: React.PointerEvent<SVGGElement>
   ) => void;
   activeEnvironment?: ActiveEnvironmentId;
+  scenario?: HostSource;
   tacticalMode?: boolean;
 }
 
@@ -36,11 +38,12 @@ export const SketchWhiteboardSvg = memo(function SketchWhiteboardSvg({
   onSelectZone,
   onStartZoneDrag,
   activeEnvironment = DEFAULT_ACTIVE_ENVIRONMENT,
+  scenario,
   tacticalMode = false,
 }: SketchWhiteboardSvgProps) {
-  const envProfile = getActiveEnvironmentProfile(activeEnvironment);
-  const stampText = `${envProfile.architectureCode} · ${envProfile.badgeLabel.toUpperCase()} · ${envProfile.primaryHostname} (${envProfile.subnetBadge})`;
-  const stampWidth = Math.max(490, Math.round(stampText.length * 5.4 + 34));
+  const envProfile = getActiveEnvironmentProfile(activeEnvironment, scenario);
+  const stampText = `${envProfile.badgeLabel.toUpperCase()} · ${envProfile.primaryHostname} (${envProfile.subnetBadge})`;
+  const stampWidth = Math.round(stampText.length * 5.4 + 34);
 
   return (
     <svg
@@ -107,7 +110,7 @@ export const SketchWhiteboardSvg = memo(function SketchWhiteboardSvg({
 
       {/* Active Architecture Blueprint Watermark Stamp (Top-Left Margin, Clear of Bottom HUDs) */}
       <g
-        transform="translate(215, 13)"
+        transform={`translate(${stampWidth / 2 + 18}, -8)`}
         data-testid="svg-architecture-stamp"
         data-environment-id={activeEnvironment}
       >
@@ -226,6 +229,9 @@ export const SketchWhiteboardSvg = memo(function SketchWhiteboardSvg({
                 fontSize="8.6"
                 fontWeight="800"
                 fontFamily="sans-serif"
+                {...(zone.title.length * 6 > headerTotalW - codePillW - 34
+                  ? { textLength: headerTotalW - codePillW - 34, lengthAdjust: 'spacingAndGlyphs' as const }
+                  : {})}
               >
                 {zone.title}
               </text>

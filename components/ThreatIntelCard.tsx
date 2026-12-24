@@ -144,6 +144,12 @@ export function ThreatIntelCard({ scenario }: ThreatIntelCardProps) {
           <span className="leading-snug">Associated CVEs & Exploited Flaws</span>
         </div>
         <div className="space-y-1.5" data-testid="threat-intel-cve-list">
+          {intel.cves.length === 0 && (
+            <p className="text-[10.5px] text-zinc-600 dark:text-zinc-400 leading-snug">
+              This attack does not depend on a software vulnerability, so no CVE
+              number applies.
+            </p>
+          )}
           {intel.cves.map((cve) => (
             <div
               key={cve.id}

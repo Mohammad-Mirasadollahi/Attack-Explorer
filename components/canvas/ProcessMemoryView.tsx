@@ -41,7 +41,7 @@ export function ProcessMemoryView({
   scopeContext,
   selectedTelemetry = null,
 }: ProcessMemoryViewProps) {
-  const envProfile = getActiveEnvironmentProfile(activeEnvironment);
+  const envProfile = getActiveEnvironmentProfile(activeEnvironment, scenario);
 
   const effectiveScopeContext = useMemo(() => {
     if (scopeContext) return scopeContext;

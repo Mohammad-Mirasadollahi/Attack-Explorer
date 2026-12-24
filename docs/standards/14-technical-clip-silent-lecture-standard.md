@@ -163,6 +163,13 @@ These rules check the drawing. They do not choose it.
 | **No overlap with chrome** | The act card and the dock are reserved bands (`AnimeClipStage` header and footer). They never sit on top of the SVG. |
 | **One film, one idea** | Supporting marks may be many. The spatial sentence is one. |
 
+### Rules From the Pilot
+
+- **Time marks** are named `beat0`, `beat1` and so on. The player reads them for the act card and the beat buttons.
+- **Arrows** grow by moving their end point (`attr: { x2 }`). With a dash offset, the arrow head stands at the goal before the line arrives.
+- **Results** such as a log entry or a new process stay hidden until the action that causes them.
+- **Text** has a font size of at least 15 in the 1200 × 640 picture.
+
 ---
 
 ## 6. Player Contract (Shared Chrome, Not Shared Lesson)
@@ -222,7 +229,7 @@ A different claim (a register write, a path allow, a byte-for-byte mismatch) pro
 | Player chrome | `components/technical-clip/AnimeClipStage.tsx` |
 | Film plane (prefixed paint servers) | `components/technical-clip/FilmBackdrop.tsx` |
 | Section gate | `components/technical-clip/TechnicalClipEmbed.tsx` |
-| Which sections have a clip | `lib/section-technical-clip-registry.ts` |
+| Which sections have a clip | Found by file name: `clips/<id>/…Step<N>…Clip.tsx`, `…Memory…Clip.tsx` |
 | One section’s drawing | `components/technical-clip/clips/<Section>Clip.tsx` |
 | Shared 1x pace floors | `components/technical-clip/clipPace.ts` |
 

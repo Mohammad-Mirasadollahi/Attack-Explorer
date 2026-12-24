@@ -1,257 +1,98 @@
-import * as THREE from 'three';
-import {
-  addAnimeInkEdges,
-  type AnimeMaterialLibrary,
-} from '@/components/three/anime-toon-materials';
-import type { StandardCutawayMode } from '@/lib/section-3d-registry';
+import type { AnimeMaterialLibrary } from '@/components/three/anime-toon-materials';
+import { Choreography } from '@/components/three/kit/choreography';
+import { counterHall } from '@/components/three/kit/sets/counter-hall';
+import { markSubject } from '@/components/three/kit/tags';
 import type { BespokeSection3DScene } from '@/modules/scenarios/process-hollowing/three/step-scene-builders';
-import {
-  buildStepRoomShell,
-  createContactDisc,
-  createPlaqueTexture,
-  disposeStepScene,
-  easeOutCubic,
-} from '@/components/three/step-stage-primitives';
-import {
-  DNSTUN_STEP_DURATION_SEC,
-  evaluateDnstunStep4State,
-} from '../choreography';
+import * as THREE from 'three';
+import { Cast, RED } from './cast';
+
+const TOP = 0.99;
 
 /**
- * MOD-18 Standalone Scene — DNS Tunneling Step 4 (`dnstun-step4-rpz`)
- * Exclusive Room: RPZ Sinkhole Harbor Net & Seawall Direct-Egress Lock Bay
- * Exclusive Props:
- *   1. Left Quarantined `WKSTN-FIN-14 (PID 6248)` Desk & Descending Isolation Cage (`x=-3.75`)
- *   2. Center Tall Emerald Seawall Shield rising to slam 3 steel shutters across Direct UDP/53, TCP/853 DoT & Public DoH (`x=-0.1`)
- *   3. Right Offshore Rogue Lighthouse (`x=3.25`) enveloped by descending rotating Emerald RPZ Sinkhole Net (`10.255.255.53`) + cutaway inspection dome
+ * Step 4. The counter of the messenger house. A guard puts the stranger's red sign on the list of refused addresses.
+ * The next coded card is answered with "no such address" at the counter and locked away. The blue tray stays empty.
  */
-export function buildDnstunStep4Scene(
-  materials: AnimeMaterialLibrary
-): BespokeSection3DScene {
-  const root = new THREE.Group();
-  const textures: THREE.Texture[] = [];
+export function buildStep4Scene(materials: AnimeMaterialLibrary): BespokeSection3DScene {
+  const c = new Cast(materials);
+  const { shop } = c;
+  counterHall(c, { wall: 0xd3dfe6, floor: 0xa9b3b8, counter: 0x3f6f8f });
 
-  const shell = buildStepRoomShell(materials, {
-    floorColor: 0x061b17,
-    floorTrimHex: 0x10b981,
-    wallColor: 0x0e2e27,
-    pillarColor: 0x16463b,
-    gridColor: 0x1b5245,
-    signTitle: 'STEP 4 · RPZ SINKHOLE NET & SEAWALL EGRESS LOCK',
-    signSubtitle: 'RPZ -> 10.255.255.53 · DENY DIRECT 53 / DOT 853 / DOH · ISOLATE WKSTN-FIN-14',
-    signBgHex: '#05221B',
-    signBorderHex: '#10B981',
-    signTitleHex: '#D1FAE5',
-    signSubHex: '#6EE7B7',
-    width: 15.4,
-    depth: 10.4,
-    wallZ: -3.5,
-  });
-  textures.push(...shell.textures);
-  root.add(shell.group);
+  // List of refused addresses: a stand with room for signs.
+  const list = c.put(shop.group('list of refused addresses'), 0.12, TOP, -1.02, 0.25);
+  shop.box(list, 'list foot', [0.34, 0.02, 0.18], 0x1e293b, [0, 0, 0]);
+  const back = shop.group('list board');
+  back.position.set(0, 0.02, -0.05);
+  back.rotation.x = -0.25;
+  list.add(back);
+  shop.box(back, 'board', [0.34, 0.36, 0.014], 0xf8fafc, [0, 0, 0]);
+  shop.box(back, 'board head', [0.34, 0.06, 0.006], 0x111827, [0, 0.3, 0.009], { ink: 0, bevel: 0 });
+  shop.box(back, 'board ledge', [0.3, 0.012, 0.04], 0x1e293b, [0, 0.03, 0.025], { ink: 0.002 });
+  // The sign of the stranger, on a plate of its own.
+  const sign = shop.group('red address sign');
+  shop.box(sign, 'sign plate', [0.18, 0.2, 0.01], RED, [0, 0, 0], { ink: 0.003 });
+  shop.put(sign, 'sign ring', new THREE.TorusGeometry(0.052, 0.009, 8, 28), 0xffffff, [0, 0.1, 0.008], { ink: 0 });
+  shop.bar(sign, 'sign dot', [0, 0.1, 0.006], [0, 0.1, 0.013], 0.018, 0xffffff, { ink: 0 });
+  c.root.updateMatrixWorld(true);
+  const seat = back.localToWorld(new THREE.Vector3(0, 0.043, 0.024));
+  const lean = new THREE.Euler().setFromQuaternion(back.getWorldQuaternion(new THREE.Quaternion()));
+  c.put(sign, 0.8, 1.1, -0.9);
 
-  // --- PROP 1: Left Quarantined WKSTN-FIN-14 Desk & Isolation Cage (`x = -3.8`) ---
-  const wksGroup = new THREE.Group();
-  wksGroup.position.set(-3.8, 0, 0.25);
-  root.add(wksGroup);
-  wksGroup.add(createContactDisc(materials, 1.65, 0.018));
+  // Answer plate of the counter: a black cross.
+  const refusal = c.put(shop.group('refusal plate'), 0.26, TOP, 0.4);
+  shop.box(refusal, 'refusal board', [0.2, 0.012, 0.2], 0xf8fafc, [0, 0, 0], { ink: 0.003 });
+  for (const k of [-1, 1]) shop.box(refusal, 'refusal cross', [0.19, 0.002, 0.03], 0x111827, [0, 0.012 + k * 0.0004, 0], { ink: 0, bevel: 0 }).rotation.y = (k * Math.PI) / 4;
 
-  const wksDesk = new THREE.Mesh(
-    new THREE.BoxGeometry(2.45, 1.45, 1.35),
-    materials.createToonMaterial(0x334155)
-  );
-  wksDesk.position.y = 0.725;
-  addAnimeInkEdges(wksDesk, materials.inkLineMaterial, 24);
-  wksGroup.add(wksDesk);
+  // Locked box for refused cards, and the tray that stays empty.
+  const box = c.put(shop.group('box for refused cards'), 2.0, 0, 0.0);
+  shop.box(box, 'box body', [0.5, 0.56, 0.72], 0x9f2435, [0, 0, 0]);
+  for (const k of [-1, 1]) shop.box(box, 'box rim', [0.024, 0.14, 0.72], 0x7f1d2c, [k * 0.238, 0.56, 0], { ink: 0.003 });
+  for (const k of [-1, 1]) shop.box(box, 'box rim', [0.5, 0.14, 0.024], 0x7f1d2c, [0, 0.56, k * 0.348], { ink: 0.003 });
+  c.put(shop.padlock(), 0, 0.3, 0.385, 0, box);
+  c.houseTray(2.15, -1.12);
 
-  const wksTex = createPlaqueTexture(
-    'WKSTN-FIN-14',
-    'ISOLATED · PID 6248',
-    '#2E1905',
-    '#F59E0B',
-    '#FEF08A'
-  );
-  textures.push(wksTex);
+  const card = c.card();
+  const strip = c.coded();
+  strip.position.set(card.x0, card.top, 0);
+  card.add(strip);
+  c.put(card, 0, 1.1, 0.8);
 
-  const wksFace = new THREE.Mesh(
-    new THREE.PlaneGeometry(2.1, 0.85),
-    new THREE.MeshBasicMaterial({ map: wksTex })
-  );
-  wksFace.position.set(0, 0.75, 0.69);
-  wksGroup.add(wksFace);
+  const clerk = c.messenger({ x: 1.4, z: 0.42, heading: -2.2 });
+  const guard = c.person({ name: 'guard', top: 'shirt', topColor: 0x9fb3c8, trousers: 0x273549, vest: 0x0f766e, hair: 'bun', hairColor: 0x3b2417, skin: 0xefc2a0 }, { x: 1.5, z: -1.05, heading: -Math.PI / 2 });
+  const helper = c.helper({ x: -2.5, z: 0.35, heading: Math.PI / 2 });
+  const play = new Choreography().add(clerk, guard, helper);
 
-  // Descending EDR Quarantine Cage over WKSTN-FIN-14
-  const cageGroup = new THREE.Group();
-  cageGroup.position.set(0, 4.6, 0);
-  wksGroup.add(cageGroup);
+  // Phase 1: the sign goes on the list.
+  play.carry(sign, { by: guard, hands: 'right', from: -1, to: 2.0, hold: [-0.14, 1.12, 0.36] });
+  guard.walk(0.4, [{ x: 0.74, z: -1.02 }], 1.7);
+  play.guide(sign, { by: guard, hand: 'right', from: 2.0, grip: new THREE.Vector3(0, 0.19, 0), close: 0.6, keys: [
+    { t: 2.7, at: [seat.x + 0.1, seat.y + 0.12, seat.z + 0.06], turn: lean },
+    { t: 3.4, at: seat.toArray() },
+  ] });
+  clerk.lookAt(1.6, sign, 4.4);
 
-  const cageMat = materials.createToonMaterial(0xf59e0b, {
-    emissive: 0xf59e0b,
-    emissiveIntensity: 0.75,
-    transparent: true,
-    opacity: 0.45,
-  });
-  const cageBox = new THREE.Mesh(
-    new THREE.BoxGeometry(2.75, 2.0, 1.65),
-    cageMat
-  );
-  addAnimeInkEdges(cageBox, materials.inkLineMaterial, 24);
-  cageGroup.add(cageBox);
+  // Phase 2: the coded card arrives.
+  play.carry(card, { by: helper, hands: 'both', from: -1, to: 7.4, place: { x: 0.0, y: TOP, z: -0.02 } });
+  helper.walk(3.9, [{ x: -1.3, z: -0.02 }, { x: -0.62, z: -0.02 }], 6.2);
+  clerk.walk(4.3, [{ x: 0.62, z: -0.02 }], 5.5);
+  clerk.turn(5.4, -Math.PI / 2, 6.0);
+  clerk.lookAt(7.6, sign, 8.7);
 
-  // --- PROP 2: Center Tall Emerald Seawall Barrier Blocking 53 / 853 / DoH (`x = -0.1`) ---
-  const wallGroup = new THREE.Group();
-  wallGroup.position.set(-0.1, 0, 0.2);
-  root.add(wallGroup);
-  wallGroup.add(createContactDisc(materials, 1.75, 0.018));
+  // Phase 3: refused at the counter.
+  play.guide(refusal, { by: clerk, hand: 'left', from: 9.6, grip: new THREE.Vector3(0.07, 0.014, 0), close: 0.4, keys: [
+    { t: 10.6, at: [0.08, TOP, 0.4] },
+  ] });
+  play.carry(card, { by: clerk, hands: 'both', from: 12.0, to: 15.6, place: { x: 1.97, y: 0.561, z: 0.0 } });
+  clerk.turn(12.8, Math.PI / 2, 13.7);
+  clerk.walk(13.6, [{ x: 1.54, z: 0.0 }], 14.6);
+  helper.lookAt(9.6, refusal, 12.0);
+  helper.turn(12.4, -Math.PI / 2, 13.3);
+  helper.walk(13.2, [{ x: -2.4, z: 0.3 }], 15.4);
+  guard.lookAt(5.6, card, 15.8);
 
-  const wallBase = new THREE.Mesh(
-    new THREE.BoxGeometry(2.4, 1.15, 1.25),
-    materials.createToonMaterial(0x1e293b)
-  );
-  wallBase.position.y = 0.575;
-  addAnimeInkEdges(wallBase, materials.inkLineMaterial, 24);
-  wallGroup.add(wallBase);
-
-  const fwTex = createPlaqueTexture(
-    'EGRESS DENY WALL',
-    'PORT 53 / 853 / DoH',
-    '#0B192C',
-    '#38BDF8',
-    '#BAE6FD'
-  );
-  textures.push(fwTex);
-
-  const fwShield = new THREE.Mesh(
-    new THREE.BoxGeometry(2.35, 2.35, 0.22),
-    [
-      materials.createToonMaterial(0x0284c7),
-      materials.createToonMaterial(0x0284c7),
-      materials.createToonMaterial(0x0284c7),
-      materials.createToonMaterial(0x0284c7),
-      new THREE.MeshBasicMaterial({ map: fwTex }),
-      materials.createToonMaterial(0x0c4a6e),
-    ]
-  );
-  fwShield.position.set(0, 0.9, 0);
-  addAnimeInkEdges(fwShield, materials.inkLineMaterial, 24);
-  wallGroup.add(fwShield);
-
-  // --- PROP 3: Right Offshore Lighthouse + Descending Emerald RPZ Sinkhole Net (`x = +3.25`) ---
-  const lightGroup = new THREE.Group();
-  lightGroup.position.set(3.25, 0, 0.2);
-  root.add(lightGroup);
-  lightGroup.add(createContactDisc(materials, 1.9, 0.018));
-
-  const tower = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.66, 1.12, 2.95, 16),
-    materials.createToonMaterial(0x334155)
-  );
-  tower.position.y = 1.475;
-  addAnimeInkEdges(tower, materials.inkLineMaterial, 24);
-  lightGroup.add(tower);
-
-  const lanternMat = materials.createToonMaterial(0xf59e0b, {
-    emissive: 0xfacc15,
-    emissiveIntensity: 0.9,
-  });
-  const lantern = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.52, 0.52, 0.58, 16),
-    lanternMat
-  );
-  lantern.position.y = 3.22;
-  addAnimeInkEdges(lantern, materials.inkLineMaterial, 24);
-  lightGroup.add(lantern);
-
-  // Cutaway Inspection Dome atop Lighthouse
-  const domePivot = new THREE.Group();
-  domePivot.position.set(0, 3.55, -0.5);
-  lightGroup.add(domePivot);
-
-  const domeCap = new THREE.Mesh(
-    new THREE.ConeGeometry(0.68, 0.48, 16),
-    materials.createToonMaterial(0x10b981)
-  );
-  domeCap.position.set(0, 0.24, 0.5);
-  addAnimeInkEdges(domeCap, materials.inkLineMaterial, 24);
-  domePivot.add(domeCap);
-
-  // Descending Emerald RPZ Sinkhole Net (`10.255.255.53`)
-  const rpzNet = new THREE.Group();
-  rpzNet.position.set(0, 5.2, 0);
-  lightGroup.add(rpzNet);
-
-  const netMesh = new THREE.Mesh(
-    new THREE.CylinderGeometry(1.45, 1.65, 3.1, 14, 1, true),
-    new THREE.MeshBasicMaterial({
-      color: 0x10b981,
-      wireframe: true,
-    })
-  );
-  rpzNet.add(netMesh);
-
-  const rpzTex = createPlaqueTexture(
-    'RPZ SINKHOLE ACTIVE',
-    '-> 10.255.255.53',
-    '#052E16',
-    '#10B981',
-    '#D1FAE5'
-  );
-  textures.push(rpzTex);
-
-  const rpzSign = new THREE.Mesh(
-    new THREE.PlaneGeometry(2.2, 0.78),
-    new THREE.MeshBasicMaterial({ map: rpzTex })
-  );
-  rpzSign.position.set(0, 1.35, 1.18);
-  lightGroup.add(rpzSign);
-
-  const primaryAnchor = new THREE.Object3D();
-  primaryAnchor.position.set(-0.1, 3.75, 0.25);
-  root.add(primaryAnchor);
-
-  const secondaryAnchor = new THREE.Object3D();
-  secondaryAnchor.position.set(3.25, 4.15, 0.25);
-  root.add(secondaryAnchor);
-
-  return {
-    root,
-    defaultCameraPos: new THREE.Vector3(0.1, 4.6, 13.6),
-    defaultCameraTarget: new THREE.Vector3(0.2, 2.5, 0.0),
-    primaryAnchor,
-    secondaryAnchor,
-    particleCenter: new THREE.Vector3(0.2, 2.2, 0.25),
-    update: (timeSec, _phaseIndex, _isDark, cutawayMode: StandardCutawayMode = 'AUTO') => {
-      const tNorm =
-        (((timeSec % DNSTUN_STEP_DURATION_SEC) + DNSTUN_STEP_DURATION_SEC) %
-          DNSTUN_STEP_DURATION_SEC) /
-        DNSTUN_STEP_DURATION_SEC;
-      const frame = evaluateDnstunStep4State(tNorm, cutawayMode);
-
-      domePivot.rotation.x = -frame.cutawayOpen * 1.15;
-
-      // Phase 1: Emerald RPZ Sinkhole Net drops over offshore lighthouse & dims its lantern
-      const netDrop = easeOutCubic(frame.rpzNetDrop);
-      rpzNet.visible = netDrop > 0.02;
-      rpzNet.position.y = 5.2 - netDrop * 3.1;
-      rpzNet.rotation.y = timeSec * 0.55;
-      lanternMat.emissiveIntensity = Math.max(0.08, 0.95 - netDrop * 0.87);
-
-      // Phase 2: Tall Emerald/Sky Seawall Shield rises to block direct 53 / 853 / DoH
-      const wallRise = easeOutCubic(frame.seawallShutterRaise);
-      fwShield.position.y = 1.05 + wallRise * 1.35;
-
-      // Phase 3: Quarantine cage descends over WKSTN-FIN-14
-      const isoDrop = easeOutCubic(frame.workstationQuarantine);
-      cageGroup.visible = isoDrop > 0.02;
-      cageGroup.position.y = 4.6 - isoDrop * 3.45;
-
-      return {
-        glitchIntensity: (1 - netDrop) * 0.25,
-        magicDustIntensity: 0.24 + netDrop * 0.35,
-        stasisIntensity: netDrop * 0.35 + wallRise * 0.35,
-        brakeReleaseBoost: 0.12,
-      };
-    },
-    dispose: () => disposeStepScene(root, textures, materials),
-  };
+  markSubject(guard.root, [0]);
+  markSubject(list, [0]);
+  markSubject(card, [1, 2]);
+  markSubject(clerk.root, [1, 2]);
+  markSubject(box, [2]);
+  return c.scene(play, [c.anchor(0.12, 1.6, -1.02), c.anchor(2.0, 1.2, 0.0)]);
 }

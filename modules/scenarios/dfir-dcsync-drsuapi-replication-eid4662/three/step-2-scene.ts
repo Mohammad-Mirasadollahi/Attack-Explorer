@@ -1,265 +1,87 @@
 import * as THREE from 'three';
-import {
-  addAnimeInkEdges,
-  type AnimeMaterialLibrary,
-} from '@/components/three/anime-toon-materials';
-import type { StandardCutawayMode } from '@/lib/section-3d-registry';
+import type { AnimeMaterialLibrary } from '@/components/three/anime-toon-materials';
+import { Choreography } from '@/components/three/kit/choreography';
+import { mailRoom } from '@/components/three/kit/sets/mail-room';
+import { markSubject } from '@/components/three/kit/tags';
 import type { BespokeSection3DScene } from '@/modules/scenarios/process-hollowing/three/step-scene-builders';
-import {
-  buildStepRoomShell,
-  createContactDisc,
-  createPlaqueTexture,
-  disposeStepScene,
-  easeOutCubic,
-} from '@/components/three/step-stage-primitives';
-import {
-  DCSYNC_STEP_DURATION_SEC,
-  evaluateDcsyncStep2State,
-} from '../choreography';
+import { GOLD, Cast, RED, during } from './cast';
+
+const BELT = 0.803;
+const BENCH = { x: 1.64, z: -0.65, top: 0.86 };
+const FAR = -1.6;
+const NEAR = 1.06;
 
 /**
- * MOD-18 Standalone Scene — DCSync Step 2 (`dcsync-step2-drsr`)
- * Exclusive Room: MS-DRSR Express Replication Bridge & Non-DC Street Dock
- * Exclusive Props:
- *   1. Left `CORP-DC01` RAM-Only (`lsass.exe/ntdsai.dll`) Mint Feeder Tower (`x=-4.35`, Zero NTDS.dit Disk I/O)
- *   2. Elevated Transparent Glass DRSUAPI (`UUID e3514235 / Opnum 3`) Bridge Span (`x=-1.05`) with hinged cutaway roof streaming 2 golden `CN=krbtgt` ledger capsules
- *   3. Parked Crimson Side-Street Courier Van (`WKS-ADMIN-07 · 10.20.14.88`, `x=3.2`) + Overhead `Suricata SID 2043901 / Zeek DCE-RPC` Wire Arch
+ * Step 2. The mail room, with a partition between the public side and the key office.
+ * The stranger only lays a card on the belt. The clerk checks it, stamps the pattern of the master key
+ * into a red tile, hangs the master stamp back, and the belt brings the tile out.
  */
-export function buildDcsyncStep2Scene(
-  materials: AnimeMaterialLibrary
-): BespokeSection3DScene {
-  const root = new THREE.Group();
-  const textures: THREE.Texture[] = [];
+export function buildStep2Scene(materials: AnimeMaterialLibrary): BespokeSection3DScene {
+  const s = new Cast(materials);
+  const { shop } = s;
+  const room = mailRoom(s);
 
-  const shell = buildStepRoomShell(materials, {
-    floorColor: 0x0f172a,
-    floorTrimHex: 0xe11d48,
-    wallColor: 0x1e293b,
-    pillarColor: 0x334155,
-    gridColor: 0x334155,
-    signTitle: 'STEP 2 · MS-DRSR EXPRESS REPLICATION BRIDGE (OPNUM 3)',
-    signSubtitle: 'IDL_DRSGETNCCHANGES OVER TCP/49668 · ZERO DISK ACCESS · SURICATA SID 2043901',
-    signBgHex: '#240A14',
-    signBorderHex: '#E11D48',
-    signTitleHex: '#FFE4E6',
-    signSubHex: '#FDA4AF',
-    width: 15.4,
-    depth: 10.4,
-    wallZ: -3.5,
+  // Partition behind the belt and a gate over it: the stranger never enters the office.
+  s.put(s.along(s.open(shop.wall(1.75, 2.3, 0xb7c4c9))), -0.3, 0, -1.4, Math.PI / 2);
+  const gate = s.put(shop.group('belt gate'), -0.3, 0, 0.1);
+  for (const z of [-1, 1]) shop.box(gate, 'gate post', [0.12, 1.42, 0.07], 0x47617a, [0, 0, z * 0.4]);
+  shop.box(gate, 'gate beam', [0.14, 0.14, 0.87], 0x47617a, [0, 1.36, 0]);
+  for (let i = 0; i < 5; i++) shop.box(gate, 'gate strip', [0.008, 0.3, 0.12], 0x8aa0b2, [0, 1.07, -0.28 + i * 0.14], { ink: 0, bevel: 0 });
+
+  const bench = s.put(shop.group('stamping bench'), BENCH.x, 0, BENCH.z);
+  shop.box(bench, 'bench body', [0.5, BENCH.top - 0.04, 0.72], 0x4f7185, [0, 0, 0], { bevel: 0.01 });
+  shop.box(bench, 'bench plate', [0.54, 0.04, 0.76], 0xe8dcc6, [0, BENCH.top - 0.04, 0], { bevel: 0.006 });
+  // Outline with two marks for the card, a bed for the tile, a holder for the master stamp.
+  shop.box(bench, 'card field', [0.27, 0.004, 0.19], 0x3f6b7a, [-0.07, BENCH.top, 0.26], { ink: 0.002, bevel: 0 });
+  shop.box(bench, 'tile bed', [0.32, 0.006, 0.24], 0x334155, [-0.07, BENCH.top, 0.04], { ink: 0.002, bevel: 0 });
+  shop.box(bench, 'stamp holder', [0.32, 0.02, 0.2], 0x1f3447, [-0.07, BENCH.top, -0.25], { ink: 0.002 });
+  const lamp = s.lamp(BENCH.x + 0.19, BENCH.top, BENCH.z + 0.26, 0.2, 0.036);
+
+  const stamp = s.put(shop.group('master key stamp'), BENCH.x - 0.07, BENCH.top + 0.02, BENCH.z - 0.25);
+  shop.box(stamp, 'stamp plate', [0.27, 0.03, 0.15], GOLD, [0, 0, 0], { bevel: 0.006 });
+  s.put(s.bigKey(0xfff1c2, 'key on the stamp'), -0.02, 0.03, 0.03, 0, stamp);
+  shop.bar(stamp, 'stamp neck', [0, 0.03, -0.035], [0, 0.11, -0.035], 0.012, 0x7a4e2c, { ink: 0.002 });
+  shop.put(stamp, 'stamp knob', new THREE.SphereGeometry(0.03, 18, 12), 0x7a4e2c, [0, 0.13, -0.035], { ink: 0.002 });
+
+  const tile = s.put(shop.group('red tile'), BENCH.x - 0.07, BENCH.top + 0.006, BENCH.z + 0.04);
+  shop.box(tile, 'tile body', [0.3, 0.045, 0.2], RED, [0, 0, 0], { bevel: 0.006 });
+  const print = s.put(s.bigKey(0x5b0f1d, 'print of the key'), -0.02, 0.0405, 0.0, 0, tile);
+  print.scale.set(1.05, 0.3, 1.05);
+
+  const stranger = s.stranger({ x: FAR, z: -0.5 });
+  const clerk = s.clerk({ x: NEAR, z: -0.52 });
+  const card = s.put(s.pass(), FAR - 0.1, 1.05, -0.1);
+
+  const play = new Choreography().add(stranger, clerk);
+  const metres = NEAR - FAR;
+  const run = (t: number) => metres * (during(t, 2.4, 5.5) - during(t, 15.7, 18.8));
+  play.drive((t) => room.belt.run(run(t)));
+  play.carry(card, { by: stranger, hands: 'right', from: -1, to: 1.7, place: { x: FAR, y: BELT, z: 0.04, heading: 0 } });
+  play.convey(card, { belt: room.belt.belt, from: 2.35, to: 5.55, run });
+  stranger.lookAt(2.4, card, 5);
+  clerk.lookAt(3.6, card, 5.2);
+  clerk.turn(6.9, Math.PI / 2, 7.7);
+  play.carry(card, { by: clerk, hands: 'right', from: 6.0, to: 8.7, place: { x: BENCH.x - 0.07, y: BENCH.top + 0.004, z: BENCH.z + 0.26, heading: Math.PI / 2 } });
+  const [bx, bz] = [BENCH.x - 0.07, BENCH.z];
+  play.guide(stamp, {
+    by: clerk, hand: 'left', from: 9.6, grip: new THREE.Vector3(0, 0.15, -0.035), close: 0.75,
+    keys: [
+      { t: 10.0, at: [bx, BENCH.top + 0.16, bz - 0.25] }, { t: 10.5, at: [bx, BENCH.top + 0.16, bz + 0.04] }, { t: 10.95, at: [bx, BENCH.top + 0.05, bz + 0.04] },
+      { t: 11.5, at: [bx, BENCH.top + 0.05, bz + 0.04] }, { t: 12.0, at: [bx, BENCH.top + 0.16, bz + 0.04] }, { t: 12.6, at: [bx, BENCH.top + 0.16, bz - 0.25] }, { t: 13.0, at: [bx, BENCH.top + 0.02, bz - 0.25] },
+    ],
   });
-  textures.push(...shell.textures);
-  root.add(shell.group);
+  play.carry(tile, { by: clerk, hands: 'both', from: 13.7, to: 15.4, place: { x: NEAR, y: BELT, z: 0.02 } });
+  clerk.turn(14.2, 0, 14.8);
+  play.convey(tile, { belt: room.belt.belt, from: 15.6, to: 18.9, run });
+  stranger.lookAt(16.4, tile, 19);
+  play.carry(tile, { by: stranger, hands: 'both', from: 19.4, to: 40 });
 
-  // --- PROP 1: Left CORP-DC01 RAM-Only Mint Feeder Tower (x = -4.35) ---
-  const dcGroup = new THREE.Group();
-  dcGroup.position.set(-4.35, 0, 0.15);
-  root.add(dcGroup);
-  dcGroup.add(createContactDisc(materials, 1.5, 0.018));
-
-  const dcTower = new THREE.Mesh(
-    new THREE.BoxGeometry(2.25, 3.6, 1.45),
-    materials.createToonMaterial(0x1e293b)
-  );
-  dcTower.position.y = 1.8;
-  addAnimeInkEdges(dcTower, materials.inkLineMaterial, 24);
-  dcGroup.add(dcTower);
-
-  const dcTex = createPlaqueTexture(
-    'CORP-DC01 · RAM ONLY',
-    'ZERO NTDS.DIT I/O',
-    '#0B192C',
-    '#F59E0B',
-    '#FEF08A'
-  );
-  textures.push(dcTex);
-
-  const dcSign = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.95, 0.92),
-    new THREE.MeshBasicMaterial({ map: dcTex })
-  );
-  dcSign.position.set(0, 2.75, 0.74);
-  dcGroup.add(dcSign);
-
-  // --- PROP 2: Elevated DRSUAPI Glass Bridge Span (Center x = -1.05) ---
-  const bridgeGroup = new THREE.Group();
-  bridgeGroup.position.set(-1.05, 0, 0.15);
-  root.add(bridgeGroup);
-
-  // Support piers
-  for (const px of [-2.0, 2.0]) {
-    const pier = new THREE.Mesh(
-      new THREE.BoxGeometry(0.42, 2.05, 0.95),
-      materials.createToonMaterial(0x475569)
-    );
-    pier.position.set(px, 1.025, 0);
-    addAnimeInkEdges(pier, materials.inkLineMaterial, 24);
-    bridgeGroup.add(pier);
-  }
-
-  const bridgeDeck = new THREE.Mesh(
-    new THREE.BoxGeometry(4.8, 0.24, 1.25),
-    materials.createToonMaterial(0x334155)
-  );
-  bridgeDeck.position.set(0, 2.08, 0);
-  addAnimeInkEdges(bridgeDeck, materials.inkLineMaterial, 24);
-  bridgeGroup.add(bridgeDeck);
-
-  // Hinged Cutaway Glass Canopy Roof over the DRSUAPI Bridge
-  const roofPivot = new THREE.Group();
-  roofPivot.position.set(0, 3.05, -0.6);
-  bridgeGroup.add(roofPivot);
-
-  const glassRoof = new THREE.Mesh(
-    new THREE.BoxGeometry(4.65, 0.95, 1.2),
-    new THREE.MeshBasicMaterial({
-      color: 0x38bdf8,
-      transparent: true,
-      opacity: 0.22,
-      depthWrite: false,
-    })
-  );
-  glassRoof.position.set(0, -0.45, 0.6);
-  roofPivot.add(glassRoof);
-
-  // Gliding Golden CN=krbtgt Hash Capsules riding down the bridge track
-  const capsules: THREE.Mesh[] = [];
-  for (let i = 0; i < 2; i++) {
-    const cap = new THREE.Mesh(
-      new THREE.CapsuleGeometry(0.22, 0.52, 8, 14),
-      materials.createToonMaterial(0xfacc15, {
-        emissive: 0xf59e0b,
-        emissiveIntensity: 0.95,
-      })
-    );
-    cap.rotation.z = Math.PI / 2;
-    cap.position.set(-1.9 + i * 1.4, 2.48, 0);
-    addAnimeInkEdges(cap, materials.inkLineMaterial, 24);
-    bridgeGroup.add(cap);
-    capsules.push(cap);
-  }
-
-  // Overhead Suricata SID 2043901 / Zeek DCE-RPC Wire Sensor Arch
-  const sensorMat = materials.createToonMaterial(0x10b981, {
-    emissive: 0x10b981,
-    emissiveIntensity: 0.35,
+  markSubject(stranger.root, [0, 2]);
+  markSubject(card, [0]);
+  markSubject(clerk.root, [1, 2]);
+  markSubject(tile, [1, 2]);
+  return s.scene(play, [s.anchor(-0.3, 1.62, 0.1), s.anchor(BENCH.x - 0.05, 1.2, BENCH.z - 0.25)], (t) => {
+    lamp.green.visible = t > 9.1 && t < 15.5;
+    print.visible = t > 11.2;
   });
-  const wireArch = new THREE.Mesh(
-    new THREE.TorusGeometry(0.95, 0.11, 10, 24, Math.PI),
-    sensorMat
-  );
-  wireArch.position.set(0.35, 2.25, 0);
-  bridgeGroup.add(wireArch);
-
-  // --- PROP 3: Crimson Side-Street Courier Van (WKS-ADMIN-07 · 10.20.14.88, Right x = 3.2) ---
-  const vanGroup = new THREE.Group();
-  vanGroup.position.set(4.1, 0, 0.45);
-  root.add(vanGroup);
-  vanGroup.add(createContactDisc(materials, 1.85, 0.018));
-
-  const vanBody = new THREE.Mesh(
-    new THREE.BoxGeometry(2.85, 1.42, 1.45),
-    materials.createToonMaterial(0xe11d48)
-  );
-  vanBody.position.y = 1.02;
-  addAnimeInkEdges(vanBody, materials.inkLineMaterial, 24);
-  vanGroup.add(vanBody);
-
-  const vanCab = new THREE.Mesh(
-    new THREE.BoxGeometry(0.85, 0.95, 1.38),
-    materials.createToonMaterial(0xbe123c)
-  );
-  vanCab.position.set(-1.55, 0.82, 0);
-  addAnimeInkEdges(vanCab, materials.inkLineMaterial, 24);
-  vanGroup.add(vanCab);
-
-  const vanTex = createPlaqueTexture(
-    'WKS-ADMIN-07 · NON-DC',
-    '10.20.14.88 · OPNUM 3',
-    '#3B0A18',
-    '#F59E0B',
-    '#FEF08A'
-  );
-  textures.push(vanTex);
-
-  const vanSign = new THREE.Mesh(
-    new THREE.PlaneGeometry(2.35, 0.82),
-    new THREE.MeshBasicMaterial({ map: vanTex })
-  );
-  vanSign.position.set(0.05, 1.05, 0.74);
-  vanGroup.add(vanSign);
-
-  // 4 Wheels
-  const wheels: THREE.Mesh[] = [];
-  for (const wx of [-1.25, 0.95]) {
-    for (const wz of [-0.72, 0.72]) {
-      const wheel = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.34, 0.34, 0.2, 14),
-        materials.createToonMaterial(0x0f172a)
-      );
-      wheel.rotation.x = Math.PI / 2;
-      wheel.position.set(wx, 0.34, wz);
-      vanGroup.add(wheel);
-      wheels.push(wheel);
-    }
-  }
-
-  const primaryAnchor = new THREE.Object3D();
-  primaryAnchor.position.set(-1.1, 3.55, 0.25);
-  root.add(primaryAnchor);
-
-  const secondaryAnchor = new THREE.Object3D();
-  secondaryAnchor.position.set(3.2, 2.55, 0.45);
-  root.add(secondaryAnchor);
-
-  return {
-    root,
-    defaultCameraPos: new THREE.Vector3(0.2, 4.5, 13.4),
-    defaultCameraTarget: new THREE.Vector3(0.4, 2.5, 0.0),
-    primaryAnchor,
-    secondaryAnchor,
-    particleCenter: new THREE.Vector3(0.2, 2.2, 0.2),
-    update: (timeSec, _phaseIndex, _isDark, cutawayMode: StandardCutawayMode = 'AUTO') => {
-      const tNorm =
-        (((timeSec % DCSYNC_STEP_DURATION_SEC) + DCSYNC_STEP_DURATION_SEC) %
-          DCSYNC_STEP_DURATION_SEC) /
-        DCSYNC_STEP_DURATION_SEC;
-      const frame = evaluateDcsyncStep2State(tNorm, cutawayMode);
-
-      // Cutaway bridge canopy tilts open
-      roofPivot.rotation.x = -frame.cutawayOpen * 1.28;
-
-      // Crimson courier van rolls cleanly under the bridge dock
-      const dock = easeOutCubic(frame.vanDockProgress);
-      vanGroup.position.x = 4.25 - dock * 1.1;
-      wheels.forEach((w) => {
-        w.rotation.y = dock * 4.5;
-      });
-
-      // Golden krbtgt hash capsules stream across bridge track into rogue van
-      capsules.forEach((cap, idx) => {
-        const p = (frame.capsuleStreamProgress + idx * 0.42) % 1;
-        cap.visible = frame.capsuleStreamProgress > 0.03;
-        cap.position.x = -2.1 + p * 4.35;
-      });
-
-      // Wire arch flares emerald/amber when Zeek & Suricata SID 2043901 catch non-DC IP
-      if (frame.zeekWireAlert > 0.35) {
-        sensorMat.color.setHex(0x10b981);
-        sensorMat.emissive.setHex(0x10b981);
-        sensorMat.emissiveIntensity = 0.8 + 0.55 * Math.sin(timeSec * 8);
-      } else {
-        sensorMat.color.setHex(0x38bdf8);
-        sensorMat.emissive.setHex(0x38bdf8);
-        sensorMat.emissiveIntensity = 0.35;
-      }
-
-      return {
-        glitchIntensity: frame.capsuleStreamProgress * 0.45,
-        magicDustIntensity: 0.25 + frame.capsuleStreamProgress * 0.5,
-        stasisIntensity: frame.zeekWireAlert * 0.35,
-        brakeReleaseBoost: frame.capsuleStreamProgress * 0.3,
-      };
-    },
-    dispose: () => disposeStepScene(root, textures, materials),
-  };
 }

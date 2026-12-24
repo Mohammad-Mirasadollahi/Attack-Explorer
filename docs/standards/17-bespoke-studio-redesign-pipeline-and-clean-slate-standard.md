@@ -109,6 +109,13 @@ When transitioning from Phase 0 (Documentation) to Phase 1 (Clean-Slate Code Pur
 
 Every scenario rebuilt in Phase 2 (and every future scenario ever added to Attack Explorer) MUST obey all five studio principles below without exception.
 
+> **Amendment A1 (2026-12-22, by user decision) — Batch mode**: Work now follows [`ROADMAP-500`](../roadmap/ROADMAP-500.md). Where this standard, `MOD-10`, `MOD-15`, `MOD-16`, `MOD-18` or the Master Backlog say otherwise, three rules change:
+> 1. **Order** comes from the roadmap batches, not from the sidebar.
+> 2. **Blueprint approval** by the user is no longer needed for each scenario. The blueprint must pass the roadmap gates before code is written, and the user reviews the finished pilot (`B01`) before any other scenario starts.
+> 3. **One scenario per turn** becomes one scenario per author. Up to four authors may work at the same time, and none of them reviews their own scenario.
+>
+> The ban on generating several scenarios in a single pass, the Mute Test, the Swap Test, the per-section scenes and the Director's Review all stay in force.
+
 ### Principle 1 — Strict One-Scenario-Per-Turn Law (Zero Batch Generation)
 
 - **Absolute Ban on Batching**: Never author, redesign, or code 5, 10, or 50 scenarios in a single pass. Mass production inevitably collapses back into copy-pasted geometry, repetitive camera paths, and generic prose.

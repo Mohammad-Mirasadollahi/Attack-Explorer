@@ -169,7 +169,7 @@ VelocityMetric:    4,820 files modified & renamed in 11.4 seconds`,
     info: 'Drops Restore-My-Files.txt across all shares, sets wallpaper registry key, and triggers WinSec EID 1102 via wevtutil cl Security',
     sizeOrCode: 'EID 1102',
     severity: 'CRITICAL',
-    mitreId: 'T1070.001',
+    mitreId: 'T1685.005',
     explanation:
       'After locking the file shares, LockBit drops Restore-My-Files.txt in every folder (Sysmon EID 11), overrides desktop wallpaper via registry (Sysmon EID 13), and spawns wevtutil.exe (PID 6618) to run wevtutil cl Security—which ironically writes an unerasable Windows Security Event ID 1102 alert into the SIEM.',
     rawLog: `<Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event">

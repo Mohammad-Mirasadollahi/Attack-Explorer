@@ -18,7 +18,7 @@ export function lockbitStep4Board(): TechnicalBoardDescriptor {
   return {
     scenarioId: 'ransomware-shadow-wipe',
     sectionKey: 'step-4',
-    boardBadge: 'STEP #4 · T1070.001',
+    boardBadge: 'STEP #4 · T1685.005',
     title: 'Ransom Note Drop, Event Log Wipe & Off-Host SIEM Survival',
     subtitle: 'wevtutil.exe wipes local logs, but Windows stamps Event ID 1102 while off-host SIEM retains the full chain.',
     chalkHint: 'Hover any box to inspect anti-forensic log clearing, EID 1102, and IR recovery priorities.',
@@ -39,7 +39,7 @@ export function lockbitStep4Board(): TechnicalBoardDescriptor {
       'lb4-wevt': {
         kind: 'process',
         title: 'wevtutil.exe cl Security',
-        module: 'PID 6618 · MITRE T1070.001',
+        module: 'PID 6618 · MITRE T1685.005',
         signature: 'wevtutil.exe cl Security',
         fields: [
           { key: 'pid', type: 'DWORD', value: '6618 (wevtutil.exe)' },
@@ -117,7 +117,7 @@ export function lockbitStep4Board(): TechnicalBoardDescriptor {
         fromRight: noteDrop.x + noteDrop.w,
         toLeft: wevt.x,
         midY: y1 + h1 / 2,
-        caption: 'T1070.001',
+        caption: 'T1685.005',
         stroke: VAULT_CHALK.warn,
       }),
       box({

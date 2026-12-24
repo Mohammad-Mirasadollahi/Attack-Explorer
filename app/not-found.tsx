@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ATTACK_SCENARIOS } from '@/lib/attack-scenarios';
+import { SCENARIO_CATALOG } from '@/lib/scenario-catalog';
 import { ArrowLeft, BookOpen, ShieldAlert } from 'lucide-react';
 
 export const metadata: Metadata = {
   title: 'Page or Scenario Not Found (404)',
-  description: `The requested Attack Explorer page or cyber attack scenario could not be found. Browse our complete directory of ${ATTACK_SCENARIOS.length} MITRE ATT&CK & DFIR scenarios.`,
+  description: `The requested Attack Explorer page or cyber attack scenario could not be found. Browse our complete directory of ${SCENARIO_CATALOG.length} MITRE ATT&CK & DFIR scenarios.`,
   robots: {
     index: false,
     follow: true,
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 export default function NotFoundPage() {
-  const featuredScenarios = ATTACK_SCENARIOS.slice(0, 6);
+  const featuredScenarios = SCENARIO_CATALOG.slice(0, 6);
 
   return (
     <main
@@ -49,7 +49,7 @@ export default function NotFoundPage() {
               className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-900 dark:text-zinc-100 text-xs font-bold transition-colors"
             >
               <BookOpen className="w-4 h-4" />
-              <span>Browse All {ATTACK_SCENARIOS.length} Scenarios</span>
+              <span>Browse All {SCENARIO_CATALOG.length} Scenarios</span>
             </Link>
             <Link
               href="/about"

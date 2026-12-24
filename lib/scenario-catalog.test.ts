@@ -25,10 +25,11 @@ test('prepared scenario files stay aligned with the server catalog', () => {
     .sort();
   assert.deepEqual(
     jsonFiles,
-    ATTACK_SCENARIOS.map((scenario) => `${scenario.id}.json`).sort(),
+    [...ATTACK_SCENARIOS.map((scenario) => `${scenario.id}.json`), '_library.json', '_search.json'].sort(),
     'public/scenario-data JSON files must match live ATTACK_SCENARIOS with zero stale files'
   );
 
+  const searchTexts = JSON.parse(fs.readFileSync(path.join(dataDir, '_search.json'), 'utf8'));
   for (const scenario of ATTACK_SCENARIOS) {
     const payload = JSON.parse(
       fs.readFileSync(path.join(dataDir, `${scenario.id}.json`), 'utf8')
@@ -40,6 +41,6 @@ test('prepared scenario files stay aligned with the server catalog', () => {
     );
     const catalogEntry = SCENARIO_CATALOG.find((entry) => entry.id === scenario.id);
     assert.equal(catalogEntry?.stageCount, scenario.stages.length);
-    assert.ok(catalogEntry?.searchText.includes(scenario.code.toLowerCase()));
+    assert.ok(searchTexts[scenario.id].includes(scenario.code.toLowerCase()));
   }
 });

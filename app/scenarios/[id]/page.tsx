@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ATTACK_SCENARIOS } from '@/lib/attack-scenarios';
+import { readPreparedScenario } from '@/lib/prepared-scenario-file';
+import { SCENARIO_CATALOG } from '@/lib/scenario-catalog';
 import {
   getScenarioAttribution,
   LEGAL_COMPLIANCE_STATEMENT,
@@ -27,21 +28,25 @@ import {
   ShieldCheck,
   Sparkles,
 } from 'lucide-react';
+import { ScenarioMediaProvider } from '@/components/ScenarioMediaProvider';
 import { StandardStoryTechnicalSection } from '@/components/StandardStoryTechnicalSection';
 import {
   getSection3DDescriptor,
   stepNumberToSectionKey,
 } from '@/lib/section-3d-registry';
-import { getRawScenarioStepGuide } from '@/lib/scenario-step-guides';
 interface ScenarioPageProps {
   params: Promise<{ id: string }>;
 }
 
 // Prerender every scenario HTML into Workers Static Assets (Free-plan safe).
 export const dynamic = 'force-static';
+// Other ids are 404 without running this page, which can only read its data during the build.
+// "opennextjs-cloudflare deploy" and "preview" copy the finished pages next to the Worker. Started with
+// plain wrangler, they are missing and every scenario answers 404.
+export const dynamicParams = false;
 
 export async function generateStaticParams() {
-  return ATTACK_SCENARIOS.map((sc) => ({
+  return SCENARIO_CATALOG.map((sc) => ({
     id: sc.id,
   }));
 }
@@ -50,7 +55,7 @@ export async function generateMetadata({
   params,
 }: ScenarioPageProps): Promise<Metadata> {
   const { id } = await params;
-  const scenario = ATTACK_SCENARIOS.find((s) => s.id === id);
+  const scenario = readPreparedScenario(id)?.scenario;
   if (!scenario) {
     return {
       title: 'Scenario Not Found',
@@ -99,10 +104,11 @@ export default async function ScenarioLandingPage({
   params,
 }: ScenarioPageProps) {
   const { id } = await params;
-  const scenario = ATTACK_SCENARIOS.find((s) => s.id === id);
-  if (!scenario) {
+  const prepared = readPreparedScenario(id);
+  if (!prepared) {
     notFound();
   }
+  const { scenario, guide: stepGuideData } = prepared;
 
   const attribution = getScenarioAttribution(scenario);
   const intel = getCuratedThreatIntel(scenario);
@@ -111,11 +117,11 @@ export default async function ScenarioLandingPage({
   const categoryLabel = formatAttackCategoryLabel(scenario.category);
   const categoryAnchor = formatCategoryAnchorId(scenario.category);
   const scenarioJsonLd = JSON.stringify(buildScenarioJsonLd(scenario));
-  const stepGuideData = getRawScenarioStepGuide(scenario.id);
   const briefing3d = getSection3DDescriptor(scenario.id, 'briefing');
   const memory3d = getSection3DDescriptor(scenario.id, 'memory-forensics');
 
   return (
+    <ScenarioMediaProvider scenarioId={scenario.id} media={prepared.media}>
     <main
       dir="ltr"
       data-testid={`scenario-landing-page-${scenario.id}`}
@@ -267,9 +273,8 @@ export default async function ScenarioLandingPage({
                 </ul>
               ) : (
                 <p className="text-xs text-zinc-600 dark:text-zinc-400">
-                  Post-exploitation / Living-off-the-Land (LOTL) tradecraft
-                  operating via native OS/API primitives without requiring a
-                  single CVE exploit.
+                  This attack does not depend on a software vulnerability, so
+                  no CVE number applies.
                 </p>
               )}
             </div>
@@ -548,9 +553,7 @@ export default async function ScenarioLandingPage({
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {relatedScenarios.map((rel) => {
-                const relMitre = Array.from(
-                  new Set(rel.stages.map((st) => st.mitreTechniqueId))
-                )
+                const relMitre = rel.mitreIds
                   .slice(0, 2)
                   .join(', ');
                 return (
@@ -607,5 +610,6 @@ export default async function ScenarioLandingPage({
         </footer>
       </div>
     </main>
+    </ScenarioMediaProvider>
   );
 }

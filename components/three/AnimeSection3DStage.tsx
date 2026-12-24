@@ -29,6 +29,7 @@ import {
   loadBespokeSectionSceneFactory,
   type BespokeSectionSceneFactory,
 } from '@/modules/scenarios/three-registry';
+import type { BespokeSection3DScene } from '@/modules/scenarios/process-hollowing/three/step-scene-builders';
 import {
   Camera,
   ChevronDown,
@@ -52,9 +53,23 @@ const _scratchCamTarget = new THREE.Vector3();
 const _scratchPrimary = new THREE.Vector3();
 const _scratchSecondary = new THREE.Vector3();
 
+/** What scripts/qc.mjs needs to drive the real stage frame by frame. */
+export interface StageInspectionHandle {
+  scene: THREE.Scene;
+  camera: THREE.PerspectiveCamera;
+  renderer: THREE.WebGLRenderer;
+  bespoke: BespokeSection3DScene;
+  /** `draw: false` only moves the scene and the camera. */
+  renderAt: (timeSec: number, preset: StandardCameraPresetId, draw?: boolean) => void;
+}
+
 interface AnimeSection3DStageProps {
   descriptor: Section3DDescriptor;
   className?: string;
+  /** Inspection only: renders at full quality and hands over the live scene. */
+  onInspect?: (handle: StageInspectionHandle) => void;
+  /** Inspection only: a scene that is not in the registry. */
+  loadScene?: () => Promise<BespokeSectionSceneFactory>;
 }
 
 /**
@@ -68,10 +83,48 @@ interface AnimeSection3DStageProps {
  * - Direct DOM ref `.anime-floating-callout-card` 3D overlays (zero React re-renders)
  * - Software-WebGL (`SwiftShader`) `fenceSync` pacing + half-res bloom protection
  */
+/**
+ * Lays the grid of the shadow map along the walls and furniture of a set. The light comes slightly from the side, so an
+ * edge along the room would cross the rows of the map at a small angle, and its shadow would be a staircase. The view
+ * of the light is sheared by that angle: edges along x fall into one row, upright edges into one column.
+ */
+function fitShadow(light: THREE.DirectionalLight, root: THREE.Object3D) {
+  const cam = light.shadow.camera;
+  const view = new THREE.Matrix4().lookAt(light.position, light.target.position, cam.up).invert();
+  const slope = view.elements[1] / view.elements[0];
+  const shear = new THREE.Matrix4().set(1, 0, 0, 0, -slope, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1);
+  view.premultiply(shear);
+  // The map covers the height that the set really has in this view. People stay on its floor, so they need not be measured.
+  root.updateMatrixWorld(true);
+  const seen = new THREE.Box3();
+  const box = new THREE.Box3();
+  root.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh || (m as THREE.SkinnedMesh).isSkinnedMesh || !(m.castShadow || m.receiveShadow)) return;
+    if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+    seen.union(box.copy(m.geometry.boundingBox!).applyMatrix4(m.matrixWorld).applyMatrix4(view));
+  });
+  // Wide enough for a set of several rooms. A narrower view cuts shadows into triangles at its edge.
+  const wide = 7.5;
+  Object.assign(cam, { left: -wide, right: wide, top: Math.min(wide, seen.max.y + 0.3), bottom: Math.max(-wide, seen.min.y - 0.3) });
+  light.shadow.mapSize.set(3072, 2048);
+  // Also when the renderer builds the matrix again.
+  cam.updateProjectionMatrix = function () {
+    THREE.OrthographicCamera.prototype.updateProjectionMatrix.call(this);
+    this.projectionMatrix.multiply(shear);
+    this.projectionMatrixInverse.copy(this.projectionMatrix).invert();
+  };
+  cam.updateProjectionMatrix();
+}
+
 export function AnimeSection3DStage({
   descriptor,
   className = '',
+  onInspect,
+  loadScene,
 }: AnimeSection3DStageProps) {
+  const onInspectRef = useRef(onInspect);
+  const loadSceneRef = useRef(loadScene);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasMountRef = useRef<HTMLDivElement | null>(null);
   const primaryLabelRef = useRef<HTMLDivElement | null>(null);
@@ -175,7 +228,8 @@ export function AnimeSection3DStage({
   useEffect(() => {
     let live = true;
     const targetScenarioId = descriptor.scenarioId;
-    loadBespokeSectionSceneFactory(targetScenarioId).then((factory) => {
+    const load = loadSceneRef.current ?? (() => loadBespokeSectionSceneFactory(targetScenarioId));
+    load().then((factory) => {
       if (live) {
         setLoadedFactory({ scenarioId: targetScenarioId, factory });
       }
@@ -197,7 +251,7 @@ export function AnimeSection3DStage({
       Anime3DSceneKind,
       'bank-truck-briefing'
     >;
-    const isSoftwareGl = detectSoftwareWebGL();
+    const isSoftwareGl = !onInspectRef.current && detectSoftwareWebGL();
 
     let renderer: THREE.WebGLRenderer;
     try {
@@ -269,7 +323,7 @@ export function AnimeSection3DStage({
     );
     keyLight.position.set(16, 26, 18);
     keyLight.castShadow = !isSoftwareGl;
-    keyLight.shadow.mapSize.set(1024, 1024);
+    keyLight.shadow.mapSize.set(2048, 2048);
     scene.add(keyLight);
 
     const rimLight = new THREE.DirectionalLight(
@@ -281,6 +335,15 @@ export function AnimeSection3DStage({
 
     const bespoke = loadedFactory.factory(sceneKind, materials, isSoftwareGl);
     scene.add(bespoke.root);
+    // A set with rooms side by side brings its own light direction, so no shadow crosses into the next room.
+    const ownLight = bespoke.root.userData.keyLight as [number, number, number] | undefined;
+    if (ownLight) {
+      keyLight.position.set(...ownLight);
+      // More than this lets a bright line through above a skirting board; less draws spots on curved skin.
+      keyLight.shadow.normalBias = 0.01;
+      keyLight.shadow.radius = 2;
+      fitShadow(keyLight, bespoke.root);
+    }
 
     const pixelRatio = renderer.getPixelRatio();
 
@@ -296,7 +359,13 @@ export function AnimeSection3DStage({
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = !isSoftwareGl;
     controls.dampingFactor = 0.065;
-    controls.minDistance = 4.5;
+    // Life-size scenes place their cameras closer than the older, larger models.
+    const closest = Math.min(
+      ...descriptor.cameraPresets.map((p) =>
+        new THREE.Vector3(...p.position).distanceTo(new THREE.Vector3(...p.target))
+      )
+    );
+    controls.minDistance = Math.min(4.5, closest * 0.6);
     controls.maxDistance = 36;
     controls.maxPolarAngle = Math.PI * 0.475;
     controls.minPolarAngle = 0.14;
@@ -410,8 +479,12 @@ export function AnimeSection3DStage({
           const viewA = descriptor.cameraPresets[1];
           const viewB = descriptor.cameraPresets[2];
           const viewC = descriptor.cameraPresets[3];
-          const phaseFocal =
-            totalPhases >= 3
+          const phase = descriptor.phases[phaseIdx];
+          const named = phase?.view && descriptor.cameraPresets.find((p) => p.id === phase.view);
+          const pull = phase?.pull ?? 0.42;
+          const phaseFocal = named
+            ? named
+            : totalPhases >= 3
               ? phaseIdx === 0
                 ? viewA
                 : phaseIdx === 1
@@ -423,18 +496,19 @@ export function AnimeSection3DStage({
                 ? preset
                 : viewB ?? preset;
           if (phaseFocal && phaseFocal.id !== 'DIRECTOR') {
-            // Blend 42% toward the active act's hero viewpoint so the whole stage stays legible while the camera tells the story
+            // Lean (42% unless the phase says otherwise) toward the active act's hero viewpoint so the whole stage stays legible while the camera tells the story
             _scratchCamPos.lerp(
               new THREE.Vector3(...phaseFocal.position),
-              0.42
+              pull
             );
             _scratchCamTarget.lerp(
               new THREE.Vector3(...phaseFocal.target),
-              0.42
+              pull
             );
           }
-          _scratchCamPos.x += Math.sin(sim.elapsed * 0.28) * 0.65;
-          _scratchCamPos.y += Math.cos(sim.elapsed * 0.22) * 0.22;
+          const drift = Math.min(1, _scratchCamPos.distanceTo(_scratchCamTarget) / 12);
+          _scratchCamPos.x += Math.sin(sim.elapsed * 0.28) * 0.65 * drift;
+          _scratchCamPos.y += Math.cos(sim.elapsed * 0.22) * 0.22 * drift;
         }
         if (sim.snapCamera) {
           camera.position.copy(_scratchCamPos);
@@ -712,6 +786,25 @@ export function AnimeSection3DStage({
     renderBusy = true;
     lastTickTime = performance.now();
     frameId = window.requestAnimationFrame(tick);
+
+    onInspectRef.current?.({
+      scene,
+      camera,
+      renderer,
+      bespoke,
+      renderAt: (timeSec, preset, draw = true) => {
+        const sim = simRef.current;
+        sim.normalizedTime = timeSec / descriptor.durationSec;
+        sim.cameraPreset = preset;
+        sim.manualOrbit = false;
+        sim.snapCamera = true;
+        sim.elapsed = 0;
+        applySceneState(0);
+        camera.updateMatrixWorld();
+        bespoke.root.updateMatrixWorld(true);
+        if (draw) renderFrame();
+      },
+    });
 
     return () => {
       disposed = true;

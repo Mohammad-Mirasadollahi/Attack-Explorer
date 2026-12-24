@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import type { AttackScenario, TelemetryEvent } from '@/modules/scenarios/types';
 import { loadPreparedScenario } from '@/lib/load-prepared-scenario';
+import { useScenarioSearchText } from '@/lib/use-scenario-index';
 import {
   DEFAULT_SCENARIO_ID,
   filterScenarioCatalog,
@@ -431,9 +432,10 @@ export function AttackExplorerWorkbench() {
     }
   }, [isDark]);
 
+  const searchTexts = useScenarioSearchText(searchQuery.trim().length > 0);
   const filteredScenarios = useMemo(
-    () => filterScenarioCatalog(searchQuery),
-    [searchQuery]
+    () => filterScenarioCatalog(searchQuery, searchTexts),
+    [searchQuery, searchTexts]
   );
 
   const activeScenario =

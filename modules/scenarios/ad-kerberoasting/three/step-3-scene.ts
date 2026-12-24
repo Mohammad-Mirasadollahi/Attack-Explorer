@@ -1,331 +1,91 @@
 import * as THREE from 'three';
-import {
-  addAnimeInkEdges,
-  type AnimeMaterialLibrary,
-} from '@/components/three/anime-toon-materials';
-import type { StandardCutawayMode } from '@/lib/section-3d-registry';
+import type { AnimeMaterialLibrary } from '@/components/three/anime-toon-materials';
+import { Choreography } from '@/components/three/kit/choreography';
+import { workshop } from '@/components/three/kit/sets/workshop';
+import { during } from '@/components/three/kit/stage';
+import { markSubject, movedBy } from '@/components/three/kit/tags';
 import type { BespokeSection3DScene } from '@/modules/scenarios/process-hollowing/three/step-scene-builders';
-import {
-  buildStepRoomShell,
-  createContactDisc,
-  createPlaqueTexture,
-  disposeStepScene,
-  easeOutBack,
-  easeOutCubic,
-} from '@/components/three/step-stage-primitives';
-import {
-  KERB_STEP_DURATION_SEC,
-  evaluateKerbStep3State,
-} from '../choreography';
+import { HOLE, Cast, KEY_LIES, LOCK_GRIP, RELEASED, TURN_GRIP, LOCK_AT, inSlot, keyHold, lying } from './cast';
+
+const TOP = 0.86;
+const BOX = new THREE.Vector3(-0.06, TOP, -0.46);
 
 /**
- * MOD-18 Standalone Scene — Kerberoasting Step 3 (`kerb-step3-crack`)
- * Exclusive Room: Soundproof Air-Gapped Basement Safecracker Workshop
- * Exclusive Props:
- *   1. Severed Wall Network Conduit & Silent DC Lockout Gauge (`EID 4625 = 0 · AIR-GAPPED`, left `x=-4.4`)
- *   2. Heavy Steel Safecracker Workbench (`x=0`) with acoustic glass cutaway hood, 3 spinning brass GPU tumbler wheels (`1.42 GH/s`), fracturing bronze seal halves & rising Golden Master Keycard (`Winter2024!SQL`)
- *   3. Right-Side Hashcat Mode 13100 Telemetry Rack (`best64.rule · 6.0s`, right `x=4.4`)
+ * Step 3. A private workshop. One key after another goes into the padlock, and the hands of the clock run on.
+ * The first two keys do not turn. The third one does, the box opens, and the visitor takes out the sealed packet. No desk, no guard and no alarm is near.
  */
-export function buildKerbStep3Scene(
-  materials: AnimeMaterialLibrary
-): BespokeSection3DScene {
-  const root = new THREE.Group();
-  const textures: THREE.Texture[] = [];
+export function buildKeyTrialScene(materials: AnimeMaterialLibrary): BespokeSection3DScene {
+  const h = new Cast(materials);
+  const { shop } = h;
+  workshop(h, { wall: 0xb3a28c });
+  const box = h.put(h.lockBox(), BOX.x, BOX.y, BOX.z);
+  const lock = h.put(h.lock(), BOX.x + LOCK_AT[0], BOX.y + LOCK_AT[1], BOX.z);
+  const hole = HOLE.clone().add(BOX);
 
-  const shell = buildStepRoomShell(materials, {
-    floorColor: 0x111827,
-    floorTrimHex: 0xf43f5e,
-    wallColor: 0x1f2937,
-    pillarColor: 0x374151,
-    gridColor: 0x334155,
-    signTitle: 'STEP 3 · AIR-GAPPED BASEMENT SAFECRACKER BENCH',
-    signSubtitle: 'HASHCAT -M 13100 (1.42 GH/S) · ZERO EID 4625 LOCKOUTS · WINTER2024!SQL',
-    signBgHex: '#111827',
-    signBorderHex: '#F43F5E',
-    signTitleHex: '#FFE4E6',
-    signSubHex: '#FDA4AF',
-    width: 15.0,
-    depth: 10.4,
-    wallZ: -3.5,
+  // Mats: keys that are still to be tried on one side, keys that did not fit on the other.
+  markSubject(shop.box(h.root, 'mat with new keys', [0.26, 0.006, 0.36], 0x2f4a5f, [0.31, TOP, -0.44], { bevel: 0.002, ink: 0.002 }), [2]);
+  markSubject(shop.box(h.root, 'mat with tried keys', [0.42, 0.006, 0.36], 0x5a3a3a, [0.68, TOP, -0.44], { bevel: 0.002, ink: 0.002 }), [2]);
+  const Y = TOP + 0.006 + KEY_LIES;
+  const patterns = [[3, 1, 2], [1, 2, 1], [2, 0, 3]];
+  const pick = (i: number): [number, number, number] => [0.24 + i * 0.06, Y, -0.44];
+  const keys = patterns.map((p, i) => {
+    const k = h.put(h.bigKey(p, i === 2 ? 0xe0a92c : 0xb9c0c8), ...pick(i));
+    k.rotation.copy(lying());
+    return k;
   });
-  textures.push(...shell.textures);
-  root.add(shell.group);
-
-  // --- PROP 1: Severed Air-Gap Conduit & Silent DC Lockout Gauge (Left x = -4.4) ---
-  const airgapGroup = new THREE.Group();
-  airgapGroup.position.set(-4.4, 0, 0.2);
-  root.add(airgapGroup);
-  airgapGroup.add(createContactDisc(materials, 1.25, 0.018));
-
-  const gaugeStand = new THREE.Mesh(
-    new THREE.BoxGeometry(2.0, 2.35, 1.0),
-    materials.createToonMaterial(0x1e293b)
-  );
-  gaugeStand.position.y = 1.175;
-  addAnimeInkEdges(gaugeStand, materials.inkLineMaterial, 24);
-  airgapGroup.add(gaugeStand);
-
-  const silentTex = createPlaqueTexture(
-    'DC LOCKOUT MONITOR',
-    'EID 4625: 0 (SILENT)',
-    '#052E16',
-    '#38BDF8',
-    '#A7F3D0'
-  );
-  textures.push(silentTex);
-
-  const silentFace = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.75, 0.95),
-    new THREE.MeshBasicMaterial({ map: silentTex })
-  );
-  silentFace.position.set(0, 1.65, 0.51);
-  airgapGroup.add(silentFace);
-
-  // Severed cable stubs showing physical air-gap from CORP-DC01
-  const stubL = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.08, 0.08, 0.7, 10),
-    materials.createToonMaterial(0x475569)
-  );
-  stubL.rotation.z = Math.PI / 2;
-  stubL.position.set(-0.52, 2.65, 0);
-  airgapGroup.add(stubL);
-
-  const stubR = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.08, 0.08, 0.7, 10),
-    materials.createToonMaterial(0x475569)
-  );
-  stubR.rotation.z = Math.PI / 2;
-  stubR.position.set(0.52, 2.65, 0);
-  airgapGroup.add(stubR);
-
-  // --- PROP 2: Central Heavy Safecracker Workbench & 3 Brass GPU Tumblers (Center x = 0) ---
-  const benchGroup = new THREE.Group();
-  benchGroup.position.set(0, 0, 0.3);
-  root.add(benchGroup);
-  benchGroup.add(createContactDisc(materials, 2.45, 0.018));
-
-  const benchBase = new THREE.Mesh(
-    new THREE.BoxGeometry(4.2, 1.35, 2.0),
-    materials.createToonMaterial(0x334155)
-  );
-  benchBase.position.y = 0.675;
-  addAnimeInkEdges(benchBase, materials.inkLineMaterial, 24);
-  benchGroup.add(benchBase);
-
-  const benchDeck = new THREE.Mesh(
-    new THREE.BoxGeometry(4.45, 0.16, 2.2),
-    materials.createToonMaterial(0x475569)
-  );
-  benchDeck.position.y = 1.42;
-  addAnimeInkEdges(benchDeck, materials.inkLineMaterial, 24);
-  benchGroup.add(benchDeck);
-
-  // 3 High-Speed Spinning Brass GPU Tumbler Wheels
-  const tumblers: THREE.Group[] = [];
-  const wheelX = [-1.2, 0.0, 1.2];
-  wheelX.forEach((wx, idx) => {
-    const wheel = new THREE.Group();
-    wheel.position.set(wx, 2.05, -0.05);
-    benchGroup.add(wheel);
-
-    const disc = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.54, 0.54, 0.24, 18),
-      materials.createToonMaterial(idx === 1 ? 0xf43f5e : 0xd97706, {
-        emissive: idx === 1 ? 0xe11d48 : 0xb45309,
-        emissiveIntensity: 0.45,
-      })
-    );
-    disc.rotation.x = Math.PI / 2;
-    addAnimeInkEdges(disc, materials.inkLineMaterial, 24);
-    wheel.add(disc);
-
-    // Notches so rotation is unmistakable
-    for (let n = 0; n < 4; n++) {
-      const ang = (n * Math.PI) / 2;
-      const tooth = new THREE.Mesh(
-        new THREE.BoxGeometry(0.14, 0.26, 0.28),
-        materials.createToonMaterial(0xfef08a)
-      );
-      tooth.position.set(Math.cos(ang) * 0.56, Math.sin(ang) * 0.56, 0);
-      tooth.rotation.z = ang + Math.PI / 2;
-      wheel.add(tooth);
-    }
-
-    tumblers.push(wheel);
-  });
-
-  // Fracturing Brittle Bronze RC4 Seal Halves (front cradle)
-  const sealLeft = new THREE.Mesh(
-    new THREE.BoxGeometry(0.75, 0.36, 0.42),
-    materials.createToonMaterial(0xb45309, {
-      emissive: 0x92400e,
-      emissiveIntensity: 0.35,
-    })
-  );
-  sealLeft.position.set(-0.39, 1.72, 0.62);
-  addAnimeInkEdges(sealLeft, materials.inkLineMaterial, 24);
-  benchGroup.add(sealLeft);
-
-  const sealRight = new THREE.Mesh(
-    new THREE.BoxGeometry(0.75, 0.36, 0.42),
-    materials.createToonMaterial(0xb45309, {
-      emissive: 0x92400e,
-      emissiveIntensity: 0.35,
-    })
-  );
-  sealRight.position.set(0.39, 1.72, 0.62);
-  addAnimeInkEdges(sealRight, materials.inkLineMaterial, 24);
-  benchGroup.add(sealRight);
-
-  // Rising Glowing Golden Master Keycard (`Winter2024!SQL`)
-  const keyTex = createPlaqueTexture(
-    'CRACKED · SVC_SQL_PROD',
-    'Winter2024!SQL',
-    '#422006',
-    '#FACC15',
-    '#FEF9C3'
-  );
-  textures.push(keyTex);
-
-  const masterKeycard = new THREE.Mesh(
-    new THREE.BoxGeometry(1.75, 0.92, 0.1),
-    [
-      materials.createToonMaterial(0xfacc15),
-      materials.createToonMaterial(0xfacc15),
-      materials.createToonMaterial(0xfacc15),
-      materials.createToonMaterial(0xfacc15),
-      new THREE.MeshBasicMaterial({ map: keyTex }),
-      materials.createToonMaterial(0x713f12),
-    ]
-  );
-  masterKeycard.position.set(0, 1.9, 0.62);
-  addAnimeInkEdges(masterKeycard, materials.inkLineMaterial, 24);
-  benchGroup.add(masterKeycard);
-
-  // Acoustic Glass Cutaway Hood (hinged at rear top of bench)
-  const hoodPivot = new THREE.Group();
-  hoodPivot.position.set(0, 2.85, -0.95);
-  benchGroup.add(hoodPivot);
-
-  const hoodGlass = new THREE.Mesh(
-    new THREE.BoxGeometry(4.15, 1.4, 1.95),
-    new THREE.MeshBasicMaterial({
-      color: 0xf43f5e,
-      transparent: true,
-      opacity: 0.18,
-      depthWrite: false,
-    })
-  );
-  hoodGlass.position.set(0, -0.68, 0.95);
-  hoodPivot.add(hoodGlass);
-
-  const hoodRib = new THREE.Mesh(
-    new THREE.BoxGeometry(4.25, 0.12, 0.14),
-    materials.createToonMaterial(0x94a3b8)
-  );
-  hoodRib.position.set(0, -1.34, 1.92);
-  addAnimeInkEdges(hoodRib, materials.inkLineMaterial, 24);
-  hoodPivot.add(hoodRib);
-
-  // --- PROP 3: Right-Side Hashcat Mode 13100 Telemetry Rack (Right x = 4.4) ---
-  const rigGroup = new THREE.Group();
-  rigGroup.position.set(4.4, 0, 0.2);
-  root.add(rigGroup);
-  rigGroup.add(createContactDisc(materials, 1.25, 0.018));
-
-  const rigTower = new THREE.Mesh(
-    new THREE.BoxGeometry(2.05, 2.75, 1.05),
-    materials.createToonMaterial(0x1e293b)
-  );
-  rigTower.position.y = 1.375;
-  addAnimeInkEdges(rigTower, materials.inkLineMaterial, 24);
-  rigGroup.add(rigTower);
-
-  const rigTex = createPlaqueTexture(
-    'HASHCAT -M 13100',
-    '1.42 GH/s · 6.0s',
-    '#2E0B16',
-    '#F43F5E',
-    '#FFE4E6'
-  );
-  textures.push(rigTex);
-
-  const rigScreen = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.8, 0.96),
-    new THREE.MeshBasicMaterial({ map: rigTex })
-  );
-  rigScreen.position.set(0, 1.95, 0.54);
-  rigGroup.add(rigScreen);
-
-  // 4 GPU load bars
-  const gpuBars: THREE.MeshToonMaterial[] = [];
-  for (let i = 0; i < 4; i++) {
-    const bm = materials.createToonMaterial(0xf43f5e, {
-      emissive: 0xf43f5e,
-      emissiveIntensity: 0.2,
-    });
-    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.45, 0.1), bm);
-    bar.position.set(-0.6 + i * 0.4, 0.9, 0.54);
-    rigGroup.add(bar);
-    gpuBars.push(bm);
+  for (let i = 0; i < 12; i++) {
+    const k = h.put(h.bigKey([(i * 2) % 4, (i + 1) % 4, (i * 3) % 4], 0xaab2bb), 0.635 + (i % 6) * 0.042, Y, -0.48 + Math.floor(i / 6) * 0.115);
+    k.rotation.copy(lying(((i * 5) % 7) * 0.012 - 0.036));
   }
 
-  const primaryAnchor = new THREE.Object3D();
-  primaryAnchor.position.set(-1.3, 3.25, 0.35);
-  root.add(primaryAnchor);
+  h.put(h.memberCard(), -0.5, TOP, -0.4, 0.3);
 
-  const secondaryAnchor = new THREE.Object3D();
-  secondaryAnchor.position.set(1.2, 3.45, 0.55);
-  root.add(secondaryAnchor);
-
-  return {
-    root,
-    defaultCameraPos: new THREE.Vector3(0.0, 4.4, 13.0),
-    defaultCameraTarget: new THREE.Vector3(0.0, 2.5, 0.0),
-    primaryAnchor,
-    secondaryAnchor,
-    particleCenter: new THREE.Vector3(0, 2.1, 0.3),
-    update: (timeSec, _phaseIndex, _isDark, cutawayMode: StandardCutawayMode = 'AUTO') => {
-      const tNorm =
-        (((timeSec % KERB_STEP_DURATION_SEC) + KERB_STEP_DURATION_SEC) %
-          KERB_STEP_DURATION_SEC) /
-        KERB_STEP_DURATION_SEC;
-      const frame = evaluateKerbStep3State(tNorm, cutawayMode);
-
-      // Cutaway acoustic hood tilts backward cleanly
-      hoodPivot.rotation.x = -frame.cutawayOpen * 1.18;
-
-      // 3 brass tumblers accelerate rapidly during cracking phase
-      const spinSpeed = 1.2 + frame.tumblerRpm * 9.5;
-      tumblers.forEach((w, idx) => {
-        w.rotation.z = timeSec * spinSpeed * (idx % 2 === 0 ? 1 : -1.15);
-      });
-
-      // Bronze seal splits open as hash is cracked
-      const split = easeOutCubic(frame.sealFracture);
-      sealLeft.position.x = -0.39 - split * 0.52;
-      sealLeft.rotation.z = split * 0.32;
-      sealRight.position.x = 0.39 + split * 0.52;
-      sealRight.rotation.z = -split * 0.32;
-
-      // Golden Master Keycard rises proudly from the fractured bronze seal
-      masterKeycard.visible = frame.keycardRise > 0.04;
-      masterKeycard.position.y = 1.85 + easeOutBack(frame.keycardRise) * 1.45;
-      masterKeycard.rotation.y = Math.sin(timeSec * 2.0) * 0.14;
-
-      // GPU bars cascade with cracking load
-      gpuBars.forEach((bm, idx) => {
-        bm.emissiveIntensity =
-          frame.tumblerRpm > idx * 0.22 ? 1.25 : 0.2;
-      });
-
-      return {
-        glitchIntensity: frame.sealFracture * 0.55,
-        magicDustIntensity: 0.25 + frame.tumblerRpm * 0.55,
-        stasisIntensity: frame.keycardRise * 0.3,
-        brakeReleaseBoost: frame.sealFracture * 0.5,
-      };
-    },
-    dispose: () => disposeStepScene(root, textures, materials),
+  // Wall clock. Its hands show that this takes time.
+  const clock = h.put(shop.group('wall clock'), 1.62, 1.56, -2.2);
+  shop.bar(clock, 'clock case', [0, 0, 0], [0, 0, 0.05], 0.24, 0x3b4a5c, { ink: 0.004 });
+  shop.bar(clock, 'clock face', [0, 0, 0.05], [0, 0, 0.056], 0.21, 0xfffaf0, { ink: 0 });
+  for (let i = 0; i < 12; i++) {
+    const a = (i * Math.PI) / 6;
+    shop.box(clock, 'clock mark', [0.014, 0.03, 0.003], 0x334155, [Math.sin(a) * 0.18, Math.cos(a) * 0.18 - 0.015, 0.057], { ink: 0, bevel: 0 });
+  }
+  const pointer = (name: string, l: number, w: number, z: number) => {
+    const g = h.put(shop.group(name), 0, 0, z, 0, clock);
+    shop.box(g, `${name} bar`, [w, l, 0.004], 0x1e293b, [0, -0.02, 0], { bevel: 0.001, ink: 0 });
+    return movedBy(g, { kind: 'motor', by: clock });
   };
+  const [hours, minutes] = [pointer('hour hand', 0.12, 0.018, 0.06), pointer('minute hand', 0.18, 0.012, 0.066)];
+
+  const visitor = h.visitor({ x: 0.14, z: -0.88, heading: 0 });
+  const play = new Choreography().add(visitor);
+  // The clock stands still during a try. Between two tries, when the view changes, much time has passed at once.
+  play.drive((t) => {
+    const o = t < 4.3 ? 2.35 : t < 7.3 ? 4.1 : 5.85;
+    minutes.rotation.z = -o * Math.PI * 2;
+    hours.rotation.z = -(o * Math.PI) / 6;
+  });
+
+  // 1. and 2. Two wrong keys: they go in, turn a little and stop.
+  h.tryKey(play, keys[0], visitor, 'left', hole, { from: 0.4, turn: 0.22, back: [0.51, Y, -0.48], pause: 0.3 });
+  h.tryKey(play, keys[1], visitor, 'left', hole, { from: 4.6, turn: 0.22, back: [0.56, Y, -0.47], pause: 0.3 });
+  // 3. The third one turns.
+  const over = (dy: number): [number, number, number] => [hole.x, hole.y + dy, hole.z];
+  play.guide(keys[2], { by: visitor, hand: 'left', from: 8.8, grip: TURN_GRIP, close: 0.75, fixed: keyHold('left'), keys: [{ t: 9.6, at: over(0.05), turn: inSlot('left') }, { t: 9.95, at: over(-0.022) }, { t: 10.1, at: over(-0.022) }, { t: 10.8, at: over(-0.022), turn: inSlot('left', 1.25) }, { t: 11.3, at: over(-0.022) }, { t: 11.6, at: over(0.05) }, { t: 12.4, at: [0.4, Y, -0.42], turn: lying(0) }] });
+  play.drive((t) => lock.open(RELEASED * during(t, 10.7, 11.2) + (1 - RELEASED) * (during(t, 13.05, 13.4) - during(t, 13.9, 14.3))));
+  // The key is put down, the padlock is taken off, the lid goes up, and the packet comes out.
+  const lifted = (x: number, y: number, z: number): [number, number, number] => [x, y, z];
+  play.guide(lock, { by: visitor, hand: 'left', from: 13.0, grip: LOCK_GRIP, close: 0.45, keys: [{ t: 13.6, at: lifted(lock.position.x - 0.02, lock.position.y + 0.12, lock.position.z) }, { t: 14.3, at: lifted(0.22, TOP + 0.09, -0.5) }, { t: 14.6, at: lifted(0.22, TOP + 0.006, -0.5) }] });
+  play.guide(box.lid, { by: visitor, hand: 'right', from: 15.4, grip: box.edge.position, close: 0.5, grasp: 'pinch', keys: [{ t: 16.45, at: box.lid.position.toArray(), turn: new THREE.Euler(0, 0, 1.84) }] });
+  // Both hands go down along its sides and lift it level.
+  const [halfWidth, holdAt] = [0.085, 0.07];
+  const down = new THREE.Vector3(0, -0.94, 0.34);
+  play.guide(box.packet, { by: visitor, hand: 'left', from: 17.4, grip: new THREE.Vector3(halfWidth, holdAt, 0), grasp: 'open', close: 0.05, stay: true, fixed: { fingers: down, back: new THREE.Vector3(1, 0, 0) }, keys: [{ t: 18.5, at: [0, 0.18, -0.01] }] });
+  visitor.reach('right', h.put(new THREE.Group(), -halfWidth, holdAt, 0, 0, box.packet), { start: 16.75, hold: 17.37, release: 40, end: 41 }, { grip: 0.05, approach: down, back: new THREE.Vector3(-1, 0, 0) });
+  movedBy(box.packet, { kind: 'hand', by: visitor.hands.right });
+  visitor.lookAt(16.2, box.packet, 40);
+
+  for (const [i, k] of keys.slice(0, 3).entries()) markSubject(k, [i]);
+  markSubject(visitor.root, [0, 1]);
+  markSubject(lock);
+  markSubject(box);
+  return h.scene(play, [h.anchor(hole.x, 1.2, hole.z), h.anchor(0.7, 0.92, -0.44)]);
 }

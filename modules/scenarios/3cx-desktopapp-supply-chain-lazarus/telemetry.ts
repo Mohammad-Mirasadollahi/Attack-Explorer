@@ -70,7 +70,7 @@ level: critical`,
     info: 'ffmpeg.dll seeks marker 0xFEEDFACE in d3dcompiler_47.dll and RC4-decrypts SmoothOperator loader into 0x000001C948200000 (RWX)',
     sizeOrCode: '0xFEEDFACE',
     severity: 'CRITICAL',
-    mitreId: 'T1574.002',
+    mitreId: 'T1574.001',
     explanation:
       'At runtime inside 3CXDesktopApp.exe (PID 7120), side-loaded ffmpeg.dll reads d3dcompiler_47.dll, locates the 4-byte magic marker 0xFEEDFACE, allocates unbacked MEM_PRIVATE RWX memory via VirtualAlloc at 0x000001C948200000, and RC4-decrypts the shellcode using key 3jB(2bsG#@c7.',
     rawLog: `// EDR Memory & Binary-Overlay Inspection Report

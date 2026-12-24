@@ -109,7 +109,7 @@ export function AmsiStep3PatchPrologueClip() {
     <AnimeClipStage
       testId="technical-clip-amsi-step3"
       stageLabel="STEP #3"
-      mitreId="T1562.001"
+      mitreId="T1685"
       beats={BEATS}
       cameras={CAMERAS}
       build={build}

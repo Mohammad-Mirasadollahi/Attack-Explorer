@@ -95,6 +95,49 @@ Every standalone section builder (`step-1-scene.ts` .. `step-N-scene.ts` and `me
 5. **Four Unobstructed Step-Specific Camera Presets**: `DIRECTOR`, `VIEW_A`, `VIEW_B`, `VIEW_C` calibrated directly to that step's custom prop coordinates (zero foreground pillar occlusion, zero HUD overlap).
 6. **Independent Mute Test & Clean `dispose()`**: Hiding all labels in Step `K` alone must still communicate Step `K`'s exact technical cause-and-effect silently; `dispose()` must free every geometry, material, and canvas texture created by that step.
 
+### Scenes Built With the Kit (`ROADMAP-500`)
+
+New and rebuilt scenes use `/components/three/kit/` instead of the shared step primitives. The six contracts above stay in force with these replacements:
+
+| Contract | With the kit |
+| :--- | :--- |
+| 1 · Stage architecture | Each scene builds its own room with `Workshop`, or stands in a ready-made place from `/components/three/kit/sets/` (allowed since `B02`). It never imports the set of another section. |
+| 2 · Exclusive props | At least two props per step that no other scenario has. In a ready-made place they carry the difference. |
+| 3 · Deterministic engine | `Choreography` replaces `evaluate<Id>Step<K>Choreography`. The same second always gives the same picture. |
+| 4 · Cutaway | The front wall or the housing is visible in `SEALED` and away in the other modes |
+| 6 · Clean `dispose()` | The scene calls `shop.dispose()` and `play.dispose()` |
+
+Rules learned in the pilot (`log4shell-dfir`), in metres:
+
+- **Reach.** A standing person reaches 0.52 in front of the body at a height of about 0.9, and 0.5 to the side of the shoulder. For lower objects the person crouches. Move the object or the person instead of stretching the arm.
+- **Order.** Define walks and turns before a `carry` that starts after them. Leave 0.7 seconds between two grips of the same hand.
+- **Turning with an object.** An object turns with the person who carries it. Leave out `heading` when it is put down, or add the turn of the body.
+- **Doors.** A hinged door hides the passage from the side. Use a sliding door when the camera looks along the wall.
+- **Phase camera.** A phase may name its camera with `view` and its strength with `pull` (0 to 1). Use it when the action is a small hand movement.
+- **Telephones.** `play.call()` lifts a telephone to the ear and keeps it there while the head moves. Never place it by hand.
+- **Grips.** `ReachStyle` sets how the hand closes, from where it comes and where the elbow points. Check it with `hands <id>`.
+- **Pens and tools.** Between two uses they lie flat on a surface. They never stand alone.
+- **Doors and lids.** The person stands beside the swing and holds the free edge, not the knob in the middle of the plate.
+- **Boxes.** What is inside a closed box must fit below its lid.
+- **Cables and lamps.** `cable()` draws a hanging line between two fixed points. A lamp needs a holder that touches the wall.
+- **Turn before walking.** When the way leads more than 60° to the side or back, call `turn` first and `walk` after it. Otherwise the first steps cross.
+- **Loads.** Two hands take a load low at its sides, slide under its edges once it is lifted, and let go only after it stands. The kit does this. Leave 0.35 between the hips and the middle of the load.
+- **Lids.** Give `guide` the free edge as `grip` and `fixed` directions, so the hand turns with the lid. Use the hand on the side of the hinge and stand near the free edge, so the arm opens outwards and never crosses the chest. An open lid ends below the shoulder (about 1.45 m): make the table lower or the lid shorter.
+- **Arms across the body.** Let a hand work on its own side. Where it has to cross, the kit turns the trunk, but the person should step closer first.
+- **Faces and clothes.** Eyes, brows and mouth are placed with `faceDepth`, so they stay on the skin. A vest is cut from the same cloth shape as the top below it and moves with the same bones.
+- **Telephone calls.** Use `call`. The hand holds the lower half of a handset, and the fingers point to the back, never across the cheek.
+- **Event texts.** Set `ownEventTexts: true`, or the page shows the step text at every event.
+- **Looking at people.** Give `person.bones.head` to `lookAt`. The root of a person lies on the floor, and the head would drop.
+- **Things that are read.** Carry a mobile phone or a note with `palm: true`, with its screen towards the reader.
+- **Free hands.** Rest the free hand of somebody who works at a table beside the work. A hanging hand looks cut off at the table edge.
+- **Rooms side by side.** Set `root.userData.keyLight` to a light that runs along the dividing walls, for example `[1.2, 26, 19]` for walls that run front to back. Then no shadow of a person or wall crosses into the next room. With the default slanted light, people outside cast shadows through closed doors, or the dividing walls darken whole rooms.
+- **Windows.** Show a place behind every window, never one flat colour (`street` in the same file).
+- **Arms that read.** Turn or place a person so that upper arm, elbow, forearm and hand stay visible. A forearm that points away from the camera looks like a stump. Stand further from a lid or door rather than nearer.
+- **Desk telephones.** The keys look to the person who uses them, and the cord is visible at all times.
+- **Edges of the set.** Walls and floor go past the edge of every camera view, also behind a window.
+- **Corners.** A walking person turns 0.4 before and after a corner. Leave that much free floor.
+- **Weight.** A scene stays below about 300,000 triangles. A person has about 38,000.
+
 ---
 
 ## 4. Mandatory Director's Blueprint Extension (Phase 0 Gate)

@@ -48,6 +48,9 @@ type AnimeClipStageProps = {
   filmOverlay?: React.ReactNode;
 };
 
+/** Time marks are named `beat0`; older films call them `b0`. */
+const beatTime = (tl: gsap.core.Timeline, id: number): number | undefined => tl.labels[`beat${id}`] ?? tl.labels[`b${id}`];
+
 export function AnimeClipStage({
   testId,
   stageLabel,
@@ -86,7 +89,7 @@ export function AnimeClipStage({
     const time = tl.time();
     let current = beatsRef.current[0]?.id ?? 0;
     for (const item of beatsRef.current) {
-      const at = tl.labels[`beat${item.id}`];
+      const at = beatTime(tl, item.id);
       if (typeof at === 'number' && time + 0.001 >= at) current = item.id;
     }
     setBeat((prev) => (prev === current ? prev : current));
@@ -195,7 +198,7 @@ export function AnimeClipStage({
     const tl = tlRef.current;
     if (!tl) return;
     userPausedRef.current = true;
-    tl.seek(`beat${id}`);
+    tl.seek(beatTime(tl, id) ?? 0);
     tl.pause();
     setPlaying(false);
     setBeat(id);

@@ -2,10 +2,11 @@
 
 import React from 'react';
 import { motion } from 'motion/react';
-import { ActiveEnvironmentId, getActiveEnvironmentProfile } from '@/lib/simulation-engine';
+import { ActiveEnvironmentId, getActiveEnvironmentProfile, type HostSource } from '@/lib/simulation-engine';
 
 interface TacticalGridOverlayProps {
   activeEnvironment: ActiveEnvironmentId;
+  scenario?: HostSource;
   scenarioCode: string;
 }
 
@@ -20,8 +21,9 @@ const SECTOR_ROWS = ['GRID-ALPHA', 'GRID-BRAVO', 'GRID-CHARLIE', 'GRID-DELTA'];
 
 export function TacticalGridOverlay({
   activeEnvironment,
+  scenario,
   scenarioCode }: TacticalGridOverlayProps) {
-  const envProfile = getActiveEnvironmentProfile(activeEnvironment);
+  const envProfile = getActiveEnvironmentProfile(activeEnvironment, scenario);
 
   return (
     <div

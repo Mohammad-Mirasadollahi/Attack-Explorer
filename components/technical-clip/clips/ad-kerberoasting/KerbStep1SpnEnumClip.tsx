@@ -5,142 +5,109 @@ import gsap from 'gsap';
 import { AnimeClipStage, type ClipTimelineApi } from '../../AnimeClipStage';
 import { FilmBackdrop } from '../../FilmBackdrop';
 import { clipPace } from '../../clipPace';
+import { INK, Panel, T } from './parts';
 
-const FONT = 'ui-monospace, monospace';
+/** A question goes to the directory, a reading line passes every account, and two rows come back. */
+
+const ROWS = [
+  { name: 'a.novak', type: 'user', spn: '' },
+  { name: 'svc_sql_prod', type: 'user', spn: 'MSSQLSvc/FIN-SQL01…:1433' },
+  { name: 'j.miller', type: 'user', spn: '' },
+  { name: 'FIN-SQL01$', type: 'computer', spn: 'HOST/FIN-SQL01' },
+  { name: 'svc_backup_adm', type: 'user', spn: 'backup/BKP-02…' },
+  { name: 'm.ortiz', type: 'user', spn: '' },
+] as const;
+const ROW = 50;
+const FIRST = 172;
+const HITS = [1, 4];
 
 const BEATS = [
-  {
-    id: 0,
-    tag: '01',
-    title: 'Standard domain user opens LDAP query against CORP-DC01 (TCP/389)',
-    story: 'With an ordinary hotel guest badge, the visitor strolls up to the public mahogany lobby bellboard.',
-    technical: 'CORP\\j.miller (Medium integrity, zero admin rights) queries TCP/389 using filter (&(objectClass=user)(servicePrincipalName=*)).',
-  },
-  {
-    id: 1,
-    tag: '02',
-    title: 'Directory returns human-managed accounts bearing SPN values',
-    story: 'The bellboard lights up three private service suites, highlighting the high-value financial suite plaque.',
-    technical: 'Active Directory returns CN=svc_sql_prod mapped to MSSQLSvc/FIN-SQL01.corp.local:1433 with adminCount=1.',
-  },
-  {
-    id: 2,
-    tag: '03',
-    title: 'Target SPN stages Kerberos TGS-REQ without triggering access denials',
-    story: 'Copying the exact suite name off the board, the visitor prepares to visit the concierge ticket counter.',
-    technical: 'Authenticated Users have default LDAP read permission on SPNs, enabling silent target selection before TGS requests.',
-  },
-  {
-    id: 3,
-    tag: '04',
-    title: 'Defenders catch broad SPN sweeps with LDAP EID 1644 and honey-SPNs',
-    story: 'A sharp lobby attendant notices a guest copying down every VIP service plaque including a decoy suite.',
-    technical: 'Audit LDAP Event ID 1644 / Zeek LDAP queries for servicePrincipalName=* and seed decoy honey-SPN accounts.',
-  },
+  { id: 0, tag: '01', title: 'An ordinary user asks a question', story: 'Everybody in the house may ask who works for a service.', technical: 'Rubeus.exe, PID 4188, sends an LDAP search to port 389 of CORP-DC01. The session of j.miller is enough.' },
+  { id: 1, tag: '02', title: 'The directory tests every account', story: 'Card after card is read. Only a card with both features counts.', technical: 'samAccountType=805306368 means user account. servicePrincipalName=* means that a service name exists.' },
+  { id: 2, tag: '03', title: 'Computers do not match', story: 'A machine has service names too, but nobody can guess its long password.', technical: 'FIN-SQL01$ has another account type. Windows gives computers long random passwords.' },
+  { id: 3, tag: '04', title: 'Two accounts come back', story: 'Two names are left. The answer does not say that one of them is a trap.', technical: 'Result: svc_sql_prod and svc_backup_adm. The second one is the decoy of the defenders.' },
 ];
 
 const CAMERAS = [
-  { id: 'WIDE', transform: 'scale(1)' },
-  { id: 'LDAP QUERY', transform: 'scale(1.24) translate(110px, -20px)' },
-  { id: 'SPN RESULT', transform: 'scale(1.26) translate(-10px, -20px)' },
-  { id: 'DEFENSE', transform: 'scale(1.24) translate(-40px, -110px)' },
+  { id: 'BOTH SIDES', transform: 'scale(1)' },
+  { id: 'QUESTION', transform: 'scale(1.35) translate(12%, 6%)' },
+  { id: 'ACCOUNTS', transform: 'scale(1.3) translate(-11%, 0%)' },
 ];
 
 export function KerbStep1SpnEnumClip() {
-  const build = useCallback(({ root, setBeat }: ClipTimelineApi) => {
-    const q = (sel: string) => root.querySelectorAll(sel);
-    const tl = gsap.timeline();
-    tl.set(q('.k1-wire-a, .k1-wire-b'), { strokeDasharray: 280, strokeDashoffset: 280 });
-    tl.set(q('.k1-spn, .k1-stage, .k1-def'), { autoAlpha: 0, y: 12 });
+  const build = useCallback(({ q, setBeat }: ClipTimelineApi) => {
+    const tl = gsap.timeline({ defaults: { ease: 'power2.inOut' } });
+    gsap.set(q('.ask, .reply'), { attr: { x2: 442 } });
+    gsap.set(q('.reply'), { attr: { x2: 548 } });
+    gsap.set(q('.ask, .reply, .reader, .hit, .miss, .back, .result'), { autoAlpha: 0 });
+    gsap.set(q('.reader'), { y: 0 });
 
-    tl.addLabel('b0').call(() => setBeat(0), [], 'b0');
-    tl.to(q('.k1-wire-a'), { strokeDashoffset: 0, duration: clipPace.travel, ease: 'none' }, 'b0');
+    tl.addLabel('beat0', 0).call(() => setBeat(0), [], 'beat0');
+    tl.set(q('.ask'), { autoAlpha: 1 }, 'beat0+=0.8');
+    tl.to(q('.ask'), { attr: { x2: 546 }, duration: clipPace.travel }, 'beat0+=0.8');
+    tl.to({}, { duration: clipPace.hold + 0.6 });
+
+    tl.addLabel('beat1').call(() => setBeat(1), [], 'beat1');
+    tl.to(q('.reader'), { autoAlpha: 1, duration: 0.4 }, 'beat1');
+    [1, 2].forEach((r) => tl.to(q('.reader'), { y: r * ROW, duration: 0.7 }, `beat1+=${0.8 + (r - 1) * 1.4}`));
+    tl.to(q('.hit-1'), { autoAlpha: 1, duration: 0.4 }, 'beat1+=1.6');
     tl.to({}, { duration: clipPace.hold });
 
-    tl.addLabel('b1').call(() => setBeat(1), [], 'b1');
-    tl.to(q('.k1-spn'), { autoAlpha: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'b1');
-    tl.to({}, { duration: clipPace.hold });
+    tl.addLabel('beat2').call(() => setBeat(2), [], 'beat2');
+    tl.to(q('.reader'), { y: 3 * ROW, duration: 0.7 }, 'beat2');
+    tl.to(q('.miss'), { autoAlpha: 1, duration: 0.5 }, 'beat2+=0.8');
+    tl.to({}, { duration: clipPace.teach });
 
-    tl.addLabel('b2').call(() => setBeat(2), [], 'b2');
-    tl.to(q('.k1-wire-b'), { strokeDashoffset: 0, duration: 0.7, ease: 'none' }, 'b2');
-    tl.to(q('.k1-stage'), { autoAlpha: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'b2+=0.35');
-    tl.to({}, { duration: clipPace.hold });
-
-    tl.addLabel('b3').call(() => setBeat(3), [], 'b3');
-    tl.to(q('.k1-def'), { autoAlpha: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'b3');
+    tl.addLabel('beat3').call(() => setBeat(3), [], 'beat3');
+    tl.to(q('.reader'), { y: 4 * ROW, duration: 0.7 }, 'beat3');
+    tl.to(q('.hit-4'), { autoAlpha: 1, duration: 0.4 }, 'beat3+=0.8');
+    tl.to(q('.reader'), { y: 5 * ROW, duration: 0.7 }, 'beat3+=1.5');
+    tl.set(q('.reply'), { autoAlpha: 1 }, 'beat3+=2.4');
+    tl.to(q('.reply'), { attr: { x2: 446 }, duration: clipPace.travel }, 'beat3+=2.4');
+    tl.to(q('.result'), { autoAlpha: 1, duration: 0.6, stagger: 0.5 }, 'beat3+=3.5');
     tl.to({}, { duration: clipPace.end });
     return tl;
   }, []);
 
   return (
-    <AnimeClipStage
-      testId="technical-clip-kerb-step1"
-      stageLabel="STEP #1"
-      mitreId="T1558.003"
-      beats={BEATS}
-      cameras={CAMERAS}
-      build={build}
-    >
-      <svg viewBox="0 0 1200 640" className="block h-full w-full" role="img" aria-label="LDAP SPN discovery by unprivileged domain user">
-        <FilmBackdrop prefix="k1" />
-        <text x="28" y="30" fill="#94a3b8" fontSize="12" fontFamily={FONT} letterSpacing="0.12em">
-          ACTIVE DIRECTORY LDAP ENUMERATION · SERVICEPRINCIPALNAME DISCOVERY (TCP/389)
-        </text>
-        <text x="1172" y="30" textAnchor="end" fill="#64748b" fontSize="12" fontFamily={FONT}>
-          WKS-OPS-12 -&gt; CORP-DC01:389
-        </text>
+    <AnimeClipStage testId="technical-clip-kerb-step1" stageLabel="STEP #1" mitreId="T1558.003" beats={BEATS} cameras={CAMERAS} build={build}>
+      <svg viewBox="0 0 1200 640" className="block h-full w-full" role="img" aria-label="An LDAP search finds two user accounts with a service name">
+        <FilmBackdrop prefix="kb1" />
+        <Panel at={[40, 60, 390, 250]} colour={INK.orange}>
+          <T x={20} y={36} fill={INK.orange} fontWeight={700}>Rubeus.exe, PID 4188</T>
+          <T x={20} y={64} fill={INK.dim}>WKS-OPS-12, user j.miller</T>
+          <T x={20} y={112} fill={INK.dim}>search filter</T>
+          <T x={20} y={144}>(samAccountType=805306368)</T>
+          <T x={20} y={174}>(servicePrincipalName=*)</T>
+          <T x={20} y={222} size={15.5} fill={INK.dim}>shortened</T>
+        </Panel>
+        <line className="ask" x1={442} y1={196} x2={546} y2={196} stroke={INK.sky} strokeWidth={4} markerEnd="url(#kb1-arrow-cyan)" />
+        <T x={496} y={176} textAnchor="middle" fill={INK.sky}>LDAP 389</T>
+        <line className="reply" x1={548} y1={446} x2={446} y2={446} stroke={INK.red} strokeWidth={4} markerEnd="url(#kb1-arrow-rose)" />
 
-        <rect x="40" y="138" width="300" height="314" rx="14" fill="#1e293b" stroke="#f59e0b" strokeWidth="2.4" />
-        <text x="190" y="172" textAnchor="middle" fill="#fde68a" fontSize="13" fontWeight="700" fontFamily={FONT}>STANDARD DOMAIN USER</text>
-        <text x="190" y="198" textAnchor="middle" fill="#f8fafc" fontSize="12" fontWeight="700" fontFamily={FONT}>CORP\j.miller (Medium)</text>
-        <rect x="62" y="220" width="256" height="96" rx="10" fill="#451a03" stroke="#f59e0b" strokeWidth="1.8" />
-        <text x="190" y="248" textAnchor="middle" fill="#fef08a" fontSize="11.5" fontWeight="700" fontFamily={FONT}>LDAP Filter (TCP/389)</text>
-        <text x="190" y="274" textAnchor="middle" fill="#fcd34d" fontSize="10.5" fontFamily={FONT}>(&amp;(objectClass=user)</text>
-        <text x="190" y="296" textAnchor="middle" fill="#fcd34d" fontSize="10.5" fontFamily={FONT}>(servicePrincipalName=*))</text>
-        <rect x="62" y="334" width="256" height="94" rx="10" fill="#0f172a" stroke="#64748b" strokeWidth="1.6" />
-        <text x="190" y="362" textAnchor="middle" fill="#cbd5e1" fontSize="11.5" fontWeight="700" fontFamily={FONT}>Zero Admin Rights Needed</text>
-        <text x="190" y="388" textAnchor="middle" fill="#94a3b8" fontSize="10.5" fontFamily={FONT}>Authenticated Users can read</text>
-        <text x="190" y="408" textAnchor="middle" fill="#94a3b8" fontSize="10.5" fontFamily={FONT}>domain SPNs by default</text>
+        <Panel at={[560, 60, 600, 430]} colour={INK.sky}>
+          <T x={20} y={36} fill={INK.sky} fontWeight={700}>CORP-DC01, directory</T>
+          <T x={20} y={84} size={15.5} fill={INK.dim}>account</T>
+          <T x={210} y={84} size={15.5} fill={INK.dim}>type</T>
+          <T x={320} y={84} size={15.5} fill={INK.dim}>service name</T>
+        </Panel>
+        {ROWS.map((r, i) => (
+          <g key={r.name} transform={`translate(572 ${FIRST - 12 + i * ROW})`}>
+            <rect width={576} height={ROW - 8} rx={7} fill="#1e293b" stroke={INK.line} strokeWidth={1.4} />
+            {HITS.includes(i) ? <rect className={`hit hit-${i}`} width={576} height={ROW - 8} rx={7} fill="#7c2d12" fillOpacity={0.55} stroke={INK.orange} strokeWidth={2.4} /> : null}
+            <T x={10} y={27} fontWeight={700}>{r.name}</T>
+            <T x={200} y={27}>{r.type}</T>
+            <T x={308} y={27}>{r.spn || '-'}</T>
+          </g>
+        ))}
+        <rect className="reader" x={566} y={FIRST - 18} width={588} height={ROW + 4} rx={9} fill="none" stroke={INK.sky} strokeWidth={3.4} />
+        <T className="miss" x={572} y={526} fill={INK.dim}>FIN-SQL01$ is a computer, so the first condition is not true</T>
 
-        <line className="k1-wire-a" x1="344" y1="295" x2="416" y2="295" stroke="#f59e0b" strokeWidth="4" />
-
-        <g className="k1-spn">
-          <rect x="420" y="138" width="340" height="314" rx="16" fill="#0f172a" stroke="#38bdf8" strokeWidth="2.4" />
-          <text x="590" y="172" textAnchor="middle" fill="#7dd3fc" fontSize="13" fontWeight="700" fontFamily={FONT}>CORP-DC01 LDAP RESPONSE</text>
-          <text x="590" y="196" textAnchor="middle" fill="#e2e8f0" fontSize="11.5" fontFamily={FONT}>3 Human-Managed Service Accounts</text>
-          <rect x="442" y="218" width="296" height="106" rx="10" fill="#450a0a" stroke="#f43f5e" strokeWidth="2" />
-          <text x="590" y="246" textAnchor="middle" fill="#fecaca" fontSize="12" fontWeight="700" fontFamily={FONT}>TARGET: svc_sql_prod</text>
-          <text x="590" y="272" textAnchor="middle" fill="#fde68a" fontSize="10.5" fontFamily={FONT}>MSSQLSvc/FIN-SQL01.corp.local:1433</text>
-          <text x="590" y="298" textAnchor="middle" fill="#fca5a5" fontSize="10.5" fontFamily={FONT}>adminCount=1 · Static Password</text>
-          <rect x="442" y="340" width="296" height="88" rx="10" fill="#1e293b" stroke="#64748b" strokeWidth="1.6" />
-          <text x="590" y="368" textAnchor="middle" fill="#cbd5e1" fontSize="11.5" fontWeight="700" fontFamily={FONT}>Also Returned: svc_erp_app</text>
-          <text x="590" y="394" textAnchor="middle" fill="#94a3b8" fontSize="10.5" fontFamily={FONT}>HTTP/ERP-WEB02 · CIFS/BACKUP-01</text>
-        </g>
-
-        <line className="k1-wire-b" x1="764" y1="295" x2="836" y2="295" stroke="#38bdf8" strokeWidth="4" />
-
-        <g className="k1-stage">
-          <rect x="840" y="138" width="320" height="314" rx="16" fill="#1e293b" stroke="#ef4444" strokeWidth="2.4" />
-          <text x="1000" y="172" textAnchor="middle" fill="#fca5a5" fontSize="13" fontWeight="700" fontFamily={FONT}>NEXT: TGS-REQ (TCP/88)</text>
-          <text x="1000" y="198" textAnchor="middle" fill="#f8fafc" fontSize="12" fontWeight="700" fontFamily={FONT}>Rubeus.exe kerberoast</text>
-          <rect x="862" y="224" width="276" height="106" rx="10" fill="#0f172a" stroke="#f43f5e" strokeWidth="2" />
-          <text x="1000" y="254" textAnchor="middle" fill="#fecaca" fontSize="11.5" fontWeight="700" fontFamily={FONT}>Requests etype 23 (0x17)</text>
-          <text x="1000" y="280" textAnchor="middle" fill="#fde68a" fontSize="10.5" fontFamily={FONT}>Forces RC4-HMAC ticket sealed</text>
-          <text x="1000" y="302" textAnchor="middle" fill="#fde68a" fontSize="10.5" fontFamily={FONT}>with svc_sql_prod NTLM hash</text>
-          <rect x="862" y="346" width="276" height="82" rx="10" fill="#052e16" stroke="#22c55e" strokeWidth="1.8" />
-          <text x="1000" y="376" textAnchor="middle" fill="#86efac" fontSize="11.5" fontWeight="700" fontFamily={FONT}>HONEY-SPN TRAP</text>
-          <text x="1000" y="402" textAnchor="middle" fill="#cbd5e1" fontSize="10.5" fontFamily={FONT}>Decoy SPN triggers instant alert</text>
-        </g>
-
-        <g className="k1-def">
-          <rect x="110" y="504" width="980" height="88" rx="12" fill="#1e1b4b" stroke="#818cf8" strokeWidth="2.4" />
-          <text x="600" y="538" textAnchor="middle" fill="#e0e7ff" fontSize="14" fontWeight="700" fontFamily={FONT}>
-            DETECTION: Monitor LDAP Event ID 1644 / Zeek LDAP for servicePrincipalName=* sweeps &amp; deploy Honey-SPN canaries
-          </text>
-          <text x="600" y="566" textAnchor="middle" fill="#fde68a" fontSize="12" fontFamily={FONT}>
-            Audit all non-computer accounts with SPNs and eliminate Domain Admin membership on service accounts
-          </text>
-        </g>
+        <Panel at={[40, 380, 390, 130]} colour={INK.red}>
+          <T x={20} y={34} fill={INK.red} fontWeight={700}>result</T>
+          <T className="result" x={20} y={72}>svc_sql_prod</T>
+          <T className="result" x={20} y={104}>svc_backup_adm</T>
+        </Panel>
       </svg>
     </AnimeClipStage>
   );

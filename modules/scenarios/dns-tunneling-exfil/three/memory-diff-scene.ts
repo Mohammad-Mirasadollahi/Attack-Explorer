@@ -1,255 +1,71 @@
-import * as THREE from 'three';
-import {
-  addAnimeInkEdges,
-  type AnimeMaterialLibrary,
-} from '@/components/three/anime-toon-materials';
-import type { StandardCutawayMode } from '@/lib/section-3d-registry';
+import type { AnimeMaterialLibrary } from '@/components/three/anime-toon-materials';
+import { Choreography } from '@/components/three/kit/choreography';
+import { evidenceLab } from '@/components/three/kit/sets/evidence-lab';
+import { markEffect, markSubject } from '@/components/three/kit/tags';
 import type { BespokeSection3DScene } from '@/modules/scenarios/process-hollowing/three/step-scene-builders';
-import {
-  buildStepRoomShell,
-  createContactDisc,
-  createPlaqueTexture,
-  disposeStepScene,
-} from '@/components/three/step-stage-primitives';
-import {
-  DNSTUN_STEP_DURATION_SEC,
-  evaluateDnstunMemoryDiffState,
-} from '../choreography';
+import * as THREE from 'three';
+import { ART, Cast } from './cast';
+
+const TOP = 0.82;
 
 /**
- * MOD-18 Standalone Scene — DNS Tunneling Memory Forensics (`dnstun-memory-entropydiff`)
- * Exclusive Room: Dual `Dnscache` & Staging-Buffer Memory Comparator Bay
- * Exclusive Props:
- *   1. Left Active 56-Char Hex Staging Buffer & `TTL=0` Dnscache Churn Bench (`0x1D840100000`, `x=-3.25`) with cutaway glass & bobbing crimson strips
- *   2. Right Hardened RPZ Sinkhole Entry Vault (`0x1D840220000`, `x=+3.25`) with static emerald `10.255.255.53` sinkhole crystal & rotating emerald net
- *   3. Sweeping Sky-Blue Memory Forensics & Zeek Reconstruction Beam
+ * Memory section. The helper's box lies beside a card that was caught on its way out.
+ * The box holds the whole drawing and the key to the code. The key laid on the coded card shows the same boat.
  */
-export function buildDnstunMemoryDiffScene(
-  materials: AnimeMaterialLibrary
-): BespokeSection3DScene {
-  const root = new THREE.Group();
-  const textures: THREE.Texture[] = [];
+export function buildMemoryScene(materials: AnimeMaterialLibrary): BespokeSection3DScene {
+  const c = new Cast(materials);
+  const { shop } = c;
+  evidenceLab(c, { wall: 0xd9e4dc, table: 0xe8edf2 });
 
-  const shell = buildStepRoomShell(materials, {
-    floorColor: 0x0b1524,
-    floorTrimHex: 0x38bdf8,
-    wallColor: 0x15253d,
-    pillarColor: 0x243b5c,
-    gridColor: 0x2a4469,
-    signTitle: 'MEMORY FORENSICS · STAGING BUFFER VS. RPZ SINKHOLE',
-    signSubtitle: '0x1D840100000 56-CHAR HEX + TTL=0 CHURN (LEFT) VS. 0x1D840220000 RPZ LOCK (RIGHT)',
-    signBgHex: '#0A192F',
-    signBorderHex: '#38BDF8',
-    signTitleHex: '#E0F2FE',
-    signSubHex: '#7DD3FC',
-    width: 15.6,
-    depth: 10.6,
-    wallZ: -3.5,
-  });
-  textures.push(...shell.textures);
-  root.add(shell.group);
+  // Mats that keep the two exhibits apart.
+  shop.box(c.root, 'mat left', [0.72, 0.006, 0.56], 0x94a3b8, [-0.56, TOP, -0.06], { bevel: 0.002, ink: 0.003 });
+  shop.box(c.root, 'mat right', [0.72, 0.006, 0.56], 0x94a3b8, [0.5, TOP, -0.06], { bevel: 0.002, ink: 0.003 });
 
-  // --- PROP 1: Left Active Hex Staging Buffer & TTL=0 Dnscache Churn (`x = -3.25`) ---
-  const leftBench = new THREE.Group();
-  leftBench.position.set(-3.25, 0, 0.2);
-  root.add(leftBench);
-  leftBench.add(createContactDisc(materials, 2.05, 0.018));
+  const [w, h, d] = [0.44, 0.13, 0.34];
+  const box = c.put(shop.group('box of the helper'), -0.52, TOP + 0.007, -0.17);
+  shop.box(box, 'box bottom', [w, 0.02, d], 0x6b7280, [0, 0, 0], { bevel: 0.004 });
+  for (const x of [-1, 1]) shop.box(box, 'box side', [0.02, h, d], 0x6b7280, [x * (w / 2 - 0.01), 0, 0], { bevel: 0.004 });
+  for (const z of [-1, 1]) shop.box(box, 'box wall', [w, h, 0.02], 0x6b7280, [0, 0, z * (d / 2 - 0.01)], { bevel: 0.004 });
+  const lid = shop.group('box lid');
+  lid.position.set(-w / 2 + 0.01, h, 0);
+  shop.box(lid, 'lid board', [w + 0.012, 0.018, d + 0.012], 0xf08c1b, [w / 2 - 0.01, 0, 0], { bevel: 0.004 });
+  for (const z of [-0.1, 0.1]) shop.bar(box, 'box hinge', [-w / 2 - 0.002, h + 0.002, z - 0.03], [-w / 2 - 0.002, h + 0.002, z + 0.03], 0.011, 0x9a5410, { ink: 0.002 });
+  box.add(lid);
+  // The drawing lies on a pad, high enough to be seen.
+  shop.box(box, 'pad', [w - 0.05, 0.05, d - 0.05], 0x334155, [0, 0.02, 0], { ink: 0.002 });
+  const drawing = c.drawing();
+  drawing.position.set(0, 0.071, 0);
+  box.add(drawing);
 
-  const leftBase = new THREE.Mesh(
-    new THREE.BoxGeometry(3.65, 1.35, 1.75),
-    materials.createToonMaterial(0x3b0a18)
-  );
-  leftBase.position.y = 0.675;
-  addAnimeInkEdges(leftBase, materials.inkLineMaterial, 24);
-  leftBench.add(leftBase);
+  // Key to the code: a purple glass plate with a frame. It lies beside the box on the mat.
+  const key = c.put(shop.group('key to the code'), -0.52, TOP + 0.007 + 0.0805, -0.17);
+  const [kw, kd] = [ART.w + 0.012, ART.d + 0.012];
+  for (const k of [-1, 1]) shop.box(key, 'key edge', [kw + 0.02, 0.014, 0.012], 0x7c3aed, [0, 0, k * (kd / 2)], { ink: 0.002 });
+  for (const k of [-1, 1]) shop.box(key, 'key edge', [0.012, 0.014, kd], 0x7c3aed, [k * (kw / 2 + 0.004), 0, 0], { ink: 0.002 });
+  shop.box(key, 'key glass', [kw, 0.004, kd], 0xb79cff, [0, 0.006, 0], { opacity: 0.22, ink: 0, bevel: 0 });
 
-  const leftTex = createPlaqueTexture(
-    '0x1D840100000 · BUFFER',
-    '56-CHAR HEX · TTL=0',
-    '#3B0A18',
-    '#E11D48',
-    '#FFE4E6'
-  );
-  textures.push(leftTex);
+  const picture = markEffect(c.drawing(0, ART.cols, 0.0015), 'The picture that the violet glass shows while it lies on the coded card.');
+  key.add(picture);
 
-  const leftSign = new THREE.Mesh(
-    new THREE.PlaneGeometry(3.1, 0.88),
-    new THREE.MeshBasicMaterial({ map: leftTex })
-  );
-  leftSign.position.set(0, 0.68, 0.89);
-  leftBench.add(leftSign);
+  const card = c.put(c.card(), 0.52, TOP + 0.007, -0.17);
+  const strip = c.coded();
+  strip.position.set(card.x0, card.top, 0);
+  card.add(strip);
 
-  const churnSlips: THREE.Mesh[] = [];
-  for (let i = 0; i < 3; i++) {
-    const s = new THREE.Mesh(
-      new THREE.BoxGeometry(0.88, 0.14, 0.44),
-      materials.createToonMaterial(0xe11d48, {
-        emissive: 0xf43f5e,
-        emissiveIntensity: 0.85,
-      })
-    );
-    s.position.set(-1.05 + i * 1.05, 1.85, 0);
-    addAnimeInkEdges(s, materials.inkLineMaterial, 24);
-    leftBench.add(s);
-    churnSlips.push(s);
-  }
+  const examiner = c.person({ name: 'examiner', top: 'coat', topColor: 0xf8fafc, trousers: 0x334155, gloves: 0x2dd4bf, hair: 'long', hairColor: 0x2b1b12, skin: 0xd8a47f, shoes: 0x1f2937 }, { x: -0.5, z: -0.74, heading: 0 });
+  const play = new Choreography().add(examiner);
+  play.guide(lid, { by: examiner, hand: 'left', from: 1.6, grip: new THREE.Vector3(w - 0.004, 0.009, -0.03), fixed: { fingers: new THREE.Vector3(0, 1, 0), back: new THREE.Vector3(1, 0, 0) }, close: 0.55, keys: [
+    { t: 2.9, at: lid.position.toArray(), turn: new THREE.Euler(0, 0, 1.75) },
+  ] });
+  play.carry(key, { by: examiner, hands: 'both', from: 5.6, to: 10.0, place: { x: 0.52 + card.x0, y: TOP + 0.007 + card.top + 0.0105, z: -0.17, heading: 0 } });
+  examiner.turn(6.5, Math.PI / 2, 7.2);
+  examiner.walk(7.1, [{ x: 0.46, z: -0.74 }], 8.3);
+  examiner.turn(8.2, 0, 8.9);
+  examiner.lookAt(11.4, drawing, 12.9);
+  examiner.lookAt(13.1, strip, 15);
 
-  // Left Cutaway Glass Hood
-  const leftHoodPivot = new THREE.Group();
-  leftHoodPivot.position.set(0, 2.8, -0.88);
-  leftBench.add(leftHoodPivot);
-
-  const leftHood = new THREE.Mesh(
-    new THREE.BoxGeometry(3.55, 1.45, 1.75),
-    new THREE.MeshBasicMaterial({
-      color: 0xf43f5e,
-      transparent: true,
-      opacity: 0.22,
-      depthWrite: false,
-    })
-  );
-  leftHood.position.set(0, -0.72, 0.88);
-  leftHoodPivot.add(leftHood);
-
-  // --- PROP 2: Right Hardened RPZ Sinkhole Entry Vault (`x = +3.25`) ---
-  const rightVault = new THREE.Group();
-  rightVault.position.set(3.25, 0, 0.2);
-  root.add(rightVault);
-  rightVault.add(createContactDisc(materials, 2.05, 0.018));
-
-  const rightBase = new THREE.Mesh(
-    new THREE.BoxGeometry(3.65, 1.35, 1.75),
-    materials.createToonMaterial(0x064e3b)
-  );
-  rightBase.position.y = 0.675;
-  addAnimeInkEdges(rightBase, materials.inkLineMaterial, 24);
-  rightVault.add(rightBase);
-
-  const rightTex = createPlaqueTexture(
-    '0x1D840220000 · RPZ',
-    'SINKHOLE 10.255.255.53',
-    '#052E16',
-    '#10B981',
-    '#D1FAE5'
-  );
-  textures.push(rightTex);
-
-  const rightSign = new THREE.Mesh(
-    new THREE.PlaneGeometry(3.1, 0.88),
-    new THREE.MeshBasicMaterial({ map: rightTex })
-  );
-  rightSign.position.set(0, 0.68, 0.89);
-  rightVault.add(rightSign);
-
-  const rpzCrystalMat = materials.createToonMaterial(0x10b981, {
-    emissive: 0x10b981,
-    emissiveIntensity: 0.65,
-  });
-  const rpzCrystal = new THREE.Mesh(
-    new THREE.OctahedronGeometry(0.68, 0),
-    rpzCrystalMat
-  );
-  rpzCrystal.position.set(0, 2.15, 0);
-  addAnimeInkEdges(rpzCrystal, materials.inkLineMaterial, 24);
-  rightVault.add(rpzCrystal);
-
-  const rpzNetRing = new THREE.Mesh(
-    new THREE.CylinderGeometry(1.18, 1.28, 1.55, 12, 1, true),
-    new THREE.MeshBasicMaterial({
-      color: 0x34d399,
-      wireframe: true,
-    })
-  );
-  rpzNetRing.position.set(0, 2.15, 0);
-  rightVault.add(rpzNetRing);
-
-  // Right Cutaway Glass Hood
-  const rightHoodPivot = new THREE.Group();
-  rightHoodPivot.position.set(0, 2.95, -0.88);
-  rightVault.add(rightHoodPivot);
-
-  const rightHood = new THREE.Mesh(
-    new THREE.BoxGeometry(3.55, 1.6, 1.75),
-    new THREE.MeshBasicMaterial({
-      color: 0x10b981,
-      transparent: true,
-      opacity: 0.22,
-      depthWrite: false,
-    })
-  );
-  rightHood.position.set(0, -0.8, 0.88);
-  rightHoodPivot.add(rightHood);
-
-  // --- PROP 3: Sweeping Sky-Blue Memory Forensics & Zeek Reconstruction Beam ---
-  const sweepGroup = new THREE.Group();
-  sweepGroup.position.set(0, 2.2, 0.2);
-  root.add(sweepGroup);
-
-  const sweepCurtain = new THREE.Mesh(
-    new THREE.BoxGeometry(0.14, 4.4, 2.7),
-    new THREE.MeshBasicMaterial({
-      color: 0x38bdf8,
-      transparent: true,
-      opacity: 0.34,
-      depthWrite: false,
-    })
-  );
-  sweepGroup.add(sweepCurtain);
-
-  const sweepCap = new THREE.Mesh(
-    new THREE.BoxGeometry(0.55, 0.26, 2.85),
-    materials.createToonMaterial(0x38bdf8, {
-      emissive: 0x38bdf8,
-      emissiveIntensity: 0.9,
-    })
-  );
-  sweepCap.position.y = 2.25;
-  addAnimeInkEdges(sweepCap, materials.inkLineMaterial, 24);
-  sweepGroup.add(sweepCap);
-
-  const primaryAnchor = new THREE.Object3D();
-  primaryAnchor.position.set(-3.25, 3.65, 0.25);
-  root.add(primaryAnchor);
-
-  const secondaryAnchor = new THREE.Object3D();
-  secondaryAnchor.position.set(3.25, 3.65, 0.25);
-  root.add(secondaryAnchor);
-
-  return {
-    root,
-    defaultCameraPos: new THREE.Vector3(0.0, 5.2, 15.2),
-    defaultCameraTarget: new THREE.Vector3(0.0, 2.55, 0.0),
-    primaryAnchor,
-    secondaryAnchor,
-    particleCenter: new THREE.Vector3(0, 2.2, 0.2),
-    update: (timeSec, _phaseIndex, _isDark, cutawayMode: StandardCutawayMode = 'AUTO') => {
-      const tNorm =
-        (((timeSec % DNSTUN_STEP_DURATION_SEC) + DNSTUN_STEP_DURATION_SEC) %
-          DNSTUN_STEP_DURATION_SEC) /
-        DNSTUN_STEP_DURATION_SEC;
-      const frame = evaluateDnstunMemoryDiffState(tNorm, cutawayMode);
-
-      leftHoodPivot.rotation.x = -frame.cutawayOpen * 1.18;
-      rightHoodPivot.rotation.x = -frame.cutawayOpen * 1.18;
-
-      churnSlips.forEach((s, i) => {
-        s.position.y = 1.88 + Math.max(0, Math.sin(timeSec * 4.0 + i * 1.3)) * 0.34;
-        s.rotation.y = Math.sin(timeSec * 2.4 + i) * 0.32;
-      });
-
-      rpzCrystal.rotation.y = timeSec * 1.3;
-      rpzNetRing.rotation.y = -timeSec * 0.65;
-      rpzCrystalMat.emissiveIntensity = 0.55 + frame.rpzSinkholeGlow * 0.85;
-
-      sweepGroup.position.x = -4.2 + frame.forensicBeamSweep * 8.4;
-
-      return {
-        glitchIntensity: frame.stagingChurnPulse * 0.35,
-        magicDustIntensity: 0.28 + frame.forensicBeamSweep * 0.38,
-        stasisIntensity: frame.rpzSinkholeGlow * 0.45,
-        brakeReleaseBoost: 0.16,
-      };
-    },
-    dispose: () => disposeStepScene(root, textures, materials),
-  };
+  markSubject(box, [0, 1]);
+  markSubject(card, [1, 2]);
+  markSubject(examiner.root, [0, 1, 2]);
+  return c.scene(play, [c.anchor(-0.52, 1.3, -0.17), c.anchor(0.52, 1.15, -0.17)], (t) => void (picture.visible = t > 10.0));
 }

@@ -4,16 +4,17 @@ import type { RawScenarioStepGuideData } from '@/modules/scenarios/contracts';
 
 export const scenario: AttackScenario = {
   id: 'amsi-reflective-dll',
-  code: 'T1562.001 / T1620',
+  affectedHost: { name: 'WKS-FIN-09', address: '10.10.4.27', os: 'Windows with PowerShell 5.1', kind: 'Target Workstation' },
+  code: 'T1685 / T1620',
   name: 'Fileless AMSI Memory Bypass & Reflective DLL Injection',
   shortSubtitle: 'Malware Analysis · amsi.dll 6-Byte Patch & In-Memory CLR Load',
   category: 'MALWARE',
   severity: 'CRITICAL',
   primaryMitrePhase: 4,
   overview:
-    'In Fileless AMSI Memory Bypass & Reflective DLL Injection (MITRE ATT&CK T1562.001 and T1620), a malicious Word document launches hidden PowerShell on WKS-FIN-09 to blind the in-process Antimalware Scan Interface before loading a stage-2 payload strictly in volatile RAM. The arc: resolve AmsiScanBuffer inside PowerShell, unlock the signed code page for writing, overwrite its opening six bytes so future scans return an immediate error without calling Defender, then download and execute a reflective assembly with zero bytes touching disk. Steps #1-#3 cover AMSI memory sabotage; Step #4 covers zero-disk reflective execution; Memory compares live RAM against the signed disk file. Primary detection: PowerShell Script Block Event ID 4104, kernel EtwTiLogProtectVM protection flips, and .NET Runtime ETW Event ID 152.',
+    'In Fileless AMSI Memory Bypass & Reflective DLL Injection (MITRE ATT&CK T1685 and T1620), a malicious Word document launches hidden PowerShell on WKS-FIN-09 to blind the in-process Antimalware Scan Interface before loading a stage-2 payload strictly in volatile RAM. The arc: resolve AmsiScanBuffer inside PowerShell, unlock the signed code page for writing, overwrite its opening six bytes so future scans return an immediate error without calling Defender, then download and execute a reflective assembly with zero bytes touching disk. Steps #1-#3 cover AMSI memory sabotage; Step #4 covers zero-disk reflective execution; Memory compares live RAM against the signed disk file. Primary detection: PowerShell Script Block Event ID 4104, kernel EtwTiLogProtectVM protection flips, and .NET Runtime ETW Event ID 152.',
   specs: [
-    { term: 'MITRE TECHNIQUES', value: 'T1562.001 (AMSI Bypass) · T1620 (Reflective Code Loading)' },
+    { term: 'MITRE TECHNIQUES', value: 'T1685 (AMSI Bypass) · T1620 (Reflective Code Loading)' },
     { term: 'KEY WIN32 APIS', value: 'LoadLibrary, GetProcAddress, VirtualProtect, Marshal.Copy, Assembly.Load' },
     { term: 'DETECTION SOURCES', value: 'PowerShell EID 4104 · Kernel ETW-Ti ProtectVM · Sysmon EID 1/3 · CLR ETW 152' },
     { term: 'TARGET PROCESS', value: 'C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe (PID: 5412)' },
@@ -214,8 +215,8 @@ export const scenario: AttackScenario = {
       description:
         'Because signed code pages inside amsi.dll!.text are normally protected as PAGE_EXECUTE_READ (0x20, allowing the CPU to execute instructions while blocking writes), the script cannot edit AmsiScanBuffer directly. Invoking kernel32!VirtualProtect(0x7FF9C2142840, 6, PAGE_EXECUTE_READWRITE [0x40], &oldProtect) triggers Windows Copy-on-Write to fork a private writable copy of the 4 KB page for PID 5412 alone, while simultaneously firing kernel ETW Threat Intelligence telemetry (EtwTiLogProtectVM).',
       mitreTacticPhase: 4,
-      mitreTechniqueId: 'T1562.001',
-      mitreTechniqueName: 'Impair Defenses: Disable or Modify Tools',
+      mitreTechniqueId: 'T1685',
+      mitreTechniqueName: 'Disable or Modify Tools',
       activeNodeIds: ['powershell_host', 'amsi_memory', 'etw_edr_sensor'],
       compromisedNodeIds: ['winword_stager', 'powershell_host', 'amsi_memory'],
       keySpecs: [
@@ -231,8 +232,8 @@ export const scenario: AttackScenario = {
       description:
         'With the 4 KB page unlocked, Marshal.Copy overwrites the first six instruction bytes of AmsiScanBuffer (4C 8B DC 49 89 5B) with B8 57 00 07 80 C3, which decodes to mov eax, 0x80070057; ret (returning HRESULT E_INVALIDARG immediately). A second VirtualProtect call restores PAGE_EXECUTE_READ (0x20) to hide the writable state, leaving every subsequent PowerShell scan short-circuited locally so Windows Defender (MpOav.dll) never receives the buffer.',
       mitreTacticPhase: 4,
-      mitreTechniqueId: 'T1562.001',
-      mitreTechniqueName: 'Impair Defenses: AMSI Memory Patching',
+      mitreTechniqueId: 'T1685',
+      mitreTechniqueName: 'Disable or Modify Tools (AMSI Memory Patching)',
       activeNodeIds: ['powershell_host', 'amsi_memory', 'etw_edr_sensor'],
       compromisedNodeIds: ['winword_stager', 'powershell_host', 'amsi_memory'],
       keySpecs: [
@@ -266,15 +267,15 @@ export const stepGuide: RawScenarioStepGuideData = {
   scenarioId: 'amsi-reflective-dll',
   briefing: {
     headline:
-      'Scenario Briefing: Fileless AMSI Memory Bypass & Reflective DLL Injection (MITRE T1562.001 / T1620)',
+      'Scenario Briefing: Fileless AMSI Memory Bypass & Reflective DLL Injection (MITRE T1685 / T1620)',
     storyAnalogy:
       'Picture a glass-walled precision workshop that has its own automated X-Ray inspection belt built right inside the room, wired up to an elevated security watchtower overhead. Normally, whenever a red contraband canister slides onto the belt, the X-Ray scanner triggers a loud siren and slams a heavy steel drop-gate shut. Because the scanner circuit panel sits inside the exact same room as the workbench, a covert technician simply walks over, unbolts the blue glass safety hatch with a brass master wrench, pulls out all six copper inspection fuses, snaps in a single six-pin brass short-circuit jumper that cuts off the watchtower cable, and shuts the glass hatch again. Then, without ever unlocking the warehouse floor door or tipping the digital floor scale past zero kilograms, an overhead pneumatic air-tube drops floating parts onto a mid-air levitation ring where they snap together into a live hovering drone while the watchtower upstairs still reads all clear.',
     plainSummary:
-      'In this scenario (T1562.001 and T1620, Fileless AMSI Memory Bypass & Reflective DLL Injection) on WKS-FIN-09, a hidden PowerShell session spawned by Microsoft Word sabotages its own in-process Antimalware Scan Interface before loading a stage-2 payload strictly in volatile RAM. The attack unfolds in one continuous arc: locating the live scanner function in process memory, unlocking its read-only code page, overwriting six opening instruction bytes so every future scan returns an immediate skip result, and finally streaming a reflective assembly straight from HTTPS into unbacked RAM with zero disk writes. Steps #1-#4 walk that complete kill chain end-to-end, while Memory Forensics compares live patched pages and unbacked executable RAM against the clean disk. Primary detection correlates PowerShell Script Block Event ID 4104 with kernel memory-protection telemetry and empty-path CLR assembly load events.',
+      'In this scenario (T1685 and T1620, Fileless AMSI Memory Bypass & Reflective DLL Injection) on WKS-FIN-09, a hidden PowerShell session spawned by Microsoft Word sabotages its own in-process Antimalware Scan Interface before loading a stage-2 payload strictly in volatile RAM. The attack unfolds in one continuous arc: locating the live scanner function in process memory, unlocking its read-only code page, overwriting six opening instruction bytes so every future scan returns an immediate skip result, and finally streaming a reflective assembly straight from HTTPS into unbacked RAM with zero disk writes. Steps #1-#4 walk that complete kill chain end-to-end, while Memory Forensics compares live patched pages and unbacked executable RAM against the clean disk. Primary detection correlates PowerShell Script Block Event ID 4104 with kernel memory-protection telemetry and empty-path CLR assembly load events.',
     diagramTopologySummary:
       'On the diagram: Start at Node ② (winword.exe PID 3820) launching Node ③ (powershell.exe PID 5412), trace Steps #1 through #3 patching Node ④ (amsi.dll Memory at 0x7FF9C2142840) while Node ⑤ (PowerShell 4104 & ETW-Ti) records the tamper witnesses, and watch Step #4 pull the reflective payload from Node ① (HTTPS Payload Stager 198.51.100.74:443) straight into unbacked RAM.',
     documentedAdvisory:
-      'Microsoft AMSI Architecture · PowerShell Operational EID 4104 · Kernel ETW-Ti ProtectVM · MITRE T1562.001 & T1620',
+      'Microsoft AMSI Architecture · PowerShell Operational EID 4104 · Kernel ETW-Ti ProtectVM · MITRE T1685 & T1620',
   },
   steps: [
     {
@@ -294,7 +295,7 @@ export const stepGuide: RawScenarioStepGuideData = {
     },
     {
       stepNumber: 2,
-      mitreId: 'T1562.001',
+      mitreId: 'T1685',
       plainTitle: 'Unlocking the Read-Only Scanner Code Page With VirtualProtect (RX to RWX)',
       storyAnalogy:
         'Reaching the side of the X-Ray scanner cabinet, the technician finds the six inspection fuses locked behind a heavy bolted blue glass safety hatch that prevents anyone from touching the live wires. Fitting a brass master wrench onto the hex bolt, the technician twists the lock until the blue tamper seal fractures, swinging the glass hatch open under an amber unlocked glow, while a hidden violet ultraviolet sensor on the hinge flashes an unmistakable forensic beacon up to the control room.',
@@ -309,7 +310,7 @@ export const stepGuide: RawScenarioStepGuideData = {
     },
     {
       stepNumber: 3,
-      mitreId: 'T1562.001',
+      mitreId: 'T1685',
       plainTitle: 'Short-Circuiting AmsiScanBuffer With a 6-Byte Prologue Patch & Re-Locking RX',
       storyAnalogy:
         'Inside the wide-open X-Ray side circuit box, the technician pulls out all six live glowing copper inspection fuses and snaps a single solid six-pin brass U-shaped jumper directly into the empty sockets. The instant the brass jumper seats, the overhead copper alarm cable climbing to the elevated watchtower goes completely dark and silent, any incoming test pulse bounces straight back as an instant skip, and the technician swings the blue glass hatch shut again so the cabinet looks normal from across the room.',

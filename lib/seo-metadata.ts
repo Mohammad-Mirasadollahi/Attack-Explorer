@@ -1,4 +1,5 @@
-import { ATTACK_SCENARIOS, AttackScenario } from './attack-scenarios';
+import type { AttackScenario } from '@/modules/scenarios/types';
+import { SCENARIO_CATALOG, type ScenarioCatalogEntry } from './scenario-catalog';
 import { formatAttackCategoryLabel } from './attack-category-labels';
 import {
   getScenarioAttribution,
@@ -117,16 +118,16 @@ export function buildSourcesJsonLd(siteUrlInput?: string) {
  * to enforce Cybersecurity Topic Cluster lateral internal linking.
  */
 export function getRelatedClusterScenarios(
-  scenario: AttackScenario,
+  scenario: Pick<AttackScenario, 'id' | 'category' | 'primaryMitrePhase'>,
   limit = 6
-): AttackScenario[] {
-  const sameCategory = ATTACK_SCENARIOS.filter(
+): ScenarioCatalogEntry[] {
+  const sameCategory = SCENARIO_CATALOG.filter(
     (s) => s.id !== scenario.id && s.category === scenario.category
   );
   if (sameCategory.length >= limit) {
     return sameCategory.slice(0, limit);
   }
-  const samePhase = ATTACK_SCENARIOS.filter(
+  const samePhase = SCENARIO_CATALOG.filter(
     (s) =>
       s.id !== scenario.id &&
       s.category !== scenario.category &&
@@ -137,7 +138,7 @@ export function getRelatedClusterScenarios(
     return picked.slice(0, limit);
   }
   const pickedIds = new Set<string>([scenario.id, ...picked.map((s) => s.id)]);
-  const crossClusterFallback = ATTACK_SCENARIOS.filter(
+  const crossClusterFallback = SCENARIO_CATALOG.filter(
     (s) => !pickedIds.has(s.id)
   ).sort(
     (a, b) =>
@@ -362,10 +363,18 @@ export function buildScenarioJsonLd(
  * Generates clean Markdown for AI agents and GEO crawlers negotiating `Accept: text/markdown`
  * (Module 06 Rule `ax/markdown-response`).
  */
+/** Scenario asked for via /scenarios/[id] or ?scenario=<id>. */
+export function requestedScenarioId(pathname: string, searchParams?: URLSearchParams): string | null {
+  const match = pathname.match(/^\/scenarios\/([^/]+)\/?$/);
+  return match ? decodeURIComponent(match[1]) : (searchParams?.get('scenario') ?? null);
+}
+
 export function buildAgentMarkdownResponse(
   pathname: string,
   searchParams?: URLSearchParams,
-  siteUrlInput?: string
+  siteUrlInput?: string,
+  /** The scenario named by requestedScenarioId, which the caller has loaded. */
+  scenario?: AttackScenario
 ): string {
   const siteUrl = resolveSiteUrl(siteUrlInput);
 
@@ -381,7 +390,7 @@ export function buildAgentMarkdownResponse(
       `- **Security Contact:** mailto:security@attackexplorer.org`,
       '',
       '## Platform Mission',
-      `Attack Explorer bridges high-level network architecture diagrams with low-level SIEM/Sysmon log and process memory forensics across ${ATTACK_SCENARIOS.length} documented adversary scenarios mapped to MITRE ATT&CK.`,
+      `Attack Explorer bridges high-level network architecture diagrams with low-level SIEM/Sysmon log and process memory forensics across ${SCENARIO_CATALOG.length} documented adversary scenarios mapped to MITRE ATT&CK.`,
       '',
       '## Legal & Synthetic Telemetry Notice',
       LEGAL_COMPLIANCE_STATEMENT.syntheticDataGuarantee,
@@ -394,7 +403,7 @@ export function buildAgentMarkdownResponse(
       (fw) =>
         `- **${fw.organization} (${fw.referenceCode}):** [${fw.title}](${fw.url}) — ${fw.usageSummary}`
     ).join('\n');
-    const allScenariosList = ATTACK_SCENARIOS.map(
+    const allScenariosList = SCENARIO_CATALOG.map(
       (sc) =>
         `- [${sc.code}: ${sc.name}](${siteUrl}/scenarios/${sc.id}) — ${sc.shortSubtitle}`
     ).join('\n');
@@ -410,113 +419,102 @@ export function buildAgentMarkdownResponse(
       '## Legal & Synthetic Telemetry Notice',
       LEGAL_COMPLIANCE_STATEMENT.syntheticDataGuarantee,
       '',
-      `## Complete Scenario Directory (${ATTACK_SCENARIOS.length} Scenarios)`,
+      `## Complete Scenario Directory (${SCENARIO_CATALOG.length} Scenarios)`,
       allScenariosList,
       '',
     ].join('\n');
   }
 
-  // Check if a specific scenario was requested via /scenarios/[id] or ?scenario=<id>
-  const scenarioMatch = pathname.match(/^\/scenarios\/([^/]+)\/?$/);
-  const scenarioIdFromPath = scenarioMatch
-    ? decodeURIComponent(scenarioMatch[1])
-    : null;
-  const scenarioIdFromQuery = searchParams?.get('scenario') || null;
-  const targetScenarioId = scenarioIdFromPath || scenarioIdFromQuery;
+  if (scenario) {
+    const attribution = getScenarioAttribution(scenario);
+    const intel = getCuratedThreatIntel(scenario);
+    const relatedCluster = getRelatedClusterScenarios(scenario, 5);
+    const mitreList = attribution.mitreTechniques
+      .map((t) => `- **${t.id}** (${t.name} — *${t.tactic}*): ${t.url}`)
+      .join('\n');
+    const cveList = intel.cves
+      .map((c) => `- **${c.id}** (CVSS: ${c.cvss} · ${c.status}): ${c.description}`)
+      .join('\n') || '- None. The attack does not depend on a software vulnerability.';
+    const actorList = intel.actorGroups
+      .map(
+        (a) =>
+          `- **${a.name}** (*Aliases: ${a.aliases}* · Sectors: ${a.targetSectors}): ${a.notableCampaign}`
+      )
+      .join('\n');
+    const stagesList = scenario.stages
+      .map((st) => {
+        const specsText = st.keySpecs
+          .map((ks) => `${ks.term}: ${ks.value}`)
+          .join(' | ');
+        const stageEvents = scenario.telemetry.filter(
+          (ev) => ev.stageIndex === st.index
+        );
+        const mitigationText =
+          stageEvents[0]?.detectionRule?.mitigation ||
+          'Correlate Sysmon process creation, memory permissions, and SIEM detection rules.';
+        return `### Stage ${st.index}: ${st.title} (${st.mitreTechniqueId} · ${st.mitreTechniqueName})\n- **Summary:** ${st.description}\n- **Forensic Specs:** ${specsText}\n- **Defense & Mitigation:** ${mitigationText}`;
+      })
+      .join('\n\n');
+    const sourcesList = attribution.primarySources
+      .map(
+        (src) =>
+          `- **${src.organization} (${src.referenceCode}):** [${src.title}](${src.url}) — ${src.usageSummary}`
+      )
+      .join('\n');
+    const relatedLinks = relatedCluster
+      .map(
+        (rel) =>
+          `- [${rel.code}: ${rel.name}](${siteUrl}/scenarios/${rel.id}) — ${rel.shortSubtitle}`
+      )
+      .join('\n');
 
-  if (targetScenarioId) {
-    const scenario = ATTACK_SCENARIOS.find((s) => s.id === targetScenarioId);
-    if (scenario) {
-      const attribution = getScenarioAttribution(scenario);
-      const intel = getCuratedThreatIntel(scenario);
-      const relatedCluster = getRelatedClusterScenarios(scenario, 5);
-      const mitreList = attribution.mitreTechniques
-        .map((t) => `- **${t.id}** (${t.name} — *${t.tactic}*): ${t.url}`)
-        .join('\n');
-      const cveList = intel.cves
-        .map((c) => `- **${c.id}** (CVSS: ${c.cvss} · ${c.status}): ${c.description}`)
-        .join('\n');
-      const actorList = intel.actorGroups
-        .map(
-          (a) =>
-            `- **${a.name}** (*Aliases: ${a.aliases}* · Sectors: ${a.targetSectors}): ${a.notableCampaign}`
-        )
-        .join('\n');
-      const stagesList = scenario.stages
-        .map((st) => {
-          const specsText = st.keySpecs
-            .map((ks) => `${ks.term}: ${ks.value}`)
-            .join(' | ');
-          const stageEvents = scenario.telemetry.filter(
-            (ev) => ev.stageIndex === st.index
-          );
-          const mitigationText =
-            stageEvents[0]?.detectionRule?.mitigation ||
-            'Correlate Sysmon process creation, memory permissions, and SIEM detection rules.';
-          return `### Stage ${st.index}: ${st.title} (${st.mitreTechniqueId} · ${st.mitreTechniqueName})\n- **Summary:** ${st.description}\n- **Forensic Specs:** ${specsText}\n- **Defense & Mitigation:** ${mitigationText}`;
-        })
-        .join('\n\n');
-      const sourcesList = attribution.primarySources
-        .map(
-          (src) =>
-            `- **${src.organization} (${src.referenceCode}):** [${src.title}](${src.url}) — ${src.usageSummary}`
-        )
-        .join('\n');
-      const relatedLinks = relatedCluster
-        .map(
-          (rel) =>
-            `- [${rel.code}: ${rel.name}](${siteUrl}/scenarios/${rel.id}) — ${rel.shortSubtitle}`
-        )
-        .join('\n');
-
-      return [
-        `# ${scenario.code}: ${scenario.name}`,
-        '',
-        `> ${scenario.shortSubtitle}`,
-        '',
-        '## Answer-First Forensic Fact Sheet',
-        `- **Canonical URL:** ${siteUrl}/scenarios/${scenario.id}`,
-        `- **Interactive Simulator:** ${siteUrl}/?scenario=${scenario.id}`,
-        `- **Category:** ${scenario.category} | **Severity:** ${scenario.severity} | **Stages:** ${scenario.stages.length}`,
-        `- **MITRE ATT&CK IDs:** ${scenario.stages.map((s) => s.mitreTechniqueId).join(', ')}`,
-        `- **CVEs / Advisories:** ${intel.cves.map((c) => `${c.id} (${c.cvss})`).join(', ')}`,
-        `- **Attributed Threat Actors:** ${intel.actorGroups.map((a) => a.name).join(', ')}`,
-        '',
-        '## Scenario Overview',
-        scenario.overview,
-        '',
-        '## Multi-Source Cross-Vendor Synthesis',
-        attribution.multiSourceSynthesis,
-        '',
-        '## CVEs, Vulnerability Advisories & Attributed Threat Actors',
-        cveList,
-        '',
-        actorList,
-        '',
-        '## MITRE ATT&CK® Techniques Mapped',
-        mitreList,
-        '',
-        `## Kill-Chain Execution Stages (${scenario.stages.length} Stages)`,
-        stagesList,
-        '',
-        '## Authoritative Analytical Sources & Citations',
-        sourcesList,
-        '',
-        '## Related Scenarios in This Topic Cluster',
-        relatedLinks,
-        '',
-        '## Legal & Synthetic Telemetry Notice',
-        LEGAL_COMPLIANCE_STATEMENT.syntheticDataGuarantee,
-        '',
-      ].join('\n');
-    }
+    return [
+      `# ${scenario.code}: ${scenario.name}`,
+      '',
+      `> ${scenario.shortSubtitle}`,
+      '',
+      '## Answer-First Forensic Fact Sheet',
+      `- **Canonical URL:** ${siteUrl}/scenarios/${scenario.id}`,
+      `- **Interactive Simulator:** ${siteUrl}/?scenario=${scenario.id}`,
+      `- **Category:** ${scenario.category} | **Severity:** ${scenario.severity} | **Stages:** ${scenario.stages.length}`,
+      `- **MITRE ATT&CK IDs:** ${scenario.stages.map((s) => s.mitreTechniqueId).join(', ')}`,
+      `- **CVEs / Advisories:** ${intel.cves.map((c) => `${c.id} (${c.cvss})`).join(', ') || 'none; the attack needs no software vulnerability'}`,
+      `- **Attributed Threat Actors:** ${intel.actorGroups.map((a) => a.name).join(', ')}`,
+      '',
+      '## Scenario Overview',
+      scenario.overview,
+      '',
+      '## Multi-Source Cross-Vendor Synthesis',
+      attribution.multiSourceSynthesis,
+      '',
+      '## CVEs, Vulnerability Advisories & Attributed Threat Actors',
+      cveList,
+      '',
+      actorList,
+      '',
+      '## MITRE ATT&CK® Techniques Mapped',
+      mitreList,
+      '',
+      `## Kill-Chain Execution Stages (${scenario.stages.length} Stages)`,
+      stagesList,
+      '',
+      '## Authoritative Analytical Sources & Citations',
+      sourcesList,
+      '',
+      '## Related Scenarios in This Topic Cluster',
+      relatedLinks,
+      '',
+      '## Legal & Synthetic Telemetry Notice',
+      LEGAL_COMPLIANCE_STATEMENT.syntheticDataGuarantee,
+      '',
+    ].join('\n');
   }
 
   // Default homepage / application summary markdown
-  const featuredScenarios = ATTACK_SCENARIOS.slice(0, 15)
+  const featuredScenarios = SCENARIO_CATALOG.slice(0, 15)
     .map(
       (sc) =>
-        `- [${sc.code}: ${sc.name}](${siteUrl}/scenarios/${sc.id}) — ${sc.shortSubtitle} (${sc.stages.map((s) => s.mitreTechniqueId).join(', ')})`
+        `- [${sc.code}: ${sc.name}](${siteUrl}/scenarios/${sc.id}) — ${sc.shortSubtitle} (${sc.mitreIds.join(', ')})`
     )
     .join('\n');
 
@@ -545,7 +543,7 @@ export function buildAgentMarkdownResponse(
     `- **About the Creator (${AUTHOR_PROFILE.name}):** ${siteUrl}/about`,
     `- **Analytical Sources, Citations & Legal Compliance:** ${siteUrl}/sources`,
     `- **Concise LLM Guide:** ${siteUrl}/llms.txt`,
-    `- **Full Scenario Encyclopedia for LLMs (${ATTACK_SCENARIOS.length} Scenarios):** ${siteUrl}/llms-full.txt`,
+    `- **Full Scenario Encyclopedia for LLMs (${SCENARIO_CATALOG.length} Scenarios):** ${siteUrl}/llms-full.txt`,
     `- **Security Disclosure Policy:** ${siteUrl}/.well-known/security.txt`,
     '',
     '## Global Analytical Frameworks',

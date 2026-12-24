@@ -80,7 +80,7 @@ export function AmsiMemoryDiffClip() {
     <AnimeClipStage
       testId="technical-clip-amsi-memory"
       stageLabel="MEMORY FORENSICS"
-      mitreId="T1562.001 / T1620"
+      mitreId="T1685 / T1620"
       beats={BEATS}
       cameras={CAMERAS}
       build={build}

@@ -6,7 +6,8 @@ import type { AttackStage, TelemetryEvent } from '@/modules/scenarios/types';
 import {
   ActiveEnvironmentId,
   DEFAULT_ACTIVE_ENVIRONMENT,
-  getActiveEnvironmentProfile } from '@/lib/simulation-engine';
+  getActiveEnvironmentProfile,
+  type HostSource } from '@/lib/simulation-engine';
 import { ChevronLeft } from 'lucide-react';
 import {
   buildCorrelatedRawLog,
@@ -20,6 +21,7 @@ interface SelectedTelemetryDetailProps {
   currentStage: AttackStage | null;
   onClearTelemetrySelection: () => void;
   activeEnvironment?: ActiveEnvironmentId;
+  scenario?: HostSource;
   scopeBadgeText?: string;
   effectiveScope?: InspectorScopeMode;
 }
@@ -29,16 +31,18 @@ export function SelectedTelemetryDetail({
   currentStage,
   onClearTelemetrySelection,
   activeEnvironment = DEFAULT_ACTIVE_ENVIRONMENT,
+  scenario,
   scopeBadgeText,
   effectiveScope = 'MAIN_SCENARIO' }: SelectedTelemetryDetailProps) {
   const [artifactTab, setArtifactTab] = useState<'RAW_LOG' | 'DETECTION_RULE'>(
     'RAW_LOG'
   );
 
-  const envProfile = getActiveEnvironmentProfile(activeEnvironment);
+  const envProfile = getActiveEnvironmentProfile(activeEnvironment, scenario);
   const correlatedRaw = buildCorrelatedRawLog(
     selectedTelemetry,
-    activeEnvironment
+    activeEnvironment,
+    scenario
   );
   const rawLines = correlatedRaw.split('\n');
   const traceMeta = buildBidirectionalTraceMeta(selectedTelemetry);

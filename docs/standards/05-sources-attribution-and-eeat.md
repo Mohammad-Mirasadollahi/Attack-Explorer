@@ -43,7 +43,7 @@ Every scenario attribution record must include a non-empty `multiSourceSynthesis
 - **Required Formula**: *"Combines [Source 1's exploit/initial-access mechanics] with [Source 2's in-memory/implant reverse engineering] and [Source 3's SIEM/Sysmon detection and remediation guidance]."*
 
 ### Rule 3 — Curated Threat Intelligence Entities (`cves` & `threatActors`)
-Whenever a scenario involves specific CVEs or named threat groups (`APT`, `UNC`, `FIN`, or ransomware operations), register them in `/lib/threat-intel-service.ts` (or batch attribution modules) so `getCuratedThreatIntel(scenario)` returns:
+Whenever a scenario involves specific CVEs or named threat groups (`APT`, `UNC`, `FIN`, or ransomware operations), export them as `intel` from `/modules/scenarios/<id>/references.ts`, next to `attribution`, so `getCuratedThreatIntel(scenario)` returns:
 1. **`cves`**: Array of `{ id: 'CVE-YYYY-NNNNN', cvss: 9.8, severity: 'CRITICAL', summary: '...' }`.
 2. **`threatActors`**: Array of `{ name: '...', aliases: ['...'], origin: '...', campaigns: ['...'] }`.
 

@@ -1,257 +1,136 @@
 import * as THREE from 'three';
-import {
-  addAnimeInkEdges,
-  type AnimeMaterialLibrary,
-} from '@/components/three/anime-toon-materials';
-import type { StandardCutawayMode } from '@/lib/section-3d-registry';
+import type { AnimeMaterialLibrary } from '@/components/three/anime-toon-materials';
+import { Choreography } from '@/components/three/kit/choreography';
+import { markEffect, markSubject, movedBy } from '@/components/three/kit/tags';
 import type { BespokeSection3DScene } from '@/modules/scenarios/process-hollowing/three/step-scene-builders';
-import {
-  buildStepRoomShell,
-  createContactDisc,
-  createPlaqueTexture,
-  disposeStepScene,
-  easeOutCubic,
-} from '@/components/three/step-stage-primitives';
-import {
-  LOG4SHELL_STEP_DURATION_SEC,
-  evaluateLog4shellStep3State,
-} from '../choreography';
+import { Cast, RED, during } from './cast';
+
+const WALL = 0.1;
+const DOOR = -1.1;
+const BENCH = { x: 1.95, z: -0.62, top: 0.72 };
+
+/** Red carton that the stranger brings. Its lid is hinged on the left, seen from the front. */
+function delivery(c: Cast) {
+  const g = c.shop.group('red box');
+  const [w, h, d] = [0.46, 0.3, 0.36];
+  c.shop.box(g, 'box bottom', [w, 0.02, d], RED, [0, 0, 0], { bevel: 0.004 });
+  for (const x of [-1, 1]) c.shop.box(g, 'box side', [0.02, h, d], RED, [x * (w / 2 - 0.01), 0, 0], { bevel: 0.004 });
+  for (const z of [-1, 1]) c.shop.box(g, 'box wall', [w, h, 0.02], RED, [0, 0, z * (d / 2 - 0.01)], { bevel: 0.004 });
+  const lid = c.shop.group('box lid');
+  lid.position.set(-w / 2 + 0.01, h, 0);
+  c.shop.box(lid, 'lid board', [w + 0.012, 0.018, d + 0.012], 0xb3162f, [w / 2 - 0.01, 0, 0], { bevel: 0.004 });
+  for (const z of [-0.1, 0.1]) c.shop.bar(g, 'box hinge', [-w / 2 - 0.002, h + 0.002, z - 0.03], [-w / 2 - 0.002, h + 0.002, z + 0.03], 0.011, 0x5b0f1d, { ink: 0.002 });
+  g.add(lid);
+  return { g, lid, hold: { grip: new THREE.Vector3(w - 0.004, 0.009, -0.03), fixed: { fingers: new THREE.Vector3(0, 1, 0), back: new THREE.Vector3(1, 0, 0) } } };
+}
 
 /**
- * MOD-18 Standalone Scene — Log4Shell Step 3 (`log4j-step3-egress`)
- * Exclusive Room: `APP-JVM-01` Outbound Vacuum Egress & `auditd` Workshop Alarm Hall
- * Exclusive Props:
- *   1. Left `APP-JVM-01 (10.20.40.22)` Container Node (`x=-3.25`) launching crimson canister
- *   2. Elevated Glass `TCP/1389` LDAP Vacuum Pipe (`x=0.35`) & Overhead `Zeek` Egress Radar Arch
- *   3. Right `Annex & Linux auditd` Workshop Kiosk (`x=3.55`) with hinged cutaway exposing `java PID 4418 -> /bin/sh PID 5102` execve spawn & flaring crimson dual-proof siren
+ * Step 3. Yard and server room side by side, with the wall between them cut open.
+ * The call ends. The stranger brings a red box, the clerk opens the back door from the inside,
+ * unpacks the device and puts it into the rack. The camera in the corner records all of it.
  */
-export function buildLog4shellStep3Scene(
-  materials: AnimeMaterialLibrary
-): BespokeSection3DScene {
-  const root = new THREE.Group();
-  const textures: THREE.Texture[] = [];
+export function buildStep3Scene(materials: AnimeMaterialLibrary): BespokeSection3DScene {
+  const c = new Cast(materials);
+  const { shop } = c;
+  c.put(shop.floor(8.6, 6.2, 0x6b7280, 2.1), WALL - 4.3, 0, -0.3);
+  c.put(shop.floor(5.0, 6.2, 0xdfe5ea, 0.7), WALL + 2.5, 0, -0.3);
+  c.put(shop.wall(8.6, 3.0, 0x9c5a45), WALL - 4.3, 0, -3.3);
+  c.put(shop.wall(5.0, 3.0, 0xc9d8dc), WALL + 2.5, 0, -3.3);
+  c.put(c.along(c.open(shop.wall(4.4, 3.0, 0xb7c7cc))), WALL + 5.0, 0, -1.1, Math.PI / 2);
+  // Side wall with the back door. It ends in front of the door so the viewer sees both sides.
+  c.put(c.along(shop.wall(2.9, 3.0, 0xb7c7cc, [{ at: -0.75, width: 0.98, height: 2.12 }])), WALL, 0, -1.85, Math.PI / 2);
+  c.nearWall(13.6, 3.0, -1.7, 2.7, 0xc9d8dc);
+  const door = c.slidingDoor(WALL, DOOR, 1);
+  shop.box(c.put(shop.group('door mat'), WALL - 0.72, 0, DOOR), 'mat', [0.7, 0.026, 0.95], 0x9a8a72, [0, 0, 0], { bevel: 0.008, ink: 0.004 });
+  shop.box(c.root, 'mat field', [0.56, 0.006, 0.81], 0x7b6c58, [WALL - 0.72, 0.024, DOOR], { bevel: 0.002, ink: 0.003 });
 
-  const shell = buildStepRoomShell(materials, {
-    floorColor: 0x0b1526,
-    floorTrimHex: 0x38bdf8,
-    wallColor: 0x15253f,
-    pillarColor: 0x243b5e,
-    gridColor: 0x2b456d,
-    signTitle: 'STEP 3 · OUTBOUND TCP/1389 EGRESS & AUDITD EXECVE',
-    signSubtitle: 'ZEEK LDAP CALLBACK + LINUX AUDITD SYSCALL=59 (JAVA PID 4418 -> /BIN/SH)',
-    signBgHex: '#0A192F',
-    signBorderHex: '#38BDF8',
-    signTitleHex: '#E0F2FE',
-    signSubHex: '#7DD3FC',
-    width: 15.4,
-    depth: 10.4,
-    wallZ: -3.5,
+  const van = c.put(shop.van(0xe5e7eb, RED), -5.05, 0, -1.25, -Math.PI / 2);
+  van.open(1);
+  // The far door stands out behind the van, the near one is folded back along its side.
+  van.doors[0].rotation.y = 1.9;
+  const box = delivery(c);
+  c.put(box.g, -2.86, van.deck, -1.25, Math.PI);
+
+  c.put(shop.desk(1.05, 0.62, 0xd9dee4, 0x475569, 0.86), 1.27, 0, -2.86).name = 'phone table';
+  const phone = c.telephone();
+  c.put(phone.base, 1.02, 0.86, -2.82);
+  const cradle = phone.cradle.clone().add(phone.base.position);
+  c.put(phone.handset, cradle.x, cradle.y, cradle.z);
+  c.put(shop.desk(1.05, 0.62, 0xd9dee4, 0x475569, BENCH.top), BENCH.x + 0.14, 0, BENCH.z).name = 'work bench';
+
+  // The rack shows its front to the room and its flank to the viewer.
+  const facing = -Math.PI / 2 + 0.42;
+  const rack = c.put(shop.rack(1.9, 0x4b5a70), 3.95, 0, -1.75, facing);
+  const inRack = (p: THREE.Vector3) => p.applyAxisAngle(new THREE.Vector3(0, 1, 0), facing).add(rack.position);
+  const lamps: THREE.Mesh[] = [];
+  for (const n of [0, 2, 4, 6, 14, 16]) {
+    const s = shop.server(0x475569, 0x22c55e, 2);
+    const p = inRack(rack.slot(n));
+    c.put(s, p.x, p.y, p.z, facing);
+    lamps.push(markEffect(shop.put(s, 'red server lamp', new THREE.SphereGeometry(0.02, 12, 8), 0xff0a1e, [0.19, 0.042, 0.006], { ink: 0, glow: 0.9 }), 'The lamp when the server is under foreign control.'));
+  }
+  const slot = rack.slot(8.6);
+  shop.box(rack, 'rack shelf', [0.47, 0.012, 0.5], 0x64748b, [0, slot.y - 0.012, 0.13], { ink: 0.003 });
+  const goal = inRack(new THREE.Vector3(0, slot.y, 0.27));
+  const front = inRack(new THREE.Vector3(0, 0, 0.27 + 0.53));
+  const found = c.device();
+
+  // Camera on the back wall, with a recording lamp.
+  const eye = c.put(shop.group('security camera'), 2.75, 2.2, -3.2, -0.2);
+  shop.box(eye, 'camera foot', [0.2, 0.3, 0.05], 0x94a3b8, [0, -0.14, -0.02]);
+  shop.bar(eye, 'camera arm', [0, 0.07, 0], [0, 0.05, 0.1], 0.026, 0xe2e8f0, { ink: 0.002 });
+  const head = shop.box(eye, 'camera body', [0.15, 0.13, 0.2], 0xf8fafc, [0, -0.05, 0.14]);
+  head.rotation.x = 0.35;
+  shop.bar(head, 'camera lens', [0, 0, 0.09], [0, 0, 0.125], 0.045, 0x0f172a, { ink: 0.002 });
+  const rec = markEffect(shop.put(head, 'recording lamp', new THREE.SphereGeometry(0.022, 12, 8), 0xff0a1e, [0.052, 0.03, 0.103], { ink: 0, glow: 0.9 }), 'The lamp while the camera records an alarm.');
+  c.open(head);
+
+  const clerk = c.clerk({ x: 0.92, z: -2.3, heading: Math.PI });
+  const stranger = c.stranger({ x: -2.42, z: -1.25, heading: -Math.PI / 2 + 1.0 });
+  const play = new Choreography().add(clerk, stranger);
+
+  // Phase 1: the clerk hangs up. The stranger takes the red box out of the van.
+  play.call(phone.handset, {
+    by: clerk, hand: 'right', kind: 'handset', from: -1, up: -1, until: 0.9, grip: new THREE.Vector3(0.026, 0.035, 0),
+    back: [{ t: 1.7, at: [cradle.x, cradle.y + 0.1, cradle.z], turn: new THREE.Euler() }, { t: 2.0, at: [cradle.x, cradle.y, cradle.z] }],
   });
-  textures.push(...shell.textures);
-  root.add(shell.group);
+  stranger.turn(0.9, -Math.PI / 2, 1.8);
+  play.carry(box.g, { by: stranger, hands: 'both', from: 2.8, to: 10.9, place: { x: BENCH.x, y: BENCH.top + 0.002, z: BENCH.z, heading: 0 } });
+  stranger.turn(4.2, Math.PI / 2, 5.3);
+  stranger.walk(5.2, [{ x: -0.95, z: DOOR }], 6.6);
+  stranger.walk(8.6, [{ x: 0.5, z: DOOR + 0.08 }, { x: BENCH.x - 0.55, z: BENCH.z }], 10.2);
+  stranger.turn(9.95, Math.PI / 2, 10.3);
 
-  // --- PROP 1: Left APP-JVM-01 Container Node (x = -3.3) ---
-  const jvmGroup = new THREE.Group();
-  jvmGroup.position.set(-3.3, 0, 0.25);
-  root.add(jvmGroup);
-  jvmGroup.add(createContactDisc(materials, 1.75, 0.018));
+  // Phase 2: the clerk slides the back door open from the inside.
+  clerk.turn(2.1, -1.0, 2.9);
+  clerk.walk(2.85, [{ x: 0.75, z: -1.9 }, { x: 0.62, z: DOOR - 0.23 }], 4.6);
+  clerk.turn(4.5, -Math.PI / 2, 5.1);
+  clerk.reach('left', door.grip, { start: 5.2, hold: 5.9, release: 7.5, end: 8.1 }, { grip: 0.8 });
+  movedBy(door.leaf, { kind: 'hand', by: clerk.hands.left });
+  play.drive((t) => void (door.leaf.position.z = -0.85 * during(t, 6.0, 7.4)));
 
-  const jvmBox = new THREE.Mesh(
-    new THREE.BoxGeometry(2.75, 3.05, 1.55),
-    materials.createToonMaterial(0x334155)
-  );
-  jvmBox.position.y = 1.525;
-  addAnimeInkEdges(jvmBox, materials.inkLineMaterial, 24);
-  jvmGroup.add(jvmBox);
+  // Phase 3: the clerk unpacks the device and puts it into the rack.
+  clerk.turn(7.45, Math.PI / 2, 8.05);
+  clerk.walk(7.95, [{ x: 1.0, z: -1.7 }, { x: BENCH.x + 0.12, z: BENCH.z - 0.53 }], 9.5);
+  clerk.turn(9.4, 0, 10.0);
+  play.guide(box.lid, { by: clerk, hand: 'right', from: 11.5, ...box.hold, close: 0.55, keys: [{ t: 12.3, at: box.lid.position.toArray(), turn: new THREE.Euler(0, 0, 1.72) }] });
+  // Its direction in the box is the one that brings its front to the room once it stands in the rack.
+  const packed = new THREE.Vector3(BENCH.x, BENCH.top + 0.024, BENCH.z);
+  c.put(found, packed.x, packed.y, packed.z, Math.PI);
+  play.carry(found, { by: clerk, hands: 'both', from: 12.95, to: 16.6, lift: 0.9, place: { x: goal.x, y: goal.y, z: goal.z, heading: facing } });
+  clerk.turn(13.75, Math.PI / 2, 14.25);
+  clerk.walk(14.1, [{ x: BENCH.x + 0.75, z: BENCH.z - 0.62 }, { x: front.x, z: front.z }], 15.6);
+  clerk.turn(15.4, facing + Math.PI, 15.8);
+  stranger.lookAt(11.4, found, 17.9);
 
-  const jvmTex = createPlaqueTexture(
-    'APP-JVM-01 · DMZ',
-    '10.20.40.22 -> :1389',
-    '#2E1905',
-    '#F59E0B',
-    '#FEF08A'
-  );
-  textures.push(jvmTex);
-
-  const jvmFace = new THREE.Mesh(
-    new THREE.PlaneGeometry(2.35, 1.05),
-    new THREE.MeshBasicMaterial({ map: jvmTex })
-  );
-  jvmFace.position.set(0, 1.95, 0.79);
-  jvmGroup.add(jvmFace);
-
-  // --- PROP 2: Elevated Glass TCP/1389 LDAP Vacuum Pipe & Zeek Radar Arch (x = 0.2) ---
-  const tubePipe = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.28, 0.28, 4.5, 16),
-    new THREE.MeshBasicMaterial({
-      color: 0x38bdf8,
-      transparent: true,
-      opacity: 0.26,
-      depthWrite: false,
-    })
-  );
-  tubePipe.rotation.z = Math.PI / 2;
-  tubePipe.position.set(0.15, 2.25, 0.25);
-  root.add(tubePipe);
-
-  const canister = new THREE.Mesh(
-    new THREE.CapsuleGeometry(0.2, 0.5, 8, 14),
-    materials.createToonMaterial(0xe11d48, {
-      emissive: 0xf43f5e,
-      emissiveIntensity: 0.95,
-    })
-  );
-  canister.rotation.z = Math.PI / 2;
-  canister.position.set(-1.75, 2.25, 0.25);
-  addAnimeInkEdges(canister, materials.inkLineMaterial, 24);
-  root.add(canister);
-
-  // Overhead Zeek Egress Radar Arch
-  const zeekMat = materials.createToonMaterial(0x38bdf8, {
-    emissive: 0x38bdf8,
-    emissiveIntensity: 0.5,
+  markSubject(clerk.root, [0, 1, 2]);
+  markSubject(box.g, [0, 1]);
+  markSubject(found, [2]);
+  return c.scene(play, [c.anchor(0.2, 2.45, DOOR), c.anchor(3.9, 2.1, -1.75)], (t) => {
+    // Until it is unpacked, the closed box hides the device.
+    found.visible = t > 11.5;
+    lamps.forEach((l, i) => (l.visible = t > 16.7 + i * 0.12));
+    rec.visible = t > 6.0;
+    phone.cord();
   });
-  const zeekArch = new THREE.Mesh(
-    new THREE.TorusGeometry(0.88, 0.11, 10, 24, Math.PI),
-    zeekMat
-  );
-  zeekArch.position.set(0.15, 2.25, 0.25);
-  root.add(zeekArch);
-
-  const zeekTex = createPlaqueTexture(
-    'ZEEK NSM RADAR',
-    'OUTBOUND TCP/1389',
-    '#0B192C',
-    '#38BDF8',
-    '#BAE6FD'
-  );
-  textures.push(zeekTex);
-
-  const zeekPlaque = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.95, 0.72),
-    new THREE.MeshBasicMaterial({ map: zeekTex })
-  );
-  zeekPlaque.position.set(0.15, 3.65, 0.25);
-  root.add(zeekPlaque);
-
-  // --- PROP 3: Right Annex & Linux auditd Workshop Kiosk (x = +3.55) ---
-  const annexGroup = new THREE.Group();
-  annexGroup.position.set(3.55, 0, 0.25);
-  root.add(annexGroup);
-  annexGroup.add(createContactDisc(materials, 1.9, 0.018));
-
-  const annexBody = new THREE.Mesh(
-    new THREE.BoxGeometry(2.95, 3.25, 1.55),
-    materials.createToonMaterial(0x1e293b)
-  );
-  annexBody.position.y = 1.625;
-  addAnimeInkEdges(annexBody, materials.inkLineMaterial, 24);
-  annexGroup.add(annexBody);
-
-  const auditTex = createPlaqueTexture(
-    'AUDITD SYSCALL=59',
-    'java (4418) -> /bin/sh',
-    '#3B0A18',
-    '#E11D48',
-    '#FFE4E6'
-  );
-  textures.push(auditTex);
-
-  const auditHeader = new THREE.Mesh(
-    new THREE.PlaneGeometry(2.5, 0.92),
-    new THREE.MeshBasicMaterial({ map: auditTex })
-  );
-  auditHeader.position.set(0, 2.55, 0.79);
-  annexGroup.add(auditHeader);
-
-  // Crimson Child Shell Spawn Module inside cutaway bay
-  const shellNode = new THREE.Mesh(
-    new THREE.OctahedronGeometry(0.46, 0),
-    materials.createToonMaterial(0xe11d48, {
-      emissive: 0xf43f5e,
-      emissiveIntensity: 0.95,
-    })
-  );
-  shellNode.position.set(0, 1.15, 0.58);
-  addAnimeInkEdges(shellNode, materials.inkLineMaterial, 24);
-  annexGroup.add(shellNode);
-
-  // Hinged Cutaway Door on Annex Kiosk
-  const doorPivot = new THREE.Group();
-  doorPivot.position.set(0, 1.85, 0.8);
-  annexGroup.add(doorPivot);
-
-  const doorGlass = new THREE.Mesh(
-    new THREE.BoxGeometry(2.45, 1.38, 0.08),
-    new THREE.MeshBasicMaterial({
-      color: 0xf43f5e,
-      transparent: true,
-      opacity: 0.24,
-      depthWrite: false,
-    })
-  );
-  doorGlass.position.set(0, -0.68, 0.04);
-  doorPivot.add(doorGlass);
-
-  // Dual-Proof Workshop Siren Beacon
-  const sirenMat = materials.createToonMaterial(0xe11d48, {
-    emissive: 0xf43f5e,
-    emissiveIntensity: 0.25,
-  });
-  const siren = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.32, 0.42, 0.54, 16),
-    sirenMat
-  );
-  siren.position.set(0, 3.55, 0);
-  addAnimeInkEdges(siren, materials.inkLineMaterial, 24);
-  annexGroup.add(siren);
-
-  const primaryAnchor = new THREE.Object3D();
-  primaryAnchor.position.set(-2.9, 3.65, 0.3);
-  root.add(primaryAnchor);
-
-  const secondaryAnchor = new THREE.Object3D();
-  secondaryAnchor.position.set(3.55, 3.95, 0.3);
-  root.add(secondaryAnchor);
-
-  return {
-    root,
-    defaultCameraPos: new THREE.Vector3(0.2, 4.5, 13.6),
-    defaultCameraTarget: new THREE.Vector3(0.4, 2.5, 0.0),
-    primaryAnchor,
-    secondaryAnchor,
-    particleCenter: new THREE.Vector3(0.4, 2.2, 0.25),
-    update: (timeSec, _phaseIndex, _isDark, cutawayMode: StandardCutawayMode = 'AUTO') => {
-      const tNorm =
-        (((timeSec % LOG4SHELL_STEP_DURATION_SEC) + LOG4SHELL_STEP_DURATION_SEC) %
-          LOG4SHELL_STEP_DURATION_SEC) /
-        LOG4SHELL_STEP_DURATION_SEC;
-      const frame = evaluateLog4shellStep3State(tNorm, cutawayMode);
-
-      doorPivot.rotation.x = -frame.cutawayOpen * 1.28;
-
-      // Crimson canister shoots through glass LDAP TCP/1389 pipe
-      const travel = easeOutCubic(frame.canisterTravel);
-      canister.position.x = -1.75 + travel * 3.8;
-      zeekMat.emissiveIntensity = 0.4 + travel * 1.1;
-
-      // Child /bin/sh module grows & spins when auditd execve fires
-      const spawn = easeOutCubic(frame.execveSpawnProgress);
-      shellNode.scale.setScalar(0.35 + spawn * 0.78);
-      shellNode.rotation.y = timeSec * 3.0;
-      shellNode.rotation.x = timeSec * 1.6;
-
-      // Dual-proof siren blazes crimson
-      sirenMat.emissiveIntensity =
-        0.25 + frame.dualProofAlarm * (1.25 + 0.4 * Math.sin(timeSec * 10));
-
-      return {
-        glitchIntensity: frame.execveSpawnProgress * 0.55,
-        magicDustIntensity: 0.25 + frame.canisterTravel * 0.45,
-        stasisIntensity: frame.dualProofAlarm * 0.3,
-        brakeReleaseBoost: frame.canisterTravel * 0.35,
-      };
-    },
-    dispose: () => disposeStepScene(root, textures, materials),
-  };
 }

@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { ATTACK_SCENARIOS } from '@/lib/attack-scenarios';
+import { SCENARIO_CATALOG } from '@/lib/scenario-catalog';
 import { resolveSiteUrl } from '@/lib/seo-metadata';
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -28,7 +28,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   ];
 
   // Path-based canonical scenario landing pages (/scenarios/[id]) as recommended in Module 02
-  const scenarioRoutes: MetadataRoute.Sitemap = ATTACK_SCENARIOS.map(
+  const scenarioRoutes: MetadataRoute.Sitemap = SCENARIO_CATALOG.map(
     (scenario) => ({
       url: `${baseUrl}/scenarios/${encodeURIComponent(scenario.id)}`,
       lastModified: currentDate,

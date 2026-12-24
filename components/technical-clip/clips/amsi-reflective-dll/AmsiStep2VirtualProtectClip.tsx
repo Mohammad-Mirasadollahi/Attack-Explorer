@@ -95,7 +95,7 @@ export function AmsiStep2VirtualProtectClip() {
     <AnimeClipStage
       testId="technical-clip-amsi-step2"
       stageLabel="STEP #2"
-      mitreId="T1562.001"
+      mitreId="T1685"
       beats={BEATS}
       cameras={CAMERAS}
       build={build}

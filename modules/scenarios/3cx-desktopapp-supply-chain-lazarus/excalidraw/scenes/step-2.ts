@@ -18,7 +18,7 @@ export function threeCxStep2Board(): TechnicalBoardDescriptor {
   return {
     scenarioId: '3cx-desktopapp-supply-chain-lazarus',
     sectionKey: 'step-2',
-    boardBadge: 'STEP #2 · T1574.002',
+    boardBadge: 'STEP #2 · T1574.001',
     title: 'DLL Sideloading, 0xFEEDFACE Marker & RC4 Unbacked RWX',
     subtitle: 'ffmpeg.dll parses d3dcompiler_47.dll past 0xFEEDFACE and decrypts 312 KB shellcode directly into RWX RAM.',
     chalkHint: 'Hover any box to inspect hex offsets, RC4 key material, and unbacked memory flags.',
@@ -31,7 +31,7 @@ export function threeCxStep2Board(): TechnicalBoardDescriptor {
         fields: [
           { key: 'pid', type: 'DWORD', value: '7120' },
           { key: 'loader', type: 'DLL', value: 'ffmpeg.dll (Unsigned proxy)' },
-          { key: 'mitre', type: 'ID', value: 'T1574.002 DLL Side-Loading' },
+          { key: 'mitre', type: 'ID', value: 'T1574.001 DLL Side-Loading' },
         ],
         explain:
           'Electron loads ffmpeg.dll from its local application directory at startup, executing the attacker proxy inside a signed VoIP process.',

@@ -17,7 +17,7 @@ import {
 import './scenario-step-guide-index';
 import { getRawScenarioStepGuide } from './scenario-step-guides';
 import { ATTACK_SCENARIOS } from './attack-scenarios';
-import { loadBespokeSectionSceneFactory } from '@/modules/scenarios/three-registry';
+import { THREE_LOADERS } from '@/modules/scenarios/three-loaders.generated';
 
 const JAPANESE_CHAR_REGEX = /[\u3040-\u30FF\u4E00-\u9FFF¥]/;
 
@@ -393,7 +393,7 @@ describe('Section-to-3D Scene Registry & Canonical Overview Standard', () => {
         }
       }
 
-      const factory = await loadBespokeSectionSceneFactory(scenario.id);
+      const factory = await THREE_LOADERS[scenario.id]();
       assert.equal(typeof factory, 'function', `${scenario.id} must resolve a bespoke 3D scene factory`);
     }
 
@@ -438,6 +438,25 @@ describe('Section-to-3D Scene Registry & Canonical Overview Standard', () => {
           false,
           `MOD-18 violation: ${scenario.id}/three/${fileName} must NOT import ./scene-builders (Overview station slicing forbidden)`
         );
+        assert.doesNotMatch(
+          source,
+          /from\s+['"]\.\/(overview-scene|step-\d-scene|memory-diff-scene)['"]/,
+          `MOD-18 violation: ${scenario.id}/three/${fileName} must NOT import the set of another section`
+        );
+        if (/new (Cast|Workshop|Stage)\(/.test(source)) {
+          // Built with components/three/kit: the set belongs to its own workshop, which also frees it.
+          const owner = fs.existsSync(path.join(threeDir, 'cast.ts')) ? fs.readFileSync(path.join(threeDir, 'cast.ts'), 'utf8') : '';
+          // A set on `Stage` is freed by `Stage.scene()`; comments do not count.
+          const onStage = /\bnew Stage\(|extends Stage\b/.test(`${source}${owner}`);
+          const stage = onStage && /\.scene\(/.test(source) ? fs.readFileSync(path.join(process.cwd(), 'components/three/kit/stage.ts'), 'utf8') : '';
+          assert.match(
+            `${source}${owner}${stage}`.replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, ''),
+            /shop\.dispose\(\)/,
+            `MOD-18 violation: ${scenario.id}/three/${fileName} must free its workshop with shop.dispose()`
+          );
+          auditedStandaloneFiles++;
+          continue;
+        }
         assert.equal(
           source.includes('buildStepRoomShell('),
           true,

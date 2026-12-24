@@ -13,6 +13,8 @@
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
     "pages:build": "opennextjs-cloudflare build",
+    "roadmap": "node scripts/roadmap.mjs",
+    "qc": "node scripts/qc.mjs",
     "scenarios:registry": "node scripts/generate-scenario-registry.mjs && node scripts/generate-scenario-data.mjs"
   },
   "dependencies": {

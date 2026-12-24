@@ -1,315 +1,90 @@
 import * as THREE from 'three';
-import {
-  addAnimeInkEdges,
-  type AnimeMaterialLibrary,
-} from '@/components/three/anime-toon-materials';
-import type { StandardCutawayMode } from '@/lib/section-3d-registry';
+import type { AnimeMaterialLibrary } from '@/components/three/anime-toon-materials';
+import { Choreography } from '@/components/three/kit/choreography';
+import { gatehouse } from '@/components/three/kit/sets/gatehouse';
+import { during } from '@/components/three/kit/stage';
+import { markSubject, movedBy } from '@/components/three/kit/tags';
 import type { BespokeSection3DScene } from '@/modules/scenarios/process-hollowing/three/step-scene-builders';
-import {
-  buildStepRoomShell,
-  createContactDisc,
-  createPlaqueTexture,
-  disposeStepScene,
-  easeOutCubic,
-} from '@/components/three/step-stage-primitives';
-import {
-  KERB_STEP_DURATION_SEC,
-  evaluateKerbStep4State,
-} from '../choreography';
+import { Cast, TURN_GRIP } from './cast';
+
+const EAST = Math.PI / 2;
 
 /**
- * MOD-18 Standalone Scene — Kerberoasting Step 4 (`kerb-step4-pth`)
- * Exclusive Room: Restricted Finance Suite Corridor (`FIN-SQL01 · SMB/445`)
- * Exclusive Props:
- *   1. Left Launch Pedestal & Gliding Golden Pass-the-Hash Keycard (`8846F7EA...586C` on brass SMB/445 rail)
- *   2. Restricted Finance Suite Vault Door (`FIN-SQL01`, `x=2.75`) with flipping status beacon (`EID 4624 Type 3`), cutaway lockbox exposing `SqlHealthDiag` (`EID 7045`), and descending Armored Emerald `AES-256 + gMSA` Shield
- *   3. Overhead SIEM Anomaly Sentinel Arch (`WKS-OPS-12 -> FIN-SQL01 NTLM Alert`)
+ * Step 4. The found key opens the real door with the orange sign. The guard sees a key that fits, nods, greets and returns to his screen.
+ * Inside, the visitor puts a red device on the table, and its lamp starts to shine.
  */
-export function buildKerbStep4Scene(
-  materials: AnimeMaterialLibrary
-): BespokeSection3DScene {
-  const root = new THREE.Group();
-  const textures: THREE.Texture[] = [];
+export function buildRealDoorScene(materials: AnimeMaterialLibrary): BespokeSection3DScene {
+  const h = new Cast(materials);
+  const { shop } = h;
+  const set = gatehouse(h, { wall: 0xc6d0d8, inside: 0xe2d3bd });
+  const { leaf, grip } = set.door;
+  // The thin posts of the frame would draw one pointed line on the back wall.
+  h.root.traverse((o) => void (o.name === 'door frame' && (o.castShadow = false)));
+  const tip = h.doorLock(leaf);
+  // Edge-on to the light its shadow would be a stray line on the back wall.
+  h.open(h.put(h.sign(0.3), -0.026, 0.9, -0.12, -EAST, leaf));
+  h.doorSign(0.6, 2.38, 0.1);
+  const rail = set.door.leaf.parent!;
+  const hole = tip.clone().add(rail.position);
 
-  const shell = buildStepRoomShell(materials, {
-    floorColor: 0x0f172a,
-    floorTrimHex: 0x10b981,
-    wallColor: 0x1e293b,
-    pillarColor: 0x334155,
-    gridColor: 0x334155,
-    signTitle: 'STEP 4 · FINANCE SUITE PIVOT VS. AES-256 gMSA SHIELD',
-    signSubtitle: 'PASS-THE-HASH SMB/445 (EID 4624 / 7045) -> EMERALD AES-256 + 120-CHAR gMSA',
-    signBgHex: '#062019',
-    signBorderHex: '#10B981',
-    signTitleHex: '#D1FAE5',
-    signSubHex: '#6EE7B7',
-    width: 15.2,
-    depth: 10.4,
-    wallZ: -3.5,
-  });
-  textures.push(...shell.textures);
-  root.add(shell.group);
-
-  // --- PROP 1: Left Launch Pedestal & Brass SMB/445 Rail (x = -3.8 -> +1.5) ---
-  const launchGroup = new THREE.Group();
-  launchGroup.position.set(-3.8, 0, 0.25);
-  root.add(launchGroup);
-  launchGroup.add(createContactDisc(materials, 1.35, 0.018));
-
-  const wksDesk = new THREE.Mesh(
-    new THREE.BoxGeometry(2.1, 1.5, 1.25),
-    materials.createToonMaterial(0x334155)
-  );
-  wksDesk.position.y = 0.75;
-  addAnimeInkEdges(wksDesk, materials.inkLineMaterial, 24);
-  launchGroup.add(wksDesk);
-
-  const wksTex = createPlaqueTexture(
-    'WKS-OPS-12 · PTH',
-    'NTLM 8846...586C',
-    '#2E1018',
-    '#F59E0B',
-    '#FEF3C7'
-  );
-  textures.push(wksTex);
-
-  const wksScreen = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.78, 0.9),
-    new THREE.MeshBasicMaterial({ map: wksTex })
-  );
-  wksScreen.position.set(0, 1.0, 0.64);
-  launchGroup.add(wksScreen);
-
-  // Brass SMB/445 elevated transport rail
-  const railBar = new THREE.Mesh(
-    new THREE.BoxGeometry(5.8, 0.12, 0.26),
-    materials.createToonMaterial(0xd97706)
-  );
-  railBar.position.set(-0.6, 1.95, 0.25);
-  addAnimeInkEdges(railBar, materials.inkLineMaterial, 24);
-  root.add(railBar);
-
-  // Gliding Golden Master Keycard
-  const cardTex = createPlaqueTexture(
-    'PASS-THE-HASH',
-    'SMB TCP/445',
-    '#422006',
-    '#FACC15',
-    '#FEF9C3'
-  );
-  textures.push(cardTex);
-
-  const keycard = new THREE.Mesh(
-    new THREE.BoxGeometry(1.38, 0.78, 0.09),
-    [
-      materials.createToonMaterial(0xfacc15),
-      materials.createToonMaterial(0xfacc15),
-      materials.createToonMaterial(0xfacc15),
-      materials.createToonMaterial(0xfacc15),
-      new THREE.MeshBasicMaterial({ map: cardTex }),
-      materials.createToonMaterial(0x78350f),
-    ]
-  );
-  keycard.position.set(-3.3, 2.38, 0.35);
-  addAnimeInkEdges(keycard, materials.inkLineMaterial, 24);
-  root.add(keycard);
-
-  // --- PROP 2: Restricted Finance Suite Vault Door (`FIN-SQL01`, Right x = 2.8) ---
-  const suiteGroup = new THREE.Group();
-  suiteGroup.position.set(2.8, 0, 0.2);
-  root.add(suiteGroup);
-  suiteGroup.add(createContactDisc(materials, 2.0, 0.018));
-
-  const doorFrame = new THREE.Mesh(
-    new THREE.BoxGeometry(3.2, 3.65, 1.35),
-    materials.createToonMaterial(0x1e293b)
-  );
-  doorFrame.position.y = 1.825;
-  addAnimeInkEdges(doorFrame, materials.inkLineMaterial, 24);
-  suiteGroup.add(doorFrame);
-
-  const suiteTex = createPlaqueTexture(
-    'FIN-SQL01 · SUITE',
-    'EID 4624 TYPE 3',
-    '#0F172A',
-    '#38BDF8',
-    '#E0F2FE'
-  );
-  textures.push(suiteTex);
-
-  const suiteHeader = new THREE.Mesh(
-    new THREE.PlaneGeometry(2.5, 0.72),
-    new THREE.MeshBasicMaterial({ map: suiteTex })
-  );
-  suiteHeader.position.set(0, 3.15, 0.69);
-  suiteGroup.add(suiteHeader);
-
-  // Status beacon lamp atop Finance Suite Door
-  const beaconMat = materials.createToonMaterial(0x10b981, {
-    emissive: 0x10b981,
-    emissiveIntensity: 0.6,
-  });
-  const beaconLamp = new THREE.Mesh(
-    new THREE.SphereGeometry(0.3, 16, 12),
-    beaconMat
-  );
-  beaconLamp.position.set(0, 3.92, 0.1);
-  addAnimeInkEdges(beaconLamp, materials.inkLineMaterial, 24);
-  suiteGroup.add(beaconLamp);
-
-  // Internal SqlHealthDiag (EID 7045) Service Module behind cutaway door plate
-  const svcTex = createPlaqueTexture(
-    'EID 7045 · SERVICE',
-    'SqlHealthDiag',
-    '#3B0A18',
-    '#E11D48',
-    '#FFE4E6'
-  );
-  textures.push(svcTex);
-
-  const svcModule = new THREE.Mesh(
-    new THREE.BoxGeometry(1.75, 1.05, 0.45),
-    [
-      materials.createToonMaterial(0x9f1239),
-      materials.createToonMaterial(0x9f1239),
-      materials.createToonMaterial(0x9f1239),
-      materials.createToonMaterial(0x9f1239),
-      new THREE.MeshBasicMaterial({ map: svcTex }),
-      materials.createToonMaterial(0x4c0519),
-    ]
-  );
-  svcModule.position.set(0, 1.6, 0.42);
-  addAnimeInkEdges(svcModule, materials.inkLineMaterial, 24);
-  suiteGroup.add(svcModule);
-
-  // Hinged Steel Cutaway Door Leaf
-  const doorPivot = new THREE.Group();
-  doorPivot.position.set(-1.12, 1.6, 0.7);
-  suiteGroup.add(doorPivot);
-
-  const doorLeaf = new THREE.Mesh(
-    new THREE.BoxGeometry(2.24, 2.25, 0.14),
-    materials.createToonMaterial(0x475569)
-  );
-  doorLeaf.position.set(1.12, 0, 0);
-  addAnimeInkEdges(doorLeaf, materials.inkLineMaterial, 24);
-  doorPivot.add(doorLeaf);
-
-  // Descending Armored Emerald AES-256 + 120-Char gMSA Shield
-  const shieldTex = createPlaqueTexture(
-    'HARDENED · 0x12',
-    'AES-256 + gMSA',
-    '#052E16',
-    '#10B981',
-    '#D1FAE5'
-  );
-  textures.push(shieldTex);
-
-  const emeraldShield = new THREE.Group();
-  emeraldShield.position.set(0, 4.9, 0.95);
-  suiteGroup.add(emeraldShield);
-
-  const shieldMat = materials.createToonMaterial(0x10b981, {
-    emissive: 0x10b981,
-    emissiveIntensity: 0.7,
-    transparent: true,
-    opacity: 0.9,
-  });
-  const shieldSlab = new THREE.Mesh(
-    new THREE.BoxGeometry(2.85, 2.65, 0.16),
-    [
-      shieldMat,
-      shieldMat,
-      shieldMat,
-      shieldMat,
-      new THREE.MeshBasicMaterial({ map: shieldTex }),
-      shieldMat,
-    ]
-  );
-  addAnimeInkEdges(shieldSlab, materials.inkLineMaterial, 24);
-  emeraldShield.add(shieldSlab);
-
-  // --- PROP 3: Overhead SIEM Anomaly Arch (Center x = -0.5) ---
-  const archGroup = new THREE.Group();
-  archGroup.position.set(-0.5, 0, -1.25);
-  root.add(archGroup);
-
-  for (const ax of [-1.45, 1.45]) {
-    const post = new THREE.Mesh(
-      new THREE.BoxGeometry(0.24, 3.6, 0.24),
-      materials.createToonMaterial(0x334155)
-    );
-    post.position.set(ax, 1.8, 0);
-    addAnimeInkEdges(post, materials.inkLineMaterial, 24);
-    archGroup.add(post);
+  // The room behind: ledgers of the finance office and its machine.
+  const rack = h.put(shop.rack(1.5, 0x44546a), 4.25, 0, -1.85);
+  for (const n of [1, 4, 7, 10]) {
+    const p = rack.slot(n);
+    h.put(shop.server(0x52647a), p.x + 4.25, p.y, p.z - 1.85);
   }
-  const archBeam = new THREE.Mesh(
-    new THREE.BoxGeometry(3.25, 0.32, 0.34),
-    materials.createToonMaterial(0x0ea5e9, {
-      emissive: 0x38bdf8,
-      emissiveIntensity: 0.55,
-    })
-  );
-  archBeam.position.set(0, 3.65, 0);
-  addAnimeInkEdges(archBeam, materials.inkLineMaterial, 24);
-  archGroup.add(archBeam);
+  const screen = h.put(shop.monitor(0x7a4a10, 0.44), 3.12, 0.82, -0.66, 0.15);
+  screen.name = 'finance screen';
 
-  const primaryAnchor = new THREE.Object3D();
-  primaryAnchor.position.set(-1.3, 3.1, 0.35);
-  root.add(primaryAnchor);
+  const guard = h.person({ name: 'guard', hair: 'short', hairColor: 0x6b7280, skin: 0xc98f68, top: 'shirt', topColor: 0x24486b, trousers: 0x1f2937, headwear: 'cap', headwearColor: 0x16324a, shoes: 0x111827 }, { x: -1.4, z: -1.9, heading: 0 });
+  const visitor = h.visitor({ x: -3.7, z: 0.14, heading: EAST });
+  const key = h.put(h.bigKey([2, 0, 3], 0xe0a92c), -3.3, 1.15, 0.3);
+  const device = h.put(shop.group('red device'), -3.4, 1.05, 0.3);
+  shop.box(device, 'device case', [0.2, 0.07, 0.14], 0xc81e3a, [0, 0, 0], { bevel: 0.01 });
+  shop.box(device, 'device grille', [0.1, 0.004, 0.08], 0x7f1125, [-0.03, 0.07, 0], { bevel: 0, ink: 0 });
+  shop.bar(device, 'device aerial', [0.0, 0.06, 0.055], [0.0, 0.16, 0.055], 0.005, 0x1f2937, { ink: 0 });
+  const lamp = h.pilotLamp(device, 'device lamp', [0.065, 0.07, 0.035], 0xff3b30, 0x4c0b14);
+  const play = new Choreography().add(guard, visitor);
 
-  const secondaryAnchor = new THREE.Object3D();
-  secondaryAnchor.position.set(2.8, 4.1, 0.25);
-  root.add(secondaryAnchor);
+  const rest = { grip: 0.1, approach: new THREE.Vector3(0.05, -0.22, 0.97), back: new THREE.Vector3(0, 1, 0.2), watch: false, bend: false };
+  guard.reach('left', h.anchor(-1.22, 0.962, -1.54), { start: -2, hold: -1, release: 60, end: 61 }, rest);
+  const right = h.anchor(-1.58, 0.962, -1.54);
+  guard.reach('right', right, { start: -2, hold: -1, release: 4.3, end: 4.9 }, rest);
+  // A short greeting with the open hand, two nods, and back to the work.
+  guard.reach('right', h.anchor(-1.66, 1.42, -1.58), { start: 4.3, hold: 4.9, release: 5.5, end: 6.2 }, { grip: 0.08, approach: new THREE.Vector3(0.15, 1, 0.1).normalize(), back: new THREE.Vector3(-0.3, 0, -1), watch: false, bend: false });
+  guard.reach('right', right, { start: 5.5, hold: 6.2, release: 60, end: 61 }, rest);
+  // 1. To the door with the orange sign. The scene begins in the middle of the walk.
+  visitor.walk(-1, [{ x: 0.05, z: -0.44 }], 2.9);
+  const seen = h.anchor(0, 1.6, 0);
+  play.drive((t) => {
+    const { p } = visitor.placeAt(t);
+    const nod = Math.sin(Math.PI * during(t, 4.6, 5.0)) + 0.8 * Math.sin(Math.PI * during(t, 5.05, 5.45));
+    seen.position.set(p.x, 1.6 - nod * 1.1, p.z);
+  });
+  guard.lookAt(0.3, seen, 6.3);
+  // The key is in the far hand, so the device in the near one stays in sight.
+  play.carry(device, { by: visitor, hands: 'right', from: -3, to: 13.2, hold: [-0.22, 1.06, 0.1], place: { x: 2.72, y: 0.82, z: -0.76 } });
+  play.carry(key, { by: visitor, hands: 'left', from: -3, to: 3.4, hold: [0.13, 1.2, 0.33], grips: { left: TURN_GRIP }, place: { x: hole.x - 0.08, y: hole.y, z: hole.z, heading: 0 } });
+  // 2. The key fits, and the door slides open.
+  const along = { fingers: new THREE.Vector3(1, 0, 0), back: new THREE.Vector3(0, 0, -1) };
+  play.guide(key, { by: visitor, hand: 'left', from: 3.5, grip: TURN_GRIP, close: 0.75, fixed: along, keys: [{ t: 3.9, at: [hole.x + 0.022, hole.y, hole.z] }, { t: 4.1, at: [hole.x + 0.022, hole.y, hole.z] }, { t: 4.9, at: [hole.x + 0.022, hole.y, hole.z], turn: new THREE.Euler(1.2, 0, 0) }] });
+  play.ride(key, leaf, 5.0);
+  // He takes the handle near its upper end, so he need not bend.
+  const upper = h.put(new THREE.Group(), grip.position.x, 1.17, grip.position.z, 0, leaf);
+  visitor.reach('left', upper, { start: 4.95, hold: 5.6, release: 6.85, end: 7.4 }, { grip: 0.8 });
+  movedBy(leaf, { kind: 'hand', by: visitor.hands.left });
+  play.drive((t) => void (leaf.position.z = -0.75 * during(t, 5.75, 6.8)));
+  guard.lookAt(6.5, h.anchor(-1.9, 1.05, -1.4), 60);
+  // 3. Inside: a foreign device begins to work.
+  visitor.walk(7.6, [{ x: 0.9, z: -0.58 }, { x: 1.55, z: -1.14 }, { x: 2.72, z: -1.14 }], 11.6);
+  visitor.turn(11.4, 0, 12.2);
+  // He presses the switch, and the lamp answers. He goes on looking at it.
+  visitor.reach('left', h.anchor(2.785, 0.9, -0.725), { start: 13.3, hold: 13.9, release: 14.15, end: 14.8 }, { grip: 0.45, approach: 'above' });
+  visitor.lookAt(12.4, h.anchor(2.76, 0.88, -0.72), 60);
 
-  return {
-    root,
-    defaultCameraPos: new THREE.Vector3(0.0, 4.6, 13.6),
-    defaultCameraTarget: new THREE.Vector3(0.1, 2.55, 0.0),
-    primaryAnchor,
-    secondaryAnchor,
-    particleCenter: new THREE.Vector3(0.4, 2.2, 0.25),
-    update: (timeSec, _phaseIndex, _isDark, cutawayMode: StandardCutawayMode = 'AUTO') => {
-      const tNorm =
-        (((timeSec % KERB_STEP_DURATION_SEC) + KERB_STEP_DURATION_SEC) %
-          KERB_STEP_DURATION_SEC) /
-        KERB_STEP_DURATION_SEC;
-      const frame = evaluateKerbStep4State(tNorm, cutawayMode);
-
-      // Golden Keycard glides along SMB/445 rail toward FIN-SQL01
-      const glide = easeOutCubic(frame.keycardGlide);
-      keycard.position.x = -3.3 + glide * 4.7;
-      keycard.position.y = 2.38 + Math.sin(glide * Math.PI) * 0.25;
-
-      // Cutaway vault door swings open to reveal SqlHealthDiag (EID 7045)
-      doorPivot.rotation.y = -frame.cutawayOpen * 1.25;
-      svcModule.visible = frame.serviceInstall > 0.1 || frame.cutawayOpen > 0.2;
-      svcModule.position.z = 0.42 + frame.serviceInstall * 0.18;
-
-      // Status beacon turns crimson on breach, then restores to emerald when AES shield locks
-      if (frame.doorBreach > 0.25 && frame.emeraldShieldDrop < 0.5) {
-        beaconMat.color.setHex(0xe11d48);
-        beaconMat.emissive.setHex(0xf43f5e);
-        beaconMat.emissiveIntensity = 1.25;
-      } else {
-        beaconMat.color.setHex(0x10b981);
-        beaconMat.emissive.setHex(0x10b981);
-        beaconMat.emissiveIntensity = 0.65 + frame.emeraldShieldDrop * 0.7;
-      }
-
-      // Armored Emerald AES-256 + gMSA shield descends cleanly across FIN-SQL01
-      const shieldDrop = easeOutCubic(frame.emeraldShieldDrop);
-      emeraldShield.visible = shieldDrop > 0.02;
-      emeraldShield.position.y = 4.9 - shieldDrop * 3.15;
-
-      return {
-        glitchIntensity:
-          frame.doorBreach * (1 - frame.emeraldShieldDrop) * 0.6,
-        magicDustIntensity: 0.25 + frame.keycardGlide * 0.4,
-        stasisIntensity: frame.emeraldShieldDrop * 0.55,
-        brakeReleaseBoost: frame.doorBreach * 0.35,
-      };
-    },
-    dispose: () => disposeStepScene(root, textures, materials),
-  };
+  markSubject(visitor.root);
+  markSubject(key, [1]);
+  markSubject(leaf, [1]);
+  markSubject(device, [2]);
+  return h.scene(play, [h.anchor(0.5, 1.6, -0.26), h.anchor(2.72, 1.05, -0.76)], (t) => void (lamp.visible = t > 14.05));
 }

@@ -1071,7 +1071,7 @@ export const PREDEFINED_ATTACK_VECTOR_LIBRARY: AttackVectorTemplate[] = [
   },
   {
     id: 'vec-amsi-etw-patch',
-    mitreId: 'T1562.001',
+    mitreId: 'T1685',
     name: 'In-Memory AMSI & ETW Byte Patch',
     category: 'EXECUTION_EVASION',
     tacticLabel: 'Defense Evasion',

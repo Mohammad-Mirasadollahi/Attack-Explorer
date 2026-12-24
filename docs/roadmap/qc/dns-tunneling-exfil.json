@@ -1,0 +1,591 @@
+{
+  "scenarioId": "dns-tunneling-exfil",
+  "author": "author-dns",
+  "inputsHash": "4e8d8dc98484068f",
+  "kitParts": {
+    "components/three/kit/body.ts": "af21c2b4ea4a8ceb",
+    "components/three/kit/choreography.ts": "561f889571c51bf5",
+    "components/three/kit/parts.ts": "0275fb9652f7636b",
+    "components/three/kit/person.ts": "ff1c1e4d0b246a5d",
+    "components/three/kit/sets/counter-hall.ts": "3ba33f99a6a841e0",
+    "components/three/kit/sets/evidence-lab.ts": "bd3a47f11eeebda7",
+    "components/three/kit/sets/gatehouse.ts": "7d0302bba2a84aa1",
+    "components/three/kit/sets/mail-room.ts": "17f506fb0a17f8ed",
+    "components/three/kit/sets/workshop.ts": "cfae20224b92a2a6",
+    "components/three/kit/stage.ts": "ee7a541b0f51be19",
+    "components/three/kit/tags.ts": "9be1f264e37a3ef8"
+  },
+  "sources": [
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc1035.txt",
+      "passage": "labels 63 octets or less; names 255 octets or less (2.3.4). TXT-DATA: One or more <character-string>s (3.3.14)."
+    },
+    {
+      "url": "https://github.com/iagox86/dnscat2/blob/v0.07/client/tunnel_drivers/driver_dns.c",
+      "passage": "#define MAX_FIELD_LENGTH 62; #define MAX_DNSCAT_LENGTH(domain) ((255/2) - strlen(domain) - 1 - ((MAX_DNS_LENGTH / MAX_FIELD_LENGTH) + 1)). For an 18-character domain this gives 103 bytes. The dot is set when section_length + 2 >= 62, so labels have 60 characters. One UDP socket is created once and used for all questions."
+    },
+    {
+      "url": "https://github.com/iagox86/dnscat2/blob/v0.07/client/controller/session.c",
+      "passage": "static int packet_delay = 1000; 'If we're in encryption mode, we have to save 8 bytes for the encrypted_packet header'; bytes_acked > 0 leads to you_can_transmit_now and send_right_away = TRUE; every outgoing packet in encryption mode passes encryptor_encrypt_buffer and encryptor_sign_buffer."
+    },
+    {
+      "url": "https://github.com/iagox86/dnscat2/blob/v0.07/client/controller/controller.c",
+      "passage": "static int max_retransmits = 20; if missed_transmissions > max_retransmits: 'The server hasn't returned a valid response in the last %d attempts.. closing session.'"
+    },
+    {
+      "url": "https://github.com/iagox86/dnscat2/blob/v0.07/client/libs/crypto/encryptor.c",
+      "passage": "return encryptor->nonce++; HEADER_LENGTH 5, SIGNATURE_LENGTH 6; only the body is passed to s20_crypt, then header, signature and nonce are put in front of it unencrypted."
+    },
+    {
+      "url": "https://github.com/iagox86/dnscat2/blob/v0.07/doc/protocol.md",
+      "passage": "'To encrypt each packet, a distinct nonce value is required, so an incremental 16-bit value is used.' Final packet: (byte[5]) header, (byte[6]) signature, (byte[2]) nonce, (byte[]) encrypted_body."
+    },
+    {
+      "url": "https://github.com/iagox86/dnscat2/blob/v0.07/client/drivers/command/commands_standard.h",
+      "passage": "handle_download: data = safe_malloc(s.st_size); fread of the whole file; command_packet_create_download_response(in->request_id, data, s.st_size)."
+    },
+    {
+      "url": "https://github.com/iagox86/dnscat2/blob/v0.07/client/libs/buffer.c",
+      "passage": "buffer_consume: buffer->position += count; buffer_destroy: memset(buffer->data, 0, buffer->max_length)."
+    },
+    {
+      "url": "https://github.com/iagox86/dnscat2/blob/v0.07/client/libs/dns.c",
+      "passage": "error = DnsQueryConfig(DnsConfigDnsServerList, 0, NULL, NULL, servers, &length);"
+    },
+    {
+      "url": "https://github.com/iagox86/dnscat2/blob/v0.07/server/tunnel_drivers/driver_dns.rb",
+      "passage": "transaction.add_answer(question.answer(60, response)), which confirms the TTL of 60 seconds."
+    },
+    {
+      "url": "https://github.com/MicrosoftDocs/sysinternals/blob/main/sysinternals/downloads/sysmon.md",
+      "passage": "Event ID 3: 'The network connection event logs TCP/UDP connections on the machine. It is disabled by default.' Event ID 22: 'generated when a process executes a DNS query, whether the result is successful or fails, cached or not.'"
+    },
+    {
+      "url": "https://github.com/trustedsec/SysmonCommunityGuide/blob/master/chapters/dns-query.md",
+      "passage": "'Sysmon only logs DNS queries made through the Windows DnsQuery_* API calls in dnsapi.dll.' Not logged: 'Programs that perform custom DNS resolution (bypassing Windows APIs)'."
+    },
+    {
+      "url": "https://github.com/zeek/zeek/blob/v7.0.0/scripts/base/protocols/dns/main.zeek",
+      "passage": "Logged fields ts, uid, id, proto, trans_id, rtt, query, qclass, qclass_name, qtype, qtype_name, rcode, rcode_name, AA, TC, RD, RA, Z, answers, TTLs, rejected; TXT answers are written with fmt(\"TXT %d %s\", |strs[i]|, strs[i])."
+    },
+    {
+      "url": "https://github.com/zeek/zeek/blob/v7.0.0/src/analyzer/protocol/dns/DNS.cc",
+      "passage": "ExpireTimer removes the connection only if t - Conn()->LastTime() >= dns_session_timeout - 1.0; otherwise the timer is set again."
+    },
+    {
+      "url": "https://github.com/zeek/zeek/blob/v7.0.0/scripts/base/init-bare.zeek",
+      "passage": "const dns_session_timeout = 10 sec &redef;"
+    },
+    {
+      "url": "https://bind9.readthedocs.io/en/v9.18.24/reference.html",
+      "passage": "'by default any recursion needed for a request is done before any policy triggers are considered ... The qname-wait-recurse no option overrides the default'."
+    },
+    {
+      "url": "https://github.com/isc-projects/bind9/blob/v9.18.24/lib/ns/query.c",
+      "passage": "rpz_log_rewrite: \"%srpz %s %s rewrite %s/%s/%s via %s%s%s%s\", log category DNS_LOGCATEGORY_RPZ."
+    },
+    {
+      "url": "https://www.cisa.gov/sites/default/files/publications/Addressing_DNS_Resolution_on_Federal_Networks_Memo.pdf",
+      "passage": "April 21, 2020: 'Drop all inbound/outbound IPv4 and IPv6 traffic on port 53 (TCP and UDP), except to/from authorized DNS infrastructure'; 'Drop all inbound/outbound IPv4 and IPv6 DoT traffic on port 853'; policy 'for installed browsers to disable DoH use'."
+    },
+    {
+      "url": "https://www.elastic.co/blog/plight-end-tunnel",
+      "passage": "'the widespread use of Content Delivery Networks and unconventional applications of DNS such as reputation/blocklist lookups and telemetry, has made it harder to detect DNS tunnels.'"
+    },
+    {
+      "url": "https://github.com/SigmaHQ/sigma/blob/master/rules/windows/process_creation/proc_creation_win_dns_exfiltration_tools_execution.yml",
+      "passage": "id: 98a96a5a-64a0-4c42-92c5-489da3866cb0; Image|contains: '\\dnscat2'."
+    },
+    {
+      "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa24-249a",
+      "passage": "'Using Domain Name System (DNS) tunneling tools, such as dnscat/2 and Iodine, to tunnel IPv4 network traffic [T1071.004].' Related names: Cadet Blizzard, Ember Bear, UNC2589."
+    },
+    {
+      "url": "https://attack.mitre.org/groups/G1003/",
+      "passage": "'Ember Bear has used DNS tunnelling tools, such as dnscat/2 and Iodine, for C2 purposes.' Associated groups include UNC2589 and Cadet Blizzard."
+    },
+    {
+      "url": "https://unit42.paloaltonetworks.com/unit42-oilrig-uses-updated-bondupdater-target-middle-eastern-government/",
+      "passage": "'In August 2018, Unit 42 observed OilRig targeting a government organization'; the updated BONDUPDATER 'now includes the ability to use TXT records within its DNS tunneling protocol for its C2 communications'."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/kusto/query/scalar-data-types/dynamic?view=microsoft-fabric",
+      "passage": "'arr[-index]: Retrieves the index-th value from the end of the array.'"
+    },
+    {
+      "url": "https://github.com/iagox86/dnscat2/blob/v0.07/client/tunnel_drivers/driver_dns.c",
+      "passage": "#define MAX_FIELD_LENGTH 62; #define MAX_DNSCAT_LENGTH(domain) ((255/2) - strlen(domain) - 1 - ((MAX_DNS_LENGTH / MAX_FIELD_LENGTH) + 1)). With an 18-character domain this gives 103 bytes and labels of 60 characters. The packet is sent with udp_send() on the client's own socket."
+    },
+    {
+      "url": "https://github.com/iagox86/dnscat2/blob/v0.07/doc/protocol.md",
+      "passage": "The final encapsulated packet looks like this: (byte[5]) header, (byte[6]) signature, (byte[2]) nonce, (byte[]) encrypted_body. Also: 'All messages contain a 16-bit packet_id field - this should be changed (randomized or incremented.. it doesn't matter) for each message sent and ignored by the receiver.'"
+    },
+    {
+      "url": "https://github.com/iagox86/dnscat2/blob/v0.07/client/libs/crypto/encryptor.c",
+      "passage": "return encryptor->nonce++; s20_crypt(encryptor->my_write_key, S20_KEYLEN_256, nonce_str, 0, body, body_length); encryptor_destroy: memset(encryptor, 0, sizeof(encryptor_t))"
+    },
+    {
+      "url": "https://github.com/iagox86/dnscat2/blob/v0.07/client/controller/session.c",
+      "passage": "static int packet_delay = 1000; after acknowledged bytes: you_can_transmit_now(session); send_right_away = TRUE; buffer_consume(session->outgoing_buffer, bytes_acked)"
+    },
+    {
+      "url": "https://github.com/iagox86/dnscat2/blob/v0.07/client/controller/controller.c",
+      "passage": "static int max_retransmits = 20; if(!entry->session->is_shutdown && entry->session->missed_transmissions > max_retransmits) ... session_kill(entry->session)"
+    },
+    {
+      "url": "https://github.com/iagox86/dnscat2/blob/v0.07/client/libs/buffer.c",
+      "passage": "buffer_consume: buffer->position += count; buffer_destroy: memset(buffer->data, 0, buffer->max_length)"
+    },
+    {
+      "url": "https://github.com/iagox86/dnscat2/blob/v0.07/client/drivers/command/commands_standard.h",
+      "passage": "handle_download: data = safe_malloc(s.st_size); if(fread(data, 1, s.st_size, f) == s.st_size) out = command_packet_create_download_response(in->request_id, data, s.st_size);"
+    },
+    {
+      "url": "https://github.com/iagox86/dnscat2/blob/v0.07/server/controller/packet.rb",
+      "passage": "@packet_id  = packet_id  || rand(0xFFFF). The answers in dns-ev-2, dns-ev-6 and dns-ev-7 now have their own packet numbers (b3e1, d86a, 9b47)."
+    },
+    {
+      "url": "https://github.com/iagox86/dnscat2/blob/v0.07/server/controller/session.rb",
+      "passage": "return Packet.create_msg(@options, { :session_id => @id, :data => new_data, :seq => @my_seq, :ack => @their_seq }). No :packet_id is passed, and type and session number stay as in the question."
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc1035.txt",
+      "passage": "labels 63 octets or less; names 255 octets or less; TXT-DATA One or more <character-string>s."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon",
+      "passage": "Event ID 3: The network connection event logs TCP/UDP connections on the machine. It is disabled by default. Event ID 22: This event is generated when a process executes a DNS query, whether the result is successful or fails, cached or not."
+    },
+    {
+      "url": "https://github.com/trustedsec/SysmonCommunityGuide/blob/master/chapters/dns-query.md",
+      "passage": "Sysmon only logs DNS queries made through the Windows DnsQuery_* API calls in dnsapi.dll. What is NOT logged: Programs that perform custom DNS resolution (bypassing Windows APIs)"
+    },
+    {
+      "url": "https://github.com/zeek/zeek/blob/v7.0.0/scripts/base/protocols/dns/main.zeek",
+      "passage": "txt_strings += fmt(\"TXT %d %s\", |strs[i]|, strs[i]); logged fields: ts, uid, id, proto, trans_id, rtt, query, qclass, qclass_name, qtype, qtype_name, rcode, rcode_name, AA, TC, RD, RA, Z, answers, TTLs, rejected"
+    },
+    {
+      "url": "https://github.com/zeek/zeek/blob/v7.0.0/src/analyzer/protocol/dns/DNS.cc",
+      "passage": "if ( t - Conn()->LastTime() >= zeek::detail::dns_session_timeout - 1.0 || run_state::terminating ) { ... session_mgr->Remove(Conn()); } else ADD_ANALYZER_TIMER(...)"
+    },
+    {
+      "url": "https://bind9.readthedocs.io/en/v9.18.24/reference.html",
+      "passage": "The \"domain undefined\" response is encoded by a CNAME whose target is the root domain (.). To prevent that information leak, by default any recursion needed for a request is done before any policy triggers are considered. The qname-wait-recurse no option overrides the default."
+    },
+    {
+      "url": "https://github.com/isc-projects/bind9/blob/v9.18.24/lib/ns/query.c",
+      "passage": "rpz_get_p_name: 'Start with relative version of the full trigger name' ... dns_name_concatenate(&prefix, suffix, p_name, NULL); rpz_log_rewrite prints \"%srpz %s %s rewrite %s/%s/%s via %s%s%s%s\" with this p_name. The corrected line of dns-ev-9 (via full name plus rpz.corp.example) agrees with this."
+    },
+    {
+      "url": "https://lists.isc.org/pipermail/bind-users/2026-August/110748.html",
+      "passage": "When the owner name that was matched in the RPZ is a wildcard, that last field shows the expanded QNAME that was matched and not the actual wildcard entry in the zone."
+    },
+    {
+      "url": "https://www.cisa.gov/sites/default/files/publications/Addressing_DNS_Resolution_on_Federal_Networks_Memo.pdf",
+      "passage": "April 21, 2020. Drop all inbound/outbound IPv4 and IPv6 traffic on port 53 (TCP and UDP), except to/from authorized DNS infrastructure. Drop all inbound/outbound IPv4 and IPv6 DoT traffic on port 853. Set and enforce enterprise-wide policy for installed browsers to disable DoH use."
+    },
+    {
+      "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa24-249a",
+      "passage": "Release Date September 05, 2024. Using Domain Name System (DNS) tunneling tools, such as dnscat/2 and Iodine, to tunnel IPv4 network traffic [T1071.004]."
+    },
+    {
+      "url": "https://unit42.paloaltonetworks.com/unit42-oilrig-uses-updated-bondupdater-target-middle-eastern-government/",
+      "passage": "In August 2018, Unit 42 observed OilRig targeting a government organization ... an updated version of the BONDUPDATER malware, which now includes the ability to use TXT records within its DNS tunneling protocol for its C2 communications. Published: September 12, 2018."
+    },
+    {
+      "url": "https://attack.mitre.org/groups/G1003/",
+      "passage": "Associated Groups: UNC2589, Bleeding Bear, DEV-0586, Cadet Blizzard, Frozenvista, UAC-0056"
+    },
+    {
+      "url": "https://attack.mitre.org/groups/G0049/",
+      "passage": "Associated Groups: COBALT GYPSY, IRN2, APT34, Helix Kitten, Evasive Serpens, ..."
+    },
+    {
+      "url": "https://attack.mitre.org/techniques/T1132/001/",
+      "passage": "Data Encoding: Standard Encoding, tactic Command and Control"
+    },
+    {
+      "url": "https://attack.mitre.org/techniques/T1071/004/",
+      "passage": "Application Layer Protocol: DNS, Sub-technique T1071.004"
+    },
+    {
+      "url": "https://attack.mitre.org/techniques/T1041/",
+      "passage": "Exfiltration Over C2 Channel, Technique T1041"
+    },
+    {
+      "url": "https://www.elastic.co/blog/plight-end-tunnel",
+      "passage": "Evolutionary changes to the Internet, which include the widespread use of Content Delivery Networks and unconventional applications of DNS such as reputation/blocklist lookups and telemetry, has made it harder to detect DNS tunnels."
+    },
+    {
+      "url": "https://github.com/SigmaHQ/sigma/blob/master/rules/windows/process_creation/proc_creation_win_dns_exfiltration_tools_execution.yml",
+      "passage": "id: 98a96a5a-64a0-4c42-92c5-489da3866cb0; Image|contains: '\\dnscat2'"
+    },
+    {
+      "url": "https://github.com/OISF/suricata/blob/master/doc/userguide/rules/payload-keywords.rst",
+      "passage": "With the bsize keyword, you can match on the length of the buffer. When a relational operator is used, e.g., '<', '>' or '<>' (range), the bsize value will be compared using the relational operator."
+    }
+  ],
+  "rounds": [
+    {
+      "round": 1,
+      "design": 1,
+      "kind": "full",
+      "checks": {
+        "A1": "pass",
+        "A2": "pass",
+        "A3": "fail",
+        "A4": "pass",
+        "A5": "pass",
+        "A6": "pass",
+        "B1": "pass",
+        "B2": "pass",
+        "B3": "pass",
+        "B4": "pass",
+        "B5": "pass",
+        "B6": "pass",
+        "B7": "pass",
+        "B8": "pass",
+        "B9": "pass",
+        "B10": "pass",
+        "B11": "pass",
+        "B12": "pass",
+        "B13": "pass",
+        "C1": "not-run",
+        "C2": "not-run",
+        "C3": "not-run",
+        "C4": "not-run",
+        "C5": "not-run",
+        "D1": "not-run",
+        "D2": "not-run",
+        "D3": "not-run",
+        "D4": "not-run",
+        "D5": "not-run"
+      },
+      "reviewers": {},
+      "minutes": 4.3
+    },
+    {
+      "round": 2,
+      "design": 1,
+      "kind": "full",
+      "checks": {
+        "A1": "pass",
+        "A2": "pass",
+        "A3": "pass",
+        "A4": "pass",
+        "A5": "pass",
+        "A6": "pass",
+        "B1": "pass",
+        "B2": "pass",
+        "B3": "pass",
+        "B4": "pass",
+        "B5": "pass",
+        "B6": "pass",
+        "B7": "pass",
+        "B8": "pass",
+        "B9": "pass",
+        "B10": "pass",
+        "B11": "pass",
+        "B12": "pass",
+        "B13": "pass",
+        "C1": "not-run",
+        "C2": "not-run",
+        "C3": "not-run",
+        "C4": "not-run",
+        "C5": "not-run",
+        "D1": "not-run",
+        "D2": "not-run",
+        "D3": "not-run",
+        "D4": "not-run",
+        "D5": "not-run"
+      },
+      "reviewers": {},
+      "minutes": 3
+    },
+    {
+      "round": 3,
+      "design": 1,
+      "kind": "full",
+      "checks": {
+        "A1": "pass",
+        "A2": "pass",
+        "A3": "pass",
+        "A4": "pass",
+        "A5": "pass",
+        "A6": "pass",
+        "B1": "pass",
+        "B2": "pass",
+        "B3": "pass",
+        "B4": "pass",
+        "B5": "pass",
+        "B6": "pass",
+        "B7": "pass",
+        "B8": "pass",
+        "B9": "pass",
+        "B10": "pass",
+        "B11": "pass",
+        "B12": "pass",
+        "B13": "pass",
+        "C1": "fail",
+        "C2": "fail",
+        "C3": "pass",
+        "C4": "fail",
+        "C5": "fail",
+        "D1": "not-run",
+        "D2": "not-run",
+        "D3": "not-run",
+        "D4": "not-run",
+        "D5": "not-run"
+      },
+      "reviewers": {
+        "C": "fact-reviewer-b02-dns"
+      },
+      "minutes": 1.8
+    },
+    {
+      "round": 4,
+      "design": 1,
+      "kind": "full",
+      "checks": {
+        "A1": "pass",
+        "A2": "pass",
+        "A3": "pass",
+        "A4": "pass",
+        "A5": "pass",
+        "A6": "pass",
+        "B1": "pass",
+        "B2": "pass",
+        "B3": "pass",
+        "B4": "pass",
+        "B5": "pass",
+        "B6": "pass",
+        "B7": "pass",
+        "B8": "pass",
+        "B9": "pass",
+        "B10": "pass",
+        "B11": "pass",
+        "B12": "pass",
+        "B13": "pass",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass",
+        "C5": "pass",
+        "D1": "not-run",
+        "D2": "not-run",
+        "D3": "not-run",
+        "D4": "not-run",
+        "D5": "not-run"
+      },
+      "reviewers": {
+        "C": "fact-reviewer-b02-dns-2"
+      },
+      "minutes": 1.4
+    }
+  ],
+  "defects": [
+    {
+      "id": "D-001",
+      "check": "A3",
+      "severity": "S1",
+      "observed": "arrow 1 of the main diagram joins \"Isolated Backup Host (DB-BACKUP-02)\" and \"sync_agent.exe (DNS Exfil Agent)\", which no event of step 1 names",
+      "expected": "Each step has one event between two nodes that no earlier step has joined.",
+      "section": "step-1",
+      "state": "FIXED",
+      "foundInRound": 1,
+      "foundBy": "qc-tool",
+      "cause": "process",
+      "repair": "Removed the hard-coded old main diagram from lib/sketch-zones-and-drilldown.ts, so the default layout draws the scenario's own nodes",
+      "closedInRound": 3
+    },
+    {
+      "id": "D-002",
+      "check": "A3",
+      "severity": "S1",
+      "observed": "arrow 2 of the main diagram joins \"sync_agent.exe (DNS Exfil Agent)\" and \"Corp DNS Resolver & FW\", which no event of step 2 names",
+      "expected": "Each step has one event between two nodes that no earlier step has joined.",
+      "section": "step-2",
+      "state": "FIXED",
+      "foundInRound": 1,
+      "foundBy": "qc-tool",
+      "cause": "process",
+      "repair": "Removed the hard-coded old main diagram from lib/sketch-zones-and-drilldown.ts, so the default layout draws the scenario's own nodes",
+      "closedInRound": 3
+    },
+    {
+      "id": "D-003",
+      "check": "A3",
+      "severity": "S1",
+      "observed": "arrow 3 of the main diagram joins \"Corp DNS Resolver & FW\" and \"Attacker Authoritative DNS C2\", which no event of step 3 names",
+      "expected": "Each step has one event between two nodes that no earlier step has joined.",
+      "section": "step-3",
+      "state": "FIXED",
+      "foundInRound": 1,
+      "foundBy": "qc-tool",
+      "cause": "process",
+      "repair": "Removed the hard-coded old main diagram from lib/sketch-zones-and-drilldown.ts, so the default layout draws the scenario's own nodes",
+      "closedInRound": 3
+    },
+    {
+      "id": "D-004",
+      "check": "A3",
+      "severity": "S1",
+      "observed": "arrow 4 of the main diagram joins \"Corp DNS Resolver & FW\" and \"Zeek DNS NDR & Sysmon EID 22\", which no event of step 4 names",
+      "expected": "Each step has one event between two nodes that no earlier step has joined.",
+      "section": "step-4",
+      "state": "FIXED",
+      "foundInRound": 1,
+      "foundBy": "qc-tool",
+      "cause": "process",
+      "repair": "Removed the hard-coded old main diagram from lib/sketch-zones-and-drilldown.ts, so the default layout draws the scenario's own nodes",
+      "closedInRound": 3
+    },
+    {
+      "id": "D-005",
+      "check": "C1",
+      "severity": "S1",
+      "section": "step-1",
+      "observed": "Board tooltip dt1-note: 'From then on everything after the first five bytes of a packet is encrypted.' The step 1 clip, beat 01, says the same: 'Everything after the first 5 bytes is encrypted.'",
+      "expected": "Bytes 6 to 13 are not encrypted: a 6-byte signature and a 2-byte nonce (counter) follow the 5-byte header in clear. Encryption starts at byte 14. The final packet is header[5], signature[6], nonce[2], encrypted_body (https://github.com/iagox86/dnscat2/blob/v0.07/doc/protocol.md, and encryptor.c in the same tag).",
+      "state": "FIXED",
+      "foundInRound": 3,
+      "foundBy": "fact-reviewer-b02-dns",
+      "cause": "content",
+      "repair": "Board and clip of step 1 name 13 readable bytes: header 5, signature 6, counter 2",
+      "closedInRound": 4
+    },
+    {
+      "id": "D-006",
+      "check": "C1",
+      "severity": "S1",
+      "section": "memory-forensics",
+      "observed": "Board tooltip dtm-rec: 'The first five bytes are readable: packet number, type and session number. The rest needs the key.' On the same board, tooltip dtm-same decrypts with 'my_write_key and the counter of the packet', which works only if the counter is readable.",
+      "expected": "The first 13 bytes are not encrypted: 5 bytes header, 6 bytes signature, 2 bytes nonce. The examiner reads the nonce from the recorded name and uses it with the key (https://github.com/iagox86/dnscat2/blob/v0.07/doc/protocol.md, section Stream encapsulation).",
+      "state": "FIXED",
+      "foundInRound": 3,
+      "foundBy": "fact-reviewer-b02-dns",
+      "cause": "content",
+      "repair": "Memory tooltip, calculation tooltip and first clip beat name 13 readable bytes, counter included",
+      "closedInRound": 4
+    },
+    {
+      "id": "D-007",
+      "check": "C2",
+      "severity": "S2",
+      "section": "step-3",
+      "observed": "The packet counter (bytes 12 and 13, in clear) is 0x0009 in the question of dns-ev-6 (91c4017c1e 9c27ac63166c 0009 ...) and again 0x0009 in the next question of dns-ev-7 (3fa9017c1e efe5f5344d90 0009 ...). The answers carry 0x0004 and 0x0005. Both events are 17 minutes after the start, with about one question per second before them.",
+      "expected": "The client raises the nonce by one for each encrypted packet (encryptor_get_nonce: return encryptor->nonce++), and the protocol demands 'a distinct nonce value' for each. After about 1,000 idle questions the value must be near 0x0400, the question of dns-ev-7 must have the value of dns-ev-6 plus one, and the server counters must be of similar size (https://github.com/iagox86/dnscat2/blob/v0.07/client/libs/crypto/encryptor.c, https://github.com/iagox86/dnscat2/blob/v0.07/doc/protocol.md).",
+      "state": "FIXED",
+      "foundInRound": 3,
+      "foundBy": "fact-reviewer-b02-dns",
+      "cause": "content",
+      "repair": "Packet counters follow the session timeline of the dnscat2 code: 977 for the command, 978 for the first file question",
+      "closedInRound": 4
+    },
+    {
+      "id": "D-008",
+      "check": "C2",
+      "severity": "S2",
+      "section": "step-4",
+      "observed": "The refused name in dns-ev-9 (e77b017c1e 4f19a2cc0b5d 05d1 a3e08f26) has the counter 0x05d1 = 1489, at 72:38 after the start.",
+      "expected": "With about one question per second and 500 file questions the counter would be about 4,000 to 4,900 at this time, because it rises with each packet (https://github.com/iagox86/dnscat2/blob/v0.07/client/libs/crypto/encryptor.c).",
+      "state": "FIXED",
+      "foundInRound": 3,
+      "foundBy": "fact-reviewer-b02-dns",
+      "cause": "content",
+      "repair": "The refused name carries packet 4629; the step 4 clip reads the name from samples.ts",
+      "closedInRound": 4
+    },
+    {
+      "id": "D-009",
+      "check": "C2",
+      "severity": "S2",
+      "section": "step-3",
+      "observed": "The Zeek dns.log entry of dns-ev-2 has uid CdT5sX1u8Kq0bLwR9f, and the entries of dns-ev-6 and dns-ev-7 have uid CmX8aR2nWv5Jd0gTc6, although all three have the same flow 10.10.44.14:53412 to 10.10.2.53:53/udp and the client asks about once per second without a pause.",
+      "expected": "One uid for all three. Zeek removes a UDP DNS connection only after about 10 seconds without a packet and otherwise sets the timer again (https://github.com/zeek/zeek/blob/v7.0.0/src/analyzer/protocol/dns/DNS.cc, ExpireTimer; dns_session_timeout = 10 sec in init-bare.zeek).",
+      "state": "FIXED",
+      "foundInRound": 3,
+      "foundBy": "fact-reviewer-b02-dns",
+      "cause": "content",
+      "repair": "One Zeek uid for the three entries of the same flow",
+      "closedInRound": 4
+    },
+    {
+      "id": "D-010",
+      "check": "C4",
+      "severity": "S2",
+      "section": "step-3",
+      "observed": "dns-ev-8 says 'The rule reports one computer that asked for more than 500 different names ... within 15 minutes' and shows '> 500 names'. The KQL rule of the same event uses 'Names > 200', and board tooltip dt3-sig gives the limit '200 names'.",
+      "expected": "One threshold everywhere. If the rule reports above 200 names, the event text and its size field must say 200, or give the counted value 1376.",
+      "state": "FIXED",
+      "foundInRound": 3,
+      "foundBy": "fact-reviewer-b02-dns",
+      "cause": "content",
+      "repair": "The limit is 200 in rule, event text and tooltip; the event shows the counted value 1336",
+      "closedInRound": 4
+    },
+    {
+      "id": "D-011",
+      "check": "C4",
+      "severity": "S3",
+      "section": "step-3",
+      "observed": "The rule result in dns-ev-8 and tooltip dt3-hit show the window 09:28:02 to 09:43:02, but the KQL rule groups with bin(TimeGenerated, 15m).",
+      "expected": "bin() with 15m gives windows that start at 09:15, 09:30 and 09:45. The shown rule cannot produce a window from 09:28:02. Say that the log comes from a sliding-window rule, or use a window from 09:30 to 09:45 with matching counts.",
+      "state": "FIXED",
+      "foundInRound": 3,
+      "foundBy": "fact-reviewer-b02-dns",
+      "cause": "content",
+      "repair": "The window is 09:30 to 09:45, as bin(15m) produces it, with matching counts",
+      "closedInRound": 4
+    },
+    {
+      "id": "D-012",
+      "check": "C5",
+      "severity": "S2",
+      "section": "step-4",
+      "observed": "The workstation node says 'Normal user, no direct way to the internet', and the briefing says 'Workstation network without direct internet access'. The firewall node says that ports 53 and 853 of all other computers are dropped only 'After step 4', and dns-ev-10 says that without this rule the client could go around the resolver.",
+      "expected": "One consistent state before step 4. Either direct outbound port 53 was still open until step 4, and the workstation and briefing texts must say so, or it was already closed, and step 4 only confirms it.",
+      "state": "FIXED",
+      "foundInRound": 3,
+      "foundBy": "fact-reviewer-b02-dns",
+      "cause": "content",
+      "repair": "Direct web access is blocked from the start, direct port 53 stays open until step 4, in all texts",
+      "closedInRound": 4
+    },
+    {
+      "id": "D-013",
+      "check": "C1",
+      "severity": "S2",
+      "section": "package",
+      "observed": "The text in brackets in 'description' and 'simpleExplanation' of steps 1 to 4 has lost its dots, inner brackets and sentence ends, so technical values are wrong: 'finished UDP packets to 1010253, port 53', 'asks 1985110077', 'cdn-statusexample', 'dnsapidll', 'C:\\Finance\\payments-q4csv', 'cdn-statusexample CNAME  and *cdn-statusexample CNAME '. In 'description' the correct text follows directly after it, so each passage appears twice.",
+      "expected": "10.10.2.53, 198.51.100.77, cdn-status.example, dnsapi.dll, C:\\Finance\\payments-q4.csv and 'CNAME .', as in howItWorksInPractice. The dot after CNAME matters, because without it the policy entry is not valid. Remove the damaged copy.",
+      "state": "FIXED",
+      "foundInRound": 3,
+      "foundBy": "fact-reviewer-b02-dns",
+      "cause": "process",
+      "repair": "Removed the shared generator that copied text without its dots; wrote real explanations in brackets",
+      "closedInRound": 4
+    },
+    {
+      "id": "D-014",
+      "check": "C1",
+      "severity": "S3",
+      "section": "step-3",
+      "observed": "'In the documented Zeek conn.log at the internet link exchange from DNS-INT-01 to Name server 198.51.100.77, Name server 198.51.100.77 responds with RESP UDP 53 (confirming that the RESOLVER CARRIES IT OUT request succeeded ... and establishing the runtime state required for Step #4 The Resolver Refuses the Domain).'",
+      "expected": "A readable sentence, or none. The conn.log entry shows only that the resolver exchanged UDP packets with the name server. It does not create a state that step 4 needs.",
+      "state": "FIXED",
+      "foundInRound": 3,
+      "foundBy": "fact-reviewer-b02-dns",
+      "cause": "process",
+      "repair": "Removed the shared generator of the filler sentence about the documented exchange",
+      "closedInRound": 4
+    }
+  ],
+  "extraRounds": [
+    {
+      "design": 1,
+      "grantedBy": "user",
+      "why": "Granted by the user on 2026-12-23: only facts were open after round 3, all repaired and read again by a reviewer"
+    }
+  ]
+}

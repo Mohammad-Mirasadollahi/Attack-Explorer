@@ -5,141 +5,82 @@ import gsap from 'gsap';
 import { AnimeClipStage, type ClipTimelineApi } from '../../AnimeClipStage';
 import { FilmBackdrop } from '../../FilmBackdrop';
 import { clipPace } from '../../clipPace';
+import { INK, T } from './parts';
 
-const FONT = 'ui-monospace, monospace';
+/** Three machines as three vertical lines. Every message leaves one event at the machine that receives it. */
+
+const LANES = [
+  { x: 190, name: 'WKS-OPS-12', sub: '10.20.14.44', colour: INK.orange },
+  { x: 600, name: 'CORP-DC01', sub: '10.20.10.10', colour: INK.sky },
+  { x: 1010, name: 'FIN-SQL01', sub: '10.20.30.15', colour: INK.sky },
+] as const;
+
+const STEPS = [
+  { y: 190, from: 190, to: 600, text: 'sign-in, right password', event: '4768  svc_sql_prod', type: 'key type 0x12 (AES)' },
+  { y: 300, from: 190, to: 1010, text: 'ADMIN$ over SMB, port 445', event: '4624  logon type 3', type: 'from 10.20.14.44' },
+  { y: 410, from: 190, to: 1010, text: 'copy and start SqlHealthDiag.exe', event: '7045  SqlHealthDiag', type: 'runs as LocalSystem' },
+] as const;
 
 const BEATS = [
-  {
-    id: 0,
-    tag: '01',
-    title: 'Attacker passes svc_sql_prod NTLM hash over SMB TCP/445',
-    story: 'With the freshly cut master brass keycard, the intruder rides straight up to the restricted finance suite turnstile.',
-    technical: 'Pass-the-Hash authenticates as CORP\\svc_sql_prod from WKS-OPS-12 (10.20.14.44) to FIN-SQL01 (10.20.30.15) over SMB/445.',
-  },
-  {
-    id: 1,
-    tag: '02',
-    title: 'FIN-SQL01 logs Security Event ID 4624 (LogonType 3 NTLM) & EID 7045',
-    story: 'The doorway clicks open and flashes crimson as an unauthorized background worker starts inside the suite.',
-    technical: 'Security EID 4624 records LogonType=3, AuthPackage=NTLM, TargetUserName=svc_sql_prod; System EID 7045 logs service SqlHealthDiag.',
-  },
-  {
-    id: 2,
-    tag: '03',
-    title: 'SIEM correlates EID 4769 (0x17) -> EID 4624 -> EID 7045',
-    story: 'The hotel security desk links the earlier soft-bronze voucher directly to the abnormal staff card swipe.',
-    technical: 'Linking RC4 TGS requests with service-account NTLM network logons from user workstations produces near-zero false positives.',
-  },
-  {
-    id: 3,
-    tag: '04',
-    title: 'Tier-0 hardening locks service accounts into Auth Policy Silos & AES gMSAs',
-    story: 'Security bolts an unbreakable glowing emerald lock across the penthouse door and retires every legacy bronze key.',
-    technical: 'Deploy gMSAs, disable RC4 Kerberos, apply Authentication Policy Silos, and revoke Domain Admin privileges from service accounts.',
-  },
+  { id: 0, tag: '01', title: 'The password is correct at the first try', story: 'The visitor has the real key and does not need a trick.', technical: 'Event 4768: PreAuthEncryptionType 0x12. The password gives an AES key, a stolen NT hash would not.' },
+  { id: 1, tag: '02', title: 'The server accepts a normal logon', story: 'The door opens like every day. Only the person is wrong.', technical: 'Event 4624, logon type 3, Kerberos. svc_sql_prod is a local administrator on FIN-SQL01.' },
+  { id: 2, tag: '03', title: 'A foreign service starts', story: 'A small red device is left inside and begins to work.', technical: 'Event 7045: SqlHealthDiag with the program C:\\Windows\\Temp\\SqlHealthDiag.exe, account LocalSystem.' },
+  { id: 3, tag: '04', title: 'The repair takes the value out of the ticket', story: 'The room gets a new lock whose key nobody can guess.', technical: 'gmsa_sql01$: password made by Windows, changed every 30 days, AES only, no administrator rights.' },
 ];
 
 const CAMERAS = [
-  { id: 'WIDE', transform: 'scale(1)' },
-  { id: 'PTH SMB', transform: 'scale(1.24) translate(110px, -20px)' },
-  { id: 'EID 4624', transform: 'scale(1.28) translate(-10px, -24px)' },
-  { id: 'HARDEN', transform: 'scale(1.24) translate(-40px, -110px)' },
+  { id: 'ALL MACHINES', transform: 'scale(1)' },
+  { id: 'SIGN-IN', transform: 'scale(1.35) translate(12%, 10%)' },
+  { id: 'SERVER', transform: 'scale(1.35) translate(-13%, 2%)' },
 ];
 
 export function KerbStep4PthLateralClip() {
-  const build = useCallback(({ root, setBeat }: ClipTimelineApi) => {
-    const q = (sel: string) => root.querySelectorAll(sel);
-    const tl = gsap.timeline();
-    tl.set(q('.k4-w1, .k4-w2'), { strokeDasharray: 280, strokeDashoffset: 280 });
-    tl.set(q('.k4-sql, .k4-siem, .k4-bar'), { autoAlpha: 0, y: 12 });
-
-    tl.addLabel('b0').call(() => setBeat(0), [], 'b0');
-    tl.to(q('.k4-w1'), { strokeDashoffset: 0, duration: clipPace.travel, ease: 'none' }, 'b0');
-    tl.to({}, { duration: clipPace.hold });
-
-    tl.addLabel('b1').call(() => setBeat(1), [], 'b1');
-    tl.to(q('.k4-sql'), { autoAlpha: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'b1');
-    tl.to({}, { duration: clipPace.hold });
-
-    tl.addLabel('b2').call(() => setBeat(2), [], 'b2');
-    tl.to(q('.k4-w2'), { strokeDashoffset: 0, duration: 0.7, ease: 'none' }, 'b2');
-    tl.to(q('.k4-siem'), { autoAlpha: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'b2+=0.35');
-    tl.to({}, { duration: clipPace.hold });
-
-    tl.addLabel('b3').call(() => setBeat(3), [], 'b3');
-    tl.to(q('.k4-bar'), { autoAlpha: 1, y: 0, duration: clipPace.teach, ease: 'power2.out' }, 'b3');
-    tl.to({}, { duration: clipPace.end });
+  const build = useCallback(({ q, setBeat }: ClipTimelineApi) => {
+    const tl = gsap.timeline({ defaults: { ease: 'power2.inOut' } });
+    STEPS.forEach((s, i) => gsap.set(q(`.wire-${i}`), { attr: { x2: s.from + 14 }, autoAlpha: 0 }));
+    gsap.set(q('.say, .log, .repair'), { autoAlpha: 0 });
+    STEPS.forEach((s, i) => {
+      const b = `beat${i}`;
+      tl.addLabel(b, i ? undefined : 0).call(() => setBeat(i), [], b);
+      tl.set(q(`.wire-${i}`), { autoAlpha: 1 }, `${b}+=0.4`);
+      tl.to(q(`.say-${i}`), { autoAlpha: 1, duration: 0.4 }, `${b}+=0.4`);
+      tl.to(q(`.wire-${i}`), { attr: { x2: s.to - 16 }, duration: clipPace.travel }, `${b}+=0.6`);
+      tl.to(q(`.log-${i}`), { autoAlpha: 1, duration: 0.5 }, `${b}+=2`);
+      tl.to({}, { duration: clipPace.hold + 0.4 });
+    });
+    tl.addLabel('beat3').call(() => setBeat(3), [], 'beat3');
+    tl.to(q('.repair'), { autoAlpha: 1, duration: 0.6 }, 'beat3+=0.5');
+    tl.to({}, { duration: clipPace.end + 1 });
     return tl;
   }, []);
 
   return (
-    <AnimeClipStage
-      testId="technical-clip-kerb-step4"
-      stageLabel="STEP #4"
-      mitreId="T1550.002"
-      beats={BEATS}
-      cameras={CAMERAS}
-      build={build}
-    >
-      <svg viewBox="0 0 1200 640" className="block h-full w-full" role="img" aria-label="Pass-the-Hash SMB lateral movement to FIN-SQL01 and SIEM correlation">
-        <FilmBackdrop prefix="k4" />
-        <text x="28" y="30" fill="#94a3b8" fontSize="12" fontFamily={FONT} letterSpacing="0.12em">
-          PASS-THE-HASH LATERAL MOVEMENT (SMB/445) · EID 4624 + EID 7045 · AD HARDENING
-        </text>
-        <text x="1172" y="30" textAnchor="end" fill="#64748b" fontSize="12" fontFamily={FONT}>
-          FIN-SQL01.corp.local (10.20.30.15)
-        </text>
-
-        <rect x="40" y="138" width="295" height="314" rx="14" fill="#1e293b" stroke="#f59e0b" strokeWidth="2.4" />
-        <text x="187" y="172" textAnchor="middle" fill="#fde68a" fontSize="13" fontWeight="700" fontFamily={FONT}>PASS-THE-HASH PIVOT</text>
-        <text x="187" y="196" textAnchor="middle" fill="#f8fafc" fontSize="12" fontWeight="700" fontFamily={FONT}>WKS-OPS-12 -&gt; FIN-SQL01</text>
-        <rect x="62" y="220" width="251" height="104" rx="10" fill="#451a03" stroke="#f59e0b" strokeWidth="1.8" />
-        <text x="187" y="248" textAnchor="middle" fill="#fef08a" fontSize="11.5" fontWeight="700" fontFamily={FONT}>CORP\svc_sql_prod</text>
-        <text x="187" y="274" textAnchor="middle" fill="#fde68a" fontSize="10.5" fontFamily={FONT}>NTLM: 8846F7EA...586C</text>
-        <text x="187" y="298" textAnchor="middle" fill="#fca5a5" fontSize="10.5" fontFamily={FONT}>SMB TCP/445 ADMIN$ Share</text>
-        <rect x="62" y="340" width="251" height="88" rx="10" fill="#0f172a" stroke="#64748b" strokeWidth="1.6" />
-        <text x="187" y="368" textAnchor="middle" fill="#cbd5e1" fontSize="11.5" fontWeight="700" fontFamily={FONT}>MITRE T1550.002</text>
-        <text x="187" y="394" textAnchor="middle" fill="#94a3b8" fontSize="10.5" fontFamily={FONT}>Alternate Auth Material</text>
-
-        <line className="k4-w1" x1="339" y1="295" x2="412" y2="295" stroke="#f59e0b" strokeWidth="4" />
-
-        <g className="k4-sql">
-          <rect x="416" y="138" width="346" height="314" rx="16" fill="#0f172a" stroke="#f43f5e" strokeWidth="2.4" />
-          <text x="589" y="172" textAnchor="middle" fill="#fda4af" fontSize="13" fontWeight="700" fontFamily={FONT}>FIN-SQL01 TELEMETRY</text>
-          <text x="589" y="196" textAnchor="middle" fill="#e2e8f0" fontSize="11.5" fontFamily={FONT}>Security EID 4624 + System EID 7045</text>
-          <rect x="438" y="220" width="302" height="98" rx="10" fill="#450a0a" stroke="#ef4444" strokeWidth="2" />
-          <text x="589" y="248" textAnchor="middle" fill="#fecaca" fontSize="12" fontWeight="700" fontFamily={FONT}>EID 4624 · LogonType 3 (NTLM)</text>
-          <text x="589" y="274" textAnchor="middle" fill="#fde68a" fontSize="10.5" fontFamily={FONT}>Target: svc_sql_prod | Src: 10.20.14.44</text>
-          <text x="589" y="298" textAnchor="middle" fill="#fca5a5" fontSize="10.5" fontFamily={FONT}>Service account from user WKS!</text>
-          <rect x="438" y="334" width="302" height="94" rx="10" fill="#1e293b" stroke="#f59e0b" strokeWidth="1.8" />
-          <text x="589" y="362" textAnchor="middle" fill="#fde68a" fontSize="12" fontWeight="700" fontFamily={FONT}>EID 7045 · Service Installed</text>
-          <text x="589" y="388" textAnchor="middle" fill="#cbd5e1" fontSize="10.5" fontFamily={FONT}>ServiceName: SqlHealthDiag</text>
-          <text x="589" y="410" textAnchor="middle" fill="#94a3b8" fontSize="10.5" fontFamily={FONT}>cmd.exe /c powershell -enc ...</text>
-        </g>
-
-        <line className="k4-w2" x1="766" y1="295" x2="836" y2="295" stroke="#22c55e" strokeWidth="4" />
-
-        <g className="k4-siem">
-          <rect x="840" y="138" width="320" height="314" rx="16" fill="#1e293b" stroke="#22c55e" strokeWidth="2.4" />
-          <text x="1000" y="172" textAnchor="middle" fill="#86efac" fontSize="13" fontWeight="700" fontFamily={FONT}>SOC CONTAINMENT</text>
-          <text x="1000" y="196" textAnchor="middle" fill="#f8fafc" fontSize="12" fontWeight="700" fontFamily={FONT}>Triple-Event Correlation</text>
-          <rect x="862" y="220" width="276" height="104" rx="10" fill="#052e16" stroke="#22c55e" strokeWidth="2" />
-          <text x="1000" y="248" textAnchor="middle" fill="#dcfce7" fontSize="11.5" fontWeight="700" fontFamily={FONT}>1) EID 4769 (RC4 0x17)</text>
-          <text x="1000" y="274" textAnchor="middle" fill="#dcfce7" fontSize="11.5" fontWeight="700" fontFamily={FONT}>2) EID 4624 (NTLM svc_*)</text>
-          <text x="1000" y="300" textAnchor="middle" fill="#dcfce7" fontSize="11.5" fontWeight="700" fontFamily={FONT}>3) EID 7045 (Remote Svc)</text>
-          <rect x="862" y="340" width="276" height="88" rx="10" fill="#0f172a" stroke="#38bdf8" strokeWidth="1.8" />
-          <text x="1000" y="368" textAnchor="middle" fill="#7dd3fc" fontSize="11.5" fontWeight="700" fontFamily={FONT}>RESPONSE ACTIONS</text>
-          <text x="1000" y="394" textAnchor="middle" fill="#cbd5e1" fontSize="10.5" fontFamily={FONT}>Reset svc_sql_prod + Isolate Host</text>
-        </g>
-
-        <g className="k4-bar">
-          <rect x="110" y="504" width="980" height="88" rx="12" fill="#052e16" stroke="#22c55e" strokeWidth="2.4" />
-          <text x="600" y="538" textAnchor="middle" fill="#dcfce7" fontSize="14" fontWeight="700" fontFamily={FONT}>
-            HARDENING: Enforce AES-256 Only (0x12) + Migrate to gMSAs + Bind Service Accounts to Auth Policy Silos
-          </text>
-          <text x="600" y="566" textAnchor="middle" fill="#86efac" fontSize="12" fontFamily={FONT}>
-            Deny interactive/network workstation logons for service accounts to block Pass-the-Hash lateral pivots
-          </text>
+    <AnimeClipStage testId="technical-clip-kerb-step4" stageLabel="STEP #4" mitreId="T1021.002" beats={BEATS} cameras={CAMERAS} build={build}>
+      <svg viewBox="0 0 1200 640" className="block h-full w-full" role="img" aria-label="The attacker signs in with the found password and starts a service on FIN-SQL01">
+        <FilmBackdrop prefix="kb4" />
+        {LANES.map((l) => (
+          <g key={l.name}>
+            <line x1={l.x} y1={118} x2={l.x} y2={500} stroke={l.colour} strokeWidth={3} strokeOpacity={0.55} />
+            <rect x={l.x - 130} y={44} width={260} height={74} rx={12} fill={INK.panel} stroke={l.colour} strokeWidth={2.4} />
+            <T x={l.x} y={74} textAnchor="middle" fontWeight={700}>{l.name}</T>
+            <T x={l.x} y={101} textAnchor="middle" fill={INK.dim}>{l.sub}</T>
+          </g>
+        ))}
+        {STEPS.map((s, i) => (
+          <g key={s.event}>
+            <line className={`wire-${i}`} x1={s.from + 4} y1={s.y} x2={s.to - 16} y2={s.y} stroke={INK.red} strokeWidth={4} markerEnd="url(#kb4-arrow-rose)" />
+            <T className={`say say-${i}`} x={s.from + 24} y={s.y - 14}>{s.text}</T>
+            <g className={`log log-${i}`}>
+              <rect x={i ? 770 : 614} y={s.y + 12} width={228} height={58} rx={8} fill="#07231a" stroke={INK.green} strokeWidth={2} />
+              <T x={i ? 782 : 626} y={s.y + 36} size={15.5} fill={INK.green} fontWeight={700}>{s.event}</T>
+              <T x={i ? 782 : 626} y={s.y + 59} size={15.5}>{s.type}</T>
+            </g>
+          </g>
+        ))}
+        <g className="repair">
+          <rect x={60} y={524} width={1080} height={76} rx={12} fill="#07231a" stroke={INK.green} strokeWidth={2.6} />
+          <T x={82} y={555} fill={INK.green} fontWeight={700}>after the repair</T>
+          <T x={82} y={584}>gmsa_sql01$: long random password, AES only (0x12), no local administrator</T>
         </g>
       </svg>
     </AnimeClipStage>
