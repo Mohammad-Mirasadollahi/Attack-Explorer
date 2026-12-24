@@ -1,7 +1,7 @@
 # Per-Section Standalone 3D Diorama, Micro-Screenplay & Independent Stage Engine Standard (`MOD-18`)
 
 > **Module ID**: `MOD-18` · **Parent Index**: [`/docs/standards/README.md`](./README.md) · **Peer Studio Standards**: [`MOD-16`](./16-dynamic-real-world-environment-and-screenplay-standard.md), [`MOD-17`](./17-bespoke-studio-redesign-pipeline-and-clean-slate-standard.md)  
-> **Scope**: Mandatory standard governing **every individual Step (`step-1..N`) and Memory Forensics (`memory-forensics`) 3D stage** inside `/modules/scenarios/<id>/three/**`, `/modules/scenarios/<id>/choreography.ts`, `/lib/*-section-3d-descriptors.ts`, and `/docs/screenplays/bespoke/<NNN>-<id>.md`.  
+> **Scope**: Mandatory standard governing **every individual Step (`step-1..N`) and Memory Forensics (`memory-forensics`) 3D stage** inside `/modules/scenarios/<id>/three/**`, `/modules/scenarios/<id>/choreography.ts`, `/modules/scenarios/<id>/sections.ts`, and `/docs/screenplays/bespoke/<NNN>-<id>.md`.  
 > **Status**: Mandatory Permanent Standard · **Golden Reference Benchmark**: `process-hollowing` (`modules/scenarios/process-hollowing/three/step-scene-builders.ts`)
 
 ---
